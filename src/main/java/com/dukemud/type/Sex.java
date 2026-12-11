@@ -1,4 +1,6 @@
-package com.dukemud;
+package com.dukemud.type;
+
+import com.dukemud.Utils;
 
 /** A character's sex (SEX_* in structs.h). */
 public enum Sex implements CEnum {

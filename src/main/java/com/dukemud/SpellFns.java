@@ -15,6 +15,10 @@
 
 package com.dukemud;
 
+import com.dukemud.type.ApplyType;
+import com.dukemud.type.ItemType;
+import com.dukemud.type.Sex;
+
 import static com.dukemud.Structs.*;
 import static com.dukemud.Spells.*;
 import static com.dukemud.Utils.*;

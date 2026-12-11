@@ -1,4 +1,4 @@
-package com.dukemud;
+package com.dukemud.type;
 
 /**
  * An enum that replaces a group of integer constants from the C headers.

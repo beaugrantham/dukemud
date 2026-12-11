@@ -1,4 +1,6 @@
-package com.dukemud;
+package com.dukemud.type;
+
+import com.dukemud.Utils;
 
 /** SectorType (SECT_* in structs.h). */
 public enum SectorType implements CEnum {

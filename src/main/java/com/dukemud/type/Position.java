@@ -1,4 +1,6 @@
-package com.dukemud;
+package com.dukemud.type;
+
+import com.dukemud.Utils;
 
 /**
  * A character's position (POS_* in structs.h).  Positions are ordered from DEAD to STANDING and

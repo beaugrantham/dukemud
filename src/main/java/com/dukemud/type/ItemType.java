@@ -1,4 +1,6 @@
-package com.dukemud;
+package com.dukemud.type;
+
+import com.dukemud.Utils;
 
 /** ItemType (ITEM_* in structs.h). */
 public enum ItemType implements CEnum {

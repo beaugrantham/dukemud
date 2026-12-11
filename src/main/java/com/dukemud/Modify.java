@@ -15,6 +15,8 @@
 
 package com.dukemud;
 
+import com.dukemud.type.ConnectionState;
+
 import com.dukemud.Structs.*;
 
 /** Port of modify.c (string_write, string_add, page_string, do_skillset, ...). */

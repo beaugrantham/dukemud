@@ -15,6 +15,10 @@
 
 package com.dukemud;
 
+import com.dukemud.type.ConnectionState;
+import com.dukemud.type.ItemType;
+import com.dukemud.type.WearPosition;
+
 import java.nio.ByteBuffer;
 
 import static com.dukemud.Structs.*;

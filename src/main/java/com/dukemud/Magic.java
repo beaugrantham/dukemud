@@ -15,6 +15,11 @@
 
 package com.dukemud;
 
+import com.dukemud.type.ApplyType;
+import com.dukemud.type.CharClass;
+import com.dukemud.type.ItemType;
+import com.dukemud.type.Position;
+
 import static com.dukemud.Structs.*;
 import static com.dukemud.Spells.*;
 import static com.dukemud.Utils.*;

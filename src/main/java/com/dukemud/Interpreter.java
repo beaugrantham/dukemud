@@ -25,6 +25,11 @@
 
 package com.dukemud;
 
+import com.dukemud.type.CharClass;
+import com.dukemud.type.ConnectionState;
+import com.dukemud.type.Position;
+import com.dukemud.type.Sex;
+
 import static com.dukemud.Utils.*;
 
 /**

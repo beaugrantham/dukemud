@@ -15,6 +15,14 @@
 
 package com.dukemud;
 
+import com.dukemud.type.ApplyType;
+import com.dukemud.type.CharClass;
+import com.dukemud.type.ConnectionState;
+import com.dukemud.type.ItemType;
+import com.dukemud.type.Position;
+import com.dukemud.type.SectorType;
+import com.dukemud.type.Sex;
+
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Screen.*;

@@ -1,4 +1,4 @@
-package com.dukemud;
+package com.dukemud.type;
 
 /** WearPosition (WEAR_* in structs.h). 
  * 

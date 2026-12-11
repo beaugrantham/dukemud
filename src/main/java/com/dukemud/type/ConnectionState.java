@@ -1,4 +1,6 @@
-package com.dukemud;
+package com.dukemud.type;
+
+import com.dukemud.Utils;
 
 /** ConnectionState (CON_* in structs.h). */
 public enum ConnectionState implements CEnum {

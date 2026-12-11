@@ -1,4 +1,6 @@
-package com.dukemud;
+package com.dukemud.type;
+
+import com.dukemud.Utils;
 
 /** ApplyType (APPLY_* in structs.h). */
 public enum ApplyType implements CEnum {

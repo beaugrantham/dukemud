@@ -15,6 +15,8 @@
 
 package com.dukemud;
 
+import com.dukemud.type.Position;
+
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Handler.*;

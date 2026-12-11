@@ -1,4 +1,6 @@
-package com.dukemud;
+package com.dukemud.type;
+
+import com.dukemud.Utils;
 
 /** CharClass (CLASS_* in structs.h). */
 public enum CharClass implements CEnum {

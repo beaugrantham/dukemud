@@ -15,6 +15,9 @@
 
 package com.dukemud;
 
+import com.dukemud.type.Position;
+import com.dukemud.type.Sex;
+
 import com.dukemud.Structs.*;
 
 /** Port of act.social.c: functions to handle socials. */

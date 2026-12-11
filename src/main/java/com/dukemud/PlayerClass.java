@@ -15,6 +15,8 @@
 
 package com.dukemud;
 
+import com.dukemud.type.CharClass;
+
 import static com.dukemud.Structs.*;
 import static com.dukemud.Spells.*;
 
