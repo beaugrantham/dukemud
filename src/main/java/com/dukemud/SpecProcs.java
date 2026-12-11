@@ -15,6 +15,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.Direction;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
 
@@ -229,7 +230,7 @@ public final class SpecProcs {
 		case '1':
 		case '2':
 		case '3':
-			ActMovement.performMove(ch, mayorPath.charAt(mayorPathIndex) - '0', 1);
+			ActMovement.performMove(ch, Direction.fromValue(mayorPath.charAt(mayorPathIndex) - '0'), 1);
 			break;
 
 		case 'W':

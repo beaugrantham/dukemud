@@ -15,6 +15,8 @@
 
 package com.dukemud;
 
+import com.dukemud.type.Direction;
+
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Handler.*;
@@ -36,11 +38,11 @@ public final class Graph {
 	private static void MARK(int room) { ROOM_FLAGS(room, SET_BIT(ROOM_FLAGS(room), ROOM_BFS_MARK)); }
 	private static void UNMARK(int room) { ROOM_FLAGS(room, REMOVE_BIT(ROOM_FLAGS(room), ROOM_BFS_MARK)); }
 	private static boolean IS_MARKED(int room) { return ROOM_FLAGGED(room, ROOM_BFS_MARK); }
-	private static int TOROOM(int x, int y) { return Db.world[x].dirOption[y].toRoom; }
-	private static boolean IS_CLOSED(int x, int y) { return EXIT_FLAGGED(Db.world[x].dirOption[y], EX_CLOSED); }
+	private static int TOROOM(int x, Direction y) { return Db.world[x].exit(y).toRoom; }
+	private static boolean IS_CLOSED(int x, Direction y) { return EXIT_FLAGGED(Db.world[x].exit(y), EX_CLOSED); }
 
-	public static int VALID_EDGE(int x, int y) {
-		if (Db.world[x].dirOption[y] == null || TOROOM(x, y) == NOWHERE)
+	public static int VALID_EDGE(int x, Direction y) {
+		if (Db.world[x].exit(y) == null || TOROOM(x, y) == NOWHERE)
 			return 0;
 		if (Config.trackThroughDoors == FALSE && IS_CLOSED(x, y))
 			return 0;
@@ -100,10 +102,10 @@ public final class Graph {
 		MARK(src);
 
 		/* first, enqueue the first steps, saving which direction we're going. */
-		for (currDir = 0; currDir < NUM_OF_DIRS; currDir++)
-			if (VALID_EDGE(src, currDir) != 0) {
-				MARK(TOROOM(src, currDir));
-				bfsEnqueue(TOROOM(src, currDir), currDir);
+		for (Direction d : Direction.values())
+			if (VALID_EDGE(src, d) != 0) {
+				MARK(TOROOM(src, d));
+				bfsEnqueue(TOROOM(src, d), d.value());
 			}
 
 		/* now, do the classic BFS. */
@@ -113,10 +115,10 @@ public final class Graph {
 				bfsClearQueue();
 				return (currDir);
 			} else {
-				for (currDir = 0; currDir < NUM_OF_DIRS; currDir++)
-					if (VALID_EDGE(queueHead.room, currDir) != 0) {
-						MARK(TOROOM(queueHead.room, currDir));
-						bfsEnqueue(TOROOM(queueHead.room, currDir), queueHead.dir);
+				for (Direction d : Direction.values())
+					if (VALID_EDGE(queueHead.room, d) != 0) {
+						MARK(TOROOM(queueHead.room, d));
+						bfsEnqueue(TOROOM(queueHead.room, d), queueHead.dir);
 					}
 				bfsDequeue();
 			}
@@ -133,6 +135,7 @@ public final class Graph {
 		StringBuilder arg = new StringBuilder();
 		CharData vict;
 		int dir;
+		Direction randDir;
 
 		/* The character must have the track skill. */
 		if (IS_NPC(ch) || GET_SKILL(ch, Spells.SKILL_TRACK) == 0) {
@@ -160,9 +163,9 @@ public final class Graph {
 			int tries = 10;
 			/* Find a random direction. :) */
 			do {
-				dir = randNumber(0, NUM_OF_DIRS - 1);
-			} while (!CAN_GO(ch, dir) && --tries != 0);
-			Comm.sendToChar(ch, "You sense a trail %s from here!\r\n", Constants.dirs[dir]);
+				randDir = Direction.fromValue(randNumber(0, NUM_OF_DIRS - 1));
+			} while (!CAN_GO(ch, randDir) && --tries != 0);
+			Comm.sendToChar(ch, "You sense a trail %s from here!\r\n", randDir.displayName());
 			return;
 		}
 
@@ -180,7 +183,7 @@ public final class Graph {
 			Comm.sendToChar(ch, "You can't sense a trail to %s from here.\r\n", HMHR(vict));
 			break;
 		default:	/* Success! */
-			Comm.sendToChar(ch, "You sense a trail %s from here!\r\n", Constants.dirs[dir]);
+			Comm.sendToChar(ch, "You sense a trail %s from here!\r\n", Direction.NAMES[dir]);
 			break;
 		}
 	}
@@ -210,7 +213,7 @@ public final class Graph {
 			ActComm.doSay(ch, buf, 0, 0);
 			HUNTING(ch, null);
 		} else {
-			ActMovement.performMove(ch, dir, 1);
+			ActMovement.performMove(ch, Direction.fromValue(dir), 1);
 			if (IN_ROOM(ch) == IN_ROOM(HUNTING(ch)))
 				Fight.hit(ch, HUNTING(ch), Spells.TYPE_UNDEFINED);
 		}

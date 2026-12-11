@@ -15,6 +15,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.Direction;
 import com.dukemud.type.Position;
 import com.dukemud.type.WearPosition;
 
@@ -235,7 +236,8 @@ public final class ActOffensive {
 	}
 
 	public static void doFlee(CharData ch, String argument, int cmd, int subcmd) {
-		int i, attempt, loss;
+		int i, loss;
+		Direction attempt;
 		CharData wasFighting;
 
 		if (Utils.GET_POS(ch).isBelow(Position.FIGHTING)) {
@@ -244,7 +246,7 @@ public final class ActOffensive {
 		}
 
 		for (i = 0; i < 6; i++) {
-			attempt = Utils.randNumber(0, Structs.NUM_OF_DIRS - 1);	/* Select a random direction */
+			attempt = Direction.fromValue(Utils.randNumber(0, Structs.NUM_OF_DIRS - 1));	/* Select a random direction */
 			if (Utils.CAN_GO(ch, attempt) &&
 					!Utils.ROOM_FLAGGED(Utils.EXIT(ch, attempt).toRoom, Structs.ROOM_DEATH)) {
 				Comm.act("$n panics, and attempts to flee!", Utils.TRUE, ch, null, null, Comm.TO_ROOM);

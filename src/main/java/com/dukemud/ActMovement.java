@@ -15,6 +15,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.Direction;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
 import com.dukemud.type.SectorType;
@@ -61,7 +62,7 @@ public final class ActMovement {
 	 *   1 : If succes.
 	 *   0 : If fail
 	 */
-	public static int doSimpleMove(CharData ch, int dir, int needSpecialsCheck) {
+	public static int doSimpleMove(CharData ch, Direction dir, int needSpecialsCheck) {
 		int wasIn;
 		int needMovement;
 
@@ -69,7 +70,7 @@ public final class ActMovement {
 		 * Check for special routines (North is 1 in command list, but 0 here) Note
 		 * -- only check if following; this avoids 'double spec-proc' bug
 		 */
-		if (needSpecialsCheck != 0 && Interpreter.special(ch, dir + 1, "") != 0)
+		if (needSpecialsCheck != 0 && Interpreter.special(ch, dir.value() + 1, "") != 0)
 			return 0;
 
 		/* charmed? */
@@ -126,12 +127,12 @@ public final class ActMovement {
 			GET_MOVE(ch, GET_MOVE(ch) - needMovement);
 
 		if (!AFF_FLAGGED(ch, AFF_SNEAK)) {
-			String buf2 = Printf.format("$n leaves %s.", dirs[dir]);
+			String buf2 = Printf.format("$n leaves %s.", dir.displayName());
 			Comm.act(buf2, TRUE, ch, null, null, Comm.TO_ROOM);
 		}
 		wasIn = IN_ROOM(ch);
 		charFromRoom(ch);
-		charToRoom(ch, Db.world[wasIn].dirOption[dir].toRoom);
+		charToRoom(ch, Db.world[wasIn].exit(dir).toRoom);
 
 		if (!AFF_FLAGGED(ch, AFF_SNEAK))
 			Comm.act("$n has arrived.", TRUE, ch, null, null, Comm.TO_ROOM);
@@ -148,11 +149,11 @@ public final class ActMovement {
 		return 1;
 	}
 
-	public static int performMove(CharData ch, int dir, int needSpecialsCheck) {
+	public static int performMove(CharData ch, Direction dir, int needSpecialsCheck) {
 		int wasIn;
 		FollowType k, next;
 
-		if (ch == null || dir < 0 || dir >= NUM_OF_DIRS || FIGHTING(ch) != null)
+		if (ch == null || dir == null || FIGHTING(ch) != null)
 			return 0;
 		else if (EXIT(ch, dir) == null || EXIT(ch, dir).toRoom == NOWHERE)
 			Comm.sendToChar(ch, "Alas, you cannot go that way...\r\n");
@@ -190,16 +191,16 @@ public final class ActMovement {
 		 * It cannot be done in perform_move because perform_move is called
 		 * by other functions which do not require the remapping.
 		 */
-		performMove(ch, subcmd - 1, 0);
+		performMove(ch, Direction.fromValue(subcmd - 1), 0);
 	}
 
-	public static int findDoor(CharData ch, String type, String dir, String cmdname) {
-		int door;
+	public static Direction findDoor(CharData ch, String type, String dir, String cmdname) {
+		Direction door;
 
 		if (!dir.isEmpty()) {		/* a direction was specified */
-			if ((door = Interpreter.searchBlock(dir, dirs, FALSE)) == -1) {	/* Partial Match */
+			if ((door = Direction.fromValue(Interpreter.searchBlock(dir, Direction.NAMES, FALSE))) == null) {	/* Partial Match */
 				Comm.sendToChar(ch, "That's not a direction.\r\n");
-				return -1;
+				return null;
 			}
 			if (EXIT(ch, door) != null) {	/* Braces added according to indent. -gg */
 				if (EXIT(ch, door).keyword != null) {
@@ -207,27 +208,27 @@ public final class ActMovement {
 						return door;
 					else {
 						Comm.sendToChar(ch, "I see no %s there.\r\n", type);
-						return -1;
+						return null;
 					}
 				} else
 					return door;
 			} else {
 				Comm.sendToChar(ch, "I really don't see how you can %s anything there.\r\n", cmdname);
-				return -1;
+				return null;
 			}
 		} else {			/* try to locate the keyword */
 			if (type.isEmpty()) {
 				Comm.sendToChar(ch, "What is it you want to %s?\r\n", cmdname);
-				return -1;
+				return null;
 			}
-			for (door = 0; door < NUM_OF_DIRS; door++)
-				if (EXIT(ch, door) != null)
-					if (EXIT(ch, door).keyword != null)
-						if (isname(type, EXIT(ch, door).keyword) != 0)
-							return door;
+			for (Direction d : Direction.values())
+				if (EXIT(ch, d) != null)
+					if (EXIT(ch, d).keyword != null)
+						if (isname(type, EXIT(ch, d).keyword) != 0)
+							return d;
 
 			Comm.sendToChar(ch, "There doesn't seem to be %s %s here.\r\n", AN(type), type);
-			return -1;
+			return null;
 		}
 	}
 
@@ -267,51 +268,51 @@ public final class ActMovement {
 	};
 
 	/* EXITN, OPEN_DOOR, CLOSE_DOOR, LOCK_DOOR, UNLOCK_DOOR, TOGGLE_LOCK macros */
-	private static RoomDirectionData EXITN(int room, int door) { return Db.world[room].dirOption[door]; }
+	private static RoomDirectionData EXITN(int room, Direction door) { return Db.world[room].exit(door); }
 
-	private static void OPEN_DOOR(int room, ObjData obj, int door) {
+	private static void OPEN_DOOR(int room, ObjData obj, Direction door) {
 		if (obj != null)
 			GET_OBJ_VAL(obj, 1, REMOVE_BIT(GET_OBJ_VAL(obj, 1), CONT_CLOSED));
 		else
 			EXITN(room, door).exitInfo = REMOVE_BIT(EXITN(room, door).exitInfo, EX_CLOSED);
 	}
 
-	private static void CLOSE_DOOR(int room, ObjData obj, int door) {
+	private static void CLOSE_DOOR(int room, ObjData obj, Direction door) {
 		if (obj != null)
 			GET_OBJ_VAL(obj, 1, SET_BIT(GET_OBJ_VAL(obj, 1), CONT_CLOSED));
 		else
 			EXITN(room, door).exitInfo = SET_BIT(EXITN(room, door).exitInfo, EX_CLOSED);
 	}
 
-	private static void LOCK_DOOR(int room, ObjData obj, int door) {
+	private static void LOCK_DOOR(int room, ObjData obj, Direction door) {
 		if (obj != null)
 			GET_OBJ_VAL(obj, 1, SET_BIT(GET_OBJ_VAL(obj, 1), CONT_LOCKED));
 		else
 			EXITN(room, door).exitInfo = SET_BIT(EXITN(room, door).exitInfo, EX_LOCKED);
 	}
 
-	private static void UNLOCK_DOOR(int room, ObjData obj, int door) {
+	private static void UNLOCK_DOOR(int room, ObjData obj, Direction door) {
 		if (obj != null)
 			GET_OBJ_VAL(obj, 1, REMOVE_BIT(GET_OBJ_VAL(obj, 1), CONT_LOCKED));
 		else
 			EXITN(room, door).exitInfo = REMOVE_BIT(EXITN(room, door).exitInfo, EX_LOCKED);
 	}
 
-	private static void TOGGLE_LOCK(int room, ObjData obj, int door) {
+	private static void TOGGLE_LOCK(int room, ObjData obj, Direction door) {
 		if (obj != null)
 			GET_OBJ_VAL(obj, 1, TOGGLE_BIT(GET_OBJ_VAL(obj, 1), CONT_LOCKED));
 		else
 			EXITN(room, door).exitInfo = TOGGLE_BIT(EXITN(room, door).exitInfo, EX_LOCKED);
 	}
 
-	public static void doDoorcmd(CharData ch, ObjData obj, int door, int scmd) {
+	public static void doDoorcmd(CharData ch, ObjData obj, Direction door, int scmd) {
 		String buf;
 		int otherRoom = NOWHERE;
 		RoomDirectionData back = null;
 
 		buf = Printf.format("$n %ss ", cmdDoor[scmd]);
 		if (obj == null && ((otherRoom = EXIT(ch, door).toRoom) != NOWHERE))
-			if ((back = Db.world[otherRoom].dirOption[revDir[door]]) != null)
+			if ((back = Db.world[otherRoom].exit(door.opposite())) != null)
 				if (back.toRoom != IN_ROOM(ch))
 					back = null;
 
@@ -319,35 +320,35 @@ public final class ActMovement {
 		case Interpreter.SCMD_OPEN:
 			OPEN_DOOR(IN_ROOM(ch), obj, door);
 			if (back != null)
-				OPEN_DOOR(otherRoom, obj, revDir[door]);
+				OPEN_DOOR(otherRoom, obj, door.opposite());
 			Comm.sendToChar(ch, "%s", Config.OK);
 			break;
 
 		case Interpreter.SCMD_CLOSE:
 			CLOSE_DOOR(IN_ROOM(ch), obj, door);
 			if (back != null)
-				CLOSE_DOOR(otherRoom, obj, revDir[door]);
+				CLOSE_DOOR(otherRoom, obj, door.opposite());
 			Comm.sendToChar(ch, "%s", Config.OK);
 			break;
 
 		case Interpreter.SCMD_LOCK:
 			LOCK_DOOR(IN_ROOM(ch), obj, door);
 			if (back != null)
-				LOCK_DOOR(otherRoom, obj, revDir[door]);
+				LOCK_DOOR(otherRoom, obj, door.opposite());
 			Comm.sendToChar(ch, "*Click*\r\n");
 			break;
 
 		case Interpreter.SCMD_UNLOCK:
 			UNLOCK_DOOR(IN_ROOM(ch), obj, door);
 			if (back != null)
-				UNLOCK_DOOR(otherRoom, obj, revDir[door]);
+				UNLOCK_DOOR(otherRoom, obj, door.opposite());
 			Comm.sendToChar(ch, "*Click*\r\n");
 			break;
 
 		case Interpreter.SCMD_PICK:
 			TOGGLE_LOCK(IN_ROOM(ch), obj, door);
 			if (back != null)
-				TOGGLE_LOCK(otherRoom, obj, revDir[door]);
+				TOGGLE_LOCK(otherRoom, obj, door.opposite());
 			Comm.sendToChar(ch, "The lock quickly yields to your skills.\r\n");
 			buf = "$n skillfully picks the lock on ";
 			break;
@@ -387,38 +388,38 @@ public final class ActMovement {
 		return 0;
 	}
 
-	private static boolean DOOR_IS_OPENABLE(CharData ch, ObjData obj, int door) {
+	private static boolean DOOR_IS_OPENABLE(CharData ch, ObjData obj, Direction door) {
 		return obj != null ?
 				((GET_OBJ_TYPE(obj) == ItemType.CONTAINER) && OBJVAL_FLAGGED(obj, CONT_CLOSEABLE)) :
 				(EXIT_FLAGGED(EXIT(ch, door), EX_ISDOOR));
 	}
 
-	private static boolean DOOR_IS_OPEN(CharData ch, ObjData obj, int door) {
+	private static boolean DOOR_IS_OPEN(CharData ch, ObjData obj, Direction door) {
 		return obj != null ?
 				(!OBJVAL_FLAGGED(obj, CONT_CLOSED)) :
 				(!EXIT_FLAGGED(EXIT(ch, door), EX_CLOSED));
 	}
 
-	private static boolean DOOR_IS_UNLOCKED(CharData ch, ObjData obj, int door) {
+	private static boolean DOOR_IS_UNLOCKED(CharData ch, ObjData obj, Direction door) {
 		return obj != null ?
 				(!OBJVAL_FLAGGED(obj, CONT_LOCKED)) :
 				(!EXIT_FLAGGED(EXIT(ch, door), EX_LOCKED));
 	}
 
-	private static boolean DOOR_IS_PICKPROOF(CharData ch, ObjData obj, int door) {
+	private static boolean DOOR_IS_PICKPROOF(CharData ch, ObjData obj, Direction door) {
 		return obj != null ?
 				(OBJVAL_FLAGGED(obj, CONT_PICKPROOF)) :
 				(EXIT_FLAGGED(EXIT(ch, door), EX_PICKPROOF));
 	}
 
-	private static boolean DOOR_IS_CLOSED(CharData ch, ObjData obj, int door) { return !DOOR_IS_OPEN(ch, obj, door); }
-	private static boolean DOOR_IS_LOCKED(CharData ch, ObjData obj, int door) { return !DOOR_IS_UNLOCKED(ch, obj, door); }
-	private static int DOOR_KEY(CharData ch, ObjData obj, int door) {
+	private static boolean DOOR_IS_CLOSED(CharData ch, ObjData obj, Direction door) { return !DOOR_IS_OPEN(ch, obj, door); }
+	private static boolean DOOR_IS_LOCKED(CharData ch, ObjData obj, Direction door) { return !DOOR_IS_UNLOCKED(ch, obj, door); }
+	private static int DOOR_KEY(CharData ch, ObjData obj, Direction door) {
 		return obj != null ? GET_OBJ_VAL(obj, 2) : EXIT(ch, door).key;
 	}
 
 	public static void doGenDoor(CharData ch, String argument, int cmd, int subcmd) {
-		int door = -1;
+		Direction door = null;
 		int keynum;
 		StringBuilder type = new StringBuilder(), dir = new StringBuilder();
 		ObjData[] obj = new ObjData[1];
@@ -434,7 +435,7 @@ public final class ActMovement {
 			door = findDoor(ch, type.toString(), dir.toString(), cmdDoor[subcmd]);
 
 		ObjData o = obj[0];
-		if ((o != null) || (door >= 0)) {
+		if ((o != null) || (door != null)) {
 			keynum = DOOR_KEY(ch, o, door);
 			if (!(DOOR_IS_OPENABLE(ch, o, door)))
 				Comm.act("You can't $F that!", FALSE, ch, null, cmdDoor[subcmd], Comm.TO_CHAR);
@@ -460,12 +461,10 @@ public final class ActMovement {
 
 	public static void doEnter(CharData ch, String argument, int cmd, int subcmd) {
 		StringBuilder buf = new StringBuilder();
-		int door;
-
 		Interpreter.oneArgument(argument, buf);
 
 		if (buf.length() > 0) {		/* an argument was supplied, search for door keyword */
-			for (door = 0; door < NUM_OF_DIRS; door++)
+			for (Direction door : Direction.values())
 				if (EXIT(ch, door) != null)
 					if (EXIT(ch, door).keyword != null)
 						if (strCmp(EXIT(ch, door).keyword, buf.toString()) == 0) {
@@ -477,7 +476,7 @@ public final class ActMovement {
 			Comm.sendToChar(ch, "You are already indoors.\r\n");
 		else {
 			/* try to locate an entrance */
-			for (door = 0; door < NUM_OF_DIRS; door++)
+			for (Direction door : Direction.values())
 				if (EXIT(ch, door) != null)
 					if (EXIT(ch, door).toRoom != NOWHERE)
 						if (!EXIT_FLAGGED(EXIT(ch, door), EX_CLOSED) &&
@@ -490,12 +489,10 @@ public final class ActMovement {
 	}
 
 	public static void doLeave(CharData ch, String argument, int cmd, int subcmd) {
-		int door;
-
 		if (OUTSIDE(ch))
 			Comm.sendToChar(ch, "You are outside.. where do you want to go?\r\n");
 		else {
-			for (door = 0; door < NUM_OF_DIRS; door++)
+			for (Direction door : Direction.values())
 				if (EXIT(ch, door) != null)
 					if (EXIT(ch, door).toRoom != NOWHERE)
 						if (!EXIT_FLAGGED(EXIT(ch, door), EX_CLOSED) &&

@@ -15,6 +15,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.Direction;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
 import com.dukemud.type.WearPosition;
@@ -313,13 +314,11 @@ public final class Fight {
 	}
 
 	public static void deathCry(CharData ch) {
-		int door;
-
 		Comm.act("Your blood freezes as you hear $n's death cry.", FALSE, ch, null, null, Comm.TO_ROOM);
 
-		for (door = 0; door < NUM_OF_DIRS; door++)
+		for (Direction door : Direction.values())
 			if (CAN_GO(ch, door))
-				Comm.sendToRoom(Db.world[IN_ROOM(ch)].dirOption[door].toRoom, "Your blood freezes as you hear someone's death cry.\r\n");
+				Comm.sendToRoom(Db.world[IN_ROOM(ch)].exit(door).toRoom, "Your blood freezes as you hear someone's death cry.\r\n");
 	}
 
 	public static void rawKill(CharData ch) {

@@ -27,6 +27,7 @@ package com.dukemud;
 
 import com.dukemud.type.CharClass;
 import com.dukemud.type.ConnectionState;
+import com.dukemud.type.Direction;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
 import com.dukemud.type.SectorType;
@@ -1085,9 +1086,9 @@ public final class Utils {
 
 	public static String OBJN(ObjData obj, CharData vict) { return CAN_SEE_OBJ(vict, obj) ? Handler.fname(obj.name) : "something"; }
 
-	public static RoomDirectionData EXIT(CharData ch, int door) { return Db.world[IN_ROOM(ch)].dirOption[door]; }
+	public static RoomDirectionData EXIT(CharData ch, Direction door) { return Db.world[IN_ROOM(ch)].exit(door); }
 
-	public static boolean CAN_GO(CharData ch, int door) {
+	public static boolean CAN_GO(CharData ch, Direction door) {
 		return EXIT(ch, door) != null && (EXIT(ch, door).toRoom != NOWHERE) && !IS_SET(EXIT(ch, door).exitInfo, EX_CLOSED);
 	}
 

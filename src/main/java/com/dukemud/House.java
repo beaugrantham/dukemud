@@ -15,6 +15,8 @@
 
 package com.dukemud;
 
+import com.dukemud.type.Direction;
+
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import static com.dukemud.Structs.*;
@@ -92,8 +94,8 @@ public final class House {
 		}
 	}
 
-	public static int TOROOM(int room, int dir) {
-		return world[room].dirOption[dir] != null ? world[room].dirOption[dir].toRoom : NOWHERE;
+	public static int TOROOM(int room, Direction dir) {
+		return world[room].exit(dir) != null ? world[room].exit(dir).toRoom : NOWHERE;
 	}
 
 	/* local globals */
@@ -306,7 +308,7 @@ public final class House {
 			if (tempHouse.exitNum < 0 || tempHouse.exitNum >= NUM_OF_DIRS)
 				continue;			/* invalid exit num -- skip */
 
-			if (TOROOM(realHouse, tempHouse.exitNum) != realAtrium)
+			if (TOROOM(realHouse, Direction.fromValue(tempHouse.exitNum)) != realAtrium)
 				continue;			/* exit num mismatch -- skip */
 
 			houseControl[numOfHouses++].copyFrom(tempHouse);
@@ -403,19 +405,19 @@ public final class House {
 			sendToChar(ch, "%s", HCONTROL_FORMAT);
 			return;
 		}
-		if ((exitNum = searchBlock(arg1.toString(), dirs, FALSE)) < 0) {
+		if ((exitNum = searchBlock(arg1.toString(), Direction.NAMES, FALSE)) < 0) {
 			sendToChar(ch, "'%s' is not a valid direction.\r\n", arg1);
 			return;
 		}
-		if (TOROOM(realHouse, exitNum) == NOWHERE) {
-			sendToChar(ch, "There is no exit %s from room %d.\r\n", dirs[exitNum], virtHouse);
+		if (TOROOM(realHouse, Direction.fromValue(exitNum)) == NOWHERE) {
+			sendToChar(ch, "There is no exit %s from room %d.\r\n", Direction.NAMES[exitNum], virtHouse);
 			return;
 		}
 
-		realAtrium = TOROOM(realHouse, exitNum);
+		realAtrium = TOROOM(realHouse, Direction.fromValue(exitNum));
 		virtAtrium = GET_ROOM_VNUM(realAtrium);
 
-		if (TOROOM(realAtrium, revDir[exitNum]) != realHouse) {
+		if (TOROOM(realAtrium, Direction.fromValue(exitNum).opposite()) != realHouse) {
 			sendToChar(ch, "A house's exit must be a two-way door.\r\n");
 			return;
 		}

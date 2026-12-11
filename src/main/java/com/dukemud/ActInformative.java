@@ -16,6 +16,7 @@
 package com.dukemud;
 
 import com.dukemud.type.ConnectionState;
+import com.dukemud.type.Direction;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
 
@@ -276,17 +277,17 @@ public final class ActInformative {
 	}
 
 	public static void doAutoExits(CharData ch) {
-		int door, slen = 0;
+		int slen = 0;
 
 		Comm.sendToChar(ch, "%s[ Exits: ", CCCYN(ch, cNRM));
 
-		for (door = 0; door < NUM_OF_DIRS; door++) {
+		for (Direction door : Direction.values()) {
 			if (EXIT(ch, door) == null || EXIT(ch, door).toRoom == NOWHERE)
 				continue;
 			if (EXIT_FLAGGED(EXIT(ch, door), EX_CLOSED))
 				continue;
 
-			Comm.sendToChar(ch, "%c ", LOWER(dirs[door].charAt(0)));
+			Comm.sendToChar(ch, "%c ", LOWER(door.displayName().charAt(0)));
 			slen++;
 		}
 
@@ -294,7 +295,7 @@ public final class ActInformative {
 	}
 
 	public static void doExits(CharData ch, String argument, int cmd, int subcmd) {
-		int door, len = 0;
+		int len = 0;
 
 		if (AFF_FLAGGED(ch, AFF_BLIND)) {
 			Comm.sendToChar(ch, "You can't see a damned thing, you're blind!\r\n");
@@ -303,7 +304,7 @@ public final class ActInformative {
 
 		Comm.sendToChar(ch, "Obvious exits:\r\n");
 
-		for (door = 0; door < NUM_OF_DIRS; door++) {
+		for (Direction door : Direction.values()) {
 			if (EXIT(ch, door) == null || EXIT(ch, door).toRoom == NOWHERE)
 				continue;
 			if (EXIT_FLAGGED(EXIT(ch, door), EX_CLOSED))
@@ -312,10 +313,10 @@ public final class ActInformative {
 			len++;
 
 			if (GET_LEVEL(ch) >= LVL_IMMORT)
-				Comm.sendToChar(ch, "%-5s - [%5d] %s\r\n", dirs[door], GET_ROOM_VNUM(EXIT(ch, door).toRoom),
+				Comm.sendToChar(ch, "%-5s - [%5d] %s\r\n", door.displayName(), GET_ROOM_VNUM(EXIT(ch, door).toRoom),
 						Db.world[EXIT(ch, door).toRoom].name);
 			else
-				Comm.sendToChar(ch, "%-5s - %s\r\n", dirs[door], IS_DARK(EXIT(ch, door).toRoom) &&
+				Comm.sendToChar(ch, "%-5s - %s\r\n", door.displayName(), IS_DARK(EXIT(ch, door).toRoom) &&
 						!CAN_SEE_IN_DARK(ch) ? "Too dark to tell." : Db.world[EXIT(ch, door).toRoom].name);
 		}
 
@@ -360,7 +361,7 @@ public final class ActInformative {
 		Comm.sendToChar(ch, "%s", CCNRM(ch, cNRM));
 	}
 
-	public static void lookInDirection(CharData ch, int dir) {
+	public static void lookInDirection(CharData ch, Direction dir) {
 		if (EXIT(ch, dir) != null) {
 			if (EXIT(ch, dir).generalDescription != null)
 				Comm.sendToChar(ch, "%s", EXIT(ch, dir).generalDescription);
@@ -527,7 +528,7 @@ public final class ActInformative {
 	}
 
 	public static void doLook(CharData ch, String argument, int cmd, int subcmd) {
-		int lookType;
+		Direction lookDir;
 
 		if (ch.desc == null)
 			return;
@@ -556,8 +557,8 @@ public final class ActInformative {
 			else if (Interpreter.isAbbrev(arg.toString(), "in") != 0)
 				lookInObj(ch, arg2.toString());
 			/* did the char type 'look <direction>?' */
-			else if ((lookType = Interpreter.searchBlock(arg, dirs, FALSE)) >= 0)
-				lookInDirection(ch, lookType);
+			else if ((lookDir = Direction.fromValue(Interpreter.searchBlock(arg, Direction.NAMES, FALSE))) != null)
+				lookInDirection(ch, lookDir);
 			else if (Interpreter.isAbbrev(arg.toString(), "at") != 0)
 				lookAtTarget(ch, arg2.toString());
 			else

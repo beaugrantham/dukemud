@@ -18,6 +18,7 @@ package com.dukemud;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.ConnectionState;
+import com.dukemud.type.Direction;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
 import com.dukemud.type.SectorType;
@@ -73,12 +74,6 @@ public final class Structs {
 /* room-related defines *************************************************/
 
 /* The cardinal directions: used as index to room_data.dir_option[] */
-	public static final int NORTH = 0;	
-	public static final int EAST = 1;	
-	public static final int SOUTH = 2;	
-	public static final int WEST = 3;	
-	public static final int UP = 4;	
-	public static final int DOWN = 5;	
 
 /* Room flags: used in room_data.room_flags */
 /* WARNING: In the world files, NEVER set the bits marked "R" ("Reserved") */
@@ -649,6 +644,7 @@ public final class Structs {
 		public String description;		/* Shown when entered                 */
 		public ExtraDescrData exDescription;	/* for examine/look       */
 		public RoomDirectionData[] dirOption = new RoomDirectionData[NUM_OF_DIRS]; /* Directions */
+		public RoomDirectionData exit(Direction d) { return dirOption[d.value()]; }
 		public int roomFlags;			/* DEATH,DARK ... etc */
 
 		public int light;			/* Number of lightsources in room     */

@@ -28,16 +28,6 @@ public final class Constants {
 
 	/* strings corresponding to ordinals/bitvectors in structs.h ***********/
 
-	public static final String[] dirs = {
-		"north",
-		"east",
-		"south",
-		"west",
-		"up",
-		"down",
-		"\n"
-	};
-
 	public static final String[] roomBits = {
 		"DARK",
 		"DEATH",
@@ -506,8 +496,6 @@ public final class Constants {
 		"Undead",
 		"\n"
 	};
-
-	public static final int[] revDir = { 2, 3, 0, 1, 5, 4 };
 
 	public static final int[] movementLoss = { 1, 1, 2, 3, 4, 6, 4, 1, 1, 5 };
 

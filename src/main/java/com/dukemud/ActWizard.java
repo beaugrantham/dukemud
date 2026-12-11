@@ -18,6 +18,7 @@ package com.dukemud;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.ConnectionState;
+import com.dukemud.type.Direction;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
 import com.dukemud.type.SectorType;
@@ -377,23 +378,24 @@ public final class ActWizard {
 			sendToChar(ch, "%s", CCNRM(ch, cNRM));
 		}
 
-		for (i = 0; i < NUM_OF_DIRS; i++) {
+		for (Direction dir : Direction.values()) {
 			String buf1;
+			RoomDirectionData exit = rm.exit(dir);
 
-			if (rm.dirOption[i] == null)
+			if (exit == null)
 				continue;
 
-			if (rm.dirOption[i].toRoom == NOWHERE)
+			if (exit.toRoom == NOWHERE)
 				buf1 = strlcpyCopy(Printf.format(" %sNONE%s", CCCYN(ch, cNRM), CCNRM(ch, cNRM)), 128);
 			else
-				buf1 = strlcpyCopy(Printf.format("%s%5d%s", CCCYN(ch, cNRM), GET_ROOM_VNUM(rm.dirOption[i].toRoom), CCNRM(ch, cNRM)), 128);
+				buf1 = strlcpyCopy(Printf.format("%s%5d%s", CCCYN(ch, cNRM), GET_ROOM_VNUM(exit.toRoom), CCNRM(ch, cNRM)), 128);
 
-			sprintbit(rm.dirOption[i].exitInfo, exitBits, buf2, MAX_STRING_LENGTH);
+			sprintbit(exit.exitInfo, exitBits, buf2, MAX_STRING_LENGTH);
 
 			sendToChar(ch, "Exit %s%-5s%s:  To: [%s], Key: [%5d], Keywrd: %s, Type: %s\r\n%s",
-				CCCYN(ch, cNRM), dirs[i], CCNRM(ch, cNRM), buf1, rm.dirOption[i].key,
-				rm.dirOption[i].keyword != null ? rm.dirOption[i].keyword : "None", buf2,
-				rm.dirOption[i].generalDescription != null ? rm.dirOption[i].generalDescription : "  No exit description.\r\n");
+				CCCYN(ch, cNRM), dir.displayName(), CCNRM(ch, cNRM), buf1, exit.key,
+				exit.keyword != null ? exit.keyword : "None", buf2,
+				exit.generalDescription != null ? exit.generalDescription : "  No exit description.\r\n");
 		}
 	}
 
@@ -1921,8 +1923,8 @@ public final class ActWizard {
 			buf.append("Errant Rooms\r\n------------\r\n");
 			len = buf.length();
 			for (i = 0, k = 0; i <= topOfWorld; i++)
-				for (j = 0; j < NUM_OF_DIRS; j++)
-					if (world[i].dirOption[j] != null && world[i].dirOption[j].toRoom == 0) {
+				for (Direction dir : Direction.values())
+					if (world[i].exit(dir) != null && world[i].exit(dir).toRoom == 0) {
 						nlen = snprintfAt(buf, len, SIZEOF_BUF, Printf.format("%2d: [%5d] %s\r\n", ++k, GET_ROOM_VNUM(i), world[i].name));
 						if (len + nlen >= SIZEOF_BUF)
 							break;

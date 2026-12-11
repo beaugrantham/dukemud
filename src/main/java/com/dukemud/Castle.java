@@ -16,6 +16,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.Direction;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
 
@@ -452,7 +453,7 @@ public final class Castle {
 		case '3':
 		case '4':
 		case '5':
-			ActMovement.performMove(ch, pc - '0', 1);
+			ActMovement.performMove(ch, Direction.fromValue(pc - '0'), 1);
 			break;
 
 		case 'A':
