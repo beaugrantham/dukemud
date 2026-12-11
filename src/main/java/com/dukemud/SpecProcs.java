@@ -83,10 +83,10 @@ public final class SpecProcs {
 		"skill"
 	};
 
-	static int LEARNED(CharData ch) { return PlayerClass.pracParams[PlayerClass.LEARNED_LEVEL][GET_CLASS(ch)]; }
-	static int MINGAIN(CharData ch) { return PlayerClass.pracParams[PlayerClass.MIN_PER_PRAC][GET_CLASS(ch)]; }
-	static int MAXGAIN(CharData ch) { return PlayerClass.pracParams[PlayerClass.MAX_PER_PRAC][GET_CLASS(ch)]; }
-	static String SPLSKL(CharData ch) { return pracTypes[PlayerClass.pracParams[PlayerClass.PRAC_TYPE][GET_CLASS(ch)]]; }
+	static int LEARNED(CharData ch) { return PlayerClass.pracParams[PlayerClass.LEARNED_LEVEL][GET_CLASS(ch).value()]; }
+	static int MINGAIN(CharData ch) { return PlayerClass.pracParams[PlayerClass.MIN_PER_PRAC][GET_CLASS(ch).value()]; }
+	static int MAXGAIN(CharData ch) { return PlayerClass.pracParams[PlayerClass.MAX_PER_PRAC][GET_CLASS(ch).value()]; }
+	static String SPLSKL(CharData ch) { return pracTypes[PlayerClass.pracParams[PlayerClass.PRAC_TYPE][GET_CLASS(ch).value()]]; }
 
 	public static void listSkills(CharData ch) {
 		final String overflow = "\r\n**OVERFLOW**\r\n";
@@ -105,7 +105,7 @@ public final class SpecProcs {
 
 		for (sortpos = 1; sortpos <= MAX_SKILLS; sortpos++) {
 			i = spellSortInfo[sortpos];
-			if (GET_LEVEL(ch) >= spellInfo[i].minLevel[GET_CLASS(ch)]) {
+			if (GET_LEVEL(ch) >= spellInfo[i].minLevel[GET_CLASS(ch).value()]) {
 				String line = Printf.format("%-20s %s\r\n", spellInfo[i].name, howGood(GET_SKILL(ch, i)));
 				nlen = line.length();
 				if (buf2.length() + nlen >= bufsize)
@@ -143,7 +143,7 @@ public final class SpecProcs {
 		skillNum = SpellParser.findSkillNum(argument);
 
 		if (skillNum < 1 ||
-				GET_LEVEL(ch) < spellInfo[skillNum].minLevel[GET_CLASS(ch)]) {
+				GET_LEVEL(ch) < spellInfo[skillNum].minLevel[GET_CLASS(ch).value()]) {
 			sendToChar(ch, "You do not know of that %s.\r\n", SPLSKL(ch));
 			return (TRUE);
 		}
@@ -435,7 +435,7 @@ public final class SpecProcs {
 				continue;
 
 			/* Allow the people of the guild through. */
-			if (!IS_NPC(ch) && GET_CLASS(ch) == PlayerClass.guildInfo[i].pcClass)
+			if (!IS_NPC(ch) && GET_CLASS(ch).value() == PlayerClass.guildInfo[i].pcClass)
 				continue;
 
 			sendToChar(ch, "%s", buf);

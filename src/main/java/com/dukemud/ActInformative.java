@@ -924,7 +924,7 @@ public final class ActInformative {
 		Comm.sendToChar(ch, "Players\r\n-------\r\n");
 
 		for (d = Db.descriptorList; d != null; d = d.next) {
-			if (STATE(d) != CON_PLAYING)
+			if (STATE(d) != ConnectionState.PLAYING)
 				continue;
 
 			if (d.original != null)
@@ -946,7 +946,7 @@ public final class ActInformative {
 				continue;
 			if (whoRoom != 0 && (IN_ROOM(tch) != IN_ROOM(ch)))
 				continue;
-			if (showclass != 0 && (showclass & (1L << GET_CLASS(tch))) == 0)
+			if (showclass != 0 && (showclass & (1L << GET_CLASS(tch).value())) == 0)
 				continue;
 			if (shortList != 0) {
 				Comm.sendToChar(ch, "%s[%2d %s] %-12.12s%s%s",
@@ -1073,11 +1073,11 @@ public final class ActInformative {
 				+ "--- ------- ------------ -------------- --- -------- ------------------------\r\n");
 
 		for (d = Db.descriptorList; d != null; d = d.next) {
-			if (STATE(d) != CON_PLAYING && playing != 0)
+			if (STATE(d) != ConnectionState.PLAYING && playing != 0)
 				continue;
-			if (STATE(d) == CON_PLAYING && deadweight != 0)
+			if (STATE(d) == ConnectionState.PLAYING && deadweight != 0)
 				continue;
-			if (STATE(d) == CON_PLAYING) {
+			if (STATE(d) == ConnectionState.PLAYING) {
 				if (d.original != null)
 					tch = d.original;
 				else if ((tch = d.character) == null)
@@ -1092,7 +1092,7 @@ public final class ActInformative {
 				if (outlaws != 0 && !PLR_FLAGGED(tch, PLR_KILLER) &&
 						!PLR_FLAGGED(tch, PLR_THIEF))
 					continue;
-				if (showclass != 0 && (showclass & (1L << GET_CLASS(tch))) == 0)
+				if (showclass != 0 && (showclass & (1L << GET_CLASS(tch).value())) == 0)
 					continue;
 				if (GET_INVIS_LEV(ch) > GET_LEVEL(ch))
 					continue;
@@ -1108,12 +1108,12 @@ public final class ActInformative {
 			timeptr = java.time.ZonedDateTime.ofInstant(java.time.Instant.ofEpochSecond(d.loginTime),
 					java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
 
-			if (STATE(d) == CON_PLAYING && d.original != null)
+			if (STATE(d) == ConnectionState.PLAYING && d.original != null)
 				state = "Switched";
 			else
-				state = connectedTypes[STATE(d)];
+				state = ConnectionState.NAMES[STATE(d).value()];
 
-			if (d.character != null && STATE(d) == CON_PLAYING && GET_LEVEL(d.character) < LVL_GOD)
+			if (d.character != null && STATE(d) == ConnectionState.PLAYING && GET_LEVEL(d.character) < LVL_GOD)
 				idletime = Printf.format("%3d", d.character.charSpecials.timer *
 						SECS_PER_MUD_HOUR / SECS_PER_REAL_MIN);
 			else
@@ -1130,12 +1130,12 @@ public final class ActInformative {
 			else
 				line += "[Hostname unknown]\r\n";
 
-			if (STATE(d) != CON_PLAYING) {
+			if (STATE(d) != ConnectionState.PLAYING) {
 				line2 = Printf.format("%s%s%s", CCGRN(ch, cSPR), line, CCNRM(ch, cSPR));
 				line = line2;
 			}
-			if (STATE(d) != CON_PLAYING ||
-					(STATE(d) == CON_PLAYING && CAN_SEE(ch, d.character))) {
+			if (STATE(d) != ConnectionState.PLAYING ||
+					(STATE(d) == ConnectionState.PLAYING && CAN_SEE(ch, d.character))) {
 				Comm.sendToChar(ch, "%s", line);
 				numCanSee++;
 			}
@@ -1196,7 +1196,7 @@ public final class ActInformative {
 		if (arg.isEmpty()) {
 			Comm.sendToChar(ch, "Players in your Zone\r\n--------------------\r\n");
 			for (d = Db.descriptorList; d != null; d = d.next) {
-				if (STATE(d) != CON_PLAYING || d.character == ch)
+				if (STATE(d) != ConnectionState.PLAYING || d.character == ch)
 					continue;
 				if ((i = (d.original != null ? d.original : d.character)) == null)
 					continue;
@@ -1250,7 +1250,7 @@ public final class ActInformative {
 		if (arg.isEmpty()) {
 			Comm.sendToChar(ch, "Players\r\n-------\r\n");
 			for (d = Db.descriptorList; d != null; d = d.next)
-				if (STATE(d) == CON_PLAYING) {
+				if (STATE(d) == ConnectionState.PLAYING) {
 					i = (d.original != null ? d.original : d.character);
 					if (i != null && CAN_SEE(ch, i) && (IN_ROOM(i) != NOWHERE)) {
 						if (d.original != null)

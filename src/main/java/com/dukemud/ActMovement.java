@@ -75,8 +75,8 @@ public final class ActMovement {
 		}
 
 		/* if this room or the one we're going to needs a boat, check for one */
-		if ((SECT(IN_ROOM(ch)) == SECT_WATER_NOSWIM) ||
-				(SECT(EXIT(ch, dir).toRoom) == SECT_WATER_NOSWIM)) {
+		if ((SECT(IN_ROOM(ch)) == SectorType.WATER_NOSWIM) ||
+				(SECT(EXIT(ch, dir).toRoom) == SectorType.WATER_NOSWIM)) {
 			if (hasBoat(ch) == 0) {
 				Comm.sendToChar(ch, "You need a boat to go there.\r\n");
 				return 0;
@@ -84,8 +84,8 @@ public final class ActMovement {
 		}
 
 		/* move points needed is avg. move loss for src and destination sect type */
-		needMovement = (movementLoss[SECT(IN_ROOM(ch))] +
-				movementLoss[SECT(EXIT(ch, dir).toRoom)]) / 2;
+		needMovement = (movementLoss[SECT(IN_ROOM(ch)).value()] +
+				movementLoss[SECT(EXIT(ch, dir).toRoom).value()]) / 2;
 
 		if (GET_MOVE(ch) < needMovement && !IS_NPC(ch)) {
 			if (needSpecialsCheck != 0 && ch.master != null)

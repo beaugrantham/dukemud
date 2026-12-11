@@ -67,7 +67,7 @@ public final class Modify {
 		}
 
 		if (terminator) {
-			if (Utils.STATE(d) == Structs.CON_PLAYING && (Utils.PLR_FLAGGED(d.character, Structs.PLR_MAILING))) {
+			if (Utils.STATE(d) == ConnectionState.PLAYING && (Utils.PLR_FLAGGED(d.character, Structs.PLR_MAILING))) {
 				Mail.storeMail(d.mailTo, Utils.GET_IDNUM(d.character), d.str.get());
 				d.mailTo = 0;
 				Comm.writeToOutput(d, "Message sent!\r\n");
@@ -80,11 +80,11 @@ public final class Modify {
 				Boards.boardSaveBoard((int) (d.mailTo - Boards.BOARD_MAGIC));
 				d.mailTo = 0;
 			}
-			if (Utils.STATE(d) == Structs.CON_EXDESC) {
+			if (Utils.STATE(d) == ConnectionState.EXDESC) {
 				Comm.writeToOutput(d, "%s", Config.MENU);
-				Utils.STATE(d, Structs.CON_MENU);
+				Utils.STATE(d, ConnectionState.MENU);
 			}
-			if (Utils.STATE(d) == Structs.CON_PLAYING && d.character != null && !Utils.IS_NPC(d.character))
+			if (Utils.STATE(d) == ConnectionState.PLAYING && d.character != null && !Utils.IS_NPC(d.character))
 				Utils.PLR_FLAGS(d.character, Utils.REMOVE_BIT(Utils.PLR_FLAGS(d.character), Structs.PLR_WRITING));
 		} else
 			d.str.set(d.str.get() + "\r\n");

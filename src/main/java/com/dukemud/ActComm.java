@@ -293,7 +293,7 @@ public final class ActComm {
 			if (Utils.strCmp(arg.toString(), "all") == 0) {
 				if (GET_LEVEL(ch) > LVL_GOD) {
 					for (d = Db.descriptorList; d != null; d = d.next)
-						if (STATE(d) == CON_PLAYING && d.character != null)
+						if (STATE(d) == ConnectionState.PLAYING && d.character != null)
 							Comm.act(buf, FALSE, ch, null, d.character, Comm.TO_VICT);
 				} else
 					Comm.sendToChar(ch, "You will never be godly enough to do that!\r\n");
@@ -392,7 +392,7 @@ public final class ActComm {
 
 		/* now send all the strings out */
 		for (i = Db.descriptorList; i != null; i = i.next) {
-			if (STATE(i) == CON_PLAYING && i != ch.desc && i.character != null &&
+			if (STATE(i) == ConnectionState.PLAYING && i != ch.desc && i.character != null &&
 					!PRF_FLAGGED(i.character, channels[subcmd]) &&
 					!PLR_FLAGGED(i.character, PLR_WRITING) &&
 					!ROOM_FLAGGED(IN_ROOM(i.character), ROOM_SOUNDPROOF)) {
@@ -439,7 +439,7 @@ public final class ActComm {
 				buf = argument;
 
 			for (i = Db.descriptorList; i != null; i = i.next)
-				if (STATE(i) == CON_PLAYING && i != ch.desc && PRF_FLAGGED(i.character, PRF_QUEST))
+				if (STATE(i) == ConnectionState.PLAYING && i != ch.desc && PRF_FLAGGED(i.character, PRF_QUEST))
 					Comm.act(buf, 0, ch, null, i.character, Comm.TO_VICT | Comm.TO_SLEEP);
 		}
 	}

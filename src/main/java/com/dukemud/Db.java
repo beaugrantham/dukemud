@@ -884,7 +884,7 @@ public final class Db {
 		flags = Printf.format("object #%d", virtualNr);	/* sic: the C code says "object" here */
 		checkBitvectorNames(room.roomFlags, roomBitsCount, flags, "room");
 
-		room.sectorType = t[2];
+		room.sectorType = SectorType.fromValue(t[2]);
 
 		room.func = null;
 		room.contents = null;
@@ -1128,7 +1128,7 @@ public final class Db {
 		GET_DEFAULT_POS(mp, Position.fromValue(t[1]));
 		GET_SEX(mp, Sex.fromValue(t[2]));
 
-		GET_CLASS(mp, 0);
+		GET_CLASS(mp, CharClass.MAGIC_USER);
 		GET_WEIGHT(mp, 200);
 		GET_HEIGHT(mp, 198);
 
@@ -2445,7 +2445,7 @@ public final class Db {
 		DescriptorData i;
 
 		for (i = descriptorList; i != null; i = i.next) {
-			if (STATE(i) != CON_PLAYING)
+			if (STATE(i) != ConnectionState.PLAYING)
 				continue;
 			if (IN_ROOM(i.character) == NOWHERE)
 				continue;
@@ -2582,7 +2582,7 @@ public final class Db {
 			ch.playerSpecials = new PlayerSpecialData();
 
 		GET_SEX(ch, Sex.fromValue(st.sex));
-		GET_CLASS(ch, st.chclass);
+		GET_CLASS(ch, CharClass.fromValue(st.chclass));
 		GET_LEVEL(ch, st.level);
 
 		ch.player.shortDescr = null;
@@ -2691,7 +2691,7 @@ public final class Db {
 		st.weight = GET_WEIGHT(ch);
 		st.height = GET_HEIGHT(ch);
 		st.sex = GET_SEX(ch).value();
-		st.chclass = GET_CLASS(ch);
+		st.chclass = GET_CLASS(ch).value();
 		st.level = GET_LEVEL(ch);
 		st.abilities = structCopy(ch.realAbils);
 		st.points = structCopy(ch.points);

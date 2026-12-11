@@ -770,7 +770,7 @@ public final class Interpreter {
 				/* Original descriptor was switched, booting it and restoring normal body control. */
 
 				Comm.writeToOutput(d, "\r\nMultiple login detected -- disconnecting.\r\n");
-				STATE(k, Structs.CON_CLOSE);
+				STATE(k, ConnectionState.CLOSE);
 				if (target == null) {
 					target = k.original;
 					mode = UNSWITCH;
@@ -786,7 +786,7 @@ public final class Interpreter {
 			} else if (k.character != null && GET_IDNUM(k.character) == id) {
 				/* Character taking over their own body. */
 
-				if (target == null && STATE(k) == Structs.CON_PLAYING) {
+				if (target == null && STATE(k) == ConnectionState.PLAYING) {
 					Comm.writeToOutput(k, "\r\nThis body has been usurped!\r\n");
 					target = k.character;
 					mode = USURP;
@@ -795,7 +795,7 @@ public final class Interpreter {
 				k.character = null;
 				k.original = null;
 				Comm.writeToOutput(k, "\r\nMultiple login detected -- disconnecting.\r\n");
-				STATE(k, Structs.CON_CLOSE);
+				STATE(k, ConnectionState.CLOSE);
 			}
 		}
 
@@ -850,7 +850,7 @@ public final class Interpreter {
 		d.character.charSpecials.timer = 0;
 		PLR_FLAGS(d.character, REMOVE_BIT(PLR_FLAGS(d.character), Structs.PLR_MAILING | Structs.PLR_WRITING));
 		AFF_FLAGS(d.character, REMOVE_BIT(AFF_FLAGS(d.character), Structs.AFF_GROUP));
-		STATE(d, Structs.CON_PLAYING);
+		STATE(d, ConnectionState.PLAYING);
 
 		switch (mode) {
 		case RECON:
@@ -882,7 +882,7 @@ public final class Interpreter {
 		arg = skipSpaces(arg);
 
 		switch (STATE(d)) {
-		case Structs.CON_GET_NAME:		/* wait for input of name */
+		case GET_NAME:		/* wait for input of name */
 			if (d.character == null) {
 				d.character = new Structs.CharData();
 				Db.clearChar(d.character);
@@ -890,7 +890,7 @@ public final class Interpreter {
 				d.character.desc = d;
 			}
 			if (arg.isEmpty())
-				STATE(d, Structs.CON_CLOSE);
+				STATE(d, ConnectionState.CLOSE);
 			else {
 				StringBuilder tmpName = new StringBuilder();
 				String buf;
@@ -924,7 +924,7 @@ public final class Interpreter {
 						d.character.player.name = tn;
 						GET_PFILEPOS(d.character, playerI);
 						Comm.writeToOutput(d, "Did I get that right, %s (Y/N)? ", tn);
-						STATE(d, Structs.CON_NAME_CNFRM);
+						STATE(d, ConnectionState.NAME_CNFRM);
 					} else {
 						/* undo it just in case they are set */
 						PLR_FLAGS(d.character, REMOVE_BIT(PLR_FLAGS(d.character),
@@ -933,7 +933,7 @@ public final class Interpreter {
 						Comm.writeToOutput(d, "Password: ");
 						Comm.echoOff(d);
 						d.idleTics = 0;
-						STATE(d, Structs.CON_PASSWORD);
+						STATE(d, ConnectionState.PASSWORD);
 					}
 				} else {
 					/* player unknown -- make new character */
@@ -947,37 +947,37 @@ public final class Interpreter {
 					d.character.player.name = tn;
 
 					Comm.writeToOutput(d, "Did I get that right, %s (Y/N)? ", tn);
-					STATE(d, Structs.CON_NAME_CNFRM);
+					STATE(d, ConnectionState.NAME_CNFRM);
 				}
 			}
 			break;
 
-		case Structs.CON_NAME_CNFRM:		/* wait for conf. of new name    */
+		case NAME_CNFRM:		/* wait for conf. of new name    */
 			if (!arg.isEmpty() && UPPER(arg.charAt(0)) == 'Y') {
 				if (Ban.isbanned(d) >= Db.BAN_NEW) {
 					mudlog(NRM, Structs.LVL_GOD, TRUE, "Request for new char %s denied from [%s] (siteban)", GET_PC_NAME(d.character), d.host);
 					Comm.writeToOutput(d, "Sorry, new characters are not allowed from your site!\r\n");
-					STATE(d, Structs.CON_CLOSE);
+					STATE(d, ConnectionState.CLOSE);
 					return;
 				}
 				if (Db.circleRestrict != 0) {
 					Comm.writeToOutput(d, "Sorry, new players can't be created at the moment.\r\n");
 					mudlog(NRM, Structs.LVL_GOD, TRUE, "Request for new char %s denied from [%s] (wizlock)", GET_PC_NAME(d.character), d.host);
-					STATE(d, Structs.CON_CLOSE);
+					STATE(d, ConnectionState.CLOSE);
 					return;
 				}
 				Comm.writeToOutput(d, "New character.\r\nGive me a password for %s: ", GET_PC_NAME(d.character));
 				Comm.echoOff(d);
-				STATE(d, Structs.CON_NEWPASSWD);
+				STATE(d, ConnectionState.NEWPASSWD);
 			} else if (!arg.isEmpty() && (arg.charAt(0) == 'n' || arg.charAt(0) == 'N')) {
 				Comm.writeToOutput(d, "Okay, what IS it, then? ");
 				Db.freeChar(d.character);
-				STATE(d, Structs.CON_GET_NAME);
+				STATE(d, ConnectionState.GET_NAME);
 			} else
 				Comm.writeToOutput(d, "Please type Yes or No: ");
 			break;
 
-		case Structs.CON_PASSWORD:		/* get pwd for known player      */
+		case PASSWORD:		/* get pwd for known player      */
 			/*
 			 * To really prevent duping correctly, the player's record should
 			 * be reloaded from disk at this point (after the password has been
@@ -994,7 +994,7 @@ public final class Interpreter {
 			Comm.writeToOutput(d, "\r\n");
 
 			if (arg.isEmpty())
-				STATE(d, Structs.CON_CLOSE);
+				STATE(d, ConnectionState.CLOSE);
 			else {
 				if (strncmp(CRYPT(arg, GET_PASSWD(d.character)), GET_PASSWD(d.character), Structs.MAX_PWD_LENGTH) != 0) {
 					mudlog(BRF, Structs.LVL_GOD, TRUE, "Bad PW: %s [%s]", GET_NAME(d.character), d.host);
@@ -1002,7 +1002,7 @@ public final class Interpreter {
 					Db.saveChar(d.character);
 					if (++d.badPws >= Config.maxBadPws) {	/* 3 strikes and you're out. */
 						Comm.writeToOutput(d, "Wrong password... disconnecting.\r\n");
-						STATE(d, Structs.CON_CLOSE);
+						STATE(d, ConnectionState.CLOSE);
 					} else {
 						Comm.writeToOutput(d, "Wrong password.\r\nPassword: ");
 						Comm.echoOff(d);
@@ -1018,13 +1018,13 @@ public final class Interpreter {
 				if (Ban.isbanned(d) == Db.BAN_SELECT &&
 						!PLR_FLAGGED(d.character, Structs.PLR_SITEOK)) {
 					Comm.writeToOutput(d, "Sorry, this char has not been cleared for login from your site!\r\n");
-					STATE(d, Structs.CON_CLOSE);
+					STATE(d, ConnectionState.CLOSE);
 					mudlog(NRM, Structs.LVL_GOD, TRUE, "Connection attempt for %s denied from %s", GET_NAME(d.character), d.host);
 					return;
 				}
 				if (GET_LEVEL(d.character) < Db.circleRestrict) {
 					Comm.writeToOutput(d, "The game is temporarily restricted.. try again later.\r\n");
-					STATE(d, Structs.CON_CLOSE);
+					STATE(d, ConnectionState.CLOSE);
 					mudlog(NRM, Structs.LVL_GOD, TRUE, "Request for login denied for %s [%s] (wizlock)", GET_NAME(d.character), d.host);
 					return;
 				}
@@ -1047,12 +1047,12 @@ public final class Interpreter {
 					GET_BAD_PWS(d.character, 0);
 				}
 				Comm.writeToOutput(d, "\r\n*** PRESS RETURN: ");
-				STATE(d, Structs.CON_RMOTD);
+				STATE(d, ConnectionState.RMOTD);
 			}
 			break;
 
-		case Structs.CON_NEWPASSWD:
-		case Structs.CON_CHPWD_GETNEW:
+		case NEWPASSWD:
+		case CHPWD_GETNEW:
 			if (arg.isEmpty() || arg.length() > Structs.MAX_PWD_LENGTH || arg.length() < 3 ||
 					strCmp(arg, GET_PC_NAME(d.character)) == 0) {
 				Comm.writeToOutput(d, "\r\nIllegal password.\r\nPassword: ");
@@ -1064,36 +1064,36 @@ public final class Interpreter {
 			}
 
 			Comm.writeToOutput(d, "\r\nPlease retype password: ");
-			if (STATE(d) == Structs.CON_NEWPASSWD)
-				STATE(d, Structs.CON_CNFPASSWD);
+			if (STATE(d) == ConnectionState.NEWPASSWD)
+				STATE(d, ConnectionState.CNFPASSWD);
 			else
-				STATE(d, Structs.CON_CHPWD_VRFY);
+				STATE(d, ConnectionState.CHPWD_VRFY);
 			break;
 
-		case Structs.CON_CNFPASSWD:
-		case Structs.CON_CHPWD_VRFY:
+		case CNFPASSWD:
+		case CHPWD_VRFY:
 			if (strncmp(CRYPT(arg, GET_PASSWD(d.character)), GET_PASSWD(d.character),
 					Structs.MAX_PWD_LENGTH) != 0) {
 				Comm.writeToOutput(d, "\r\nPasswords don't match... start over.\r\nPassword: ");
-				if (STATE(d) == Structs.CON_CNFPASSWD)
-					STATE(d, Structs.CON_NEWPASSWD);
+				if (STATE(d) == ConnectionState.CNFPASSWD)
+					STATE(d, ConnectionState.NEWPASSWD);
 				else
-					STATE(d, Structs.CON_CHPWD_GETNEW);
+					STATE(d, ConnectionState.CHPWD_GETNEW);
 				return;
 			}
 			Comm.echoOn(d);
 
-			if (STATE(d) == Structs.CON_CNFPASSWD) {
+			if (STATE(d) == ConnectionState.CNFPASSWD) {
 				Comm.writeToOutput(d, "\r\nWhat is your sex (M/F)? ");
-				STATE(d, Structs.CON_QSEX);
+				STATE(d, ConnectionState.QSEX);
 			} else {
 				Db.saveChar(d.character);
 				Comm.writeToOutput(d, "\r\nDone.\r\n%s", Config.MENU);
-				STATE(d, Structs.CON_MENU);
+				STATE(d, ConnectionState.MENU);
 			}
 			break;
 
-		case Structs.CON_QSEX:		/* query sex of new user         */
+		case QSEX:		/* query sex of new user         */
 			switch (arg.isEmpty() ? '\0' : arg.charAt(0)) {
 			case 'm':
 			case 'M':
@@ -1110,16 +1110,16 @@ public final class Interpreter {
 			}
 
 			Comm.writeToOutput(d, "%s\r\nClass: ", PlayerClass.classMenu);
-			STATE(d, Structs.CON_QCLASS);
+			STATE(d, ConnectionState.QCLASS);
 			break;
 
-		case Structs.CON_QCLASS:
-			loadResult = PlayerClass.parseClass(arg.isEmpty() ? '\0' : arg.charAt(0));
-			if (loadResult == Structs.CLASS_UNDEFINED) {
+		case QCLASS:
+			CharClass chosenClass = PlayerClass.parseClass(arg.isEmpty() ? '\0' : arg.charAt(0));
+			if (chosenClass == CharClass.UNDEFINED) {
 				Comm.writeToOutput(d, "\r\nThat's not a class.\r\nClass: ");
 				return;
 			} else
-				GET_CLASS(d.character, loadResult);
+				GET_CLASS(d.character, chosenClass);
 
 			if (GET_PFILEPOS(d.character) < 0)
 				GET_PFILEPOS(d.character, Db.createEntry(GET_PC_NAME(d.character)));
@@ -1127,23 +1127,23 @@ public final class Interpreter {
 			Db.initChar(d.character);
 			Db.saveChar(d.character);
 			Comm.writeToOutput(d, "%s\r\n*** PRESS RETURN: ", Db.motd);
-			STATE(d, Structs.CON_RMOTD);
+			STATE(d, ConnectionState.RMOTD);
 
 			mudlog(NRM, Structs.LVL_IMMORT, TRUE, "%s [%s] new player.", GET_NAME(d.character), d.host);
 			break;
 
-		case Structs.CON_RMOTD:		/* read CR after printing motd   */
+		case RMOTD:		/* read CR after printing motd   */
 			Comm.writeToOutput(d, "%s", Config.MENU);
-			STATE(d, Structs.CON_MENU);
+			STATE(d, ConnectionState.MENU);
 			break;
 
-		case Structs.CON_MENU: {		/* get selection from main menu  */
+		case MENU: {		/* get selection from main menu  */
 			int loadRoom;
 
 			switch (arg.isEmpty() ? '\0' : arg.charAt(0)) {
 			case '0':
 				Comm.writeToOutput(d, "Goodbye.\r\n");
-				STATE(d, Structs.CON_CLOSE);
+				STATE(d, ConnectionState.CLOSE);
 				break;
 
 			case '1':
@@ -1184,7 +1184,7 @@ public final class Interpreter {
 
 				Comm.act("$n has entered the game.", TRUE, d.character, null, null, Comm.TO_ROOM);
 
-				STATE(d, Structs.CON_PLAYING);
+				STATE(d, ConnectionState.PLAYING);
 				if (GET_LEVEL(d.character) == 0) {
 					PlayerClass.doStart(d.character);
 					Comm.sendToChar(d.character, "%s", Config.START_MESSG);
@@ -1209,24 +1209,24 @@ public final class Interpreter {
 				final Structs.CharData fch = d.character;
 				d.str = Structs.StrRef.of(() -> fch.player.description, v -> fch.player.description = v);
 				d.maxStr = Structs.EXDSCR_LENGTH;
-				STATE(d, Structs.CON_EXDESC);
+				STATE(d, ConnectionState.EXDESC);
 				break;
 
 			case '3':
 				Modify.pageString(d, Db.background, 0);
-				STATE(d, Structs.CON_RMOTD);
+				STATE(d, ConnectionState.RMOTD);
 				break;
 
 			case '4':
 				Comm.writeToOutput(d, "\r\nEnter your old password: ");
 				Comm.echoOff(d);
-				STATE(d, Structs.CON_CHPWD_GETOLD);
+				STATE(d, ConnectionState.CHPWD_GETOLD);
 				break;
 
 			case '5':
 				Comm.writeToOutput(d, "\r\nEnter your password for verification: ");
 				Comm.echoOff(d);
-				STATE(d, Structs.CON_DELCNF1);
+				STATE(d, ConnectionState.DELCNF1);
 				break;
 
 			default:
@@ -1236,36 +1236,36 @@ public final class Interpreter {
 			break;
 		}
 
-		case Structs.CON_CHPWD_GETOLD:
+		case CHPWD_GETOLD:
 			if (strncmp(CRYPT(arg, GET_PASSWD(d.character)), GET_PASSWD(d.character), Structs.MAX_PWD_LENGTH) != 0) {
 				Comm.echoOn(d);
 				Comm.writeToOutput(d, "\r\nIncorrect password.\r\n%s", Config.MENU);
-				STATE(d, Structs.CON_MENU);
+				STATE(d, ConnectionState.MENU);
 			} else {
 				Comm.writeToOutput(d, "\r\nEnter a new password: ");
-				STATE(d, Structs.CON_CHPWD_GETNEW);
+				STATE(d, ConnectionState.CHPWD_GETNEW);
 			}
 			return;
 
-		case Structs.CON_DELCNF1:
+		case DELCNF1:
 			Comm.echoOn(d);
 			if (strncmp(CRYPT(arg, GET_PASSWD(d.character)), GET_PASSWD(d.character), Structs.MAX_PWD_LENGTH) != 0) {
 				Comm.writeToOutput(d, "\r\nIncorrect password.\r\n%s", Config.MENU);
-				STATE(d, Structs.CON_MENU);
+				STATE(d, ConnectionState.MENU);
 			} else {
 				Comm.writeToOutput(d, "\r\nYOU ARE ABOUT TO DELETE THIS CHARACTER PERMANENTLY.\r\n"
 						+ "ARE YOU ABSOLUTELY SURE?\r\n\r\n"
 						+ "Please type \"yes\" to confirm: ");
-				STATE(d, Structs.CON_DELCNF2);
+				STATE(d, ConnectionState.DELCNF2);
 			}
 			break;
 
-		case Structs.CON_DELCNF2:
+		case DELCNF2:
 			if (arg.equals("yes") || arg.equals("YES")) {
 				if (PLR_FLAGGED(d.character, Structs.PLR_FROZEN)) {
 					Comm.writeToOutput(d, "You try to kill yourself, but the ice stops you.\r\n"
 							+ "Character not deleted.\r\n\r\n");
-					STATE(d, Structs.CON_CLOSE);
+					STATE(d, ConnectionState.CLOSE);
 					return;
 				}
 				if (GET_LEVEL(d.character) < Structs.LVL_GRGOD)
@@ -1276,11 +1276,11 @@ public final class Interpreter {
 				Comm.writeToOutput(d, "Character '%s' deleted!\r\n"
 						+ "Goodbye.\r\n", GET_NAME(d.character));
 				mudlog(NRM, Structs.LVL_GOD, TRUE, "%s (lev %d) has self-deleted.", GET_NAME(d.character), GET_LEVEL(d.character));
-				STATE(d, Structs.CON_CLOSE);
+				STATE(d, ConnectionState.CLOSE);
 				return;
 			} else {
 				Comm.writeToOutput(d, "\r\nCharacter not deleted.\r\n%s", Config.MENU);
-				STATE(d, Structs.CON_MENU);
+				STATE(d, ConnectionState.MENU);
 			}
 			break;
 
@@ -1289,13 +1289,13 @@ public final class Interpreter {
 		 * while they are at the password prompt. We'll just defer to let
 		 * the game_loop() axe them.
 		 */
-		case Structs.CON_CLOSE:
+		case CLOSE:
 			break;
 
 		default:
 			log("SYSERR: Nanny: illegal state of con'ness (%d) for '%s'; closing connection.",
 					STATE(d), d.character != null ? GET_NAME(d.character) : "<unknown>");
-			STATE(d, Structs.CON_DISCONNECT);	/* Safest to do. */
+			STATE(d, ConnectionState.DISCONNECT);	/* Safest to do. */
 			break;
 		}
 	}

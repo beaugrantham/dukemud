@@ -247,7 +247,7 @@ public final class ActWizard {
 			}
 
 			for (i = descriptorList; i != null; i = i.next)
-				if (STATE(i) == CON_PLAYING && i.character != null && i.character != ch) {
+				if (STATE(i) == ConnectionState.PLAYING && i.character != null && i.character != ch) {
 					victim = i.character;
 					if (GET_LEVEL(victim) >= GET_LEVEL(ch))
 						continue;
@@ -318,7 +318,7 @@ public final class ActWizard {
 
 		sendToChar(ch, "Room name: %s%s%s\r\n", CCCYN(ch, cNRM), rm.name, CCNRM(ch, cNRM));
 
-		sprinttype(rm.sectorType, sectorTypes, buf2, MAX_STRING_LENGTH);
+		sprinttype(rm.sectorType.value(), SectorType.NAMES, buf2, MAX_STRING_LENGTH);
 		sendToChar(ch, "Zone: [%3d], VNum: [%s%5d%s], RNum: [%5d], Type: %s\r\n",
 			zoneTable[rm.zone].number, CCGRN(ch, cNRM), rm.number,
 			CCNRM(ch, cNRM), IN_ROOM(ch), buf2);
@@ -550,7 +550,7 @@ public final class ActWizard {
 
 		sendToChar(ch, "L-Des: %s", k.player.longDescr != null ? k.player.longDescr : "<None>\r\n");
 
-		sprinttype(k.player.chclass, IS_NPC(k) ? npcClassTypes : PlayerClass.pcClassTypes, buf, MAX_STRING_LENGTH);
+		sprinttype(k.player.chclass.value(), IS_NPC(k) ? npcClassTypes : PlayerClass.pcClassTypes, buf, MAX_STRING_LENGTH);
 		sendToChar(ch, "%sClass: %s, Lev: [%s%2d%s], XP: [%s%7d%s], Align: [%4d]\r\n",
 			IS_NPC(k) ? "Monster " : "", buf, CCYEL(ch, cNRM), GET_LEVEL(k), CCNRM(ch, cNRM),
 			CCYEL(ch, cNRM), GET_EXP(k), CCNRM(ch, cNRM), GET_ALIGNMENT(k));
@@ -601,7 +601,7 @@ public final class ActWizard {
 			sendToChar(ch, ", Attack type: %s", Fight.attackHitText[k.mobSpecials.attackType].singular);
 
 		if (k.desc != null) {
-			sprinttype(STATE(k.desc), connectedTypes, buf, MAX_STRING_LENGTH);
+			sprinttype(STATE(k.desc).value(), ConnectionState.NAMES, buf, MAX_STRING_LENGTH);
 			sendToChar(ch, ", Connected: %s", buf);
 		}
 
@@ -892,7 +892,7 @@ public final class ActWizard {
 			 */
 			if (ch.desc.original.desc != null) {
 				ch.desc.original.desc.character = null;
-				STATE(ch.desc.original.desc, CON_DISCONNECT);
+				STATE(ch.desc.original.desc, ConnectionState.DISCONNECT);
 			}
 
 			/* Now our descriptor points to our original body. */
@@ -1015,7 +1015,7 @@ public final class ActWizard {
 				if (!IS_NPC(vict)) {
 					mudlog(BRF, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s has purged %s.", GET_NAME(ch), GET_NAME(vict));
 					if (vict.desc != null) {
-						STATE(vict.desc, CON_CLOSE);
+						STATE(vict.desc, ConnectionState.CLOSE);
 						vict.desc.character = null;
 						vict.desc = null;
 					}
@@ -1293,7 +1293,7 @@ public final class ActWizard {
 			sendToChar(ch, "That must be a mistake...\r\n");
 		else {
 			for (pt = descriptorList; pt != null; pt = pt.next)
-				if (STATE(pt) == CON_PLAYING && pt.character != null && pt.character != ch)
+				if (STATE(pt) == ConnectionState.PLAYING && pt.character != null && pt.character != ch)
 					sendToChar(pt.character, "%s\r\n", argument);
 
 			if (PRF_FLAGGED(ch, PRF_NOREPEAT))
@@ -1351,11 +1351,11 @@ public final class ActWizard {
 		/* We used to just close the socket here using close_socket(), but
 		 * various people pointed out this could cause a crash if you're
 		 * closing the person below you on the descriptor list.  Just setting
-		 * to CON_CLOSE leaves things in a massively inconsistent state so I
+		 * to ConnectionState.CLOSE leaves things in a massively inconsistent state so I
 		 * had to add this new flag to the descriptor. -je
 		 *
-		 * It is a much more logical extension for a CON_DISCONNECT to be used
-		 * for in-game socket closes and CON_CLOSE for out of game closings.
+		 * It is a much more logical extension for a ConnectionState.DISCONNECT to be used
+		 * for in-game socket closes and ConnectionState.CLOSE for out of game closings.
 		 * This will retain the stability of the close_me hack while being
 		 * neater in appearance. -gg 12/1/97
 		 *
@@ -1363,7 +1363,7 @@ public final class ActWizard {
 		 * by two different immortals in the same 1/10th of a second, we have
 		 * the below 'if' check. -gg 12/17/99
 		 */
-		if (STATE(d) == CON_DISCONNECT || STATE(d) == CON_CLOSE)
+		if (STATE(d) == ConnectionState.DISCONNECT || STATE(d) == ConnectionState.CLOSE)
 			sendToChar(ch, "They're already being disconnected.\r\n");
 		else {
 			/*
@@ -1371,10 +1371,10 @@ public final class ActWizard {
 			 * that rather confuses the code when it expected there to be
 			 * a character context.
 			 */
-			if (STATE(d) == CON_PLAYING)
-				STATE(d, CON_DISCONNECT);
+			if (STATE(d) == ConnectionState.PLAYING)
+				STATE(d, ConnectionState.DISCONNECT);
 			else
-				STATE(d, CON_CLOSE);
+				STATE(d, ConnectionState.CLOSE);
 
 			sendToChar(ch, "Connection #%d closed.\r\n", numToDc);
 			log("(GC) Connection closed by %s.", GET_NAME(ch));
@@ -1502,7 +1502,7 @@ public final class ActWizard {
 			for (i = descriptorList; i != null; i = nextDesc) {
 				nextDesc = i.next;
 
-				if (STATE(i) != CON_PLAYING || (vict = i.character) == null || (!IS_NPC(vict) && GET_LEVEL(vict) >= GET_LEVEL(ch)))
+				if (STATE(i) != ConnectionState.PLAYING || (vict = i.character) == null || (!IS_NPC(vict) && GET_LEVEL(vict) >= GET_LEVEL(ch)))
 					continue;
 				act(buf1, TRUE, ch, null, vict, TO_VICT);
 				commandInterpreter(vict, toForce);
@@ -1546,7 +1546,7 @@ public final class ActWizard {
 		case '@':
 			sendToChar(ch, "God channel status:\r\n");
 			for (d = descriptorList; d != null; d = d.next) {
-				if (STATE(d) != CON_PLAYING || GET_LEVEL(d.character) < LVL_IMMORT)
+				if (STATE(d) != ConnectionState.PLAYING || GET_LEVEL(d.character) < LVL_IMMORT)
 					continue;
 				if (!CAN_SEE(ch, d.character))
 					continue;
@@ -1584,7 +1584,7 @@ public final class ActWizard {
 		}
 
 		for (d = descriptorList; d != null; d = d.next) {
-			if ((STATE(d) == CON_PLAYING) && (GET_LEVEL(d.character) >= level) &&
+			if ((STATE(d) == ConnectionState.PLAYING) && (GET_LEVEL(d.character) >= level) &&
 			    (!PRF_FLAGGED(d.character, PRF_NOWIZ)) &&
 			    (!PLR_FLAGGED(d.character, PLR_WRITING | PLR_MAILING))
 			    && (d != ch.desc || !(PRF_FLAGGED(d.character, PRF_NOREPEAT)))) {
@@ -1968,7 +1968,7 @@ public final class ActWizard {
 			for (d = descriptorList; d != null; d = d.next) {
 				if (d.snooping == null || d.character == null)
 					continue;
-				if (STATE(d) != CON_PLAYING || GET_LEVEL(ch) < GET_LEVEL(d.character))
+				if (STATE(d) != ConnectionState.PLAYING || GET_LEVEL(ch) < GET_LEVEL(d.character))
 					continue;
 				if (!CAN_SEE(ch, d.character) || IN_ROOM(d.character) == NOWHERE)
 					continue;
@@ -2326,11 +2326,13 @@ public final class ActWizard {
 			else if (off) PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_DELETED));
 			break;
 		case 39:
-			if ((i = PlayerClass.parseClass(valArg.isEmpty() ? (char) 0 : valArg.charAt(0))) == CLASS_UNDEFINED) {
+			CharClass newClass = PlayerClass.parseClass(valArg.isEmpty() ? (char) 0 : valArg.charAt(0));
+			i = newClass.value();
+			if (newClass == CharClass.UNDEFINED) {
 				sendToChar(ch, "That is not a class.\r\n");
 				return (0);
 			}
-			GET_CLASS(vict, i);
+			GET_CLASS(vict, newClass);
 			break;
 		case 40:
 			if (on) PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_NOWIZLIST));

@@ -260,7 +260,7 @@ public final class Ban {
 		 */
 		for (dt = Db.descriptorList; dt != null; dt = dt.next)
 			if (dt.character != null && GET_NAME(dt.character) != null && strCmp(GET_NAME(dt.character), newname) == 0)
-				return (STATE(dt) == CON_PLAYING) ? 1 : 0;
+				return (STATE(dt) == ConnectionState.PLAYING) ? 1 : 0;
 
 		/* return valid if list doesn't exist */
 		if (invalidList == null || numInvalid < 1)

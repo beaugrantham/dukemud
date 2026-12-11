@@ -882,18 +882,18 @@ public final class Handler {
 			else {
 				/*
 				 * Now we boot anybody trying to log in with the same character, to
-				 * help guard against duping.  CON_DISCONNECT is used to close a
+				 * help guard against duping.  ConnectionState.DISCONNECT is used to close a
 				 * descriptor without extracting the d->character associated with it,
-				 * for being link-dead, so we want CON_CLOSE to clean everything up.
+				 * for being link-dead, so we want ConnectionState.CLOSE to clean everything up.
 				 * If we're here, we know it's a player so no IS_NPC check required.
 				 */
 				for (d = descriptorList; d != null; d = d.next) {
 					if (d == ch.desc)
 						continue;
 					if (d.character != null && GET_IDNUM(ch) == GET_IDNUM(d.character))
-						STATE(d, CON_CLOSE);
+						STATE(d, ConnectionState.CLOSE);
 				}
-				STATE(ch.desc, CON_MENU);
+				STATE(ch.desc, ConnectionState.MENU);
 				Comm.writeToOutput(ch.desc, "%s", Config.MENU);
 			}
 		}

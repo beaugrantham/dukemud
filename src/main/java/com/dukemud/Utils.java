@@ -252,7 +252,7 @@ public final class Utils {
 		buf = "[ " + msg + " ]\r\n";
 
 		for (i = Db.descriptorList; i != null; i = i.next) {
-			if (STATE(i) != CON_PLAYING || IS_NPC(i.character)) /* switch */
+			if (STATE(i) != ConnectionState.PLAYING || IS_NPC(i.character)) /* switch */
 				continue;
 			if (GET_LEVEL(i.character) < level)
 				continue;
@@ -741,7 +741,7 @@ public final class Utils {
 
 /* room utils ************************************************************/
 
-	public static int SECT(int room) { return VALID_ROOM_RNUM(room) ? Db.world[room].sectorType : SECT_INSIDE; }
+	public static SectorType SECT(int room) { return VALID_ROOM_RNUM(room) ? Db.world[room].sectorType : SectorType.INSIDE; }
 
 	public static boolean IS_DARK(int room) { return roomIsDark(room); }
 	public static boolean IS_LIGHT(int room) { return !IS_DARK(room); }
@@ -763,7 +763,7 @@ public final class Utils {
 		if (ROOM_FLAGGED(room, ROOM_DARK))
 			return true;
 
-		if (SECT(room) == SECT_INSIDE || SECT(room) == SECT_CITY)
+		if (SECT(room) == SectorType.INSIDE || SECT(room) == SectorType.CITY)
 			return false;
 
 		if (Db.weatherInfo.sunlight == SUN_SET || Db.weatherInfo.sunlight == SUN_DARK)
@@ -800,8 +800,8 @@ public final class Utils {
 		return (ch.desc != null && ch.desc.original != null) ? GET_LEVEL(ch.desc.original) : GET_LEVEL(ch);
 	}
 
-	public static int GET_CLASS(CharData ch) { return ch.player.chclass; }
-	public static void GET_CLASS(CharData ch, int value) { ch.player.chclass = value; }
+	public static CharClass GET_CLASS(CharData ch) { return ch.player.chclass; }
+	public static void GET_CLASS(CharData ch, CharClass value) { ch.player.chclass = value; }
 	public static int GET_HOME(CharData ch) { return ch.player.hometown; }
 	public static void GET_HOME(CharData ch, int value) { ch.player.hometown = value; }
 	public static int GET_HEIGHT(CharData ch) { return ch.player.height; }
@@ -956,8 +956,8 @@ public final class Utils {
 
 /* Hrm, not many.  We should make more. -gg 3/4/99 */
 
-	public static int STATE(DescriptorData d) { return d.connected; }
-	public static void STATE(DescriptorData d, int value) { d.connected = value; }
+	public static ConnectionState STATE(DescriptorData d) { return d.connected; }
+	public static void STATE(DescriptorData d, ConnectionState value) { d.connected = value; }
 
 /* object utils **********************************************************/
 
@@ -1081,12 +1081,12 @@ public final class Utils {
 		return EXIT(ch, door) != null && (EXIT(ch, door).toRoom != NOWHERE) && !IS_SET(EXIT(ch, door).exitInfo, EX_CLOSED);
 	}
 
-	public static String CLASS_ABBR(CharData ch) { return IS_NPC(ch) ? "--" : PlayerClass.classAbbrevs[GET_CLASS(ch)]; }
+	public static String CLASS_ABBR(CharData ch) { return IS_NPC(ch) ? "--" : PlayerClass.classAbbrevs[GET_CLASS(ch).value()]; }
 
-	public static boolean IS_MAGIC_USER(CharData ch) { return !IS_NPC(ch) && (GET_CLASS(ch) == CLASS_MAGIC_USER); }
-	public static boolean IS_CLERIC(CharData ch) { return !IS_NPC(ch) && (GET_CLASS(ch) == CLASS_CLERIC); }
-	public static boolean IS_THIEF(CharData ch) { return !IS_NPC(ch) && (GET_CLASS(ch) == CLASS_THIEF); }
-	public static boolean IS_WARRIOR(CharData ch) { return !IS_NPC(ch) && (GET_CLASS(ch) == CLASS_WARRIOR); }
+	public static boolean IS_MAGIC_USER(CharData ch) { return !IS_NPC(ch) && (GET_CLASS(ch) == CharClass.MAGIC_USER); }
+	public static boolean IS_CLERIC(CharData ch) { return !IS_NPC(ch) && (GET_CLASS(ch) == CharClass.CLERIC); }
+	public static boolean IS_THIEF(CharData ch) { return !IS_NPC(ch) && (GET_CLASS(ch) == CharClass.THIEF); }
+	public static boolean IS_WARRIOR(CharData ch) { return !IS_NPC(ch) && (GET_CLASS(ch) == CharClass.WARRIOR); }
 
 	public static boolean OUTSIDE(CharData ch) { return !ROOM_FLAGGED(IN_ROOM(ch), ROOM_INDOORS); }
 

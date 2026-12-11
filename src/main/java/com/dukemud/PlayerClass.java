@@ -63,7 +63,7 @@ public final class PlayerClass {
 		return Utils.FALSE;
 	}
 
-	public static String titleMale(int chclass, int level)
+	public static String titleMale(CharClass chclass, int level)
 	{
 	  if (level <= 0 || level > LVL_IMPL)
 	    return "the Man";
@@ -72,7 +72,7 @@ public final class PlayerClass {
 
 	  switch (chclass) {
 
-	    case CLASS_MAGIC_USER:
+	    case MAGIC_USER:
 	    switch (level) {
 	      case  1: return "the Apprentice of Magic";
 	      case  2: return "the Spell Student";
@@ -110,7 +110,7 @@ public final class PlayerClass {
 	      default: return "the Mage";
 	    }
 
-	    case CLASS_CLERIC:
+	    case CLERIC:
 	    switch (level) {
 	      case  1: return "the Believer";
 	      case  2: return "the Attendant";
@@ -139,7 +139,7 @@ public final class PlayerClass {
 	      default: return "the Cleric";
 	    }
 
-	    case CLASS_THIEF:
+	    case THIEF:
 	    switch (level) {
 	      case  1: return "the Pilferer";
 	      case  2: return "the Footpad";
@@ -168,7 +168,7 @@ public final class PlayerClass {
 	      default: return "the Thief";
 	    }
 
-	    case CLASS_WARRIOR:
+	    case WARRIOR:
 	    switch(level) {
 	      case  1: return "the Swordpupil";
 	      case  2: return "the Recruit";
@@ -205,7 +205,7 @@ public final class PlayerClass {
 	/* 
 	 * Default titles of female characters.
 	 */
-	public static String titleFemale(int chclass, int level)
+	public static String titleFemale(CharClass chclass, int level)
 	{
 	  if (level <= 0 || level > LVL_IMPL)
 	    return "the Woman";
@@ -214,7 +214,7 @@ public final class PlayerClass {
 
 	  switch (chclass) {
 
-	    case CLASS_MAGIC_USER:
+	    case MAGIC_USER:
 	    switch (level) {
 	      case  1: return "the Apprentice of Magic";
 	      case  2: return "the Spell Student";
@@ -252,7 +252,7 @@ public final class PlayerClass {
 	      default: return "the Witch";
 	    }
 
-	    case CLASS_CLERIC:
+	    case CLERIC:
 	    switch (level) {
 	      case  1: return "the Believer";
 	      case  2: return "the Attendant";
@@ -281,7 +281,7 @@ public final class PlayerClass {
 	      default: return "the Cleric";
 	    }
 
-	    case CLASS_THIEF:
+	    case THIEF:
 	    switch (level) {
 	      case  1: return "the Pilferess";
 	      case  2: return "the Footpad";
@@ -310,7 +310,7 @@ public final class PlayerClass {
 	      default: return "the Thief";
 	    }
 
-	    case CLASS_WARRIOR:
+	    case WARRIOR:
 	    switch(level) {
 	      case  1: return "the Swordpupil";
 	      case  2: return "the Recruit";
@@ -357,15 +357,15 @@ public final class PlayerClass {
 	 * The code to interpret a class letter -- used in interpreter.c when a
 	 * new character is selecting a class and by 'set class' in act.wizard.c.
 	 */
-	public static int parseClass(char arg) {
+	public static CharClass parseClass(char arg) {
 		arg = Utils.LOWER(arg);
 
 		switch (arg) {
-		case 'm': return Structs.CLASS_MAGIC_USER;
-		case 'c': return Structs.CLASS_CLERIC;
-		case 'w': return Structs.CLASS_WARRIOR;
-		case 't': return Structs.CLASS_THIEF;
-		default:  return Structs.CLASS_UNDEFINED;
+		case 'm': return CharClass.MAGIC_USER;
+		case 'c': return CharClass.CLERIC;
+		case 'w': return CharClass.WARRIOR;
+		case 't': return CharClass.THIEF;
+		default:  return CharClass.UNDEFINED;
 		}
 	}
 
@@ -401,7 +401,7 @@ public final class PlayerClass {
 		ch.realAbils.strAdd = 0;
 
 		switch (Utils.GET_CLASS(ch)) {
-		case Structs.CLASS_MAGIC_USER:
+		case MAGIC_USER:
 			ch.realAbils.intel = table[0];
 			ch.realAbils.wis = table[1];
 			ch.realAbils.dex = table[2];
@@ -409,7 +409,7 @@ public final class PlayerClass {
 			ch.realAbils.con = table[4];
 			ch.realAbils.cha = table[5];
 			break;
-		case Structs.CLASS_CLERIC:
+		case CLERIC:
 			ch.realAbils.wis = table[0];
 			ch.realAbils.intel = table[1];
 			ch.realAbils.str = table[2];
@@ -417,7 +417,7 @@ public final class PlayerClass {
 			ch.realAbils.con = table[4];
 			ch.realAbils.cha = table[5];
 			break;
-		case Structs.CLASS_THIEF:
+		case THIEF:
 			ch.realAbils.dex = table[0];
 			ch.realAbils.str = table[1];
 			ch.realAbils.con = table[2];
@@ -425,7 +425,7 @@ public final class PlayerClass {
 			ch.realAbils.wis = table[4];
 			ch.realAbils.cha = table[5];
 			break;
-		case Structs.CLASS_WARRIOR:
+		case WARRIOR:
 			ch.realAbils.str = table[0];
 			ch.realAbils.dex = table[1];
 			ch.realAbils.con = table[2];
@@ -453,13 +453,13 @@ public final class PlayerClass {
 
 		switch (Utils.GET_CLASS(ch)) {
 
-		case Structs.CLASS_MAGIC_USER:
+		case MAGIC_USER:
 			break;
 
-		case Structs.CLASS_CLERIC:
+		case CLERIC:
 			break;
 
-		case Structs.CLASS_THIEF:
+		case THIEF:
 			Utils.SET_SKILL(ch, Spells.SKILL_SNEAK, 10);
 			Utils.SET_SKILL(ch, Spells.SKILL_HIDE, 5);
 			Utils.SET_SKILL(ch, Spells.SKILL_STEAL, 15);
@@ -468,7 +468,7 @@ public final class PlayerClass {
 			Utils.SET_SKILL(ch, Spells.SKILL_TRACK, 10);
 			break;
 
-		case Structs.CLASS_WARRIOR:
+		case WARRIOR:
 			break;
 		}
 
@@ -492,14 +492,14 @@ public final class PlayerClass {
 		long ret = 0;
 
 		for (rpos = 0; rpos < arg.length(); rpos++)
-			ret |= (1 << parseClass(arg.charAt(rpos)));
+			ret |= (1 << parseClass(arg.charAt(rpos)).value());
 
 		return (ret);
 	}
 
 	public static final int EXP_MAX = 10000000;
 
-	public static int levelExp(int chclass, int level)
+	public static int levelExp(CharClass chclass, int level)
 	{
 	  if (level > Structs.LVL_IMPL || level < 0) {
 	    Utils.log("SYSERR: Requesting exp for invalid level %d!", level);
@@ -518,7 +518,7 @@ public final class PlayerClass {
 
 	  switch (chclass) {
 
-	    case Structs.CLASS_MAGIC_USER:
+	    case MAGIC_USER:
 	    switch (level) {
 	      case  0: return 0;
 	      case  1: return 1;
@@ -556,7 +556,7 @@ public final class PlayerClass {
 	    }
 	    break;
 
-	    case Structs.CLASS_CLERIC:
+	    case CLERIC:
 	    switch (level) {
 	      case  0: return 0;
 	      case  1: return 1;
@@ -594,7 +594,7 @@ public final class PlayerClass {
 	    }
 	    break;
 
-	    case Structs.CLASS_THIEF:
+	    case THIEF:
 	    switch (level) {
 	      case  0: return 0;
 	      case  1: return 1;
@@ -632,7 +632,7 @@ public final class PlayerClass {
 	    }
 	    break;
 
-	    case Structs.CLASS_WARRIOR:
+	    case WARRIOR:
 	    switch (level) {
 	      case  0: return 0;
 	      case  1: return 1;
@@ -680,10 +680,10 @@ public final class PlayerClass {
 	  return 123456;
 	}
 
-	public static int thaco(int classNum, int level)
+	public static int thaco(CharClass classNum, int level)
 	{
 	  switch (classNum) {
-	  case CLASS_MAGIC_USER:
+	  case MAGIC_USER:
 	    switch (level) {
 	    case  0: return 100;
 	    case  1: return  20;
@@ -723,7 +723,7 @@ public final class PlayerClass {
 	    default:
 	      Utils.log("SYSERR: Missing level for mage thac0.");
 	    }
-	  case CLASS_CLERIC:
+	  case CLERIC:
 	    switch (level) {
 	    case  0: return 100;
 	    case  1: return  20;
@@ -763,7 +763,7 @@ public final class PlayerClass {
 	    default:
 	      Utils.log("SYSERR: Missing level for cleric thac0.");
 	    }
-	  case CLASS_THIEF:
+	  case THIEF:
 	    switch (level) {
 	    case  0: return 100;
 	    case  1: return  20;
@@ -803,7 +803,7 @@ public final class PlayerClass {
 	    default:
 	      Utils.log("SYSERR: Missing level for thief thac0.");
 	    }
-	  case CLASS_WARRIOR:
+	  case WARRIOR:
 	    switch (level) {
 	    case  0: return 100;
 	    case  1: return  20;
@@ -858,27 +858,27 @@ public final class PlayerClass {
 
 		switch (Utils.GET_CLASS(ch)) {
 
-		case Structs.CLASS_MAGIC_USER:
+		case MAGIC_USER:
 			addHp += Utils.randNumber(3, 8);
 			addMana = Utils.randNumber(Utils.GET_LEVEL(ch), (int) (1.5 * Utils.GET_LEVEL(ch)));
 			addMana = Utils.MIN(addMana, 10);
 			addMove = Utils.randNumber(0, 2);
 			break;
 
-		case Structs.CLASS_CLERIC:
+		case CLERIC:
 			addHp += Utils.randNumber(5, 10);
 			addMana = Utils.randNumber(Utils.GET_LEVEL(ch), (int) (1.5 * Utils.GET_LEVEL(ch)));
 			addMana = Utils.MIN(addMana, 10);
 			addMove = Utils.randNumber(0, 2);
 			break;
 
-		case Structs.CLASS_THIEF:
+		case THIEF:
 			addHp += Utils.randNumber(7, 13);
 			addMana = 0;
 			addMove = Utils.randNumber(1, 3);
 			break;
 
-		case Structs.CLASS_WARRIOR:
+		case WARRIOR:
 			addHp += Utils.randNumber(10, 15);
 			addMana = 0;
 			addMove = Utils.randNumber(1, 3);
@@ -949,10 +949,10 @@ public final class PlayerClass {
 	 *     Levels 0-40
 	 * (class.c; the C switch fall-through behavior is kept as is.)
 	 */
-	public static int savingThrows(int classNum, int type, int level)
+	public static int savingThrows(CharClass classNum, int type, int level)
 	{
 	  switch (classNum) {
-	  case CLASS_MAGIC_USER:
+	  case MAGIC_USER:
 	    switch (type) {
 	    case SAVING_PARA:	/* Paralyzation */
 	      switch (level) {
@@ -1194,7 +1194,7 @@ public final class PlayerClass {
 	      break;
 	    }
 	    break;
-	  case CLASS_CLERIC:
+	  case CLERIC:
 	    switch (type) {
 	    case SAVING_PARA:	/* Paralyzation */
 	      switch (level) {
@@ -1436,7 +1436,7 @@ public final class PlayerClass {
 	      break;
 	    }
 	    break;
-	  case CLASS_THIEF:
+	  case THIEF:
 	    switch (type) {
 	    case SAVING_PARA:	/* Paralyzation */
 	      switch (level) {
@@ -1678,7 +1678,7 @@ public final class PlayerClass {
 	      break;
 	    }
 	    break;
-	  case CLASS_WARRIOR:
+	  case WARRIOR:
 	    switch (type) {
 	    case SAVING_PARA:	/* Paralyzation */
 	      switch (level) {
@@ -1985,74 +1985,74 @@ public final class PlayerClass {
 	 */
 	public static void initSpellLevels() {
 		/* MAGES */
-		SpellParser.spellLevel(SPELL_MAGIC_MISSILE, CLASS_MAGIC_USER, 1);
-		SpellParser.spellLevel(SPELL_DETECT_INVIS, CLASS_MAGIC_USER, 2);
-		SpellParser.spellLevel(SPELL_DETECT_MAGIC, CLASS_MAGIC_USER, 2);
-		SpellParser.spellLevel(SPELL_CHILL_TOUCH, CLASS_MAGIC_USER, 3);
-		SpellParser.spellLevel(SPELL_INFRAVISION, CLASS_MAGIC_USER, 3);
-		SpellParser.spellLevel(SPELL_INVISIBLE, CLASS_MAGIC_USER, 4);
-		SpellParser.spellLevel(SPELL_ARMOR, CLASS_MAGIC_USER, 4);
-		SpellParser.spellLevel(SPELL_BURNING_HANDS, CLASS_MAGIC_USER, 5);
-		SpellParser.spellLevel(SPELL_LOCATE_OBJECT, CLASS_MAGIC_USER, 6);
-		SpellParser.spellLevel(SPELL_STRENGTH, CLASS_MAGIC_USER, 6);
-		SpellParser.spellLevel(SPELL_SHOCKING_GRASP, CLASS_MAGIC_USER, 7);
-		SpellParser.spellLevel(SPELL_SLEEP, CLASS_MAGIC_USER, 8);
-		SpellParser.spellLevel(SPELL_LIGHTNING_BOLT, CLASS_MAGIC_USER, 9);
-		SpellParser.spellLevel(SPELL_BLINDNESS, CLASS_MAGIC_USER, 9);
-		SpellParser.spellLevel(SPELL_DETECT_POISON, CLASS_MAGIC_USER, 10);
-		SpellParser.spellLevel(SPELL_COLOR_SPRAY, CLASS_MAGIC_USER, 11);
-		SpellParser.spellLevel(SPELL_ENERGY_DRAIN, CLASS_MAGIC_USER, 13);
-		SpellParser.spellLevel(SPELL_CURSE, CLASS_MAGIC_USER, 14);
-		SpellParser.spellLevel(SPELL_POISON, CLASS_MAGIC_USER, 14);
-		SpellParser.spellLevel(SPELL_FIREBALL, CLASS_MAGIC_USER, 15);
-		SpellParser.spellLevel(SPELL_CHARM, CLASS_MAGIC_USER, 16);
-		SpellParser.spellLevel(SPELL_ENCHANT_WEAPON, CLASS_MAGIC_USER, 26);
-		SpellParser.spellLevel(SPELL_CLONE, CLASS_MAGIC_USER, 30);
+		SpellParser.spellLevel(SPELL_MAGIC_MISSILE, CharClass.MAGIC_USER, 1);
+		SpellParser.spellLevel(SPELL_DETECT_INVIS, CharClass.MAGIC_USER, 2);
+		SpellParser.spellLevel(SPELL_DETECT_MAGIC, CharClass.MAGIC_USER, 2);
+		SpellParser.spellLevel(SPELL_CHILL_TOUCH, CharClass.MAGIC_USER, 3);
+		SpellParser.spellLevel(SPELL_INFRAVISION, CharClass.MAGIC_USER, 3);
+		SpellParser.spellLevel(SPELL_INVISIBLE, CharClass.MAGIC_USER, 4);
+		SpellParser.spellLevel(SPELL_ARMOR, CharClass.MAGIC_USER, 4);
+		SpellParser.spellLevel(SPELL_BURNING_HANDS, CharClass.MAGIC_USER, 5);
+		SpellParser.spellLevel(SPELL_LOCATE_OBJECT, CharClass.MAGIC_USER, 6);
+		SpellParser.spellLevel(SPELL_STRENGTH, CharClass.MAGIC_USER, 6);
+		SpellParser.spellLevel(SPELL_SHOCKING_GRASP, CharClass.MAGIC_USER, 7);
+		SpellParser.spellLevel(SPELL_SLEEP, CharClass.MAGIC_USER, 8);
+		SpellParser.spellLevel(SPELL_LIGHTNING_BOLT, CharClass.MAGIC_USER, 9);
+		SpellParser.spellLevel(SPELL_BLINDNESS, CharClass.MAGIC_USER, 9);
+		SpellParser.spellLevel(SPELL_DETECT_POISON, CharClass.MAGIC_USER, 10);
+		SpellParser.spellLevel(SPELL_COLOR_SPRAY, CharClass.MAGIC_USER, 11);
+		SpellParser.spellLevel(SPELL_ENERGY_DRAIN, CharClass.MAGIC_USER, 13);
+		SpellParser.spellLevel(SPELL_CURSE, CharClass.MAGIC_USER, 14);
+		SpellParser.spellLevel(SPELL_POISON, CharClass.MAGIC_USER, 14);
+		SpellParser.spellLevel(SPELL_FIREBALL, CharClass.MAGIC_USER, 15);
+		SpellParser.spellLevel(SPELL_CHARM, CharClass.MAGIC_USER, 16);
+		SpellParser.spellLevel(SPELL_ENCHANT_WEAPON, CharClass.MAGIC_USER, 26);
+		SpellParser.spellLevel(SPELL_CLONE, CharClass.MAGIC_USER, 30);
 
 		/* CLERICS */
-		SpellParser.spellLevel(SPELL_CURE_LIGHT, CLASS_CLERIC, 1);
-		SpellParser.spellLevel(SPELL_ARMOR, CLASS_CLERIC, 1);
-		SpellParser.spellLevel(SPELL_CREATE_FOOD, CLASS_CLERIC, 2);
-		SpellParser.spellLevel(SPELL_CREATE_WATER, CLASS_CLERIC, 2);
-		SpellParser.spellLevel(SPELL_DETECT_POISON, CLASS_CLERIC, 3);
-		SpellParser.spellLevel(SPELL_DETECT_ALIGN, CLASS_CLERIC, 4);
-		SpellParser.spellLevel(SPELL_CURE_BLIND, CLASS_CLERIC, 4);
-		SpellParser.spellLevel(SPELL_BLESS, CLASS_CLERIC, 5);
-		SpellParser.spellLevel(SPELL_DETECT_INVIS, CLASS_CLERIC, 6);
-		SpellParser.spellLevel(SPELL_BLINDNESS, CLASS_CLERIC, 6);
-		SpellParser.spellLevel(SPELL_INFRAVISION, CLASS_CLERIC, 7);
-		SpellParser.spellLevel(SPELL_PROT_FROM_EVIL, CLASS_CLERIC, 8);
-		SpellParser.spellLevel(SPELL_POISON, CLASS_CLERIC, 8);
-		SpellParser.spellLevel(SPELL_GROUP_ARMOR, CLASS_CLERIC, 9);
-		SpellParser.spellLevel(SPELL_CURE_CRITIC, CLASS_CLERIC, 9);
-		SpellParser.spellLevel(SPELL_SUMMON, CLASS_CLERIC, 10);
-		SpellParser.spellLevel(SPELL_REMOVE_POISON, CLASS_CLERIC, 10);
-		SpellParser.spellLevel(SPELL_WORD_OF_RECALL, CLASS_CLERIC, 12);
-		SpellParser.spellLevel(SPELL_EARTHQUAKE, CLASS_CLERIC, 12);
-		SpellParser.spellLevel(SPELL_DISPEL_EVIL, CLASS_CLERIC, 14);
-		SpellParser.spellLevel(SPELL_DISPEL_GOOD, CLASS_CLERIC, 14);
-		SpellParser.spellLevel(SPELL_SANCTUARY, CLASS_CLERIC, 15);
-		SpellParser.spellLevel(SPELL_CALL_LIGHTNING, CLASS_CLERIC, 15);
-		SpellParser.spellLevel(SPELL_HEAL, CLASS_CLERIC, 16);
-		SpellParser.spellLevel(SPELL_CONTROL_WEATHER, CLASS_CLERIC, 17);
-		SpellParser.spellLevel(SPELL_SENSE_LIFE, CLASS_CLERIC, 18);
-		SpellParser.spellLevel(SPELL_HARM, CLASS_CLERIC, 19);
-		SpellParser.spellLevel(SPELL_GROUP_HEAL, CLASS_CLERIC, 22);
-		SpellParser.spellLevel(SPELL_REMOVE_CURSE, CLASS_CLERIC, 26);
+		SpellParser.spellLevel(SPELL_CURE_LIGHT, CharClass.CLERIC, 1);
+		SpellParser.spellLevel(SPELL_ARMOR, CharClass.CLERIC, 1);
+		SpellParser.spellLevel(SPELL_CREATE_FOOD, CharClass.CLERIC, 2);
+		SpellParser.spellLevel(SPELL_CREATE_WATER, CharClass.CLERIC, 2);
+		SpellParser.spellLevel(SPELL_DETECT_POISON, CharClass.CLERIC, 3);
+		SpellParser.spellLevel(SPELL_DETECT_ALIGN, CharClass.CLERIC, 4);
+		SpellParser.spellLevel(SPELL_CURE_BLIND, CharClass.CLERIC, 4);
+		SpellParser.spellLevel(SPELL_BLESS, CharClass.CLERIC, 5);
+		SpellParser.spellLevel(SPELL_DETECT_INVIS, CharClass.CLERIC, 6);
+		SpellParser.spellLevel(SPELL_BLINDNESS, CharClass.CLERIC, 6);
+		SpellParser.spellLevel(SPELL_INFRAVISION, CharClass.CLERIC, 7);
+		SpellParser.spellLevel(SPELL_PROT_FROM_EVIL, CharClass.CLERIC, 8);
+		SpellParser.spellLevel(SPELL_POISON, CharClass.CLERIC, 8);
+		SpellParser.spellLevel(SPELL_GROUP_ARMOR, CharClass.CLERIC, 9);
+		SpellParser.spellLevel(SPELL_CURE_CRITIC, CharClass.CLERIC, 9);
+		SpellParser.spellLevel(SPELL_SUMMON, CharClass.CLERIC, 10);
+		SpellParser.spellLevel(SPELL_REMOVE_POISON, CharClass.CLERIC, 10);
+		SpellParser.spellLevel(SPELL_WORD_OF_RECALL, CharClass.CLERIC, 12);
+		SpellParser.spellLevel(SPELL_EARTHQUAKE, CharClass.CLERIC, 12);
+		SpellParser.spellLevel(SPELL_DISPEL_EVIL, CharClass.CLERIC, 14);
+		SpellParser.spellLevel(SPELL_DISPEL_GOOD, CharClass.CLERIC, 14);
+		SpellParser.spellLevel(SPELL_SANCTUARY, CharClass.CLERIC, 15);
+		SpellParser.spellLevel(SPELL_CALL_LIGHTNING, CharClass.CLERIC, 15);
+		SpellParser.spellLevel(SPELL_HEAL, CharClass.CLERIC, 16);
+		SpellParser.spellLevel(SPELL_CONTROL_WEATHER, CharClass.CLERIC, 17);
+		SpellParser.spellLevel(SPELL_SENSE_LIFE, CharClass.CLERIC, 18);
+		SpellParser.spellLevel(SPELL_HARM, CharClass.CLERIC, 19);
+		SpellParser.spellLevel(SPELL_GROUP_HEAL, CharClass.CLERIC, 22);
+		SpellParser.spellLevel(SPELL_REMOVE_CURSE, CharClass.CLERIC, 26);
 
 		/* THIEVES */
-		SpellParser.spellLevel(SKILL_SNEAK, CLASS_THIEF, 1);
-		SpellParser.spellLevel(SKILL_PICK_LOCK, CLASS_THIEF, 2);
-		SpellParser.spellLevel(SKILL_BACKSTAB, CLASS_THIEF, 3);
-		SpellParser.spellLevel(SKILL_STEAL, CLASS_THIEF, 4);
-		SpellParser.spellLevel(SKILL_HIDE, CLASS_THIEF, 5);
-		SpellParser.spellLevel(SKILL_TRACK, CLASS_THIEF, 6);
+		SpellParser.spellLevel(SKILL_SNEAK, CharClass.THIEF, 1);
+		SpellParser.spellLevel(SKILL_PICK_LOCK, CharClass.THIEF, 2);
+		SpellParser.spellLevel(SKILL_BACKSTAB, CharClass.THIEF, 3);
+		SpellParser.spellLevel(SKILL_STEAL, CharClass.THIEF, 4);
+		SpellParser.spellLevel(SKILL_HIDE, CharClass.THIEF, 5);
+		SpellParser.spellLevel(SKILL_TRACK, CharClass.THIEF, 6);
 
 		/* WARRIORS */
-		SpellParser.spellLevel(SKILL_KICK, CLASS_WARRIOR, 1);
-		SpellParser.spellLevel(SKILL_RESCUE, CLASS_WARRIOR, 3);
-		SpellParser.spellLevel(SKILL_TRACK, CLASS_WARRIOR, 9);
-		SpellParser.spellLevel(SKILL_BASH, CLASS_WARRIOR, 12);
+		SpellParser.spellLevel(SKILL_KICK, CharClass.WARRIOR, 1);
+		SpellParser.spellLevel(SKILL_RESCUE, CharClass.WARRIOR, 3);
+		SpellParser.spellLevel(SKILL_TRACK, CharClass.WARRIOR, 9);
+		SpellParser.spellLevel(SKILL_BASH, CharClass.WARRIOR, 12);
 	}
 
 	/*
@@ -2062,10 +2062,10 @@ public final class PlayerClass {
 	public static final GuildInfoType[] guildInfo = {
 
 		/* Midgaard */
-		new GuildInfoType(CLASS_MAGIC_USER,	3017,	Interpreter.SCMD_SOUTH),
-		new GuildInfoType(CLASS_CLERIC,	3004,	Interpreter.SCMD_NORTH),
-		new GuildInfoType(CLASS_THIEF,	3027,	Interpreter.SCMD_EAST),
-		new GuildInfoType(CLASS_WARRIOR,	3021,	Interpreter.SCMD_EAST),
+		new GuildInfoType(CharClass.MAGIC_USER.value(),	3017,	Interpreter.SCMD_SOUTH),
+		new GuildInfoType(CharClass.CLERIC.value(),	3004,	Interpreter.SCMD_NORTH),
+		new GuildInfoType(CharClass.THIEF.value(),	3027,	Interpreter.SCMD_EAST),
+		new GuildInfoType(CharClass.WARRIOR.value(),	3021,	Interpreter.SCMD_EAST),
 
 		/* Brass Dragon */
 		new GuildInfoType(-999 /* all */,	5065,	Interpreter.SCMD_WEST),

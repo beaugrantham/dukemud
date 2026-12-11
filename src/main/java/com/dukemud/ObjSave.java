@@ -1080,7 +1080,7 @@ public final class ObjSave {
 	public static void crashSaveAll() {
 		DescriptorData d;
 		for (d = Db.descriptorList; d != null; d = d.next) {
-			if ((STATE(d) == CON_PLAYING) && !IS_NPC(d.character)) {
+			if ((STATE(d) == ConnectionState.PLAYING) && !IS_NPC(d.character)) {
 				if (PLR_FLAGGED(d.character, PLR_CRASH)) {
 					crashCrashsave(d.character);
 					Db.saveChar(d.character);

@@ -66,19 +66,6 @@ public final class Constants {
 		"\n"
 	};
 
-	public static final String[] sectorTypes = {
-		"Inside",
-		"City",
-		"Field",
-		"Forest",
-		"Hills",
-		"Mountains",
-		"Water (Swim)",
-		"Water (No Swim)",
-		"In Flight",
-		"Underwater",
-		"\n"
-	};
 
 	public static final String[] playerBits = {
 		"KILLER",
@@ -176,27 +163,6 @@ public final class Constants {
 		"\n"
 	};
 
-	public static final String[] connectedTypes = {
-		"Playing",
-		"Disconnecting",
-		"Get name",
-		"Confirm name",
-		"Get password",
-		"Get new PW",
-		"Confirm new PW",
-		"Select sex",
-		"Select class",
-		"Reading MOTD",
-		"Main Menu",
-		"Get descript.",
-		"Changing PW 1",
-		"Changing PW 2",
-		"Changing PW 3",
-		"Self-Delete 1",
-		"Self-Delete 2",
-		"Disconnecting",
-		"\n"
-	};
 
 	public static final String[] wearWhere = {
 		"<used as light>      ",

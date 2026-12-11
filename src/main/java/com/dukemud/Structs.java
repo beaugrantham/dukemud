@@ -97,27 +97,9 @@ public final class Structs {
 	public static final int EX_LOCKED = (1 << 2);	/* The door is locked	*/
 	public static final int EX_PICKPROOF = (1 << 3);	/* Lock can't be picked	*/
 
-/* Sector types: used in room_data.sector_type */
-	public static final int SECT_INSIDE = 0;	/* Indoors			*/
-	public static final int SECT_CITY = 1;	/* In a city			*/
-	public static final int SECT_FIELD = 2;	/* In a field		*/
-	public static final int SECT_FOREST = 3;	/* In a forest		*/
-	public static final int SECT_HILLS = 4;	/* In the hills		*/
-	public static final int SECT_MOUNTAIN = 5;	/* On a mountain		*/
-	public static final int SECT_WATER_SWIM = 6;	/* Swimmable water		*/
-	public static final int SECT_WATER_NOSWIM = 7;	/* Water - need a boat	*/
-	public static final int SECT_FLYING = 8;	/* Wheee!			*/
-	public static final int SECT_UNDERWATER = 9;	/* Underwater		*/
-
 /* char and mob-related defines *****************************************/
 
 /* PC classes */
-	public static final int CLASS_UNDEFINED = (-1);	
-	public static final int CLASS_MAGIC_USER = 0;	
-	public static final int CLASS_CLERIC = 1;	
-	public static final int CLASS_THIEF = 2;	
-	public static final int CLASS_WARRIOR = 3;	
-
 	public static final int NUM_CLASSES = 4;	/* This must be the number of classes!! */
 
 /* NPC classes (currently unused - feel free to implement!) */
@@ -217,26 +199,6 @@ public final class Structs {
 	public static final int AFF_HIDE = (1 << 19);	/* Char is hidden		*/
 	public static final int AFF_UNUSED20 = (1 << 20);	/* Room for future expansion	*/
 	public static final int AFF_CHARM = (1 << 21);	/* Char is charmed		*/
-
-/* Modes of connectedness: used by descriptor_data.state */
-	public static final int CON_PLAYING = 0;	/* Playing - Nominal state		*/
-	public static final int CON_CLOSE = 1;	/* User disconnect, remove character.	*/
-	public static final int CON_GET_NAME = 2;	/* By what name ..?			*/
-	public static final int CON_NAME_CNFRM = 3;	/* Did I get that right, x?		*/
-	public static final int CON_PASSWORD = 4;	/* Password:				*/
-	public static final int CON_NEWPASSWD = 5;	/* Give me a password for x		*/
-	public static final int CON_CNFPASSWD = 6;	/* Please retype password:		*/
-	public static final int CON_QSEX = 7;	/* Sex?					*/
-	public static final int CON_QCLASS = 8;	/* Class?				*/
-	public static final int CON_RMOTD = 9;	/* PRESS RETURN after MOTD		*/
-	public static final int CON_MENU = 10;	/* Your choice: (main menu)		*/
-	public static final int CON_EXDESC = 11;	/* Enter a new description:		*/
-	public static final int CON_CHPWD_GETOLD = 12;	/* Changing passwd: get old		*/
-	public static final int CON_CHPWD_GETNEW = 13;	/* Changing passwd: get new		*/
-	public static final int CON_CHPWD_VRFY = 14;	/* Verify new password			*/
-	public static final int CON_DELCNF1 = 15;	/* Delete confirmation 1		*/
-	public static final int CON_DELCNF2 = 16;	/* Delete confirmation 2		*/
-	public static final int CON_DISCONNECT = 17;	/* In-game link loss (leave character)	*/
 
 /* Character equipment positions: used as index for char_data.equipment[] */
 /* NOTE: Don't confuse these constants with the ITEM_ bitvectors
@@ -747,7 +709,7 @@ public final class Structs {
 	public static class RoomData {
 		public int number;			/* Rooms number	(vnum)		      */
 		public int zone;			/* Room zone (for resetting)          */
-		public int sectorType;			/* sector type (move/hide)            */
+		public SectorType sectorType = SectorType.INSIDE;			/* sector type (move/hide)            */
 		public String name;			/* Rooms name 'You are ...'           */
 		public String description;		/* Shown when entered                 */
 		public ExtraDescrData exDescription;	/* for examine/look       */
@@ -793,7 +755,7 @@ public final class Structs {
 		public String description;	/* Extra descriptions                   */
 		public String title;		/* PC / NPC's title                     */
 		public Sex sex = Sex.NEUTRAL;	/* PC / NPC's sex                       */
-		public int chclass;		/* PC / NPC's class		       */
+		public CharClass chclass = CharClass.MAGIC_USER;	/* PC / NPC's class (NPCs are 0, as in C)  */
 		public int level;		/* PC / NPC's level                     */
 		public int hometown;		/* PC s Hometown (zone)                 */
 		public TimeData time = new TimeData();	/* PC's AGE in days                 */
@@ -1289,7 +1251,7 @@ public final class Structs {
 		public String host;			/* hostname				*/
 		public int badPws;			/* number of bad pw attemps this login	*/
 		public int idleTics;			/* tics idle at password prompt		*/
-		public int connected;			/* mode of 'connectedness'		*/
+		public ConnectionState connected = ConnectionState.PLAYING;			/* mode of 'connectedness'		*/
 		public int descNum;			/* unique num assigned to desc		*/
 		public long loginTime;			/* when the person connected		*/
 		public String showstrHead;		/* for keeping track of an internal str	*/

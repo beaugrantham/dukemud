@@ -84,8 +84,9 @@ public final class SpellParser {
 		return -1;
 	}
 
-	public static void spellLevel(int spell, int chclass, int level) {
+	public static void spellLevel(int spell, CharClass charClass, int level) {
 		int bad = 0;
+		int chclass = charClass.value();
 
 		if (spell < 0 || spell > TOP_SPELL_DEFINE) {
 			log("SYSERR: attempting assign to illegal spellnum %d/%d", spell, TOP_SPELL_DEFINE);
@@ -452,7 +453,7 @@ public final class SpellParser {
 	public static int magManacost(CharData ch, int spellnum) {
 		SpellInfoType SINFO = spellInfo[spellnum];
 		return Math.max(SINFO.manaMax - (SINFO.manaChange *
-				(GET_LEVEL(ch) - SINFO.minLevel[GET_CLASS(ch)])),
+				(GET_LEVEL(ch) - SINFO.minLevel[GET_CLASS(ch).value()])),
 				SINFO.manaMin);
 	}
 
@@ -868,7 +869,7 @@ public final class SpellParser {
 			return;
 		}
 		SpellInfoType SINFO = spellInfo[spellnum];
-		if (GET_LEVEL(ch) < SINFO.minLevel[GET_CLASS(ch)]) {
+		if (GET_LEVEL(ch) < SINFO.minLevel[GET_CLASS(ch).value()]) {
 			Comm.sendToChar(ch, "You do not know that spell!\r\n");
 			return;
 		}

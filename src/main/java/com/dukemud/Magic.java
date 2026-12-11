@@ -41,7 +41,7 @@ public final class Magic {
 	 */
 	public static int magSavingthrow(CharData ch, int type, int modifier) {
 		/* NPCs use warrior tables according to some book */
-		int classSav = CLASS_WARRIOR;
+		CharClass classSav = CharClass.WARRIOR;
 		int save;
 
 		if (!IS_NPC(ch))

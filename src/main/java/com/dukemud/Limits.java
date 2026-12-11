@@ -302,7 +302,7 @@ public final class Limits {
 					Handler.charFromRoom(ch);
 				Handler.charToRoom(ch, 3);
 				if (ch.desc != null) {
-					STATE(ch.desc, CON_DISCONNECT);
+					STATE(ch.desc, ConnectionState.DISCONNECT);
 					/*
 					 * For the 'if (d->character)' test in close_socket().
 					 * -gg 3/1/98 (Happy anniversary.)

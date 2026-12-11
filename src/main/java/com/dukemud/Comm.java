@@ -87,7 +87,7 @@ public final class Comm {
 			prompt.append(Printf.format(
 				"\r\n[ Return to continue, (q)uit, (r)efresh, (b)ack, or page number (%d/%d) ]",
 				d.showstrPage, d.showstrCount));
-		} else if (STATE(d) == CON_PLAYING && !IS_NPC(d.character)) {
+		} else if (STATE(d) == ConnectionState.PLAYING && !IS_NPC(d.character)) {
 			if (GET_INVIS_LEV(d.character) != 0 && prompt.length() < MAX_PROMPT_LENGTH)
 				prompt.append(Printf.format("i%d ", GET_INVIS_LEV(d.character)));
 
@@ -102,7 +102,7 @@ public final class Comm {
 
 			if (prompt.length() < MAX_PROMPT_LENGTH)
 				prompt.append("> ");
-		} else if (STATE(d) == CON_PLAYING && IS_NPC(d.character))
+		} else if (STATE(d) == ConnectionState.PLAYING && IS_NPC(d.character))
 			prompt.append(Printf.format("%s> ", GET_NAME(d.character)));
 
 		/* snprintf into char prompt[MAX_PROMPT_LENGTH] truncates to MAX_PROMPT_LENGTH-1 */
@@ -242,7 +242,7 @@ public final class Comm {
 			osbb.append("**OVERFLOW**\r\n");
 
 		/* add the extra CRLF if the person isn't in compact mode */
-		if (STATE(t) == CON_PLAYING && t.character != null && !IS_NPC(t.character) && !PRF_FLAGGED(t.character, PRF_COMPACT))
+		if (STATE(t) == ConnectionState.PLAYING && t.character != null && !IS_NPC(t.character) && !PRF_FLAGGED(t.character, PRF_COMPACT))
 			osbb.append("\r\n");
 
 		/* add a prompt (C: strcat(i, ...) also extends osb, which aliases i + 2) */
@@ -620,7 +620,7 @@ public final class Comm {
 			/* If we're switched, this resets the mobile taken. */
 			d.character.desc = null;
 
-			if (STATE(d) == CON_PLAYING || STATE(d) == CON_DISCONNECT) {
+			if (STATE(d) == ConnectionState.PLAYING || STATE(d) == ConnectionState.DISCONNECT) {
 				CharData linkChallenged = d.original != null ? d.original : d.character;
 
 				/* We are guaranteed to have a person. */
@@ -644,7 +644,7 @@ public final class Comm {
 
 		for (d = descriptorList; d != null; d = nextD) {
 			nextD = d.next;
-			if (STATE(d) != CON_PASSWORD && STATE(d) != CON_GET_NAME)
+			if (STATE(d) != ConnectionState.PASSWORD && STATE(d) != ConnectionState.GET_NAME)
 				continue;
 			if (d.idleTics == 0) {
 				d.idleTics++;
@@ -652,7 +652,7 @@ public final class Comm {
 			} else {
 				echoOn(d);
 				writeToOutput(d, "\r\nTimed out... goodbye.\r\n");
-				STATE(d, CON_CLOSE);
+				STATE(d, ConnectionState.CLOSE);
 			}
 		}
 	}
@@ -670,7 +670,7 @@ public final class Comm {
 			return;
 
 		for (i = descriptorList; i != null; i = i.next) {
-			if (STATE(i) != CON_PLAYING)
+			if (STATE(i) != ConnectionState.PLAYING)
 				continue;
 
 			vwriteToOutput(i, messg, args);
@@ -684,7 +684,7 @@ public final class Comm {
 			return;
 
 		for (i = descriptorList; i != null; i = i.next) {
-			if (STATE(i) != CON_PLAYING || i.character == null)
+			if (STATE(i) != ConnectionState.PLAYING || i.character == null)
 				continue;
 			if (!AWAKE(i.character) || !OUTSIDE(i.character))
 				continue;
@@ -1024,7 +1024,7 @@ public final class Comm {
 
 		for (d = descriptorList; d != null; d = d.next) {
 			socketsConnected++;
-			if (STATE(d) == CON_PLAYING)
+			if (STATE(d) == ConnectionState.PLAYING)
 				socketsPlaying++;
 		}
 
@@ -1296,7 +1296,7 @@ public final class Comm {
 				if (d.character != null) {
 					/* Reset the idle timer & pull char back from void if necessary */
 					d.character.charSpecials.timer = 0;
-					if (STATE(d) == CON_PLAYING && GET_WAS_IN(d.character) != NOWHERE) {
+					if (STATE(d) == ConnectionState.PLAYING && GET_WAS_IN(d.character) != NOWHERE) {
 						if (IN_ROOM(d.character) != NOWHERE)
 							Handler.charFromRoom(d.character);
 						Handler.charToRoom(d.character, GET_WAS_IN(d.character));
@@ -1311,7 +1311,7 @@ public final class Comm {
 					Modify.stringAdd(d, comm.toString());
 				else if (d.showstrCount != 0) /* Reading something w/ pager */
 					Modify.showString(d, comm.toString());
-				else if (STATE(d) != CON_PLAYING) /* In menus, etc. */
+				else if (STATE(d) != ConnectionState.PLAYING) /* In menus, etc. */
 					Interpreter.nanny(d, comm.toString());
 				else {			/* else: we're playing normally. */
 					if (aliased.value != 0)		/* To prevent recursive aliases. */
@@ -1342,10 +1342,10 @@ public final class Comm {
 				}
 			}
 
-			/* Kick out folks in the CON_CLOSE or CON_DISCONNECT state */
+			/* Kick out folks in the ConnectionState.CLOSE or ConnectionState.DISCONNECT state */
 			for (d = descriptorList; d != null; d = nextD) {
 				nextD = d.next;
-				if (STATE(d) == CON_CLOSE || STATE(d) == CON_DISCONNECT)
+				if (STATE(d) == ConnectionState.CLOSE || STATE(d) == ConnectionState.DISCONNECT)
 					closeSocket(d);
 			}
 
@@ -1502,7 +1502,7 @@ public final class Comm {
 		newd.loginTime = time(0);
 		newd.bufptr = 0;
 		newd.hasPrompt = 1;  /* prompt is part of greetings */
-		STATE(newd, CON_GET_NAME);
+		STATE(newd, ConnectionState.GET_NAME);
 
 		/*
 		 * This isn't exactly optimal but allows us to make a design choice.

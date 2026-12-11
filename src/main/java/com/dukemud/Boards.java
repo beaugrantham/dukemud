@@ -465,7 +465,7 @@ public final class Boards {
 			return (1);
 		}
 		for (d = descriptorList; d != null; d = d.next)
-			if (STATE(d) == CON_PLAYING && d.str == msgStorage[slotNum]) {
+			if (STATE(d) == ConnectionState.PLAYING && d.str == msgStorage[slotNum]) {
 				sendToChar(ch, "At least wait until the author is finished before removing it!\r\n");
 				return (1);
 			}
