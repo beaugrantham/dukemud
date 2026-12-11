@@ -1124,9 +1124,9 @@ public final class Db {
 		}
 		t[0] = r.i(0); t[1] = r.i(1); t[2] = r.i(2);
 
-		GET_POS(mp, t[0]);
-		GET_DEFAULT_POS(mp, t[1]);
-		GET_SEX(mp, t[2]);
+		GET_POS(mp, Position.fromValue(t[0]));
+		GET_DEFAULT_POS(mp, Position.fromValue(t[1]));
+		GET_SEX(mp, Sex.fromValue(t[2]));
 
 		GET_CLASS(mp, 0);
 		GET_WEIGHT(mp, 200);
@@ -1712,8 +1712,8 @@ public final class Db {
 		ch.nextFighting = null;
 		ch.nextInRoom = null;
 		FIGHTING(ch, null);
-		ch.charSpecials.position = POS_STANDING;
-		ch.mobSpecials.defaultPos = POS_STANDING;
+		ch.charSpecials.position = Position.STANDING;
+		ch.mobSpecials.defaultPos = Position.STANDING;
 		ch.charSpecials.carryWeight = 0;
 		ch.charSpecials.carryItems = 0;
 
@@ -1748,8 +1748,8 @@ public final class Db {
 		GET_PFILEPOS(ch, -1);
 		ch.nr = NOBODY;	/* GET_MOB_RNUM(ch) = NOBODY */
 		GET_WAS_IN(ch, NOWHERE);
-		GET_POS(ch, POS_STANDING);
-		ch.mobSpecials.defaultPos = POS_STANDING;
+		GET_POS(ch, Position.STANDING);
+		ch.mobSpecials.defaultPos = Position.STANDING;
 
 		GET_AC(ch, 100);		/* Basic Armor */
 		if (ch.points.maxMana < 100)
@@ -2581,7 +2581,7 @@ public final class Db {
 		if (ch.playerSpecials == null)
 			ch.playerSpecials = new PlayerSpecialData();
 
-		GET_SEX(ch, st.sex);
+		GET_SEX(ch, Sex.fromValue(st.sex));
 		GET_CLASS(ch, st.chclass);
 		GET_LEVEL(ch, st.level);
 
@@ -2690,7 +2690,7 @@ public final class Db {
 		st.hometown = ch.player.hometown;
 		st.weight = GET_WEIGHT(ch);
 		st.height = GET_HEIGHT(ch);
-		st.sex = GET_SEX(ch);
+		st.sex = GET_SEX(ch).value();
 		st.chclass = GET_CLASS(ch);
 		st.level = GET_LEVEL(ch);
 		st.abilities = structCopy(ch.realAbils);
@@ -2811,7 +2811,7 @@ public final class Db {
 		 * Height is in centimeters. Weight is in pounds.  The only place they're
 		 * ever printed (in stock code) is SPELL_IDENTIFY.
 		 */
-		if (GET_SEX(ch) == SEX_MALE) {
+		if (GET_SEX(ch) == Sex.MALE) {
 			GET_WEIGHT(ch, randNumber(120, 180));
 			GET_HEIGHT(ch, randNumber(160, 200)); /* 5'4" - 6'8" */
 		} else {

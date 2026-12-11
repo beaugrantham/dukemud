@@ -164,18 +164,18 @@ public final class Fight {
 	}
 
 	public static void updatePos(CharData victim) {
-		if ((GET_HIT(victim) > 0) && (GET_POS(victim) > POS_STUNNED))
+		if ((GET_HIT(victim) > 0) && (GET_POS(victim).isAbove(Position.STUNNED)))
 			return;
 		else if (GET_HIT(victim) > 0)
-			GET_POS(victim, POS_STANDING);
+			GET_POS(victim, Position.STANDING);
 		else if (GET_HIT(victim) <= -11)
-			GET_POS(victim, POS_DEAD);
+			GET_POS(victim, Position.DEAD);
 		else if (GET_HIT(victim) <= -6)
-			GET_POS(victim, POS_MORTALLYW);
+			GET_POS(victim, Position.MORTALLYW);
 		else if (GET_HIT(victim) <= -3)
-			GET_POS(victim, POS_INCAP);
+			GET_POS(victim, Position.INCAP);
 		else
-			GET_POS(victim, POS_STUNNED);
+			GET_POS(victim, Position.STUNNED);
 	}
 
 	public static void checkKiller(CharData ch, CharData vict) {
@@ -207,7 +207,7 @@ public final class Fight {
 			affectFromChar(ch, SPELL_SLEEP);
 
 		FIGHTING(ch, vict);
-		GET_POS(ch, POS_FIGHTING);
+		GET_POS(ch, Position.FIGHTING);
 
 		if (Config.pkAllowed == 0)
 			checkKiller(ch, vict);
@@ -232,7 +232,7 @@ public final class Fight {
 		}
 		ch.nextFighting = null;
 		FIGHTING(ch, null);
-		GET_POS(ch, POS_STANDING);
+		GET_POS(ch, Position.STANDING);
 		updatePos(ch);
 	}
 
@@ -549,7 +549,7 @@ public final class Fight {
 					 * Don't send redundant color codes for TYPE_SUFFERING & other types
 					 * of damage without attacker_msg.
 					 */
-					if (GET_POS(vict) == POS_DEAD) {
+					if (GET_POS(vict) == Position.DEAD) {
 						if (msg.dieMsg.attackerMsg != null) {
 							Comm.sendToChar(ch, "%s", CCYEL(ch, cCMP));
 							Comm.act(msg.dieMsg.attackerMsg, FALSE, ch, weap, vict, Comm.TO_CHAR);
@@ -600,7 +600,7 @@ public final class Fight {
 	 *	> 0	How much damage done.
 	 */
 	public static int damage(CharData ch, CharData victim, int dam, int attacktype) {
-		if (GET_POS(victim) <= POS_DEAD) {
+		if (GET_POS(victim).isAtMost(Position.DEAD)) {
 			/* This is "normal"-ish now with delayed extraction. -gg 3/15/2001 */
 			if (PLR_FLAGGED(victim, PLR_NOTDEADYET) || MOB_FLAGGED(victim, MOB_NOTDEADYET))
 				return -1;
@@ -627,11 +627,11 @@ public final class Fight {
 
 		if (victim != ch) {
 			/* Start the attacker fighting the victim */
-			if (GET_POS(ch) > POS_STUNNED && (FIGHTING(ch) == null))
+			if (GET_POS(ch).isAbove(Position.STUNNED) && (FIGHTING(ch) == null))
 				setFighting(ch, victim);
 
 			/* Start the victim fighting the attacker */
-			if (GET_POS(victim) > POS_STUNNED && (FIGHTING(victim) == null)) {
+			if (GET_POS(victim).isAbove(Position.STUNNED) && (FIGHTING(victim) == null)) {
 				setFighting(victim, ch);
 				if (MOB_FLAGGED(victim, MOB_MEMORY) && !IS_NPC(ch))
 					MobAct.remember(victim, ch);
@@ -681,7 +681,7 @@ public final class Fight {
 		if (!IS_WEAPON(attacktype))
 			skillMessage(dam, ch, victim, attacktype);
 		else {
-			if (GET_POS(victim) == POS_DEAD || dam == 0) {
+			if (GET_POS(victim) == Position.DEAD || dam == 0) {
 				if (skillMessage(dam, ch, victim, attacktype) == 0)
 					damMessage(dam, ch, victim, attacktype);
 			} else {
@@ -691,19 +691,19 @@ public final class Fight {
 
 		/* Use send_to_char -- act() doesn't send message if you are DEAD. */
 		switch (GET_POS(victim)) {
-		case POS_MORTALLYW:
+		case MORTALLYW:
 			Comm.act("$n is mortally wounded, and will die soon, if not aided.", TRUE, victim, null, null, Comm.TO_ROOM);
 			Comm.sendToChar(victim, "You are mortally wounded, and will die soon, if not aided.\r\n");
 			break;
-		case POS_INCAP:
+		case INCAP:
 			Comm.act("$n is incapacitated and will slowly die, if not aided.", TRUE, victim, null, null, Comm.TO_ROOM);
 			Comm.sendToChar(victim, "You are incapacitated an will slowly die, if not aided.\r\n");
 			break;
-		case POS_STUNNED:
+		case STUNNED:
 			Comm.act("$n is stunned, but will probably regain consciousness again.", TRUE, victim, null, null, Comm.TO_ROOM);
 			Comm.sendToChar(victim, "You're stunned, but will probably regain consciousness again.\r\n");
 			break;
-		case POS_DEAD:
+		case DEAD:
 			Comm.act("$n is dead!  R.I.P.", FALSE, victim, null, null, Comm.TO_ROOM);
 			Comm.sendToChar(victim, "You are dead!  Sorry...\r\n");
 			break;
@@ -727,7 +727,7 @@ public final class Fight {
 		}
 
 		/* Help out poor linkless people who are attacked */
-		if (!IS_NPC(victim) && victim.desc == null && GET_POS(victim) > POS_STUNNED) {
+		if (!IS_NPC(victim) && victim.desc == null && GET_POS(victim).isAbove(Position.STUNNED)) {
 			ActOffensive.doFlee(victim, null, 0, 0);
 			if (FIGHTING(victim) == null) {
 				Comm.act("$n is rescued by divine forces.", FALSE, victim, null, null, Comm.TO_ROOM);
@@ -738,11 +738,11 @@ public final class Fight {
 		}
 
 		/* stop someone from fighting if they're stunned or worse */
-		if (GET_POS(victim) <= POS_STUNNED && FIGHTING(victim) != null)
+		if (GET_POS(victim).isAtMost(Position.STUNNED) && FIGHTING(victim) != null)
 			stopFighting(victim);
 
 		/* Uh oh.  Victim died. */
-		if (GET_POS(victim) == POS_DEAD) {
+		if (GET_POS(victim) == Position.DEAD) {
 			if (ch != victim && (IS_NPC(victim) || victim.desc != null)) {
 				if (AFF_FLAGGED(ch, AFF_GROUP))
 					groupGain(ch, victim);
@@ -864,8 +864,8 @@ public final class Fight {
 			 * Note, this is a hack because it depends on the particular
 			 * values of the POSITION_XXX constants.
 			 */
-			if (GET_POS(victim) < POS_FIGHTING)
-				dam *= 1 + (POS_FIGHTING - GET_POS(victim)) / 3;
+			if (GET_POS(victim).isBelow(Position.FIGHTING))
+				dam *= 1 + (Position.FIGHTING.value() - GET_POS(victim).value()) / 3;
 
 			/* at least 1 hp damage min per hit */
 			dam = MAX(1, dam);
@@ -895,13 +895,13 @@ public final class Fight {
 					continue;
 				}
 				GET_MOB_WAIT(ch, 0);
-				if (GET_POS(ch) < POS_FIGHTING) {
-					GET_POS(ch, POS_FIGHTING);
+				if (GET_POS(ch).isBelow(Position.FIGHTING)) {
+					GET_POS(ch, Position.FIGHTING);
 					Comm.act("$n scrambles to $s feet!", TRUE, ch, null, null, Comm.TO_ROOM);
 				}
 			}
 
-			if (GET_POS(ch) < POS_FIGHTING) {
+			if (GET_POS(ch).isBelow(Position.FIGHTING)) {
 				Comm.sendToChar(ch, "You can't fight while sitting!!\r\n");
 				continue;
 			}

@@ -229,8 +229,8 @@ public final class ActInformative {
 		if (!IS_NPC(i) && PLR_FLAGGED(i, PLR_WRITING))
 			Comm.sendToChar(ch, " (writing)");
 
-		if (GET_POS(i) != POS_FIGHTING)
-			Comm.sendToChar(ch, "%s", positions[GET_POS(i)]);
+		if (GET_POS(i) != Position.FIGHTING)
+			Comm.sendToChar(ch, "%s", positions[GET_POS(i).value()]);
 		else {
 			if (FIGHTING(i) != null) {
 				Comm.sendToChar(ch, " is here, fighting ");
@@ -528,7 +528,7 @@ public final class ActInformative {
 		if (ch.desc == null)
 			return;
 
-		if (GET_POS(ch) < POS_SLEEPING)
+		if (GET_POS(ch).isBelow(Position.SLEEPING))
 			Comm.sendToChar(ch, "You can't see anything but stars!\r\n");
 		else if (AFF_FLAGGED(ch, AFF_BLIND))
 			Comm.sendToChar(ch, "You can't see a damned thing, you're blind!\r\n");
@@ -662,31 +662,31 @@ public final class ActInformative {
 				GET_NAME(ch), GET_TITLE(ch), GET_LEVEL(ch));
 
 		switch (GET_POS(ch)) {
-		case POS_DEAD:
+		case DEAD:
 			Comm.sendToChar(ch, "You are DEAD!\r\n");
 			break;
-		case POS_MORTALLYW:
+		case MORTALLYW:
 			Comm.sendToChar(ch, "You are mortally wounded!  You should seek help!\r\n");
 			break;
-		case POS_INCAP:
+		case INCAP:
 			Comm.sendToChar(ch, "You are incapacitated, slowly fading away...\r\n");
 			break;
-		case POS_STUNNED:
+		case STUNNED:
 			Comm.sendToChar(ch, "You are stunned!  You can't move!\r\n");
 			break;
-		case POS_SLEEPING:
+		case SLEEPING:
 			Comm.sendToChar(ch, "You are sleeping.\r\n");
 			break;
-		case POS_RESTING:
+		case RESTING:
 			Comm.sendToChar(ch, "You are resting.\r\n");
 			break;
-		case POS_SITTING:
+		case SITTING:
 			Comm.sendToChar(ch, "You are sitting.\r\n");
 			break;
-		case POS_FIGHTING:
+		case FIGHTING:
 			Comm.sendToChar(ch, "You are fighting %s.\r\n", FIGHTING(ch) != null ? PERS(FIGHTING(ch), ch) : "thin air");
 			break;
-		case POS_STANDING:
+		case STANDING:
 			Comm.sendToChar(ch, "You are standing.\r\n");
 			break;
 		default:
@@ -1307,11 +1307,11 @@ public final class ActInformative {
 			buf.append(part);
 
 			switch (GET_SEX(ch)) {
-			case SEX_MALE:
-			case SEX_NEUTRAL:
+			case MALE:
+			case NEUTRAL:
 				part = Printf.format("%s\r\n", PlayerClass.titleMale(GET_CLASS(ch), i));
 				break;
-			case SEX_FEMALE:
+			case FEMALE:
 				part = Printf.format("%s\r\n", PlayerClass.titleFemale(GET_CLASS(ch), i));
 				break;
 			default:

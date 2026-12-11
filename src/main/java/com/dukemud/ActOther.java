@@ -30,9 +30,9 @@ public final class ActOther {
 
 		if (subcmd != Interpreter.SCMD_QUIT && GET_LEVEL(ch) < LVL_IMMORT)
 			Comm.sendToChar(ch, "You have to type quit--no less, to quit!\r\n");
-		else if (GET_POS(ch) == POS_FIGHTING)
+		else if (GET_POS(ch) == Position.FIGHTING)
 			Comm.sendToChar(ch, "No way!  You're fighting for your life!\r\n");
-		else if (GET_POS(ch) < POS_STUNNED) {
+		else if (GET_POS(ch).isBelow(Position.STUNNED)) {
 			Comm.sendToChar(ch, "You die before your time...\r\n");
 			Fight.die(ch);
 		} else {
@@ -165,7 +165,7 @@ public final class ActOther {
 		/* 101% is a complete failure */
 		percent = randNumber(1, 101) - Constants.dexAppSkill[GET_DEX(ch)].pPocket;
 
-		if (GET_POS(vict) < POS_SLEEPING)
+		if (GET_POS(vict).isBelow(Position.SLEEPING))
 			percent = -1;		/* ALWAYS SUCCESS, unless heavy object. */
 
 		if (Config.ptAllowed == 0 && !IS_NPC(vict))
@@ -194,7 +194,7 @@ public final class ActOther {
 					Comm.act("$E hasn't got that item.", FALSE, ch, null, vict, Comm.TO_CHAR);
 					return;
 				} else {			/* It is equipment */
-					if ((GET_POS(vict) > POS_STUNNED)) {
+					if ((GET_POS(vict).isAbove(Position.STUNNED))) {
 						Comm.sendToChar(ch, "Steal the equipment now?  Impossible!\r\n");
 						return;
 					} else {

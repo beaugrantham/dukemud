@@ -73,7 +73,7 @@ public final class MobAct {
 				}
 
 			/* Mob Movement */
-			if (!MOB_FLAGGED(ch, MOB_SENTINEL) && (GET_POS(ch) == POS_STANDING) &&
+			if (!MOB_FLAGGED(ch, MOB_SENTINEL) && (GET_POS(ch) == Position.STANDING) &&
 					((door = randNumber(0, 18)) < NUM_OF_DIRS) && CAN_GO(ch, door) &&
 					!ROOM_FLAGGED(EXIT(ch, door).toRoom, ROOM_NOMOB | ROOM_DEATH) &&
 					(!MOB_FLAGGED(ch, MOB_STAY_ZONE) ||

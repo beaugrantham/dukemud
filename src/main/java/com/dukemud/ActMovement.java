@@ -167,7 +167,7 @@ public final class ActMovement {
 			for (k = ch.followers; k != null; k = next) {
 				next = k.next;
 				if ((IN_ROOM(k.follower) == wasIn) &&
-						(GET_POS(k.follower) >= POS_STANDING)) {
+						(GET_POS(k.follower).isAtLeast(Position.STANDING))) {
 					Comm.act("You follow $N.\r\n", FALSE, k.follower, null, ch, Comm.TO_CHAR);
 					performMove(k.follower, dir, 1);
 				}
@@ -504,113 +504,113 @@ public final class ActMovement {
 
 	public static void doStand(CharData ch, String argument, int cmd, int subcmd) {
 		switch (GET_POS(ch)) {
-		case POS_STANDING:
+		case STANDING:
 			Comm.sendToChar(ch, "You are already standing.\r\n");
 			break;
-		case POS_SITTING:
+		case SITTING:
 			Comm.sendToChar(ch, "You stand up.\r\n");
 			Comm.act("$n clambers to $s feet.", TRUE, ch, null, null, Comm.TO_ROOM);
 			/* Will be sitting after a successful bash and may still be fighting. */
-			GET_POS(ch, FIGHTING(ch) != null ? POS_FIGHTING : POS_STANDING);
+			GET_POS(ch, FIGHTING(ch) != null ? Position.FIGHTING : Position.STANDING);
 			break;
-		case POS_RESTING:
+		case RESTING:
 			Comm.sendToChar(ch, "You stop resting, and stand up.\r\n");
 			Comm.act("$n stops resting, and clambers on $s feet.", TRUE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, POS_STANDING);
+			GET_POS(ch, Position.STANDING);
 			break;
-		case POS_SLEEPING:
+		case SLEEPING:
 			Comm.sendToChar(ch, "You have to wake up first!\r\n");
 			break;
-		case POS_FIGHTING:
+		case FIGHTING:
 			Comm.sendToChar(ch, "Do you not consider fighting as standing?\r\n");
 			break;
 		default:
 			Comm.sendToChar(ch, "You stop floating around, and put your feet on the ground.\r\n");
 			Comm.act("$n stops floating around, and puts $s feet on the ground.",
 					TRUE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, POS_STANDING);
+			GET_POS(ch, Position.STANDING);
 			break;
 		}
 	}
 
 	public static void doSit(CharData ch, String argument, int cmd, int subcmd) {
 		switch (GET_POS(ch)) {
-		case POS_STANDING:
+		case STANDING:
 			Comm.sendToChar(ch, "You sit down.\r\n");
 			Comm.act("$n sits down.", FALSE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, POS_SITTING);
+			GET_POS(ch, Position.SITTING);
 			break;
-		case POS_SITTING:
+		case SITTING:
 			Comm.sendToChar(ch, "You're sitting already.\r\n");
 			break;
-		case POS_RESTING:
+		case RESTING:
 			Comm.sendToChar(ch, "You stop resting, and sit up.\r\n");
 			Comm.act("$n stops resting.", TRUE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, POS_SITTING);
+			GET_POS(ch, Position.SITTING);
 			break;
-		case POS_SLEEPING:
+		case SLEEPING:
 			Comm.sendToChar(ch, "You have to wake up first.\r\n");
 			break;
-		case POS_FIGHTING:
+		case FIGHTING:
 			Comm.sendToChar(ch, "Sit down while fighting? Are you MAD?\r\n");
 			break;
 		default:
 			Comm.sendToChar(ch, "You stop floating around, and sit down.\r\n");
 			Comm.act("$n stops floating around, and sits down.", TRUE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, POS_SITTING);
+			GET_POS(ch, Position.SITTING);
 			break;
 		}
 	}
 
 	public static void doRest(CharData ch, String argument, int cmd, int subcmd) {
 		switch (GET_POS(ch)) {
-		case POS_STANDING:
+		case STANDING:
 			Comm.sendToChar(ch, "You sit down and rest your tired bones.\r\n");
 			Comm.act("$n sits down and rests.", TRUE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, POS_RESTING);
+			GET_POS(ch, Position.RESTING);
 			break;
-		case POS_SITTING:
+		case SITTING:
 			Comm.sendToChar(ch, "You rest your tired bones.\r\n");
 			Comm.act("$n rests.", TRUE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, POS_RESTING);
+			GET_POS(ch, Position.RESTING);
 			break;
-		case POS_RESTING:
+		case RESTING:
 			Comm.sendToChar(ch, "You are already resting.\r\n");
 			break;
-		case POS_SLEEPING:
+		case SLEEPING:
 			Comm.sendToChar(ch, "You have to wake up first.\r\n");
 			break;
-		case POS_FIGHTING:
+		case FIGHTING:
 			Comm.sendToChar(ch, "Rest while fighting?  Are you MAD?\r\n");
 			break;
 		default:
 			Comm.sendToChar(ch, "You stop floating around, and stop to rest your tired bones.\r\n");
 			Comm.act("$n stops floating around, and rests.", FALSE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, POS_SITTING);
+			GET_POS(ch, Position.SITTING);
 			break;
 		}
 	}
 
 	public static void doSleep(CharData ch, String argument, int cmd, int subcmd) {
 		switch (GET_POS(ch)) {
-		case POS_STANDING:
-		case POS_SITTING:
-		case POS_RESTING:
+		case STANDING:
+		case SITTING:
+		case RESTING:
 			Comm.sendToChar(ch, "You go to sleep.\r\n");
 			Comm.act("$n lies down and falls asleep.", TRUE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, POS_SLEEPING);
+			GET_POS(ch, Position.SLEEPING);
 			break;
-		case POS_SLEEPING:
+		case SLEEPING:
 			Comm.sendToChar(ch, "You are already sound asleep.\r\n");
 			break;
-		case POS_FIGHTING:
+		case FIGHTING:
 			Comm.sendToChar(ch, "Sleep while fighting?  Are you MAD?\r\n");
 			break;
 		default:
 			Comm.sendToChar(ch, "You stop floating around, and lie down to sleep.\r\n");
 			Comm.act("$n stops floating around, and lie down to sleep.",
 					TRUE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, POS_SLEEPING);
+			GET_POS(ch, Position.SLEEPING);
 			break;
 		}
 	}
@@ -622,7 +622,7 @@ public final class ActMovement {
 
 		Interpreter.oneArgument(argument, arg);
 		if (arg.length() > 0) {
-			if (GET_POS(ch) == POS_SLEEPING)
+			if (GET_POS(ch) == Position.SLEEPING)
 				Comm.sendToChar(ch, "Maybe you should wake yourself up first.\r\n");
 			else if ((vict = getCharVis(ch, arg.toString(), null, FIND_CHAR_ROOM)) == null)
 				Comm.sendToChar(ch, "%s", Config.NOPERSON);
@@ -632,24 +632,24 @@ public final class ActMovement {
 				Comm.act("$E is already awake.", FALSE, ch, null, vict, Comm.TO_CHAR);
 			else if (AFF_FLAGGED(vict, AFF_SLEEP))
 				Comm.act("You can't wake $M up!", FALSE, ch, null, vict, Comm.TO_CHAR);
-			else if (GET_POS(vict) < POS_SLEEPING)
+			else if (GET_POS(vict).isBelow(Position.SLEEPING))
 				Comm.act("$E's in pretty bad shape!", FALSE, ch, null, vict, Comm.TO_CHAR);
 			else {
 				Comm.act("You wake $M up.", FALSE, ch, null, vict, Comm.TO_CHAR);
 				Comm.act("You are awakened by $n.", FALSE, vict, null, ch, Comm.TO_VICT | Comm.TO_SLEEP);
-				GET_POS(vict, POS_SITTING);
+				GET_POS(vict, Position.SITTING);
 			}
 			if (self == 0)
 				return;
 		}
 		if (AFF_FLAGGED(ch, AFF_SLEEP))
 			Comm.sendToChar(ch, "You can't wake up!\r\n");
-		else if (GET_POS(ch) > POS_SLEEPING)
+		else if (GET_POS(ch).isAbove(Position.SLEEPING))
 			Comm.sendToChar(ch, "You are already awake...\r\n");
 		else {
 			Comm.sendToChar(ch, "You awaken, and sit up.\r\n");
 			Comm.act("$n awakens.", TRUE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, POS_SITTING);
+			GET_POS(ch, Position.SITTING);
 		}
 	}
 

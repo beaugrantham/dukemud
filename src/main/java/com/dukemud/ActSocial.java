@@ -27,7 +27,7 @@ public final class ActSocial {
 	public static class socialMessg {
 		public int actNr;
 		public int hide;
-		public int minVictimPosition;	/* Position of victim */
+		public Position minVictimPosition;	/* Position of victim */
 
 		/* No argument was supplied */
 		public String charNoArg;
@@ -99,7 +99,7 @@ public final class ActSocial {
 			Comm.sendToChar(ch, "%s\r\n", action.charAuto);
 			Comm.act(action.othersAuto, action.hide, ch, null, null, Comm.TO_ROOM);
 		} else {
-			if (Utils.GET_POS(vict) < action.minVictimPosition)
+			if (Utils.GET_POS(vict).isBelow(action.minVictimPosition))
 				Comm.act("$N is not in a proper position for that.", Utils.FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
 			else {
 				Comm.act(action.charFound, 0, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
@@ -124,13 +124,13 @@ public final class ActSocial {
 
 					switch (Utils.randNumber(0, 2)) {
 					case 0:
-						if (Utils.GET_SEX(ch) == Structs.SEX_MALE) {
-							if (Utils.GET_SEX(victim) == Structs.SEX_MALE)
+						if (Utils.GET_SEX(ch) == Sex.MALE) {
+							if (Utils.GET_SEX(victim) == Sex.MALE)
 								Comm.act("$n accuses you of fighting like a woman!", Utils.FALSE, ch, null, victim, Comm.TO_VICT);
 							else
 								Comm.act("$n says that women can't fight.", Utils.FALSE, ch, null, victim, Comm.TO_VICT);
 						} else {		/* Ch == Woman */
-							if (Utils.GET_SEX(victim) == Structs.SEX_MALE)
+							if (Utils.GET_SEX(victim) == Sex.MALE)
 								Comm.act("$n accuses you of having the smallest... (brain?)",
 									Utils.FALSE, ch, null, victim, Comm.TO_VICT);
 							else
@@ -219,7 +219,7 @@ public final class ActSocial {
 			/* read the stuff */
 			socMessList[currSoc].actNr = nr = Interpreter.findCommand(nextSoc);
 			socMessList[currSoc].hide = hide;
-			socMessList[currSoc].minVictimPosition = minPos;
+			socMessList[currSoc].minVictimPosition = Position.fromValue(minPos);
 
 			socMessList[currSoc].charNoArg = freadAction(fl, nr);
 			socMessList[currSoc].othersNoArg = freadAction(fl, nr);

@@ -96,7 +96,7 @@ public final class ActOffensive {
 				if (AFF_FLAGGED(ch, AFF_CHARM) && !IS_NPC(ch.master) && !IS_NPC(vict))
 					return;			/* you can't order a charmed pet to attack a player */
 			}
-			if ((GET_POS(ch) == POS_STANDING) && (vict != FIGHTING(ch))) {
+			if ((GET_POS(ch) == Position.STANDING) && (vict != FIGHTING(ch))) {
 				Fight.hit(ch, vict, TYPE_UNDEFINED);
 				WAIT_STATE(ch, PULSE_VIOLENCE + 2);
 			} else
@@ -235,7 +235,7 @@ public final class ActOffensive {
 		int i, attempt, loss;
 		CharData wasFighting;
 
-		if (Utils.GET_POS(ch) < Structs.POS_FIGHTING) {
+		if (Utils.GET_POS(ch).isBelow(Position.FIGHTING)) {
 			Comm.sendToChar(ch, "You are in pretty bad shape, unable to flee!\r\n");
 			return;
 		}
@@ -301,7 +301,7 @@ public final class ActOffensive {
 
 		if (percent > prob) {
 			Fight.damage(ch, vict, 0, SKILL_BASH);
-			GET_POS(ch, POS_SITTING);
+			GET_POS(ch, Position.SITTING);
 		} else {
 			/*
 			 * If we bash a player and they wimp out, they will move to the previous
@@ -312,7 +312,7 @@ public final class ActOffensive {
 			if (Fight.damage(ch, vict, 1, SKILL_BASH) > 0) {	/* -1 = dead, 0 = miss */
 				WAIT_STATE(vict, PULSE_VIOLENCE);
 				if (IN_ROOM(ch) == IN_ROOM(vict))
-					GET_POS(vict, POS_SITTING);
+					GET_POS(vict, Position.SITTING);
 			}
 		}
 		WAIT_STATE(ch, PULSE_VIOLENCE * 2);

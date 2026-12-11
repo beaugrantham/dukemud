@@ -26,7 +26,7 @@ public final class Limits {
 
 	public static void setTitle(CharData ch, String title) {
 		if (title == null) {
-			if (GET_SEX(ch) == SEX_FEMALE)
+			if (GET_SEX(ch) == Sex.FEMALE)
 				title = PlayerClass.titleFemale(GET_CLASS(ch), GET_LEVEL(ch));
 			else
 				title = PlayerClass.titleMale(GET_CLASS(ch), GET_LEVEL(ch));
@@ -190,13 +190,13 @@ public final class Limits {
 
 			/* Position calculations    */
 			switch (GET_POS(ch)) {
-			case POS_SLEEPING:
+			case SLEEPING:
 				gain *= 2;
 				break;
-			case POS_RESTING:
+			case RESTING:
 				gain += (gain / 2);	/* Divide by 2 */
 				break;
-			case POS_SITTING:
+			case SITTING:
 				gain += (gain / 4);	/* Divide by 4 */
 				break;
 			}
@@ -226,13 +226,13 @@ public final class Limits {
 
 			/* Position calculations    */
 			switch (GET_POS(ch)) {
-			case POS_SLEEPING:
+			case SLEEPING:
 				gain += (gain / 2);	/* Divide by 2 */
 				break;
-			case POS_RESTING:
+			case RESTING:
 				gain += (gain / 4);	/* Divide by 4 */
 				break;
-			case POS_SITTING:
+			case SITTING:
 				gain += (gain / 8);	/* Divide by 8 */
 				break;
 			}
@@ -262,13 +262,13 @@ public final class Limits {
 
 			/* Position calculations    */
 			switch (GET_POS(ch)) {
-			case POS_SLEEPING:
+			case SLEEPING:
 				gain += (gain / 2);	/* Divide by 2 */
 				break;
-			case POS_RESTING:
+			case RESTING:
 				gain += (gain / 4);	/* Divide by 4 */
 				break;
-			case POS_SITTING:
+			case SITTING:
 				gain += (gain / 8);	/* Divide by 8 */
 				break;
 			}
@@ -333,19 +333,19 @@ public final class Limits {
 			gainCondition(i, DRUNK, -1);
 			gainCondition(i, THIRST, -1);
 
-			if (GET_POS(i) >= POS_STUNNED) {
+			if (GET_POS(i).isAtLeast(Position.STUNNED)) {
 				GET_HIT(i, Math.min(GET_HIT(i) + hitGain(i), GET_MAX_HIT(i)));
 				GET_MANA(i, Math.min(GET_MANA(i) + manaGain(i), GET_MAX_MANA(i)));
 				GET_MOVE(i, Math.min(GET_MOVE(i) + moveGain(i), GET_MAX_MOVE(i)));
 				if (AFF_FLAGGED(i, AFF_POISON))
 					if (Fight.damage(i, i, 2, Spells.SPELL_POISON) == -1)
 						continue;	/* Oops, they died. -gg 6/24/98 */
-				if (GET_POS(i) <= POS_STUNNED)
+				if (GET_POS(i).isAtMost(Position.STUNNED))
 					Fight.updatePos(i);
-			} else if (GET_POS(i) == POS_INCAP) {
+			} else if (GET_POS(i) == Position.INCAP) {
 				if (Fight.damage(i, i, 1, Spells.TYPE_SUFFERING) == -1)
 					continue;
-			} else if (GET_POS(i) == POS_MORTALLYW) {
+			} else if (GET_POS(i) == Position.MORTALLYW) {
 				if (Fight.damage(i, i, 2, Spells.TYPE_SUFFERING) == -1)
 					continue;
 			}

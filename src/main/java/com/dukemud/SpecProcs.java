@@ -217,8 +217,8 @@ public final class SpecProcs {
 				mayorPathIndex = 0;
 			}
 		}
-		if (cmd != 0 || !mayorMove || (GET_POS(ch) < POS_SLEEPING) ||
-				(GET_POS(ch) == POS_FIGHTING))
+		if (cmd != 0 || !mayorMove || (GET_POS(ch).isBelow(Position.SLEEPING)) ||
+				(GET_POS(ch) == Position.FIGHTING))
 			return (FALSE);
 
 		switch (mayorPath.charAt(mayorPathIndex)) {
@@ -230,12 +230,12 @@ public final class SpecProcs {
 			break;
 
 		case 'W':
-			GET_POS(ch, POS_STANDING);
+			GET_POS(ch, Position.STANDING);
 			act("$n awakens and groans loudly.", FALSE, ch, null, null, TO_ROOM);
 			break;
 
 		case 'S':
-			GET_POS(ch, POS_SLEEPING);
+			GET_POS(ch, Position.SLEEPING);
 			act("$n lies down and instantly falls asleep.", FALSE, ch, null, null, TO_ROOM);
 			break;
 
@@ -317,7 +317,7 @@ public final class SpecProcs {
 	 * Quite lethal to low-level characters.
 	 */
 	public static final Special snake = (ch, me, cmd, argument) -> {
-		if (cmd != 0 || GET_POS(ch) != POS_FIGHTING || FIGHTING(ch) == null)
+		if (cmd != 0 || GET_POS(ch) != Position.FIGHTING || FIGHTING(ch) == null)
 			return (FALSE);
 
 		if (IN_ROOM(FIGHTING(ch)) != IN_ROOM(ch) || randNumber(0, GET_LEVEL(ch)) != 0)
@@ -332,7 +332,7 @@ public final class SpecProcs {
 	public static final Special thief = (ch, me, cmd, argument) -> {
 		CharData cons;
 
-		if (cmd != 0 || GET_POS(ch) != POS_STANDING)
+		if (cmd != 0 || GET_POS(ch) != Position.STANDING)
 			return (FALSE);
 
 		for (cons = Db.world[IN_ROOM(ch)].people; cons != null; cons = cons.nextInRoom)
@@ -347,7 +347,7 @@ public final class SpecProcs {
 	public static final Special magicUser = (ch, me, cmd, argument) -> {
 		CharData vict;
 
-		if (cmd != 0 || GET_POS(ch) != POS_FIGHTING)
+		if (cmd != 0 || GET_POS(ch) != Position.FIGHTING)
 			return (FALSE);
 
 		/* pseudo-randomly choose someone in the room who is fighting me */

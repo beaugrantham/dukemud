@@ -80,26 +80,6 @@ public final class Constants {
 		"\n"
 	};
 
-	public static final String[] genders = {
-		"neutral",
-		"male",
-		"female",
-		"\n"
-	};
-
-	public static final String[] positionTypes = {
-		"Dead",
-		"Mortally wounded",
-		"Incapacitated",
-		"Stunned",
-		"Sleeping",
-		"Resting",
-		"Sitting",
-		"Fighting",
-		"Standing",
-		"\n"
-	};
-
 	public static final String[] playerBits = {
 		"KILLER",
 		"THIEF",

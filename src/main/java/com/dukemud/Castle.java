@@ -268,7 +268,7 @@ public final class Castle {
 	public static int banzaii(CharData ch) {
 		CharData chOpponent;
 
-		if (!AWAKE(ch) || GET_POS(ch) == POS_FIGHTING || (chOpponent = getVictim(ch)) == null)
+		if (!AWAKE(ch) || GET_POS(ch) == Position.FIGHTING || (chOpponent = getVictim(ch)) == null)
 			return (FALSE);
 
 		act("$n roars: 'Protect the Kingdom of Great King Welmar!  BANZAIIII!!!'",
@@ -428,11 +428,11 @@ public final class Castle {
 				kingPathIndex = 0;
 			}
 		}
-		if (cmd != 0 || (GET_POS(ch) < POS_SLEEPING) ||
-				(GET_POS(ch) == POS_SLEEPING && !kingMove))
+		if (cmd != 0 || (GET_POS(ch).isBelow(Position.SLEEPING)) ||
+				(GET_POS(ch) == Position.SLEEPING && !kingMove))
 			return (FALSE);
 
-		if (GET_POS(ch) == POS_FIGHTING) {
+		if (GET_POS(ch) == Position.FIGHTING) {
 			fryVictim(ch);
 			return (FALSE);
 		} else if (banzaii(ch) != 0)
@@ -463,22 +463,22 @@ public final class Castle {
 			break;
 
 		case 'W':
-			GET_POS(ch, POS_STANDING);
+			GET_POS(ch, Position.STANDING);
 			act("$n awakens and stands up.", FALSE, ch, null, null, TO_ROOM);
 			break;
 
 		case 'S':
-			GET_POS(ch, POS_SLEEPING);
+			GET_POS(ch, Position.SLEEPING);
 			act("$n lies down on $s beautiful bed and instantly falls asleep.", FALSE, ch, null, null, TO_ROOM);
 			break;
 
 		case 'r':
-			GET_POS(ch, POS_SITTING);
+			GET_POS(ch, Position.SITTING);
 			act("$n sits down on $s great throne.", FALSE, ch, null, null, TO_ROOM);
 			break;
 
 		case 's':
-			GET_POS(ch, POS_STANDING);
+			GET_POS(ch, Position.STANDING);
 			act("$n stands up.", FALSE, ch, null, null, TO_ROOM);
 			break;
 
@@ -519,7 +519,7 @@ public final class Castle {
 	public static final Special trainingMaster = (ch, me, cmd, argument) -> {
 		CharData pupil1, pupil2 = null, tch;
 
-		if (!AWAKE(ch) || (GET_POS(ch) == POS_FIGHTING))
+		if (!AWAKE(ch) || (GET_POS(ch) == Position.FIGHTING))
 			return (FALSE);
 
 		if (cmd != 0)
@@ -627,7 +627,7 @@ public final class Castle {
 			if (FIGHTING(twin) != null && 2 * GET_HIT(twin) < GET_HIT(ch))
 				doNpcRescue(ch, twin);
 
-		if (GET_POS(ch) != POS_FIGHTING)
+		if (GET_POS(ch) != Position.FIGHTING)
 			banzaii(ch);
 
 		return (FALSE);
@@ -647,7 +647,7 @@ public final class Castle {
 	public static int castleCleaner(CharData ch, int cmd, int gripe) {
 		ObjData i;
 
-		if (cmd != 0 || !AWAKE(ch) || GET_POS(ch) == POS_FIGHTING)
+		if (cmd != 0 || !AWAKE(ch) || GET_POS(ch) == Position.FIGHTING)
 			return (FALSE);
 
 		for (i = Db.world[IN_ROOM(ch)].contents; i != null; i = i.nextContent) {
@@ -679,7 +679,7 @@ public final class Castle {
 	 * Standard routine for ordinary castle guards.
 	 */
 	public static final Special CastleGuard = (ch, me, cmd, argument) -> {
-		if (cmd != 0 || !AWAKE(ch) || (GET_POS(ch) == POS_FIGHTING))
+		if (cmd != 0 || !AWAKE(ch) || (GET_POS(ch) == Position.FIGHTING))
 			return (FALSE);
 
 		return (banzaii(ch));
@@ -694,7 +694,7 @@ public final class Castle {
 		if (!AWAKE(ch))
 			return (FALSE);
 
-		if (cmd == 0 && GET_POS(ch) != POS_FIGHTING)
+		if (cmd == 0 && GET_POS(ch) != Position.FIGHTING)
 			banzaii(ch);
 
 		return (blockWay(ch, cmd, argument, castleVirtual(36), 1));
@@ -707,7 +707,7 @@ public final class Castle {
 	public static final Special peter = (ch, me, cmd, argument) -> {
 		CharData chGuard = null;
 
-		if (cmd != 0 || !AWAKE(ch) || GET_POS(ch) == POS_FIGHTING)
+		if (cmd != 0 || !AWAKE(ch) || GET_POS(ch) == Position.FIGHTING)
 			return (FALSE);
 
 		if (banzaii(ch) != 0)
@@ -772,7 +772,7 @@ public final class Castle {
 	public static final Special jerry = (ch, me, cmd, argument) -> {
 		CharData gambler1, gambler2 = null, tch;
 
-		if (!AWAKE(ch) || (GET_POS(ch) == POS_FIGHTING))
+		if (!AWAKE(ch) || (GET_POS(ch) == Position.FIGHTING))
 			return (FALSE);
 
 		if (cmd != 0)

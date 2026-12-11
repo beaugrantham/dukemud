@@ -431,10 +431,10 @@ public final class Magic {
 			af[0].duration = 4 + (GET_LEVEL(ch) / 4);
 			af[0].bitvector = AFF_SLEEP;
 
-			if (GET_POS(victim) > POS_SLEEPING) {
+			if (GET_POS(victim).isAbove(Position.SLEEPING)) {
 				sendToChar(victim, "You feel very sleepy...  Zzzz......\r\n");
 				act("$n goes to sleep.", TRUE, victim, null, null, TO_ROOM);
-				GET_POS(victim, POS_SLEEPING);
+				GET_POS(victim, Position.SLEEPING);
 			}
 			break;
 

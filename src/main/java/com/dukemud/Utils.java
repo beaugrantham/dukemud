@@ -808,8 +808,8 @@ public final class Utils {
 	public static void GET_HEIGHT(CharData ch, int value) { ch.player.height = value; }
 	public static int GET_WEIGHT(CharData ch) { return ch.player.weight; }
 	public static void GET_WEIGHT(CharData ch, int value) { ch.player.weight = value; }
-	public static int GET_SEX(CharData ch) { return ch.player.sex; }
-	public static void GET_SEX(CharData ch, int value) { ch.player.sex = value; }
+	public static Sex GET_SEX(CharData ch) { return ch.player.sex; }
+	public static void GET_SEX(CharData ch, Sex value) { ch.player.sex = value; }
 
 	public static int GET_STR(CharData ch) { return ch.affAbils.str; }
 	public static void GET_STR(CharData ch, int value) { ch.affAbils.str = value; }
@@ -851,8 +851,8 @@ public final class Utils {
 	public static int GET_DAMROLL(CharData ch) { return ch.points.damroll; }
 	public static void GET_DAMROLL(CharData ch, int value) { ch.points.damroll = value; }
 
-	public static int GET_POS(CharData ch) { return ch.charSpecials.position; }
-	public static void GET_POS(CharData ch, int value) { ch.charSpecials.position = value; }
+	public static Position GET_POS(CharData ch) { return ch.charSpecials.position; }
+	public static void GET_POS(CharData ch, Position value) { ch.charSpecials.position = value; }
 	public static long GET_IDNUM(CharData ch) { return ch.charSpecials.saved.idnum; }
 	public static void GET_IDNUM(CharData ch, long value) { ch.charSpecials.saved.idnum = value; }
 	public static int IS_CARRYING_W(CharData ch) { return ch.charSpecials.carryWeight; }
@@ -918,8 +918,8 @@ public final class Utils {
 	public static int GET_MOB_RNUM(CharData mob) { return mob.nr; }
 	public static int GET_MOB_VNUM(CharData mob) { return IS_MOB(mob) ? Db.mobIndex[GET_MOB_RNUM(mob)].vnum : NOBODY; }
 
-	public static int GET_DEFAULT_POS(CharData ch) { return ch.mobSpecials.defaultPos; }
-	public static void GET_DEFAULT_POS(CharData ch, int value) { ch.mobSpecials.defaultPos = value; }
+	public static Position GET_DEFAULT_POS(CharData ch) { return ch.mobSpecials.defaultPos; }
+	public static void GET_DEFAULT_POS(CharData ch, Position value) { ch.mobSpecials.defaultPos = value; }
 	public static MemoryRec MEMORY(CharData ch) { return ch.mobSpecials.memory; }
 	public static void MEMORY(CharData ch, MemoryRec value) { ch.mobSpecials.memory = value; }
 
@@ -933,7 +933,7 @@ public final class Utils {
 
 	public static int CAN_CARRY_W(CharData ch) { return Constants.strApp[STRENGTH_APPLY_INDEX(ch)].carryW; }
 	public static int CAN_CARRY_N(CharData ch) { return 5 + (GET_DEX(ch) >> 1) + (GET_LEVEL(ch) >> 1); }
-	public static boolean AWAKE(CharData ch) { return GET_POS(ch) > POS_SLEEPING; }
+	public static boolean AWAKE(CharData ch) { return GET_POS(ch).isAbove(Position.SLEEPING); }
 	public static boolean CAN_SEE_IN_DARK(CharData ch) {
 		return AFF_FLAGGED(ch, AFF_INFRAVISION) || (!IS_NPC(ch) && PRF_FLAGGED(ch, PRF_HOLYLIGHT));
 	}
@@ -1005,9 +1005,9 @@ public final class Utils {
 		return (major << 16) + (minor << 8) + patchlevel;
 	}
 
-	public static String HSHR(CharData ch) { return GET_SEX(ch) != 0 ? (GET_SEX(ch) == SEX_MALE ? "his" : "her") : "its"; }
-	public static String HSSH(CharData ch) { return GET_SEX(ch) != 0 ? (GET_SEX(ch) == SEX_MALE ? "he" : "she") : "it"; }
-	public static String HMHR(CharData ch) { return GET_SEX(ch) != 0 ? (GET_SEX(ch) == SEX_MALE ? "him" : "her") : "it"; }
+	public static String HSHR(CharData ch) { return GET_SEX(ch).hisHer(); }
+	public static String HSSH(CharData ch) { return GET_SEX(ch).heShe(); }
+	public static String HMHR(CharData ch) { return GET_SEX(ch).himHer(); }
 
 	private static boolean startsWithVowel(String s) {
 		return s.isEmpty() || "aeiouAEIOU".indexOf(s.charAt(0)) >= 0;	/* strchr() matches the NUL too */

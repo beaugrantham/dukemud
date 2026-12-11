@@ -34,7 +34,7 @@ public final class SpellParser {
 
 	/** struct spell_info_type (spells.h) */
 	public static final class SpellInfoType {
-		public int minPosition;
+		public Position minPosition;
 		public int manaMin;
 		public int manaMax;
 		public int manaChange;
@@ -109,7 +109,7 @@ public final class SpellParser {
 	}
 
 	public static void spello(int spl, String name, int maxMana, int minMana,
-			int manaChange, int minpos, int targets, int violent, int routines, String wearoff) {
+			int manaChange, Position minpos, int targets, int violent, int routines, String wearoff) {
 		int i;
 
 		for (i = 0; i < NUM_CLASSES; i++)
@@ -133,7 +133,7 @@ public final class SpellParser {
 		spellInfo[spl].manaMax = 0;
 		spellInfo[spl].manaMin = 0;
 		spellInfo[spl].manaChange = 0;
-		spellInfo[spl].minPosition = 0;
+		spellInfo[spl].minPosition = Position.DEAD;
 		spellInfo[spl].targets = 0;
 		spellInfo[spl].violent = 0;
 		spellInfo[spl].routines = 0;
@@ -142,7 +142,7 @@ public final class SpellParser {
 
 	/* #define skillo(skill, name) spello(skill, name, 0, 0, 0, 0, 0, 0, 0, NULL); */
 	private static void skillo(int skill, String name) {
-		spello(skill, name, 0, 0, 0, 0, 0, 0, 0, null);
+		spello(skill, name, 0, 0, 0, Position.DEAD, 0, 0, 0, null);
 	}
 
 	/* Assign the spells on boot up */
@@ -154,207 +154,207 @@ public final class SpellParser {
 			unusedSpell(i);
 		/* Do not change the loop above. */
 
-		spello(SPELL_ANIMATE_DEAD, "animate dead", 35, 10, 3, POS_STANDING,
+		spello(SPELL_ANIMATE_DEAD, "animate dead", 35, 10, 3, Position.STANDING,
 				TAR_OBJ_ROOM, FALSE, MAG_SUMMONS,
 				null);
 
-		spello(SPELL_ARMOR, "armor", 30, 15, 3, POS_FIGHTING,
+		spello(SPELL_ARMOR, "armor", 30, 15, 3, Position.FIGHTING,
 				TAR_CHAR_ROOM, FALSE, MAG_AFFECTS,
 				"You feel less protected.");
 
-		spello(SPELL_BLESS, "bless", 35, 5, 3, POS_STANDING,
+		spello(SPELL_BLESS, "bless", 35, 5, 3, Position.STANDING,
 				TAR_CHAR_ROOM | TAR_OBJ_INV, FALSE, MAG_AFFECTS | MAG_ALTER_OBJS,
 				"You feel less righteous.");
 
-		spello(SPELL_BLINDNESS, "blindness", 35, 25, 1, POS_STANDING,
+		spello(SPELL_BLINDNESS, "blindness", 35, 25, 1, Position.STANDING,
 				TAR_CHAR_ROOM | TAR_NOT_SELF, FALSE, MAG_AFFECTS,
 				"You feel a cloak of blindness dissolve.");
 
-		spello(SPELL_BURNING_HANDS, "burning hands", 30, 10, 3, POS_FIGHTING,
+		spello(SPELL_BURNING_HANDS, "burning hands", 30, 10, 3, Position.FIGHTING,
 				TAR_CHAR_ROOM | TAR_FIGHT_VICT, TRUE, MAG_DAMAGE,
 				null);
 
-		spello(SPELL_CALL_LIGHTNING, "call lightning", 40, 25, 3, POS_FIGHTING,
+		spello(SPELL_CALL_LIGHTNING, "call lightning", 40, 25, 3, Position.FIGHTING,
 				TAR_CHAR_ROOM | TAR_FIGHT_VICT, TRUE, MAG_DAMAGE,
 				null);
 
-		spello(SPELL_CHARM, "charm person", 75, 50, 2, POS_FIGHTING,
+		spello(SPELL_CHARM, "charm person", 75, 50, 2, Position.FIGHTING,
 				TAR_CHAR_ROOM | TAR_NOT_SELF, TRUE, MAG_MANUAL,
 				"You feel more self-confident.");
 
-		spello(SPELL_CHILL_TOUCH, "chill touch", 30, 10, 3, POS_FIGHTING,
+		spello(SPELL_CHILL_TOUCH, "chill touch", 30, 10, 3, Position.FIGHTING,
 				TAR_CHAR_ROOM | TAR_FIGHT_VICT, TRUE, MAG_DAMAGE | MAG_AFFECTS,
 				"You feel your strength return.");
 
-		spello(SPELL_CLONE, "clone", 80, 65, 5, POS_STANDING,
+		spello(SPELL_CLONE, "clone", 80, 65, 5, Position.STANDING,
 				TAR_SELF_ONLY, FALSE, MAG_SUMMONS,
 				null);
 
-		spello(SPELL_COLOR_SPRAY, "color spray", 30, 15, 3, POS_FIGHTING,
+		spello(SPELL_COLOR_SPRAY, "color spray", 30, 15, 3, Position.FIGHTING,
 				TAR_CHAR_ROOM | TAR_FIGHT_VICT, TRUE, MAG_DAMAGE,
 				null);
 
-		spello(SPELL_CONTROL_WEATHER, "control weather", 75, 25, 5, POS_STANDING,
+		spello(SPELL_CONTROL_WEATHER, "control weather", 75, 25, 5, Position.STANDING,
 				TAR_IGNORE, FALSE, MAG_MANUAL,
 				null);
 
-		spello(SPELL_CREATE_FOOD, "create food", 30, 5, 4, POS_STANDING,
+		spello(SPELL_CREATE_FOOD, "create food", 30, 5, 4, Position.STANDING,
 				TAR_IGNORE, FALSE, MAG_CREATIONS,
 				null);
 
-		spello(SPELL_CREATE_WATER, "create water", 30, 5, 4, POS_STANDING,
+		spello(SPELL_CREATE_WATER, "create water", 30, 5, 4, Position.STANDING,
 				TAR_OBJ_INV | TAR_OBJ_EQUIP, FALSE, MAG_MANUAL,
 				null);
 
-		spello(SPELL_CURE_BLIND, "cure blind", 30, 5, 2, POS_STANDING,
+		spello(SPELL_CURE_BLIND, "cure blind", 30, 5, 2, Position.STANDING,
 				TAR_CHAR_ROOM, FALSE, MAG_UNAFFECTS,
 				null);
 
-		spello(SPELL_CURE_CRITIC, "cure critic", 30, 10, 2, POS_FIGHTING,
+		spello(SPELL_CURE_CRITIC, "cure critic", 30, 10, 2, Position.FIGHTING,
 				TAR_CHAR_ROOM, FALSE, MAG_POINTS,
 				null);
 
-		spello(SPELL_CURE_LIGHT, "cure light", 30, 10, 2, POS_FIGHTING,
+		spello(SPELL_CURE_LIGHT, "cure light", 30, 10, 2, Position.FIGHTING,
 				TAR_CHAR_ROOM, FALSE, MAG_POINTS,
 				null);
 
-		spello(SPELL_CURSE, "curse", 80, 50, 2, POS_STANDING,
+		spello(SPELL_CURSE, "curse", 80, 50, 2, Position.STANDING,
 				TAR_CHAR_ROOM | TAR_OBJ_INV, TRUE, MAG_AFFECTS | MAG_ALTER_OBJS,
 				"You feel more optimistic.");
 
-		spello(SPELL_DETECT_ALIGN, "detect alignment", 20, 10, 2, POS_STANDING,
+		spello(SPELL_DETECT_ALIGN, "detect alignment", 20, 10, 2, Position.STANDING,
 				TAR_CHAR_ROOM | TAR_SELF_ONLY, FALSE, MAG_AFFECTS,
 				"You feel less aware.");
 
-		spello(SPELL_DETECT_INVIS, "detect invisibility", 20, 10, 2, POS_STANDING,
+		spello(SPELL_DETECT_INVIS, "detect invisibility", 20, 10, 2, Position.STANDING,
 				TAR_CHAR_ROOM | TAR_SELF_ONLY, FALSE, MAG_AFFECTS,
 				"Your eyes stop tingling.");
 
-		spello(SPELL_DETECT_MAGIC, "detect magic", 20, 10, 2, POS_STANDING,
+		spello(SPELL_DETECT_MAGIC, "detect magic", 20, 10, 2, Position.STANDING,
 				TAR_CHAR_ROOM | TAR_SELF_ONLY, FALSE, MAG_AFFECTS,
 				"The detect magic wears off.");
 
-		spello(SPELL_DETECT_POISON, "detect poison", 15, 5, 1, POS_STANDING,
+		spello(SPELL_DETECT_POISON, "detect poison", 15, 5, 1, Position.STANDING,
 				TAR_CHAR_ROOM | TAR_OBJ_INV | TAR_OBJ_ROOM, FALSE, MAG_MANUAL,
 				"The detect poison wears off.");
 
-		spello(SPELL_DISPEL_EVIL, "dispel evil", 40, 25, 3, POS_FIGHTING,
+		spello(SPELL_DISPEL_EVIL, "dispel evil", 40, 25, 3, Position.FIGHTING,
 				TAR_CHAR_ROOM | TAR_FIGHT_VICT, TRUE, MAG_DAMAGE,
 				null);
 
-		spello(SPELL_DISPEL_GOOD, "dispel good", 40, 25, 3, POS_FIGHTING,
+		spello(SPELL_DISPEL_GOOD, "dispel good", 40, 25, 3, Position.FIGHTING,
 				TAR_CHAR_ROOM | TAR_FIGHT_VICT, TRUE, MAG_DAMAGE,
 				null);
 
-		spello(SPELL_EARTHQUAKE, "earthquake", 40, 25, 3, POS_FIGHTING,
+		spello(SPELL_EARTHQUAKE, "earthquake", 40, 25, 3, Position.FIGHTING,
 				TAR_IGNORE, TRUE, MAG_AREAS,
 				null);
 
-		spello(SPELL_ENCHANT_WEAPON, "enchant weapon", 150, 100, 10, POS_STANDING,
+		spello(SPELL_ENCHANT_WEAPON, "enchant weapon", 150, 100, 10, Position.STANDING,
 				TAR_OBJ_INV, FALSE, MAG_MANUAL,
 				null);
 
-		spello(SPELL_ENERGY_DRAIN, "energy drain", 40, 25, 1, POS_FIGHTING,
+		spello(SPELL_ENERGY_DRAIN, "energy drain", 40, 25, 1, Position.FIGHTING,
 				TAR_CHAR_ROOM | TAR_FIGHT_VICT, TRUE, MAG_DAMAGE | MAG_MANUAL,
 				null);
 
-		spello(SPELL_GROUP_ARMOR, "group armor", 50, 30, 2, POS_STANDING,
+		spello(SPELL_GROUP_ARMOR, "group armor", 50, 30, 2, Position.STANDING,
 				TAR_IGNORE, FALSE, MAG_GROUPS,
 				null);
 
-		spello(SPELL_FIREBALL, "fireball", 40, 30, 2, POS_FIGHTING,
+		spello(SPELL_FIREBALL, "fireball", 40, 30, 2, Position.FIGHTING,
 				TAR_CHAR_ROOM | TAR_FIGHT_VICT, TRUE, MAG_DAMAGE,
 				null);
 
-		spello(SPELL_GROUP_HEAL, "group heal", 80, 60, 5, POS_STANDING,
+		spello(SPELL_GROUP_HEAL, "group heal", 80, 60, 5, Position.STANDING,
 				TAR_IGNORE, FALSE, MAG_GROUPS,
 				null);
 
-		spello(SPELL_HARM, "harm", 75, 45, 3, POS_FIGHTING,
+		spello(SPELL_HARM, "harm", 75, 45, 3, Position.FIGHTING,
 				TAR_CHAR_ROOM | TAR_FIGHT_VICT, TRUE, MAG_DAMAGE,
 				null);
 
-		spello(SPELL_HEAL, "heal", 60, 40, 3, POS_FIGHTING,
+		spello(SPELL_HEAL, "heal", 60, 40, 3, Position.FIGHTING,
 				TAR_CHAR_ROOM, FALSE, MAG_POINTS | MAG_UNAFFECTS,
 				null);
 
-		spello(SPELL_INFRAVISION, "infravision", 25, 10, 1, POS_STANDING,
+		spello(SPELL_INFRAVISION, "infravision", 25, 10, 1, Position.STANDING,
 				TAR_CHAR_ROOM | TAR_SELF_ONLY, FALSE, MAG_AFFECTS,
 				"Your night vision seems to fade.");
 
-		spello(SPELL_INVISIBLE, "invisibility", 35, 25, 1, POS_STANDING,
+		spello(SPELL_INVISIBLE, "invisibility", 35, 25, 1, Position.STANDING,
 				TAR_CHAR_ROOM | TAR_OBJ_INV | TAR_OBJ_ROOM, FALSE, MAG_AFFECTS | MAG_ALTER_OBJS,
 				"You feel yourself exposed.");
 
-		spello(SPELL_LIGHTNING_BOLT, "lightning bolt", 30, 15, 1, POS_FIGHTING,
+		spello(SPELL_LIGHTNING_BOLT, "lightning bolt", 30, 15, 1, Position.FIGHTING,
 				TAR_CHAR_ROOM | TAR_FIGHT_VICT, TRUE, MAG_DAMAGE,
 				null);
 
-		spello(SPELL_LOCATE_OBJECT, "locate object", 25, 20, 1, POS_STANDING,
+		spello(SPELL_LOCATE_OBJECT, "locate object", 25, 20, 1, Position.STANDING,
 				TAR_OBJ_WORLD, FALSE, MAG_MANUAL,
 				null);
 
-		spello(SPELL_MAGIC_MISSILE, "magic missile", 25, 10, 3, POS_FIGHTING,
+		spello(SPELL_MAGIC_MISSILE, "magic missile", 25, 10, 3, Position.FIGHTING,
 				TAR_CHAR_ROOM | TAR_FIGHT_VICT, TRUE, MAG_DAMAGE,
 				null);
 
-		spello(SPELL_POISON, "poison", 50, 20, 3, POS_STANDING,
+		spello(SPELL_POISON, "poison", 50, 20, 3, Position.STANDING,
 				TAR_CHAR_ROOM | TAR_NOT_SELF | TAR_OBJ_INV, TRUE,
 				MAG_AFFECTS | MAG_ALTER_OBJS,
 				"You feel less sick.");
 
-		spello(SPELL_PROT_FROM_EVIL, "protection from evil", 40, 10, 3, POS_STANDING,
+		spello(SPELL_PROT_FROM_EVIL, "protection from evil", 40, 10, 3, Position.STANDING,
 				TAR_CHAR_ROOM | TAR_SELF_ONLY, FALSE, MAG_AFFECTS,
 				"You feel less protected.");
 
-		spello(SPELL_REMOVE_CURSE, "remove curse", 45, 25, 5, POS_STANDING,
+		spello(SPELL_REMOVE_CURSE, "remove curse", 45, 25, 5, Position.STANDING,
 				TAR_CHAR_ROOM | TAR_OBJ_INV | TAR_OBJ_EQUIP, FALSE,
 				MAG_UNAFFECTS | MAG_ALTER_OBJS,
 				null);
 
-		spello(SPELL_REMOVE_POISON, "remove poison", 40, 8, 4, POS_STANDING,
+		spello(SPELL_REMOVE_POISON, "remove poison", 40, 8, 4, Position.STANDING,
 				TAR_CHAR_ROOM | TAR_OBJ_INV | TAR_OBJ_ROOM, FALSE, MAG_UNAFFECTS | MAG_ALTER_OBJS,
 				null);
 
-		spello(SPELL_SANCTUARY, "sanctuary", 110, 85, 5, POS_STANDING,
+		spello(SPELL_SANCTUARY, "sanctuary", 110, 85, 5, Position.STANDING,
 				TAR_CHAR_ROOM, FALSE, MAG_AFFECTS,
 				"The white aura around your body fades.");
 
-		spello(SPELL_SENSE_LIFE, "sense life", 20, 10, 2, POS_STANDING,
+		spello(SPELL_SENSE_LIFE, "sense life", 20, 10, 2, Position.STANDING,
 				TAR_CHAR_ROOM | TAR_SELF_ONLY, FALSE, MAG_AFFECTS,
 				"You feel less aware of your surroundings.");
 
-		spello(SPELL_SHOCKING_GRASP, "shocking grasp", 30, 15, 3, POS_FIGHTING,
+		spello(SPELL_SHOCKING_GRASP, "shocking grasp", 30, 15, 3, Position.FIGHTING,
 				TAR_CHAR_ROOM | TAR_FIGHT_VICT, TRUE, MAG_DAMAGE,
 				null);
 
-		spello(SPELL_SLEEP, "sleep", 40, 25, 5, POS_STANDING,
+		spello(SPELL_SLEEP, "sleep", 40, 25, 5, Position.STANDING,
 				TAR_CHAR_ROOM, TRUE, MAG_AFFECTS,
 				"You feel less tired.");
 
-		spello(SPELL_STRENGTH, "strength", 35, 30, 1, POS_STANDING,
+		spello(SPELL_STRENGTH, "strength", 35, 30, 1, Position.STANDING,
 				TAR_CHAR_ROOM, FALSE, MAG_AFFECTS,
 				"You feel weaker.");
 
-		spello(SPELL_SUMMON, "summon", 75, 50, 3, POS_STANDING,
+		spello(SPELL_SUMMON, "summon", 75, 50, 3, Position.STANDING,
 				TAR_CHAR_WORLD | TAR_NOT_SELF, FALSE, MAG_MANUAL,
 				null);
 
-		spello(SPELL_TELEPORT, "teleport", 75, 50, 3, POS_STANDING,
+		spello(SPELL_TELEPORT, "teleport", 75, 50, 3, Position.STANDING,
 				TAR_CHAR_ROOM, FALSE, MAG_MANUAL,
 				null);
 
-		spello(SPELL_WATERWALK, "waterwalk", 40, 20, 2, POS_STANDING,
+		spello(SPELL_WATERWALK, "waterwalk", 40, 20, 2, Position.STANDING,
 				TAR_CHAR_ROOM, FALSE, MAG_AFFECTS,
 				"Your feet seem less buoyant.");
 
-		spello(SPELL_WORD_OF_RECALL, "word of recall", 20, 10, 2, POS_FIGHTING,
+		spello(SPELL_WORD_OF_RECALL, "word of recall", 20, 10, 2, Position.FIGHTING,
 				TAR_CHAR_ROOM, FALSE, MAG_MANUAL,
 				null);
 
 		/* NON-castable spells should appear below here. */
 
-		spello(SPELL_IDENTIFY, "identify", 0, 0, 0, 0,
+		spello(SPELL_IDENTIFY, "identify", 0, 0, 0, Position.DEAD,
 				TAR_CHAR_ROOM | TAR_OBJ_INV | TAR_OBJ_ROOM, FALSE, MAG_MANUAL,
 				null);
 
@@ -363,23 +363,23 @@ public final class SpellParser {
 		 * Values for the 'breath' spells are filled in assuming a dragon's breath.
 		 */
 
-		spello(SPELL_FIRE_BREATH, "fire breath", 0, 0, 0, POS_SITTING,
+		spello(SPELL_FIRE_BREATH, "fire breath", 0, 0, 0, Position.SITTING,
 				TAR_IGNORE, TRUE, 0,
 				null);
 
-		spello(SPELL_GAS_BREATH, "gas breath", 0, 0, 0, POS_SITTING,
+		spello(SPELL_GAS_BREATH, "gas breath", 0, 0, 0, Position.SITTING,
 				TAR_IGNORE, TRUE, 0,
 				null);
 
-		spello(SPELL_FROST_BREATH, "frost breath", 0, 0, 0, POS_SITTING,
+		spello(SPELL_FROST_BREATH, "frost breath", 0, 0, 0, Position.SITTING,
 				TAR_IGNORE, TRUE, 0,
 				null);
 
-		spello(SPELL_ACID_BREATH, "acid breath", 0, 0, 0, POS_SITTING,
+		spello(SPELL_ACID_BREATH, "acid breath", 0, 0, 0, Position.SITTING,
 				TAR_IGNORE, TRUE, 0,
 				null);
 
-		spello(SPELL_LIGHTNING_BREATH, "lightning breath", 0, 0, 0, POS_SITTING,
+		spello(SPELL_LIGHTNING_BREATH, "lightning breath", 0, 0, 0, Position.SITTING,
 				TAR_IGNORE, TRUE, 0,
 				null);
 
@@ -774,18 +774,18 @@ public final class SpellParser {
 
 		SpellInfoType SINFO = spellInfo[spellnum];
 
-		if (GET_POS(ch) < SINFO.minPosition) {
+		if (GET_POS(ch).isBelow(SINFO.minPosition)) {
 			switch (GET_POS(ch)) {
-			case POS_SLEEPING:
+			case SLEEPING:
 				Comm.sendToChar(ch, "You dream about great magical powers.\r\n");
 				break;
-			case POS_RESTING:
+			case RESTING:
 				Comm.sendToChar(ch, "You cannot concentrate while resting.\r\n");
 				break;
-			case POS_SITTING:
+			case SITTING:
 				Comm.sendToChar(ch, "You can't do this sitting!\r\n");
 				break;
-			case POS_FIGHTING:
+			case FIGHTING:
 				Comm.sendToChar(ch, "Impossible!  You can't concentrate enough!\r\n");
 				break;
 			default:

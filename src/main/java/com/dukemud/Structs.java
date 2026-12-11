@@ -128,22 +128,6 @@ public final class Structs {
 	public static final int CLASS_DRAGON = 4;	
 	public static final int CLASS_GIANT = 5;	
 
-/* Sex */
-	public static final int SEX_NEUTRAL = 0;	
-	public static final int SEX_MALE = 1;	
-	public static final int SEX_FEMALE = 2;	
-
-/* Positions */
-	public static final int POS_DEAD = 0;	/* dead			*/
-	public static final int POS_MORTALLYW = 1;	/* mortally wounded	*/
-	public static final int POS_INCAP = 2;	/* incapacitated	*/
-	public static final int POS_STUNNED = 3;	/* stunned		*/
-	public static final int POS_SLEEPING = 4;	/* sleeping		*/
-	public static final int POS_RESTING = 5;	/* resting		*/
-	public static final int POS_SITTING = 6;	/* sitting		*/
-	public static final int POS_FIGHTING = 7;	/* fighting		*/
-	public static final int POS_STANDING = 8;	/* standing		*/
-
 /* Player flags: used by char_data.char_specials.act */
 	public static final int PLR_KILLER = (1 << 0);	/* Player is a player-killer		*/
 	public static final int PLR_THIEF = (1 << 1);	/* Player is a player-thief		*/
@@ -808,7 +792,7 @@ public final class Structs {
 		public String longDescr;	/* for 'look'			       */
 		public String description;	/* Extra descriptions                   */
 		public String title;		/* PC / NPC's title                     */
-		public int sex;			/* PC / NPC's sex                       */
+		public Sex sex = Sex.NEUTRAL;	/* PC / NPC's sex                       */
 		public int chclass;		/* PC / NPC's class		       */
 		public int level;		/* PC / NPC's level                     */
 		public int hometown;		/* PC s Hometown (zone)                 */
@@ -961,7 +945,7 @@ public final class Structs {
 		public CharData fighting;	/* Opponent				*/
 		public CharData hunting;	/* Char hunted by this char		*/
 
-		public int position;		/* Standing, fighting, sleeping, etc.	*/
+		public Position position = Position.DEAD;	/* Standing, fighting, sleeping, etc.	*/
 
 		public int carryWeight;	/* Carried weight			*/
 		public int carryItems;		/* Number of items carried		*/
@@ -1123,7 +1107,7 @@ public final class Structs {
 	public static class MobSpecialData {
 		public MemoryRec memory;	/* List of attackers to remember	       */
 		public int attackType;		/* The Attack Type Bitvector for NPC's     */
-		public int defaultPos;		/* Default position for NPC                */
+		public Position defaultPos = Position.DEAD;	/* Default position for NPC                */
 		public int damnodice;		/* The number of damage dice's		       */
 		public int damsizedice;		/* The size of the damage dice's           */
 	}

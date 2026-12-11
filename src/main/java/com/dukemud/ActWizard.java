@@ -538,7 +538,7 @@ public final class ActWizard {
 		FollowType fol;
 		AffectedType aff;
 
-		sprinttype(GET_SEX(k), genders, buf, MAX_STRING_LENGTH);
+		sprinttype(GET_SEX(k).value(), Sex.NAMES, buf, MAX_STRING_LENGTH);
 		sendToChar(ch, "%s %s '%s'  IDNum: [%5d], In room [%5d]\r\n",
 			buf, (!IS_NPC(k) ? "PC" : (!IS_MOB(k) ? "NPC" : "MOB")),
 			GET_NAME(k), GET_IDNUM(k), GET_ROOM_VNUM(IN_ROOM(k)));
@@ -594,7 +594,7 @@ public final class ActWizard {
 			k.points.damroll, GET_SAVE(k, 0), GET_SAVE(k, 1), GET_SAVE(k, 2),
 			GET_SAVE(k, 3), GET_SAVE(k, 4));
 
-		sprinttype(GET_POS(k), positionTypes, buf, MAX_STRING_LENGTH);
+		sprinttype(GET_POS(k).value(), Position.NAMES, buf, MAX_STRING_LENGTH);
 		sendToChar(ch, "Pos: %s, Fighting: %s", buf, FIGHTING(k) != null ? GET_NAME(FIGHTING(k)) : "Nobody");
 
 		if (IS_NPC(k))
@@ -606,7 +606,7 @@ public final class ActWizard {
 		}
 
 		if (IS_NPC(k)) {
-			sprinttype(k.mobSpecials.defaultPos, positionTypes, buf, MAX_STRING_LENGTH);
+			sprinttype(k.mobSpecials.defaultPos.value(), Position.NAMES, buf, MAX_STRING_LENGTH);
 			sendToChar(ch, ", Default position: %s\r\n", buf);
 			sprintbit(MOB_FLAGS(k), actionBits, buf, MAX_STRING_LENGTH);
 			sendToChar(ch, "NPC flags: %s%s%s\r\n", CCCYN(ch, cNRM), buf, CCNRM(ch, cNRM));
@@ -1854,7 +1854,7 @@ public final class ActWizard {
 			}
 
 			sendToChar(ch, "Player: %-12s (%s) [%2d %s]\r\n", vbuf.name,
-				genders[vbuf.sex], vbuf.level, PlayerClass.classAbbrevs[vbuf.chclass]);
+				Sex.NAMES[vbuf.sex], vbuf.level, PlayerClass.classAbbrevs[vbuf.chclass]);
 			sendToChar(ch, "Au: %-8d  Bal: %-8d  Exp: %-8d  Align: %-5d  Lessons: %-3d\r\n",
 				vbuf.points.gold, vbuf.points.bankGold, vbuf.points.exp,
 				vbuf.charSpecialsSaved.alignment, vbuf.playerSpecialsSaved.spellsToLearn);
@@ -2384,11 +2384,11 @@ public final class ActWizard {
 			else if (off) PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_NODELETE));
 			break;
 		case 47:
-			if ((i = searchBlock(valArg, genders, FALSE)) < 0) {
+			if ((i = searchBlock(valArg, Sex.NAMES, FALSE)) < 0) {
 				sendToChar(ch, "Must be 'male', 'female', or 'neutral'.\r\n");
 				return (0);
 			}
-			GET_SEX(vict, i);
+			GET_SEX(vict, Sex.fromValue(i));
 			break;
 		case 48:	/* set age */
 			if (value < 2 || value > 200) {	/* Arbitrary limits. */
