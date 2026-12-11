@@ -1,0 +1,697 @@
+// Original CircleMUD notices, preserved as required by the CircleMUD and DikuMUD licenses (see LICENSE).
+// This file is a Java port of the CircleMUD 3.1 source file(s): act.movement.c
+// and remains subject to the CircleMUD and DikuMUD licenses.
+//
+// /* ************************************************************************
+// *   File: act.movement.c                                Part of CircleMUD *
+// *  Usage: movement commands, door handling, & sleep/rest/etc state        *
+// *                                                                         *
+// *  All rights reserved.  See license.doc for complete information.        *
+// *                                                                         *
+// *  Copyright (C) 1993, 94 by the Trustees of the Johns Hopkins University *
+// *  CircleMUD is based on DikuMUD, Copyright (C) 1990, 1991.               *
+// ************************************************************************ */
+//
+
+package com.dukemud;
+
+import static com.dukemud.Structs.*;
+import static com.dukemud.Utils.*;
+import static com.dukemud.Handler.*;
+import static com.dukemud.Constants.*;
+
+/** Port of act.movement.c: movement commands, door handling, and sleep/rest/etc state. */
+public final class ActMovement {
+	private ActMovement() {}
+
+	/* simple function to determine if char can walk on water */
+	public static int hasBoat(CharData ch) {
+		ObjData obj;
+		int i;
+
+		if (GET_LEVEL(ch) > LVL_IMMORT)
+			return 1;
+
+		if (AFF_FLAGGED(ch, AFF_WATERWALK))
+			return 1;
+
+		/* non-wearable boats in inventory will do it */
+		for (obj = ch.carrying; obj != null; obj = obj.nextContent)
+			if (GET_OBJ_TYPE(obj) == ITEM_BOAT && (ActItem.findEqPos(ch, obj, null) < 0))
+				return 1;
+
+		/* and any boat you're wearing will do it too */
+		for (i = 0; i < NUM_WEARS; i++)
+			if (GET_EQ(ch, i) != null && GET_OBJ_TYPE(GET_EQ(ch, i)) == ITEM_BOAT)
+				return 1;
+
+		return 0;
+	}
+
+	/* do_simple_move assumes
+	 *    1. That there is no master and no followers.
+	 *    2. That the direction exists.
+	 *
+	 *   Returns :
+	 *   1 : If succes.
+	 *   0 : If fail
+	 */
+	public static int doSimpleMove(CharData ch, int dir, int needSpecialsCheck) {
+		int wasIn;
+		int needMovement;
+
+		/*
+		 * Check for special routines (North is 1 in command list, but 0 here) Note
+		 * -- only check if following; this avoids 'double spec-proc' bug
+		 */
+		if (needSpecialsCheck != 0 && Interpreter.special(ch, dir + 1, "") != 0)
+			return 0;
+
+		/* charmed? */
+		if (AFF_FLAGGED(ch, AFF_CHARM) && ch.master != null && IN_ROOM(ch) == IN_ROOM(ch.master)) {
+			Comm.sendToChar(ch, "The thought of leaving your master makes you weep.\r\n");
+			Comm.act("$n bursts into tears.", FALSE, ch, null, null, Comm.TO_ROOM);
+			return 0;
+		}
+
+		/* if this room or the one we're going to needs a boat, check for one */
+		if ((SECT(IN_ROOM(ch)) == SECT_WATER_NOSWIM) ||
+				(SECT(EXIT(ch, dir).toRoom) == SECT_WATER_NOSWIM)) {
+			if (hasBoat(ch) == 0) {
+				Comm.sendToChar(ch, "You need a boat to go there.\r\n");
+				return 0;
+			}
+		}
+
+		/* move points needed is avg. move loss for src and destination sect type */
+		needMovement = (movementLoss[SECT(IN_ROOM(ch))] +
+				movementLoss[SECT(EXIT(ch, dir).toRoom)]) / 2;
+
+		if (GET_MOVE(ch) < needMovement && !IS_NPC(ch)) {
+			if (needSpecialsCheck != 0 && ch.master != null)
+				Comm.sendToChar(ch, "You are too exhausted to follow.\r\n");
+			else
+				Comm.sendToChar(ch, "You are too exhausted.\r\n");
+
+			return 0;
+		}
+		if (ROOM_FLAGGED(IN_ROOM(ch), ROOM_ATRIUM)) {
+			if (House.houseCanEnter(ch, GET_ROOM_VNUM(EXIT(ch, dir).toRoom)) == 0) {
+				Comm.sendToChar(ch, "That's private property -- no trespassing!\r\n");
+				return 0;
+			}
+		}
+		if (ROOM_FLAGGED(EXIT(ch, dir).toRoom, ROOM_TUNNEL) &&
+				numPcInRoom(Db.world[EXIT(ch, dir).toRoom]) >= Config.tunnelSize) {
+			if (Config.tunnelSize > 1)
+				Comm.sendToChar(ch, "There isn't enough room for you to go there!\r\n");
+			else
+				Comm.sendToChar(ch, "There isn't enough room there for more than one person!\r\n");
+			return 0;
+		}
+		/* Mortals and low level gods cannot enter greater god rooms. */
+		if (ROOM_FLAGGED(EXIT(ch, dir).toRoom, ROOM_GODROOM) &&
+				GET_LEVEL(ch) < LVL_GRGOD) {
+			Comm.sendToChar(ch, "You aren't godly enough to use that room!\r\n");
+			return 0;
+		}
+
+		/* Now we know we're allow to go into the room. */
+		if (GET_LEVEL(ch) < LVL_IMMORT && !IS_NPC(ch))
+			GET_MOVE(ch, GET_MOVE(ch) - needMovement);
+
+		if (!AFF_FLAGGED(ch, AFF_SNEAK)) {
+			String buf2 = Printf.format("$n leaves %s.", dirs[dir]);
+			Comm.act(buf2, TRUE, ch, null, null, Comm.TO_ROOM);
+		}
+		wasIn = IN_ROOM(ch);
+		charFromRoom(ch);
+		charToRoom(ch, Db.world[wasIn].dirOption[dir].toRoom);
+
+		if (!AFF_FLAGGED(ch, AFF_SNEAK))
+			Comm.act("$n has arrived.", TRUE, ch, null, null, Comm.TO_ROOM);
+
+		if (ch.desc != null)
+			ActInformative.lookAtRoom(ch, 0);
+
+		if (ROOM_FLAGGED(IN_ROOM(ch), ROOM_DEATH) && GET_LEVEL(ch) < LVL_IMMORT) {
+			logDeathTrap(ch);
+			Fight.deathCry(ch);
+			extractChar(ch);
+			return 0;
+		}
+		return 1;
+	}
+
+	public static int performMove(CharData ch, int dir, int needSpecialsCheck) {
+		int wasIn;
+		FollowType k, next;
+
+		if (ch == null || dir < 0 || dir >= NUM_OF_DIRS || FIGHTING(ch) != null)
+			return 0;
+		else if (EXIT(ch, dir) == null || EXIT(ch, dir).toRoom == NOWHERE)
+			Comm.sendToChar(ch, "Alas, you cannot go that way...\r\n");
+		else if (EXIT_FLAGGED(EXIT(ch, dir), EX_CLOSED)) {
+			if (EXIT(ch, dir).keyword != null)
+				Comm.sendToChar(ch, "The %s seems to be closed.\r\n", fname(EXIT(ch, dir).keyword));
+			else
+				Comm.sendToChar(ch, "It seems to be closed.\r\n");
+		} else {
+			if (ch.followers == null)
+				return doSimpleMove(ch, dir, needSpecialsCheck);
+
+			wasIn = IN_ROOM(ch);
+			if (doSimpleMove(ch, dir, needSpecialsCheck) == 0)
+				return 0;
+
+			for (k = ch.followers; k != null; k = next) {
+				next = k.next;
+				if ((IN_ROOM(k.follower) == wasIn) &&
+						(GET_POS(k.follower) >= POS_STANDING)) {
+					Comm.act("You follow $N.\r\n", FALSE, k.follower, null, ch, Comm.TO_CHAR);
+					performMove(k.follower, dir, 1);
+				}
+			}
+			return 1;
+		}
+		return 0;
+	}
+
+	public static final Interpreter.Acmd ACMD_do_move = ActMovement::doMove;
+
+	public static void doMove(CharData ch, String argument, int cmd, int subcmd) {
+		/*
+		 * This is basically a mapping of cmd numbers to perform_move indices.
+		 * It cannot be done in perform_move because perform_move is called
+		 * by other functions which do not require the remapping.
+		 */
+		performMove(ch, subcmd - 1, 0);
+	}
+
+	public static int findDoor(CharData ch, String type, String dir, String cmdname) {
+		int door;
+
+		if (!dir.isEmpty()) {		/* a direction was specified */
+			if ((door = Interpreter.searchBlock(dir, dirs, FALSE)) == -1) {	/* Partial Match */
+				Comm.sendToChar(ch, "That's not a direction.\r\n");
+				return -1;
+			}
+			if (EXIT(ch, door) != null) {	/* Braces added according to indent. -gg */
+				if (EXIT(ch, door).keyword != null) {
+					if (isname(type, EXIT(ch, door).keyword) != 0)
+						return door;
+					else {
+						Comm.sendToChar(ch, "I see no %s there.\r\n", type);
+						return -1;
+					}
+				} else
+					return door;
+			} else {
+				Comm.sendToChar(ch, "I really don't see how you can %s anything there.\r\n", cmdname);
+				return -1;
+			}
+		} else {			/* try to locate the keyword */
+			if (type.isEmpty()) {
+				Comm.sendToChar(ch, "What is it you want to %s?\r\n", cmdname);
+				return -1;
+			}
+			for (door = 0; door < NUM_OF_DIRS; door++)
+				if (EXIT(ch, door) != null)
+					if (EXIT(ch, door).keyword != null)
+						if (isname(type, EXIT(ch, door).keyword) != 0)
+							return door;
+
+			Comm.sendToChar(ch, "There doesn't seem to be %s %s here.\r\n", AN(type), type);
+			return -1;
+		}
+	}
+
+	public static int hasKey(CharData ch, int key) {
+		ObjData o;
+
+		for (o = ch.carrying; o != null; o = o.nextContent)
+			if (GET_OBJ_VNUM(o) == key)
+				return 1;
+
+		if (GET_EQ(ch, WEAR_HOLD) != null)
+			if (GET_OBJ_VNUM(GET_EQ(ch, WEAR_HOLD)) == key)
+				return 1;
+
+		return 0;
+	}
+
+	public static final int NEED_OPEN = (1 << 0);
+	public static final int NEED_CLOSED = (1 << 1);
+	public static final int NEED_UNLOCKED = (1 << 2);
+	public static final int NEED_LOCKED = (1 << 3);
+
+	public static final String[] cmdDoor = {
+		"open",
+		"close",
+		"unlock",
+		"lock",
+		"pick"
+	};
+
+	public static final int[] flagsDoor = {
+		NEED_CLOSED | NEED_UNLOCKED,
+		NEED_OPEN,
+		NEED_CLOSED | NEED_LOCKED,
+		NEED_CLOSED | NEED_UNLOCKED,
+		NEED_CLOSED | NEED_LOCKED
+	};
+
+	/* EXITN, OPEN_DOOR, CLOSE_DOOR, LOCK_DOOR, UNLOCK_DOOR, TOGGLE_LOCK macros */
+	private static RoomDirectionData EXITN(int room, int door) { return Db.world[room].dirOption[door]; }
+
+	private static void OPEN_DOOR(int room, ObjData obj, int door) {
+		if (obj != null)
+			GET_OBJ_VAL(obj, 1, REMOVE_BIT(GET_OBJ_VAL(obj, 1), CONT_CLOSED));
+		else
+			EXITN(room, door).exitInfo = REMOVE_BIT(EXITN(room, door).exitInfo, EX_CLOSED);
+	}
+
+	private static void CLOSE_DOOR(int room, ObjData obj, int door) {
+		if (obj != null)
+			GET_OBJ_VAL(obj, 1, SET_BIT(GET_OBJ_VAL(obj, 1), CONT_CLOSED));
+		else
+			EXITN(room, door).exitInfo = SET_BIT(EXITN(room, door).exitInfo, EX_CLOSED);
+	}
+
+	private static void LOCK_DOOR(int room, ObjData obj, int door) {
+		if (obj != null)
+			GET_OBJ_VAL(obj, 1, SET_BIT(GET_OBJ_VAL(obj, 1), CONT_LOCKED));
+		else
+			EXITN(room, door).exitInfo = SET_BIT(EXITN(room, door).exitInfo, EX_LOCKED);
+	}
+
+	private static void UNLOCK_DOOR(int room, ObjData obj, int door) {
+		if (obj != null)
+			GET_OBJ_VAL(obj, 1, REMOVE_BIT(GET_OBJ_VAL(obj, 1), CONT_LOCKED));
+		else
+			EXITN(room, door).exitInfo = REMOVE_BIT(EXITN(room, door).exitInfo, EX_LOCKED);
+	}
+
+	private static void TOGGLE_LOCK(int room, ObjData obj, int door) {
+		if (obj != null)
+			GET_OBJ_VAL(obj, 1, TOGGLE_BIT(GET_OBJ_VAL(obj, 1), CONT_LOCKED));
+		else
+			EXITN(room, door).exitInfo = TOGGLE_BIT(EXITN(room, door).exitInfo, EX_LOCKED);
+	}
+
+	public static void doDoorcmd(CharData ch, ObjData obj, int door, int scmd) {
+		String buf;
+		int otherRoom = NOWHERE;
+		RoomDirectionData back = null;
+
+		buf = Printf.format("$n %ss ", cmdDoor[scmd]);
+		if (obj == null && ((otherRoom = EXIT(ch, door).toRoom) != NOWHERE))
+			if ((back = Db.world[otherRoom].dirOption[revDir[door]]) != null)
+				if (back.toRoom != IN_ROOM(ch))
+					back = null;
+
+		switch (scmd) {
+		case Interpreter.SCMD_OPEN:
+			OPEN_DOOR(IN_ROOM(ch), obj, door);
+			if (back != null)
+				OPEN_DOOR(otherRoom, obj, revDir[door]);
+			Comm.sendToChar(ch, "%s", Config.OK);
+			break;
+
+		case Interpreter.SCMD_CLOSE:
+			CLOSE_DOOR(IN_ROOM(ch), obj, door);
+			if (back != null)
+				CLOSE_DOOR(otherRoom, obj, revDir[door]);
+			Comm.sendToChar(ch, "%s", Config.OK);
+			break;
+
+		case Interpreter.SCMD_LOCK:
+			LOCK_DOOR(IN_ROOM(ch), obj, door);
+			if (back != null)
+				LOCK_DOOR(otherRoom, obj, revDir[door]);
+			Comm.sendToChar(ch, "*Click*\r\n");
+			break;
+
+		case Interpreter.SCMD_UNLOCK:
+			UNLOCK_DOOR(IN_ROOM(ch), obj, door);
+			if (back != null)
+				UNLOCK_DOOR(otherRoom, obj, revDir[door]);
+			Comm.sendToChar(ch, "*Click*\r\n");
+			break;
+
+		case Interpreter.SCMD_PICK:
+			TOGGLE_LOCK(IN_ROOM(ch), obj, door);
+			if (back != null)
+				TOGGLE_LOCK(otherRoom, obj, revDir[door]);
+			Comm.sendToChar(ch, "The lock quickly yields to your skills.\r\n");
+			buf = "$n skillfully picks the lock on ";
+			break;
+		}
+
+		/* Notify the room. */
+		buf = buf + Printf.format("%s%s.",
+				obj != null ? "" : "the ", obj != null ? "$p" : EXIT(ch, door).keyword != null ? "$F" : "door");
+		if (obj == null || obj.inRoom != NOWHERE)
+			Comm.act(buf, FALSE, ch, obj, obj != null ? null : EXIT(ch, door).keyword, Comm.TO_ROOM);
+
+		/* Notify the other room */
+		if (back != null && (scmd == Interpreter.SCMD_OPEN || scmd == Interpreter.SCMD_CLOSE))
+			Comm.sendToRoom(EXIT(ch, door).toRoom, "The %s is %s%s from the other side.",
+					back.keyword != null ? fname(back.keyword) : "door", cmdDoor[scmd],
+					scmd == Interpreter.SCMD_CLOSE ? "d" : "ed");
+	}
+
+	public static int okPick(CharData ch, int keynum, int pickproof, int scmd) {
+		int percent, skillLvl;
+
+		if (scmd != Interpreter.SCMD_PICK)
+			return 1;
+
+		percent = randNumber(1, 101);
+		skillLvl = GET_SKILL(ch, Spells.SKILL_PICK_LOCK) + dexAppSkill[GET_DEX(ch)].pLocks;
+
+		if (keynum == NOTHING)
+			Comm.sendToChar(ch, "Odd - you can't seem to find a keyhole.\r\n");
+		else if (pickproof != 0)
+			Comm.sendToChar(ch, "It resists your attempts to pick it.\r\n");
+		else if (percent > skillLvl)
+			Comm.sendToChar(ch, "You failed to pick the lock.\r\n");
+		else
+			return 1;
+
+		return 0;
+	}
+
+	private static boolean DOOR_IS_OPENABLE(CharData ch, ObjData obj, int door) {
+		return obj != null ?
+				((GET_OBJ_TYPE(obj) == ITEM_CONTAINER) && OBJVAL_FLAGGED(obj, CONT_CLOSEABLE)) :
+				(EXIT_FLAGGED(EXIT(ch, door), EX_ISDOOR));
+	}
+
+	private static boolean DOOR_IS_OPEN(CharData ch, ObjData obj, int door) {
+		return obj != null ?
+				(!OBJVAL_FLAGGED(obj, CONT_CLOSED)) :
+				(!EXIT_FLAGGED(EXIT(ch, door), EX_CLOSED));
+	}
+
+	private static boolean DOOR_IS_UNLOCKED(CharData ch, ObjData obj, int door) {
+		return obj != null ?
+				(!OBJVAL_FLAGGED(obj, CONT_LOCKED)) :
+				(!EXIT_FLAGGED(EXIT(ch, door), EX_LOCKED));
+	}
+
+	private static boolean DOOR_IS_PICKPROOF(CharData ch, ObjData obj, int door) {
+		return obj != null ?
+				(OBJVAL_FLAGGED(obj, CONT_PICKPROOF)) :
+				(EXIT_FLAGGED(EXIT(ch, door), EX_PICKPROOF));
+	}
+
+	private static boolean DOOR_IS_CLOSED(CharData ch, ObjData obj, int door) { return !DOOR_IS_OPEN(ch, obj, door); }
+	private static boolean DOOR_IS_LOCKED(CharData ch, ObjData obj, int door) { return !DOOR_IS_UNLOCKED(ch, obj, door); }
+	private static int DOOR_KEY(CharData ch, ObjData obj, int door) {
+		return obj != null ? GET_OBJ_VAL(obj, 2) : EXIT(ch, door).key;
+	}
+
+	public static void doGenDoor(CharData ch, String argument, int cmd, int subcmd) {
+		int door = -1;
+		int keynum;
+		StringBuilder type = new StringBuilder(), dir = new StringBuilder();
+		ObjData[] obj = new ObjData[1];
+		CharData[] victim = new CharData[1];
+
+		argument = Interpreter.skipSpaces(argument);
+		if (argument.isEmpty()) {
+			Comm.sendToChar(ch, "%c%s what?\r\n", UPPER(cmdDoor[subcmd].charAt(0)), cmdDoor[subcmd].substring(1));
+			return;
+		}
+		Interpreter.twoArguments(argument, type, dir);
+		if (genericFind(type.toString(), FIND_OBJ_INV | FIND_OBJ_ROOM, ch, victim, obj) == 0)
+			door = findDoor(ch, type.toString(), dir.toString(), cmdDoor[subcmd]);
+
+		ObjData o = obj[0];
+		if ((o != null) || (door >= 0)) {
+			keynum = DOOR_KEY(ch, o, door);
+			if (!(DOOR_IS_OPENABLE(ch, o, door)))
+				Comm.act("You can't $F that!", FALSE, ch, null, cmdDoor[subcmd], Comm.TO_CHAR);
+			else if (!DOOR_IS_OPEN(ch, o, door) &&
+					IS_SET(flagsDoor[subcmd], NEED_OPEN))
+				Comm.sendToChar(ch, "But it's already closed!\r\n");
+			else if (!DOOR_IS_CLOSED(ch, o, door) &&
+					IS_SET(flagsDoor[subcmd], NEED_CLOSED))
+				Comm.sendToChar(ch, "But it's currently open!\r\n");
+			else if (!(DOOR_IS_LOCKED(ch, o, door)) &&
+					IS_SET(flagsDoor[subcmd], NEED_LOCKED))
+				Comm.sendToChar(ch, "Oh.. it wasn't locked, after all..\r\n");
+			else if (!(DOOR_IS_UNLOCKED(ch, o, door)) &&
+					IS_SET(flagsDoor[subcmd], NEED_UNLOCKED))
+				Comm.sendToChar(ch, "It seems to be locked.\r\n");
+			else if (hasKey(ch, keynum) == 0 && (GET_LEVEL(ch) < LVL_GOD) &&
+					((subcmd == Interpreter.SCMD_LOCK) || (subcmd == Interpreter.SCMD_UNLOCK)))
+				Comm.sendToChar(ch, "You don't seem to have the proper key.\r\n");
+			else if (okPick(ch, keynum, DOOR_IS_PICKPROOF(ch, o, door) ? 1 : 0, subcmd) != 0)
+				doDoorcmd(ch, o, door, subcmd);
+		}
+	}
+
+	public static void doEnter(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder buf = new StringBuilder();
+		int door;
+
+		Interpreter.oneArgument(argument, buf);
+
+		if (buf.length() > 0) {		/* an argument was supplied, search for door keyword */
+			for (door = 0; door < NUM_OF_DIRS; door++)
+				if (EXIT(ch, door) != null)
+					if (EXIT(ch, door).keyword != null)
+						if (strCmp(EXIT(ch, door).keyword, buf.toString()) == 0) {
+							performMove(ch, door, 1);
+							return;
+						}
+			Comm.sendToChar(ch, "There is no %s here.\r\n", buf);
+		} else if (ROOM_FLAGGED(IN_ROOM(ch), ROOM_INDOORS))
+			Comm.sendToChar(ch, "You are already indoors.\r\n");
+		else {
+			/* try to locate an entrance */
+			for (door = 0; door < NUM_OF_DIRS; door++)
+				if (EXIT(ch, door) != null)
+					if (EXIT(ch, door).toRoom != NOWHERE)
+						if (!EXIT_FLAGGED(EXIT(ch, door), EX_CLOSED) &&
+								ROOM_FLAGGED(EXIT(ch, door).toRoom, ROOM_INDOORS)) {
+							performMove(ch, door, 1);
+							return;
+						}
+			Comm.sendToChar(ch, "You can't seem to find anything to enter.\r\n");
+		}
+	}
+
+	public static void doLeave(CharData ch, String argument, int cmd, int subcmd) {
+		int door;
+
+		if (OUTSIDE(ch))
+			Comm.sendToChar(ch, "You are outside.. where do you want to go?\r\n");
+		else {
+			for (door = 0; door < NUM_OF_DIRS; door++)
+				if (EXIT(ch, door) != null)
+					if (EXIT(ch, door).toRoom != NOWHERE)
+						if (!EXIT_FLAGGED(EXIT(ch, door), EX_CLOSED) &&
+								!ROOM_FLAGGED(EXIT(ch, door).toRoom, ROOM_INDOORS)) {
+							performMove(ch, door, 1);
+							return;
+						}
+			Comm.sendToChar(ch, "I see no obvious exits to the outside.\r\n");
+		}
+	}
+
+	public static void doStand(CharData ch, String argument, int cmd, int subcmd) {
+		switch (GET_POS(ch)) {
+		case POS_STANDING:
+			Comm.sendToChar(ch, "You are already standing.\r\n");
+			break;
+		case POS_SITTING:
+			Comm.sendToChar(ch, "You stand up.\r\n");
+			Comm.act("$n clambers to $s feet.", TRUE, ch, null, null, Comm.TO_ROOM);
+			/* Will be sitting after a successful bash and may still be fighting. */
+			GET_POS(ch, FIGHTING(ch) != null ? POS_FIGHTING : POS_STANDING);
+			break;
+		case POS_RESTING:
+			Comm.sendToChar(ch, "You stop resting, and stand up.\r\n");
+			Comm.act("$n stops resting, and clambers on $s feet.", TRUE, ch, null, null, Comm.TO_ROOM);
+			GET_POS(ch, POS_STANDING);
+			break;
+		case POS_SLEEPING:
+			Comm.sendToChar(ch, "You have to wake up first!\r\n");
+			break;
+		case POS_FIGHTING:
+			Comm.sendToChar(ch, "Do you not consider fighting as standing?\r\n");
+			break;
+		default:
+			Comm.sendToChar(ch, "You stop floating around, and put your feet on the ground.\r\n");
+			Comm.act("$n stops floating around, and puts $s feet on the ground.",
+					TRUE, ch, null, null, Comm.TO_ROOM);
+			GET_POS(ch, POS_STANDING);
+			break;
+		}
+	}
+
+	public static void doSit(CharData ch, String argument, int cmd, int subcmd) {
+		switch (GET_POS(ch)) {
+		case POS_STANDING:
+			Comm.sendToChar(ch, "You sit down.\r\n");
+			Comm.act("$n sits down.", FALSE, ch, null, null, Comm.TO_ROOM);
+			GET_POS(ch, POS_SITTING);
+			break;
+		case POS_SITTING:
+			Comm.sendToChar(ch, "You're sitting already.\r\n");
+			break;
+		case POS_RESTING:
+			Comm.sendToChar(ch, "You stop resting, and sit up.\r\n");
+			Comm.act("$n stops resting.", TRUE, ch, null, null, Comm.TO_ROOM);
+			GET_POS(ch, POS_SITTING);
+			break;
+		case POS_SLEEPING:
+			Comm.sendToChar(ch, "You have to wake up first.\r\n");
+			break;
+		case POS_FIGHTING:
+			Comm.sendToChar(ch, "Sit down while fighting? Are you MAD?\r\n");
+			break;
+		default:
+			Comm.sendToChar(ch, "You stop floating around, and sit down.\r\n");
+			Comm.act("$n stops floating around, and sits down.", TRUE, ch, null, null, Comm.TO_ROOM);
+			GET_POS(ch, POS_SITTING);
+			break;
+		}
+	}
+
+	public static void doRest(CharData ch, String argument, int cmd, int subcmd) {
+		switch (GET_POS(ch)) {
+		case POS_STANDING:
+			Comm.sendToChar(ch, "You sit down and rest your tired bones.\r\n");
+			Comm.act("$n sits down and rests.", TRUE, ch, null, null, Comm.TO_ROOM);
+			GET_POS(ch, POS_RESTING);
+			break;
+		case POS_SITTING:
+			Comm.sendToChar(ch, "You rest your tired bones.\r\n");
+			Comm.act("$n rests.", TRUE, ch, null, null, Comm.TO_ROOM);
+			GET_POS(ch, POS_RESTING);
+			break;
+		case POS_RESTING:
+			Comm.sendToChar(ch, "You are already resting.\r\n");
+			break;
+		case POS_SLEEPING:
+			Comm.sendToChar(ch, "You have to wake up first.\r\n");
+			break;
+		case POS_FIGHTING:
+			Comm.sendToChar(ch, "Rest while fighting?  Are you MAD?\r\n");
+			break;
+		default:
+			Comm.sendToChar(ch, "You stop floating around, and stop to rest your tired bones.\r\n");
+			Comm.act("$n stops floating around, and rests.", FALSE, ch, null, null, Comm.TO_ROOM);
+			GET_POS(ch, POS_SITTING);
+			break;
+		}
+	}
+
+	public static void doSleep(CharData ch, String argument, int cmd, int subcmd) {
+		switch (GET_POS(ch)) {
+		case POS_STANDING:
+		case POS_SITTING:
+		case POS_RESTING:
+			Comm.sendToChar(ch, "You go to sleep.\r\n");
+			Comm.act("$n lies down and falls asleep.", TRUE, ch, null, null, Comm.TO_ROOM);
+			GET_POS(ch, POS_SLEEPING);
+			break;
+		case POS_SLEEPING:
+			Comm.sendToChar(ch, "You are already sound asleep.\r\n");
+			break;
+		case POS_FIGHTING:
+			Comm.sendToChar(ch, "Sleep while fighting?  Are you MAD?\r\n");
+			break;
+		default:
+			Comm.sendToChar(ch, "You stop floating around, and lie down to sleep.\r\n");
+			Comm.act("$n stops floating around, and lie down to sleep.",
+					TRUE, ch, null, null, Comm.TO_ROOM);
+			GET_POS(ch, POS_SLEEPING);
+			break;
+		}
+	}
+
+	public static void doWake(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder arg = new StringBuilder();
+		CharData vict;
+		int self = 0;
+
+		Interpreter.oneArgument(argument, arg);
+		if (arg.length() > 0) {
+			if (GET_POS(ch) == POS_SLEEPING)
+				Comm.sendToChar(ch, "Maybe you should wake yourself up first.\r\n");
+			else if ((vict = getCharVis(ch, arg.toString(), null, FIND_CHAR_ROOM)) == null)
+				Comm.sendToChar(ch, "%s", Config.NOPERSON);
+			else if (vict == ch)
+				self = 1;
+			else if (AWAKE(vict))
+				Comm.act("$E is already awake.", FALSE, ch, null, vict, Comm.TO_CHAR);
+			else if (AFF_FLAGGED(vict, AFF_SLEEP))
+				Comm.act("You can't wake $M up!", FALSE, ch, null, vict, Comm.TO_CHAR);
+			else if (GET_POS(vict) < POS_SLEEPING)
+				Comm.act("$E's in pretty bad shape!", FALSE, ch, null, vict, Comm.TO_CHAR);
+			else {
+				Comm.act("You wake $M up.", FALSE, ch, null, vict, Comm.TO_CHAR);
+				Comm.act("You are awakened by $n.", FALSE, vict, null, ch, Comm.TO_VICT | Comm.TO_SLEEP);
+				GET_POS(vict, POS_SITTING);
+			}
+			if (self == 0)
+				return;
+		}
+		if (AFF_FLAGGED(ch, AFF_SLEEP))
+			Comm.sendToChar(ch, "You can't wake up!\r\n");
+		else if (GET_POS(ch) > POS_SLEEPING)
+			Comm.sendToChar(ch, "You are already awake...\r\n");
+		else {
+			Comm.sendToChar(ch, "You awaken, and sit up.\r\n");
+			Comm.act("$n awakens.", TRUE, ch, null, null, Comm.TO_ROOM);
+			GET_POS(ch, POS_SITTING);
+		}
+	}
+
+	public static void doFollow(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder buf = new StringBuilder();
+		CharData leader;
+
+		Interpreter.oneArgument(argument, buf);
+
+		if (buf.length() > 0) {
+			if ((leader = getCharVis(ch, buf.toString(), null, FIND_CHAR_ROOM)) == null) {
+				Comm.sendToChar(ch, "%s", Config.NOPERSON);
+				return;
+			}
+		} else {
+			Comm.sendToChar(ch, "Whom do you wish to follow?\r\n");
+			return;
+		}
+
+		if (ch.master == leader) {
+			Comm.act("You are already following $M.", FALSE, ch, null, leader, Comm.TO_CHAR);
+			return;
+		}
+		if (AFF_FLAGGED(ch, AFF_CHARM) && (ch.master != null)) {
+			Comm.act("But you only feel like following $N!", FALSE, ch, null, ch.master, Comm.TO_CHAR);
+		} else {			/* Not Charmed follow person */
+			if (leader == ch) {
+				if (ch.master == null) {
+					Comm.sendToChar(ch, "You are already following yourself.\r\n");
+					return;
+				}
+				stopFollower(ch);
+			} else {
+				if (circleFollow(ch, leader)) {
+					Comm.sendToChar(ch, "Sorry, but following in loops is not allowed.\r\n");
+					return;
+				}
+				if (ch.master != null)
+					stopFollower(ch);
+				AFF_FLAGS(ch, REMOVE_BIT(AFF_FLAGS(ch), AFF_GROUP));
+				addFollower(ch, leader);
+			}
+		}
+	}
+}

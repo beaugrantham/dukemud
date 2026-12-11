@@ -1,0 +1,2518 @@
+// Original CircleMUD notices, preserved as required by the CircleMUD and DikuMUD licenses (see LICENSE).
+// This file is a Java port of the CircleMUD 3.1 source file(s): act.wizard.c
+// and remains subject to the CircleMUD and DikuMUD licenses.
+//
+// /* ************************************************************************
+// *   File: act.wizard.c                                  Part of CircleMUD *
+// *  Usage: Player-level god commands and other goodies                     *
+// *                                                                         *
+// *  All rights reserved.  See license.doc for complete information.        *
+// *                                                                         *
+// *  Copyright (C) 1993, 94 by the Trustees of the Johns Hopkins University *
+// *  CircleMUD is based on DikuMUD, Copyright (C) 1990, 1991.               *
+// ************************************************************************ */
+//
+
+package com.dukemud;
+
+import static com.dukemud.Structs.*;
+import static com.dukemud.Utils.*;
+import static com.dukemud.Screen.*;
+import static com.dukemud.Handler.*;
+import static com.dukemud.Constants.*;
+import static com.dukemud.Db.*;
+import static com.dukemud.Config.OK;
+import static com.dukemud.Config.NOPERSON;
+import static com.dukemud.Config.loadIntoInventory;
+import static com.dukemud.Comm.sendToChar;
+import static com.dukemud.Comm.act;
+import static com.dukemud.Comm.TO_ROOM;
+import static com.dukemud.Comm.TO_CHAR;
+import static com.dukemud.Comm.TO_VICT;
+import static com.dukemud.Comm.TO_NOTVICT;
+import static com.dukemud.Interpreter.oneArgument;
+import static com.dukemud.Interpreter.twoArguments;
+import static com.dukemud.Interpreter.halfChop;
+import static com.dukemud.Interpreter.skipSpaces;
+import static com.dukemud.Interpreter.isAbbrev;
+import static com.dukemud.Interpreter.isNumber;
+import static com.dukemud.Interpreter.searchBlock;
+import static com.dukemud.Interpreter.commandInterpreter;
+import static com.dukemud.Interpreter.deleteDoubledollar;
+import static com.dukemud.Interpreter.SCMD_SHUTDOWN;
+import static com.dukemud.Interpreter.SCMD_POOFIN;
+import static com.dukemud.Interpreter.SCMD_POOFOUT;
+import static com.dukemud.Interpreter.SCMD_DATE;
+import static com.dukemud.Interpreter.SCMD_REROLL;
+import static com.dukemud.Interpreter.SCMD_PARDON;
+import static com.dukemud.Interpreter.SCMD_NOTITLE;
+import static com.dukemud.Interpreter.SCMD_SQUELCH;
+import static com.dukemud.Interpreter.SCMD_FREEZE;
+import static com.dukemud.Interpreter.SCMD_THAW;
+import static com.dukemud.Interpreter.SCMD_UNAFFECT;
+
+/** Port of act.wizard.c: player-level god commands and other goodies. */
+public final class ActWizard {
+	private ActWizard() {}
+
+	public static void doEcho(CharData ch, String argument, int cmd, int subcmd) {
+		argument = Interpreter.skipSpaces(argument);
+
+		if (argument.isEmpty())
+			Comm.sendToChar(ch, "Yes.. but what?\r\n");
+		else {
+			String buf;
+
+			if (subcmd == Interpreter.SCMD_EMOTE)
+				buf = Utils.strlcpyCopy(Printf.format("$n %s", argument), Structs.MAX_INPUT_LENGTH + 4);
+			else
+				buf = Utils.strlcpyCopy(argument, Structs.MAX_INPUT_LENGTH + 4);
+
+			Comm.act(buf, Utils.FALSE, ch, null, null, Comm.TO_ROOM);
+
+			if (Utils.PRF_FLAGGED(ch, Structs.PRF_NOREPEAT))
+				Comm.sendToChar(ch, "%s", Config.OK);
+			else
+				Comm.act(buf, Utils.FALSE, ch, null, null, Comm.TO_CHAR);
+		}
+	}
+
+	/* ---- do_echo is above (already ported) ---- */
+
+	public static void doSend(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder arg = new StringBuilder(), buf = new StringBuilder();
+		CharData vict;
+
+		halfChop(argument, arg, buf);
+
+		if (arg.length() == 0) {
+			sendToChar(ch, "Send what to who?\r\n");
+			return;
+		}
+		if ((vict = getCharVis(ch, arg.toString(), null, FIND_CHAR_WORLD)) == null) {
+			sendToChar(ch, "%s", NOPERSON);
+			return;
+		}
+		sendToChar(vict, "%s\r\n", buf);
+		if (PRF_FLAGGED(ch, PRF_NOREPEAT))
+			sendToChar(ch, "Sent.\r\n");
+		else
+			sendToChar(ch, "You send '%s' to %s.\r\n", buf, GET_NAME(vict));
+	}
+
+	/* take a string, and return an rnum.. used for goto, at, etc.  -je 4/6/93 */
+	public static int findTargetRoom(CharData ch, String rawroomstr) {
+		int location = NOWHERE;
+		StringBuilder roomstr = new StringBuilder();
+
+		oneArgument(rawroomstr, roomstr);
+
+		if (roomstr.length() == 0) {
+			sendToChar(ch, "You must supply a room number or name.\r\n");
+			return (NOWHERE);
+		}
+
+		if (isdigit(roomstr.charAt(0)) && roomstr.indexOf(".") < 0) {
+			if ((location = realRoom(atoi(roomstr.toString()))) == NOWHERE) {
+				sendToChar(ch, "No room exists with that number.\r\n");
+				return (NOWHERE);
+			}
+		} else {
+			CharData targetMob;
+			ObjData targetObj;
+			final String[] mobobjstr = { roomstr.toString() };
+			StrRef mobobjref = StrRef.of(() -> mobobjstr[0], v -> mobobjstr[0] = v);
+			IntRef num = new IntRef(getNumber(mobobjref));
+
+			if ((targetMob = getCharVis(ch, mobobjstr[0], num, FIND_CHAR_WORLD)) != null) {
+				if ((location = IN_ROOM(targetMob)) == NOWHERE) {
+					sendToChar(ch, "That character is currently lost.\r\n");
+					return (NOWHERE);
+				}
+			} else if ((targetObj = getObjVis(ch, mobobjstr[0], num)) != null) {
+				if (targetObj.inRoom != NOWHERE)
+					location = targetObj.inRoom;
+				else if (targetObj.carriedBy != null && IN_ROOM(targetObj.carriedBy) != NOWHERE)
+					location = IN_ROOM(targetObj.carriedBy);
+				else if (targetObj.wornBy != null && IN_ROOM(targetObj.wornBy) != NOWHERE)
+					location = IN_ROOM(targetObj.wornBy);
+
+				if (location == NOWHERE) {
+					sendToChar(ch, "That object is currently not in a room.\r\n");
+					return (NOWHERE);
+				}
+			}
+
+			if (location == NOWHERE) {
+				sendToChar(ch, "Nothing exists by that name.\r\n");
+				return (NOWHERE);
+			}
+		}
+
+		/* a location has been found -- if you're >= GRGOD, no restrictions. */
+		if (GET_LEVEL(ch) >= LVL_GRGOD)
+			return (location);
+
+		if (ROOM_FLAGGED(location, ROOM_GODROOM))
+			sendToChar(ch, "You are not godly enough to use that room!\r\n");
+		else if (ROOM_FLAGGED(location, ROOM_PRIVATE) && world[location].people != null && world[location].people.nextInRoom != null)
+			sendToChar(ch, "There's a private conversation going on in that room.\r\n");
+		else if (ROOM_FLAGGED(location, ROOM_HOUSE) && House.houseCanEnter(ch, GET_ROOM_VNUM(location)) == 0)
+			sendToChar(ch, "That's private property -- no trespassing!\r\n");
+		else
+			return (location);
+
+		return (NOWHERE);
+	}
+
+	public static void doAt(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder command = new StringBuilder(), buf = new StringBuilder();
+		int location, originalLoc;
+
+		halfChop(argument, buf, command);
+		if (buf.length() == 0) {
+			sendToChar(ch, "You must supply a room number or a name.\r\n");
+			return;
+		}
+
+		if (command.length() == 0) {
+			sendToChar(ch, "What do you want to do there?\r\n");
+			return;
+		}
+
+		if ((location = findTargetRoom(ch, buf.toString())) == NOWHERE)
+			return;
+
+		/* a location has been found. */
+		originalLoc = IN_ROOM(ch);
+		charFromRoom(ch);
+		charToRoom(ch, location);
+		commandInterpreter(ch, command.toString());
+
+		/* check if the char is still there */
+		if (IN_ROOM(ch) == location) {
+			charFromRoom(ch);
+			charToRoom(ch, originalLoc);
+		}
+	}
+
+	public static void doGoto(CharData ch, String argument, int cmd, int subcmd) {
+		String buf;
+		int location;
+
+		if ((location = findTargetRoom(ch, argument)) == NOWHERE)
+			return;
+
+		buf = strlcpyCopy(Printf.format("$n %s", POOFOUT(ch) != null ? POOFOUT(ch) : "disappears in a puff of smoke."), MAX_STRING_LENGTH);
+		act(buf, TRUE, ch, null, null, TO_ROOM);
+
+		charFromRoom(ch);
+		charToRoom(ch, location);
+
+		buf = strlcpyCopy(Printf.format("$n %s", POOFIN(ch) != null ? POOFIN(ch) : "appears with an ear-splitting bang."), MAX_STRING_LENGTH);
+		act(buf, TRUE, ch, null, null, TO_ROOM);
+
+		ActInformative.lookAtRoom(ch, 0);
+	}
+
+	public static void doTrans(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder buf = new StringBuilder();
+		DescriptorData i;
+		CharData victim;
+
+		oneArgument(argument, buf);
+		if (buf.length() == 0)
+			sendToChar(ch, "Whom do you wish to transfer?\r\n");
+		else if (strCmp("all", buf.toString()) != 0) {
+			if ((victim = getCharVis(ch, buf.toString(), null, FIND_CHAR_WORLD)) == null)
+				sendToChar(ch, "%s", NOPERSON);
+			else if (victim == ch)
+				sendToChar(ch, "That doesn't make much sense, does it?\r\n");
+			else {
+				if ((GET_LEVEL(ch) < GET_LEVEL(victim)) && !IS_NPC(victim)) {
+					sendToChar(ch, "Go transfer someone your own size.\r\n");
+					return;
+				}
+				act("$n disappears in a mushroom cloud.", FALSE, victim, null, null, TO_ROOM);
+				charFromRoom(victim);
+				charToRoom(victim, IN_ROOM(ch));
+				act("$n arrives from a puff of smoke.", FALSE, victim, null, null, TO_ROOM);
+				act("$n has transferred you!", FALSE, ch, null, victim, TO_VICT);
+				ActInformative.lookAtRoom(victim, 0);
+			}
+		} else {			/* Trans All */
+			if (GET_LEVEL(ch) < LVL_GRGOD) {
+				sendToChar(ch, "I think not.\r\n");
+				return;
+			}
+
+			for (i = descriptorList; i != null; i = i.next)
+				if (STATE(i) == CON_PLAYING && i.character != null && i.character != ch) {
+					victim = i.character;
+					if (GET_LEVEL(victim) >= GET_LEVEL(ch))
+						continue;
+					act("$n disappears in a mushroom cloud.", FALSE, victim, null, null, TO_ROOM);
+					charFromRoom(victim);
+					charToRoom(victim, IN_ROOM(ch));
+					act("$n arrives from a puff of smoke.", FALSE, victim, null, null, TO_ROOM);
+					act("$n has transferred you!", FALSE, ch, null, victim, TO_VICT);
+					ActInformative.lookAtRoom(victim, 0);
+				}
+			sendToChar(ch, "%s", OK);
+		}
+	}
+
+	public static void doTeleport(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder buf = new StringBuilder(), buf2 = new StringBuilder();
+		CharData victim;
+		int target;
+
+		twoArguments(argument, buf, buf2);
+
+		if (buf.length() == 0)
+			sendToChar(ch, "Whom do you wish to teleport?\r\n");
+		else if ((victim = getCharVis(ch, buf.toString(), null, FIND_CHAR_WORLD)) == null)
+			sendToChar(ch, "%s", NOPERSON);
+		else if (victim == ch)
+			sendToChar(ch, "Use 'goto' to teleport yourself.\r\n");
+		else if (GET_LEVEL(victim) >= GET_LEVEL(ch))
+			sendToChar(ch, "Maybe you shouldn't do that.\r\n");
+		else if (buf2.length() == 0)
+			sendToChar(ch, "Where do you wish to send this person?\r\n");
+		else if ((target = findTargetRoom(ch, buf2.toString())) != NOWHERE) {
+			sendToChar(ch, "%s", OK);
+			act("$n disappears in a puff of smoke.", FALSE, victim, null, null, TO_ROOM);
+			charFromRoom(victim);
+			charToRoom(victim, target);
+			act("$n arrives from a puff of smoke.", FALSE, victim, null, null, TO_ROOM);
+			act("$n has teleported you!", FALSE, ch, null, victim, TO_VICT);
+			ActInformative.lookAtRoom(victim, 0);
+		}
+	}
+
+	public static void doVnum(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder buf = new StringBuilder(), buf2 = new StringBuilder();
+
+		halfChop(argument, buf, buf2);
+
+		if (buf.length() == 0 || buf2.length() == 0 || (isAbbrev(buf.toString(), "mob") == 0 && isAbbrev(buf.toString(), "obj") == 0)) {
+			sendToChar(ch, "Usage: vnum { obj | mob } <name>\r\n");
+			return;
+		}
+		if (isAbbrev(buf.toString(), "mob") != 0)
+			if (vnumMobile(buf2.toString(), ch) == 0)
+				sendToChar(ch, "No mobiles by that name.\r\n");
+
+		if (isAbbrev(buf.toString(), "obj") != 0)
+			if (vnumObject(buf2.toString(), ch) == 0)
+				sendToChar(ch, "No objects by that name.\r\n");
+	}
+
+	public static void doStatRoom(CharData ch) {
+		StringBuilder buf2 = new StringBuilder();
+		ExtraDescrData desc;
+		RoomData rm = world[IN_ROOM(ch)];
+		int i, found, column;
+		ObjData j;
+		CharData k;
+
+		sendToChar(ch, "Room name: %s%s%s\r\n", CCCYN(ch, cNRM), rm.name, CCNRM(ch, cNRM));
+
+		sprinttype(rm.sectorType, sectorTypes, buf2, MAX_STRING_LENGTH);
+		sendToChar(ch, "Zone: [%3d], VNum: [%s%5d%s], RNum: [%5d], Type: %s\r\n",
+			zoneTable[rm.zone].number, CCGRN(ch, cNRM), rm.number,
+			CCNRM(ch, cNRM), IN_ROOM(ch), buf2);
+
+		sprintbit(rm.roomFlags, roomBits, buf2, MAX_STRING_LENGTH);
+		sendToChar(ch, "SpecProc: %s, Flags: %s\r\n", rm.func == null ? "None" : "Exists", buf2);
+
+		sendToChar(ch, "Description:\r\n%s", rm.description != null ? rm.description : "  None.\r\n");
+
+		if (rm.exDescription != null) {
+			sendToChar(ch, "Extra descs:%s", CCCYN(ch, cNRM));
+			for (desc = rm.exDescription; desc != null; desc = desc.next)
+				sendToChar(ch, " %s", desc.keyword);
+			sendToChar(ch, "%s\r\n", CCNRM(ch, cNRM));
+		}
+
+		sendToChar(ch, "Chars present:%s", CCYEL(ch, cNRM));
+		column = 14;	/* ^^^ strlen ^^^ */
+		for (found = FALSE, k = rm.people; k != null; k = k.nextInRoom) {
+			if (!CAN_SEE(ch, k))
+				continue;
+
+			column += sendToChar(ch, "%s %s(%s)", found++ != 0 ? "," : "", GET_NAME(k),
+				!IS_NPC(k) ? "PC" : (!IS_MOB(k) ? "NPC" : "MOB"));
+			if (column >= 62) {
+				sendToChar(ch, "%s\r\n", k.nextInRoom != null ? "," : "");
+				found = FALSE;
+				column = 0;
+			}
+		}
+		sendToChar(ch, "%s", CCNRM(ch, cNRM));
+
+		if (rm.contents != null) {
+			sendToChar(ch, "Contents:%s", CCGRN(ch, cNRM));
+			column = 9;	/* ^^^ strlen ^^^ */
+
+			for (found = 0, j = rm.contents; j != null; j = j.nextContent) {
+				if (!CAN_SEE_OBJ(ch, j))
+					continue;
+
+				column += sendToChar(ch, "%s %s", found++ != 0 ? "," : "", j.shortDescription);
+				if (column >= 62) {
+					sendToChar(ch, "%s\r\n", j.nextContent != null ? "," : "");
+					found = FALSE;
+					column = 0;
+				}
+			}
+			sendToChar(ch, "%s", CCNRM(ch, cNRM));
+		}
+
+		for (i = 0; i < NUM_OF_DIRS; i++) {
+			String buf1;
+
+			if (rm.dirOption[i] == null)
+				continue;
+
+			if (rm.dirOption[i].toRoom == NOWHERE)
+				buf1 = strlcpyCopy(Printf.format(" %sNONE%s", CCCYN(ch, cNRM), CCNRM(ch, cNRM)), 128);
+			else
+				buf1 = strlcpyCopy(Printf.format("%s%5d%s", CCCYN(ch, cNRM), GET_ROOM_VNUM(rm.dirOption[i].toRoom), CCNRM(ch, cNRM)), 128);
+
+			sprintbit(rm.dirOption[i].exitInfo, exitBits, buf2, MAX_STRING_LENGTH);
+
+			sendToChar(ch, "Exit %s%-5s%s:  To: [%s], Key: [%5d], Keywrd: %s, Type: %s\r\n%s",
+				CCCYN(ch, cNRM), dirs[i], CCNRM(ch, cNRM), buf1, rm.dirOption[i].key,
+				rm.dirOption[i].keyword != null ? rm.dirOption[i].keyword : "None", buf2,
+				rm.dirOption[i].generalDescription != null ? rm.dirOption[i].generalDescription : "  No exit description.\r\n");
+		}
+	}
+
+	public static void doStatObject(CharData ch, ObjData j) {
+		int i, found;
+		int vnum;
+		ObjData j2;
+		ExtraDescrData desc;
+		StringBuilder buf = new StringBuilder();
+
+		vnum = GET_OBJ_VNUM(j);
+		sendToChar(ch, "Name: '%s%s%s', Aliases: %s\r\n", CCYEL(ch, cNRM),
+			j.shortDescription != null ? j.shortDescription : "<None>",
+			CCNRM(ch, cNRM), j.name);
+
+		sprinttype(GET_OBJ_TYPE(j), itemTypes, buf, MAX_STRING_LENGTH);
+		sendToChar(ch, "VNum: [%s%5d%s], RNum: [%5d], Type: %s, SpecProc: %s\r\n",
+			CCGRN(ch, cNRM), vnum, CCNRM(ch, cNRM), GET_OBJ_RNUM(j), buf,
+			GET_OBJ_SPEC(j) != null ? "Exists" : "None");
+
+		if (j.exDescription != null) {
+			sendToChar(ch, "Extra descs:%s", CCCYN(ch, cNRM));
+			for (desc = j.exDescription; desc != null; desc = desc.next)
+				sendToChar(ch, " %s", desc.keyword);
+			sendToChar(ch, "%s\r\n", CCNRM(ch, cNRM));
+		}
+
+		sprintbit(GET_OBJ_WEAR(j), wearBits, buf, MAX_STRING_LENGTH);
+		sendToChar(ch, "Can be worn on: %s\r\n", buf);
+
+		sprintbit(GET_OBJ_AFFECT(j), affectedBits, buf, MAX_STRING_LENGTH);
+		sendToChar(ch, "Set char bits : %s\r\n", buf);
+
+		sprintbit(GET_OBJ_EXTRA(j), extraBits, buf, MAX_STRING_LENGTH);
+		sendToChar(ch, "Extra flags   : %s\r\n", buf);
+
+		sendToChar(ch, "Weight: %d, Value: %d, Cost/day: %d, Timer: %d\r\n",
+			GET_OBJ_WEIGHT(j), GET_OBJ_COST(j), GET_OBJ_RENT(j), GET_OBJ_TIMER(j));
+
+		sendToChar(ch, "In room: %d (%s), ", GET_ROOM_VNUM(j.inRoom),
+			j.inRoom == NOWHERE ? "Nowhere" : world[j.inRoom].name);
+
+		/*
+		 * NOTE: In order to make it this far, we must already be able to see the
+		 *       character holding the object. Therefore, we do not need CAN_SEE().
+		 */
+		sendToChar(ch, "In object: %s, ", j.inObj != null ? j.inObj.shortDescription : "None");
+		sendToChar(ch, "Carried by: %s, ", j.carriedBy != null ? GET_NAME(j.carriedBy) : "Nobody");
+		sendToChar(ch, "Worn by: %s\r\n", j.wornBy != null ? GET_NAME(j.wornBy) : "Nobody");
+
+		switch (GET_OBJ_TYPE(j)) {
+		case ITEM_LIGHT:
+			if (GET_OBJ_VAL(j, 2) == -1)
+				sendToChar(ch, "Hours left: Infinite\r\n");
+			else
+				sendToChar(ch, "Hours left: [%d]\r\n", GET_OBJ_VAL(j, 2));
+			break;
+		case ITEM_SCROLL:
+		case ITEM_POTION:
+			sendToChar(ch, "Spells: (Level %d) %s, %s, %s\r\n", GET_OBJ_VAL(j, 0),
+				SpellParser.skillName(GET_OBJ_VAL(j, 1)), SpellParser.skillName(GET_OBJ_VAL(j, 2)),
+				SpellParser.skillName(GET_OBJ_VAL(j, 3)));
+			break;
+		case ITEM_WAND:
+		case ITEM_STAFF:
+			sendToChar(ch, "Spell: %s at level %d, %d (of %d) charges remaining\r\n",
+				SpellParser.skillName(GET_OBJ_VAL(j, 3)), GET_OBJ_VAL(j, 0),
+				GET_OBJ_VAL(j, 2), GET_OBJ_VAL(j, 1));
+			break;
+		case ITEM_WEAPON:
+			sendToChar(ch, "Todam: %dd%d, Message type: %d\r\n",
+				GET_OBJ_VAL(j, 1), GET_OBJ_VAL(j, 2), GET_OBJ_VAL(j, 3));
+			break;
+		case ITEM_ARMOR:
+			sendToChar(ch, "AC-apply: [%d]\r\n", GET_OBJ_VAL(j, 0));
+			break;
+		case ITEM_TRAP:
+			sendToChar(ch, "Spell: %d, - Hitpoints: %d\r\n", GET_OBJ_VAL(j, 0), GET_OBJ_VAL(j, 1));
+			break;
+		case ITEM_CONTAINER:
+			sprintbit(GET_OBJ_VAL(j, 1), containerBits, buf, MAX_STRING_LENGTH);
+			sendToChar(ch, "Weight capacity: %d, Lock Type: %s, Key Num: %d, Corpse: %s\r\n",
+				GET_OBJ_VAL(j, 0), buf, GET_OBJ_VAL(j, 2),
+				YESNO(GET_OBJ_VAL(j, 3)));
+			break;
+		case ITEM_DRINKCON:
+		case ITEM_FOUNTAIN:
+			sprinttype(GET_OBJ_VAL(j, 2), drinks, buf, MAX_STRING_LENGTH);
+			sendToChar(ch, "Capacity: %d, Contains: %d, Poisoned: %s, Liquid: %s\r\n",
+				GET_OBJ_VAL(j, 0), GET_OBJ_VAL(j, 1), YESNO(GET_OBJ_VAL(j, 3)), buf);
+			break;
+		case ITEM_NOTE:
+			sendToChar(ch, "Tongue: %d\r\n", GET_OBJ_VAL(j, 0));
+			break;
+		case ITEM_KEY:
+			/* Nothing */
+			break;
+		case ITEM_FOOD:
+			sendToChar(ch, "Makes full: %d, Poisoned: %s\r\n", GET_OBJ_VAL(j, 0), YESNO(GET_OBJ_VAL(j, 3)));
+			break;
+		case ITEM_MONEY:
+			sendToChar(ch, "Coins: %d\r\n", GET_OBJ_VAL(j, 0));
+			break;
+		default:
+			sendToChar(ch, "Values 0-3: [%d] [%d] [%d] [%d]\r\n",
+				GET_OBJ_VAL(j, 0), GET_OBJ_VAL(j, 1),
+				GET_OBJ_VAL(j, 2), GET_OBJ_VAL(j, 3));
+			break;
+		}
+
+		/*
+		 * I deleted the "equipment status" code from here because it seemed
+		 * more or less useless and just takes up valuable screen space.
+		 */
+
+		if (j.contains != null) {
+			int column;
+
+			sendToChar(ch, "\r\nContents:%s", CCGRN(ch, cNRM));
+			column = 9;	/* ^^^ strlen ^^^ */
+
+			for (found = 0, j2 = j.contains; j2 != null; j2 = j2.nextContent) {
+				column += sendToChar(ch, "%s %s", found++ != 0 ? "," : "", j2.shortDescription);
+				if (column >= 62) {
+					sendToChar(ch, "%s\r\n", j2.nextContent != null ? "," : "");
+					found = FALSE;
+					column = 0;
+				}
+			}
+			sendToChar(ch, "%s", CCNRM(ch, cNRM));
+		}
+
+		found = FALSE;
+		sendToChar(ch, "Affections:");
+		for (i = 0; i < MAX_OBJ_AFFECT; i++)
+			if (j.affected[i].modifier != 0) {
+				sprinttype(j.affected[i].location, applyTypes, buf, MAX_STRING_LENGTH);
+				sendToChar(ch, "%s %+d to %s", found++ != 0 ? "," : "", j.affected[i].modifier, buf);
+			}
+		if (found == 0)
+			sendToChar(ch, " None");
+
+		sendToChar(ch, "\r\n");
+	}
+
+	public static void doStatCharacter(CharData ch, CharData k) {
+		StringBuilder buf = new StringBuilder();
+		int i, i2, column, found = FALSE;
+		ObjData j;
+		FollowType fol;
+		AffectedType aff;
+
+		sprinttype(GET_SEX(k), genders, buf, MAX_STRING_LENGTH);
+		sendToChar(ch, "%s %s '%s'  IDNum: [%5d], In room [%5d]\r\n",
+			buf, (!IS_NPC(k) ? "PC" : (!IS_MOB(k) ? "NPC" : "MOB")),
+			GET_NAME(k), GET_IDNUM(k), GET_ROOM_VNUM(IN_ROOM(k)));
+
+		if (IS_MOB(k))
+			sendToChar(ch, "Alias: %s, VNum: [%5d], RNum: [%5d]\r\n", k.player.name, GET_MOB_VNUM(k), GET_MOB_RNUM(k));
+
+		sendToChar(ch, "Title: %s\r\n", k.player.title != null ? k.player.title : "<None>");
+
+		sendToChar(ch, "L-Des: %s", k.player.longDescr != null ? k.player.longDescr : "<None>\r\n");
+
+		sprinttype(k.player.chclass, IS_NPC(k) ? npcClassTypes : PlayerClass.pcClassTypes, buf, MAX_STRING_LENGTH);
+		sendToChar(ch, "%sClass: %s, Lev: [%s%2d%s], XP: [%s%7d%s], Align: [%4d]\r\n",
+			IS_NPC(k) ? "Monster " : "", buf, CCYEL(ch, cNRM), GET_LEVEL(k), CCNRM(ch, cNRM),
+			CCYEL(ch, cNRM), GET_EXP(k), CCNRM(ch, cNRM), GET_ALIGNMENT(k));
+
+		if (!IS_NPC(k)) {
+			String buf1, buf2;
+
+			buf1 = strlcpyCopy(asctime(k.player.time.birth), 64);
+			buf2 = strlcpyCopy(asctime(k.player.time.logon), 64);
+			buf1 = buf1.substring(0, 10);
+			buf2 = buf2.substring(0, 10);
+
+			sendToChar(ch, "Created: [%s], Last Logon: [%s], Played [%dh %dm], Age [%d]\r\n",
+				buf1, buf2, k.player.time.played / 3600,
+				((k.player.time.played % 3600) / 60), age(k).year);
+
+			sendToChar(ch, "Hometown: [%d], Speaks: [%d/%d/%d], (STL[%d]/per[%d]/NSTL[%d])\r\n",
+				k.player.hometown, GET_TALK(k, 0) ? 1 : 0, GET_TALK(k, 1) ? 1 : 0, GET_TALK(k, 2) ? 1 : 0,
+				GET_PRACTICES(k), intApp[GET_INT(k)].learn,
+				wisApp[GET_WIS(k)].bonus);
+		}
+		sendToChar(ch, "Str: [%s%d/%d%s]  Int: [%s%d%s]  Wis: [%s%d%s]  "
+			+ "Dex: [%s%d%s]  Con: [%s%d%s]  Cha: [%s%d%s]\r\n",
+			CCCYN(ch, cNRM), GET_STR(k), GET_ADD(k), CCNRM(ch, cNRM),
+			CCCYN(ch, cNRM), GET_INT(k), CCNRM(ch, cNRM),
+			CCCYN(ch, cNRM), GET_WIS(k), CCNRM(ch, cNRM),
+			CCCYN(ch, cNRM), GET_DEX(k), CCNRM(ch, cNRM),
+			CCCYN(ch, cNRM), GET_CON(k), CCNRM(ch, cNRM),
+			CCCYN(ch, cNRM), GET_CHA(k), CCNRM(ch, cNRM));
+
+		sendToChar(ch, "Hit p.:[%s%d/%d+%d%s]  Mana p.:[%s%d/%d+%d%s]  Move p.:[%s%d/%d+%d%s]\r\n",
+			CCGRN(ch, cNRM), GET_HIT(k), GET_MAX_HIT(k), Limits.hitGain(k), CCNRM(ch, cNRM),
+			CCGRN(ch, cNRM), GET_MANA(k), GET_MAX_MANA(k), Limits.manaGain(k), CCNRM(ch, cNRM),
+			CCGRN(ch, cNRM), GET_MOVE(k), GET_MAX_MOVE(k), Limits.moveGain(k), CCNRM(ch, cNRM));
+
+		sendToChar(ch, "Coins: [%9d], Bank: [%9d] (Total: %d)\r\n",
+			GET_GOLD(k), GET_BANK_GOLD(k), GET_GOLD(k) + GET_BANK_GOLD(k));
+
+		sendToChar(ch, "AC: [%d%+d/10], Hitroll: [%2d], Damroll: [%2d], Saving throws: [%d/%d/%d/%d/%d]\r\n",
+			GET_AC(k), dexApp[GET_DEX(k)].defensive, k.points.hitroll,
+			k.points.damroll, GET_SAVE(k, 0), GET_SAVE(k, 1), GET_SAVE(k, 2),
+			GET_SAVE(k, 3), GET_SAVE(k, 4));
+
+		sprinttype(GET_POS(k), positionTypes, buf, MAX_STRING_LENGTH);
+		sendToChar(ch, "Pos: %s, Fighting: %s", buf, FIGHTING(k) != null ? GET_NAME(FIGHTING(k)) : "Nobody");
+
+		if (IS_NPC(k))
+			sendToChar(ch, ", Attack type: %s", Fight.attackHitText[k.mobSpecials.attackType].singular);
+
+		if (k.desc != null) {
+			sprinttype(STATE(k.desc), connectedTypes, buf, MAX_STRING_LENGTH);
+			sendToChar(ch, ", Connected: %s", buf);
+		}
+
+		if (IS_NPC(k)) {
+			sprinttype(k.mobSpecials.defaultPos, positionTypes, buf, MAX_STRING_LENGTH);
+			sendToChar(ch, ", Default position: %s\r\n", buf);
+			sprintbit(MOB_FLAGS(k), actionBits, buf, MAX_STRING_LENGTH);
+			sendToChar(ch, "NPC flags: %s%s%s\r\n", CCCYN(ch, cNRM), buf, CCNRM(ch, cNRM));
+		} else {
+			sendToChar(ch, ", Idle Timer (in tics) [%d]\r\n", k.charSpecials.timer);
+
+			sprintbit(PLR_FLAGS(k), playerBits, buf, MAX_STRING_LENGTH);
+			sendToChar(ch, "PLR: %s%s%s\r\n", CCCYN(ch, cNRM), buf, CCNRM(ch, cNRM));
+
+			sprintbit(PRF_FLAGS(k), preferenceBits, buf, MAX_STRING_LENGTH);
+			sendToChar(ch, "PRF: %s%s%s\r\n", CCGRN(ch, cNRM), buf, CCNRM(ch, cNRM));
+		}
+
+		if (IS_MOB(k))
+			sendToChar(ch, "Mob Spec-Proc: %s, NPC Bare Hand Dam: %dd%d\r\n",
+				(mobIndex[GET_MOB_RNUM(k)].func != null ? "Exists" : "None"),
+				k.mobSpecials.damnodice, k.mobSpecials.damsizedice);
+
+		for (i = 0, j = k.carrying; j != null; j = j.nextContent, i++)
+			;
+		sendToChar(ch, "Carried: weight: %d, items: %d; Items in: inventory: %d, ", IS_CARRYING_W(k), IS_CARRYING_N(k), i);
+
+		for (i = 0, i2 = 0; i < NUM_WEARS; i++)
+			if (GET_EQ(k, i) != null)
+				i2++;
+		sendToChar(ch, "eq: %d\r\n", i2);
+
+		if (!IS_NPC(k))
+			sendToChar(ch, "Hunger: %d, Thirst: %d, Drunk: %d\r\n", GET_COND(k, FULL), GET_COND(k, THIRST), GET_COND(k, DRUNK));
+
+		column = sendToChar(ch, "Master is: %s, Followers are:", k.master != null ? GET_NAME(k.master) : "<none>");
+		if (k.followers == null)
+			sendToChar(ch, " <none>\r\n");
+		else {
+			for (fol = k.followers; fol != null; fol = fol.next) {
+				column += sendToChar(ch, "%s %s", found++ != 0 ? "," : "", PERS(fol.follower, ch));
+				if (column >= 62) {
+					sendToChar(ch, "%s\r\n", fol.next != null ? "," : "");
+					found = FALSE;
+					column = 0;
+				}
+			}
+			if (column != 0)
+				sendToChar(ch, "\r\n");
+		}
+
+		/* Showing the bitvector */
+		sprintbit(AFF_FLAGS(k), affectedBits, buf, MAX_STRING_LENGTH);
+		sendToChar(ch, "AFF: %s%s%s\r\n", CCYEL(ch, cNRM), buf, CCNRM(ch, cNRM));
+
+		/* Routine to show what spells a char is affected by */
+		if (k.affected != null) {
+			for (aff = k.affected; aff != null; aff = aff.next) {
+				sendToChar(ch, "SPL: (%3dhr) %s%-21s%s ", aff.duration + 1, CCCYN(ch, cNRM), SpellParser.skillName(aff.type), CCNRM(ch, cNRM));
+
+				if (aff.modifier != 0)
+					sendToChar(ch, "%+d to %s", aff.modifier, applyTypes[aff.location]);
+
+				if (aff.bitvector != 0) {
+					if (aff.modifier != 0)
+						sendToChar(ch, ", ");
+
+					sprintbit(aff.bitvector, affectedBits, buf, MAX_STRING_LENGTH);
+					sendToChar(ch, "sets %s", buf);
+				}
+				sendToChar(ch, "\r\n");
+			}
+		}
+	}
+
+	public static void doStat(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder buf1 = new StringBuilder(), buf2 = new StringBuilder();
+		CharData victim;
+		ObjData object;
+		CharFileU tmpStore = new CharFileU();
+
+		halfChop(argument, buf1, buf2);
+
+		if (buf1.length() == 0) {
+			sendToChar(ch, "Stats on who or what?\r\n");
+			return;
+		} else if (isAbbrev(buf1.toString(), "room") != 0) {
+			doStatRoom(ch);
+		} else if (isAbbrev(buf1.toString(), "mob") != 0) {
+			if (buf2.length() == 0)
+				sendToChar(ch, "Stats on which mobile?\r\n");
+			else {
+				if ((victim = getCharVis(ch, buf2.toString(), null, FIND_CHAR_WORLD)) != null)
+					doStatCharacter(ch, victim);
+				else
+					sendToChar(ch, "No such mobile around.\r\n");
+			}
+		} else if (isAbbrev(buf1.toString(), "player") != 0) {
+			if (buf2.length() == 0) {
+				sendToChar(ch, "Stats on which player?\r\n");
+			} else {
+				if ((victim = getPlayerVis(ch, buf2.toString(), null, FIND_CHAR_WORLD)) != null)
+					doStatCharacter(ch, victim);
+				else
+					sendToChar(ch, "No such player around.\r\n");
+			}
+		} else if (isAbbrev(buf1.toString(), "file") != 0) {
+			if (buf2.length() == 0)
+				sendToChar(ch, "Stats on which player?\r\n");
+			else if ((victim = getPlayerVis(ch, buf2.toString(), null, FIND_CHAR_WORLD)) != null)
+				doStatCharacter(ch, victim);
+			else {
+				victim = new CharData();
+				clearChar(victim);
+				if (loadChar(buf2.toString(), tmpStore) >= 0) {
+					storeToChar(tmpStore, victim);
+					victim.player.time.logon = tmpStore.lastLogon;
+					charToRoom(victim, 0);
+					if (GET_LEVEL(victim) > GET_LEVEL(ch))
+						sendToChar(ch, "Sorry, you can't do that.\r\n");
+					else
+						doStatCharacter(ch, victim);
+					extractCharFinal(victim);
+				} else {
+					sendToChar(ch, "There is no such player.\r\n");
+				}
+			}
+		} else if (isAbbrev(buf1.toString(), "object") != 0) {
+			if (buf2.length() == 0)
+				sendToChar(ch, "Stats on which object?\r\n");
+			else {
+				if ((object = getObjVis(ch, buf2.toString(), null)) != null)
+					doStatObject(ch, object);
+				else
+					sendToChar(ch, "No such object around.\r\n");
+			}
+		} else {
+			final String[] name = { buf1.toString() };
+			StrRef nameref = StrRef.of(() -> name[0], v -> name[0] = v);
+			IntRef number = new IntRef(getNumber(nameref));
+
+			if ((object = getObjInEquipVis(ch, name[0], number, ch.equipment)) != null)
+				doStatObject(ch, object);
+			else if ((object = getObjInListVis(ch, name[0], number, ch.carrying)) != null)
+				doStatObject(ch, object);
+			else if ((victim = getCharVis(ch, name[0], number, FIND_CHAR_ROOM)) != null)
+				doStatCharacter(ch, victim);
+			else if ((object = getObjInListVis(ch, name[0], number, world[IN_ROOM(ch)].contents)) != null)
+				doStatObject(ch, object);
+			else if ((victim = getCharVis(ch, name[0], number, FIND_CHAR_WORLD)) != null)
+				doStatCharacter(ch, victim);
+			else if ((object = getObjVis(ch, name[0], number)) != null)
+				doStatObject(ch, object);
+			else
+				sendToChar(ch, "Nothing around by that name.\r\n");
+		}
+	}
+
+	public static void doShutdown(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder arg = new StringBuilder();
+
+		if (subcmd != SCMD_SHUTDOWN) {
+			sendToChar(ch, "If you want to shut something down, say so!\r\n");
+			return;
+		}
+		oneArgument(argument, arg);
+
+		if (arg.length() == 0) {
+			log("(GC) Shutdown by %s.", GET_NAME(ch));
+			Comm.sendToAll("Shutting down.\r\n");
+			Comm.circleShutdown = 1;
+		} else if (strCmp(arg.toString(), "reboot") == 0) {
+			log("(GC) Reboot by %s.", GET_NAME(ch));
+			Comm.sendToAll("Rebooting.. come back in a minute or two.\r\n");
+			touch(FASTBOOT_FILE);
+			Comm.circleShutdown = Comm.circleReboot = 1;
+		} else if (strCmp(arg.toString(), "die") == 0) {
+			log("(GC) Shutdown by %s.", GET_NAME(ch));
+			Comm.sendToAll("Shutting down for maintenance.\r\n");
+			touch(KILLSCRIPT_FILE);
+			Comm.circleShutdown = 1;
+		} else if (strCmp(arg.toString(), "pause") == 0) {
+			log("(GC) Shutdown by %s.", GET_NAME(ch));
+			Comm.sendToAll("Shutting down for maintenance.\r\n");
+			touch(PAUSE_FILE);
+			Comm.circleShutdown = 1;
+		} else
+			sendToChar(ch, "Unknown shutdown option.\r\n");
+	}
+
+	public static void stopSnooping(CharData ch) {
+		if (ch.desc.snooping == null)
+			sendToChar(ch, "You aren't snooping anyone.\r\n");
+		else {
+			sendToChar(ch, "You stop snooping.\r\n");
+			ch.desc.snooping.snoopBy = null;
+			ch.desc.snooping = null;
+		}
+	}
+
+	public static void doSnoop(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder arg = new StringBuilder();
+		CharData victim, tch;
+
+		if (ch.desc == null)
+			return;
+
+		oneArgument(argument, arg);
+
+		if (arg.length() == 0)
+			stopSnooping(ch);
+		else if ((victim = getCharVis(ch, arg.toString(), null, FIND_CHAR_WORLD)) == null)
+			sendToChar(ch, "No such person around.\r\n");
+		else if (victim.desc == null)
+			sendToChar(ch, "There's no link.. nothing to snoop.\r\n");
+		else if (victim == ch)
+			stopSnooping(ch);
+		else if (victim.desc.snoopBy != null)
+			sendToChar(ch, "Busy already. \r\n");
+		else if (victim.desc.snooping == ch.desc)
+			sendToChar(ch, "Don't be stupid.\r\n");
+		else {
+			if (victim.desc.original != null)
+				tch = victim.desc.original;
+			else
+				tch = victim;
+
+			if (GET_LEVEL(tch) >= GET_LEVEL(ch)) {
+				sendToChar(ch, "You can't.\r\n");
+				return;
+			}
+			sendToChar(ch, "%s", OK);
+
+			if (ch.desc.snooping != null)
+				ch.desc.snooping.snoopBy = null;
+
+			ch.desc.snooping = victim.desc;
+			victim.desc.snoopBy = ch.desc;
+		}
+	}
+
+	public static void doSwitch(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder arg = new StringBuilder();
+		CharData victim;
+
+		oneArgument(argument, arg);
+
+		if (ch.desc.original != null)
+			sendToChar(ch, "You're already switched.\r\n");
+		else if (arg.length() == 0)
+			sendToChar(ch, "Switch with who?\r\n");
+		else if ((victim = getCharVis(ch, arg.toString(), null, FIND_CHAR_WORLD)) == null)
+			sendToChar(ch, "No such character.\r\n");
+		else if (ch == victim)
+			sendToChar(ch, "Hee hee... we are jolly funny today, eh?\r\n");
+		else if (victim.desc != null)
+			sendToChar(ch, "You can't do that, the body is already in use!\r\n");
+		else if ((GET_LEVEL(ch) < LVL_IMPL) && !IS_NPC(victim))
+			sendToChar(ch, "You aren't holy enough to use a mortal's body.\r\n");
+		else if (GET_LEVEL(ch) < LVL_GRGOD && ROOM_FLAGGED(IN_ROOM(victim), ROOM_GODROOM))
+			sendToChar(ch, "You are not godly enough to use that room!\r\n");
+		else if (GET_LEVEL(ch) < LVL_GRGOD && ROOM_FLAGGED(IN_ROOM(victim), ROOM_HOUSE)
+				&& House.houseCanEnter(ch, GET_ROOM_VNUM(IN_ROOM(victim))) == 0)
+			sendToChar(ch, "That's private property -- no trespassing!\r\n");
+		else {
+			sendToChar(ch, "%s", OK);
+
+			ch.desc.character = victim;
+			ch.desc.original = ch;
+
+			victim.desc = ch.desc;
+			ch.desc = null;
+		}
+	}
+
+	public static void doReturn(CharData ch, String argument, int cmd, int subcmd) {
+		if (ch.desc != null && ch.desc.original != null) {
+			sendToChar(ch, "You return to your original body.\r\n");
+
+			/*
+			 * If someone switched into your original body, disconnect them.
+			 *   - JE 2/22/95
+			 *
+			 * Zmey: here we put someone switched in our body to disconnect state
+			 * but we must also NULL his pointer to our character, otherwise
+			 * close_socket() will damage our character's pointer to our descriptor
+			 * (which is assigned below in this function). 12/17/99
+			 */
+			if (ch.desc.original.desc != null) {
+				ch.desc.original.desc.character = null;
+				STATE(ch.desc.original.desc, CON_DISCONNECT);
+			}
+
+			/* Now our descriptor points to our original body. */
+			ch.desc.character = ch.desc.original;
+			ch.desc.original = null;
+
+			/* And our body's pointer to descriptor now points to our descriptor. */
+			ch.desc.character.desc = ch.desc;
+			ch.desc = null;
+		}
+	}
+
+	public static void doLoad(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder buf = new StringBuilder(), buf2 = new StringBuilder();
+
+		twoArguments(argument, buf, buf2);
+
+		if (buf.length() == 0 || buf2.length() == 0 || !isdigit(buf2.charAt(0))) {
+			sendToChar(ch, "Usage: load { obj | mob } <number>\r\n");
+			return;
+		}
+		if (isNumber(buf2.toString()) == 0) {
+			sendToChar(ch, "That is not a number.\r\n");
+			return;
+		}
+
+		if (isAbbrev(buf.toString(), "mob") != 0) {
+			CharData mob;
+			int rNum;
+
+			if ((rNum = realMobile(atoi(buf2.toString()))) == NOBODY) {
+				sendToChar(ch, "There is no monster with that number.\r\n");
+				return;
+			}
+			mob = readMobile(rNum, REAL);
+			charToRoom(mob, IN_ROOM(ch));
+
+			act("$n makes a quaint, magical gesture with one hand.", TRUE, ch,
+				null, null, TO_ROOM);
+			act("$n has created $N!", FALSE, ch, null, mob, TO_ROOM);
+			act("You create $N.", FALSE, ch, null, mob, TO_CHAR);
+		} else if (isAbbrev(buf.toString(), "obj") != 0) {
+			ObjData obj;
+			int rNum;
+
+			if ((rNum = realObject(atoi(buf2.toString()))) == NOTHING) {
+				sendToChar(ch, "There is no object with that number.\r\n");
+				return;
+			}
+			obj = readObject(rNum, REAL);
+			if (loadIntoInventory != 0)
+				objToChar(obj, ch);
+			else
+				objToRoom(obj, IN_ROOM(ch));
+			act("$n makes a strange magical gesture.", TRUE, ch, null, null, TO_ROOM);
+			act("$n has created $p!", FALSE, ch, obj, null, TO_ROOM);
+			act("You create $p.", FALSE, ch, obj, null, TO_CHAR);
+		} else
+			sendToChar(ch, "That'll have to be either 'obj' or 'mob'.\r\n");
+	}
+
+	public static void doVstat(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder buf = new StringBuilder(), buf2 = new StringBuilder();
+
+		twoArguments(argument, buf, buf2);
+
+		if (buf.length() == 0 || buf2.length() == 0 || !isdigit(buf2.charAt(0))) {
+			sendToChar(ch, "Usage: vstat { obj | mob } <number>\r\n");
+			return;
+		}
+		if (isNumber(buf2.toString()) == 0) {
+			sendToChar(ch, "That's not a valid number.\r\n");
+			return;
+		}
+
+		if (isAbbrev(buf.toString(), "mob") != 0) {
+			CharData mob;
+			int rNum;
+
+			if ((rNum = realMobile(atoi(buf2.toString()))) == NOBODY) {
+				sendToChar(ch, "There is no monster with that number.\r\n");
+				return;
+			}
+			mob = readMobile(rNum, REAL);
+			charToRoom(mob, 0);
+			doStatCharacter(ch, mob);
+			extractChar(mob);
+		} else if (isAbbrev(buf.toString(), "obj") != 0) {
+			ObjData obj;
+			int rNum;
+
+			if ((rNum = realObject(atoi(buf2.toString()))) == NOTHING) {
+				sendToChar(ch, "There is no object with that number.\r\n");
+				return;
+			}
+			obj = readObject(rNum, REAL);
+			doStatObject(ch, obj);
+			extractObj(obj);
+		} else
+			sendToChar(ch, "That'll have to be either 'obj' or 'mob'.\r\n");
+	}
+
+	/* clean a room of all mobiles and objects */
+	public static void doPurge(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder buf = new StringBuilder();
+		CharData vict;
+		ObjData obj;
+
+		oneArgument(argument, buf);
+
+		/* argument supplied. destroy single object or char */
+		if (buf.length() != 0) {
+			if ((vict = getCharVis(ch, buf.toString(), null, FIND_CHAR_ROOM)) != null) {
+				if (!IS_NPC(vict) && (GET_LEVEL(ch) <= GET_LEVEL(vict))) {
+					sendToChar(ch, "Fuuuuuuuuu!\r\n");
+					return;
+				}
+				act("$n disintegrates $N.", FALSE, ch, null, vict, TO_NOTVICT);
+
+				if (!IS_NPC(vict)) {
+					mudlog(BRF, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s has purged %s.", GET_NAME(ch), GET_NAME(vict));
+					if (vict.desc != null) {
+						STATE(vict.desc, CON_CLOSE);
+						vict.desc.character = null;
+						vict.desc = null;
+					}
+				}
+				extractChar(vict);
+			} else if ((obj = getObjInListVis(ch, buf.toString(), null, world[IN_ROOM(ch)].contents)) != null) {
+				act("$n destroys $p.", FALSE, ch, obj, null, TO_ROOM);
+				extractObj(obj);
+			} else {
+				sendToChar(ch, "Nothing here by that name.\r\n");
+				return;
+			}
+
+			sendToChar(ch, "%s", OK);
+		} else {			/* no argument. clean out the room */
+			int i;
+
+			act("$n gestures... You are surrounded by scorching flames!",
+				FALSE, ch, null, null, TO_ROOM);
+			Comm.sendToRoom(IN_ROOM(ch), "The world seems a little cleaner.\r\n");
+
+			for (vict = world[IN_ROOM(ch)].people; vict != null; vict = vict.nextInRoom) {
+				if (!IS_NPC(vict))
+					continue;
+
+				/* Dump inventory. */
+				while (vict.carrying != null)
+					extractObj(vict.carrying);
+
+				/* Dump equipment. */
+				for (i = 0; i < NUM_WEARS; i++)
+					if (GET_EQ(vict, i) != null)
+						extractObj(GET_EQ(vict, i));
+
+				/* Dump character. */
+				extractChar(vict);
+			}
+
+			/* Clear the ground. */
+			while (world[IN_ROOM(ch)].contents != null)
+				extractObj(world[IN_ROOM(ch)].contents);
+		}
+	}
+
+	public static final String[] logtypes = {
+		"off", "brief", "normal", "complete", "\n"
+	};
+
+	public static void doSyslog(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder arg = new StringBuilder();
+		int tp;
+
+		oneArgument(argument, arg);
+		if (arg.length() == 0) {
+			sendToChar(ch, "Your syslog is currently %s.\r\n",
+				logtypes[(PRF_FLAGGED(ch, PRF_LOG1) ? 1 : 0) + (PRF_FLAGGED(ch, PRF_LOG2) ? 2 : 0)]);
+			return;
+		}
+		if (((tp = searchBlock(arg.toString(), logtypes, FALSE)) == -1)) {
+			sendToChar(ch, "Usage: syslog { Off | Brief | Normal | Complete }\r\n");
+			return;
+		}
+		PRF_FLAGS(ch, REMOVE_BIT(PRF_FLAGS(ch), PRF_LOG1 | PRF_LOG2));
+		PRF_FLAGS(ch, SET_BIT(PRF_FLAGS(ch), (PRF_LOG1 * (tp & 1)) | (PRF_LOG2 * (tp & 2) >> 1)));
+
+		sendToChar(ch, "Your syslog is now %s.\r\n", logtypes[tp]);
+	}
+
+	public static void doAdvance(CharData ch, String argument, int cmd, int subcmd) {
+		CharData victim;
+		StringBuilder name = new StringBuilder(), level = new StringBuilder();
+		int newlevel, oldlevel;
+
+		twoArguments(argument, name, level);
+
+		if (name.length() != 0) {
+			if ((victim = getCharVis(ch, name.toString(), null, FIND_CHAR_WORLD)) == null) {
+				sendToChar(ch, "That player is not here.\r\n");
+				return;
+			}
+		} else {
+			sendToChar(ch, "Advance who?\r\n");
+			return;
+		}
+
+		if (GET_LEVEL(ch) <= GET_LEVEL(victim)) {
+			sendToChar(ch, "Maybe that's not such a great idea.\r\n");
+			return;
+		}
+		if (IS_NPC(victim)) {
+			sendToChar(ch, "NO!  Not on NPC's.\r\n");
+			return;
+		}
+		if (level.length() == 0 || (newlevel = atoi(level.toString())) <= 0) {
+			sendToChar(ch, "That's not a level!\r\n");
+			return;
+		}
+		if (newlevel > LVL_IMPL) {
+			sendToChar(ch, "%d is the highest possible level.\r\n", LVL_IMPL);
+			return;
+		}
+		if (newlevel > GET_LEVEL(ch)) {
+			sendToChar(ch, "Yeah, right.\r\n");
+			return;
+		}
+		if (newlevel == GET_LEVEL(victim)) {
+			sendToChar(ch, "They are already at that level.\r\n");
+			return;
+		}
+		oldlevel = GET_LEVEL(victim);
+		if (newlevel < GET_LEVEL(victim)) {
+			PlayerClass.doStart(victim);
+			GET_LEVEL(victim, newlevel);
+			sendToChar(victim, "You are momentarily enveloped by darkness!\r\nYou feel somewhat diminished.\r\n");
+		} else {
+			act("$n makes some strange gestures.\r\n"
+				+ "A strange feeling comes upon you,\r\n"
+				+ "Like a giant hand, light comes down\r\n"
+				+ "from above, grabbing your body, that\r\n"
+				+ "begins to pulse with colored lights\r\n"
+				+ "from inside.\r\n\r\n"
+				+ "Your head seems to be filled with demons\r\n"
+				+ "from another plane as your body dissolves\r\n"
+				+ "to the elements of time and space itself.\r\n"
+				+ "Suddenly a silent explosion of light\r\n"
+				+ "snaps you back to reality.\r\n\r\n"
+				+ "You feel slightly different.", FALSE, ch, null, victim, TO_VICT);
+		}
+
+		sendToChar(ch, "%s", OK);
+
+		if (newlevel < oldlevel)
+			log("(GC) %s demoted %s from level %d to %d.",
+				GET_NAME(ch), GET_NAME(victim), oldlevel, newlevel);
+		else
+			log("(GC) %s has advanced %s to level %d (from %d)",
+				GET_NAME(ch), GET_NAME(victim), newlevel, oldlevel);
+
+		if (oldlevel >= LVL_IMMORT && newlevel < LVL_IMMORT) {
+			/* If they are no longer an immortal, let's remove some of the
+			 * nice immortal only flags, shall we?
+			 */
+			PRF_FLAGS(victim, REMOVE_BIT(PRF_FLAGS(victim), PRF_LOG1 | PRF_LOG2));
+			PRF_FLAGS(victim, REMOVE_BIT(PRF_FLAGS(victim), PRF_NOHASSLE | PRF_HOLYLIGHT));
+			Limits.runAutowiz();
+		}
+
+		Limits.gainExpRegardless(victim,
+			PlayerClass.levelExp(GET_CLASS(victim), newlevel) - GET_EXP(victim));
+		saveChar(victim);
+	}
+
+	public static void doRestore(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder buf = new StringBuilder();
+		CharData vict;
+		int i;
+
+		oneArgument(argument, buf);
+		if (buf.length() == 0)
+			sendToChar(ch, "Whom do you wish to restore?\r\n");
+		else if ((vict = getCharVis(ch, buf.toString(), null, FIND_CHAR_WORLD)) == null)
+			sendToChar(ch, "%s", NOPERSON);
+		else if (!IS_NPC(vict) && ch != vict && GET_LEVEL(vict) >= GET_LEVEL(ch))
+			sendToChar(ch, "They don't need your help.\r\n");
+		else {
+			GET_HIT(vict, GET_MAX_HIT(vict));
+			GET_MANA(vict, GET_MAX_MANA(vict));
+			GET_MOVE(vict, GET_MAX_MOVE(vict));
+
+			if (!IS_NPC(vict) && GET_LEVEL(ch) >= LVL_GRGOD) {
+				if (GET_LEVEL(vict) >= LVL_IMMORT)
+					for (i = 1; i <= MAX_SKILLS; i++)
+						SET_SKILL(vict, i, 100);
+
+				if (GET_LEVEL(vict) >= LVL_GRGOD) {
+					vict.realAbils.strAdd = 100;
+					vict.realAbils.intel = 25;
+					vict.realAbils.wis = 25;
+					vict.realAbils.dex = 25;
+					vict.realAbils.str = 25;
+					vict.realAbils.con = 25;
+					vict.realAbils.cha = 25;
+				}
+			}
+			Fight.updatePos(vict);
+			affectTotal(vict);
+			sendToChar(ch, "%s", OK);
+			act("You have been fully healed by $N!", FALSE, vict, null, ch, TO_CHAR);
+		}
+	}
+
+	public static void snoopCheck(CharData ch) {
+		/*  This short routine is to ensure that characters that happen
+		 *  to be snooping (or snooped) and get advanced/demoted will
+		 *  not be snooping/snooped someone of a higher/lower level (and
+		 *  thus, not entitled to be snooping.
+		 */
+		if (ch == null || ch.desc == null)
+			return;
+		if (ch.desc.snooping != null &&
+				(Utils.GET_LEVEL(ch.desc.snooping.character) >= Utils.GET_LEVEL(ch))) {
+			ch.desc.snooping.snoopBy = null;
+			ch.desc.snooping = null;
+		}
+
+		if (ch.desc.snoopBy != null &&
+				(Utils.GET_LEVEL(ch) >= Utils.GET_LEVEL(ch.desc.snoopBy.character))) {
+			ch.desc.snoopBy.snooping = null;
+			ch.desc.snoopBy = null;
+		}
+	}
+
+	public static void performImmortVis(CharData ch) {
+		if (Utils.GET_INVIS_LEV(ch) == 0 && !Utils.AFF_FLAGGED(ch, Structs.AFF_HIDE | Structs.AFF_INVISIBLE)) {
+			Comm.sendToChar(ch, "You are already fully visible.\r\n");
+			return;
+		}
+
+		Utils.GET_INVIS_LEV(ch, 0);
+		Fight.appear(ch);
+		Comm.sendToChar(ch, "You are now fully visible.\r\n");
+	}
+
+	public static void performImmortInvis(CharData ch, int level) {
+		CharData tch;
+
+		for (tch = world[IN_ROOM(ch)].people; tch != null; tch = tch.nextInRoom) {
+			if (tch == ch)
+				continue;
+			if (GET_LEVEL(tch) >= GET_INVIS_LEV(ch) && GET_LEVEL(tch) < level)
+				act("You blink and suddenly realize that $n is gone.", FALSE, ch, null,
+					tch, TO_VICT);
+			if (GET_LEVEL(tch) < GET_INVIS_LEV(ch) && GET_LEVEL(tch) >= level)
+				act("You suddenly realize that $n is standing beside you.", FALSE, ch, null,
+					tch, TO_VICT);
+		}
+
+		GET_INVIS_LEV(ch, level);
+		sendToChar(ch, "Your invisibility level is %d.\r\n", level);
+	}
+
+	public static void doInvis(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder arg = new StringBuilder();
+		int level;
+
+		if (IS_NPC(ch)) {
+			sendToChar(ch, "You can't do that!\r\n");
+			return;
+		}
+
+		oneArgument(argument, arg);
+		if (arg.length() == 0) {
+			if (GET_INVIS_LEV(ch) > 0)
+				performImmortVis(ch);
+			else
+				performImmortInvis(ch, GET_LEVEL(ch));
+		} else {
+			level = atoi(arg.toString());
+			if (level > GET_LEVEL(ch))
+				sendToChar(ch, "You can't go invisible above your own level.\r\n");
+			else if (level < 1)
+				performImmortVis(ch);
+			else
+				performImmortInvis(ch, level);
+		}
+	}
+
+	public static void doGecho(CharData ch, String argument, int cmd, int subcmd) {
+		DescriptorData pt;
+
+		argument = skipSpaces(argument);
+		argument = deleteDoubledollar(argument);
+
+		if (argument.isEmpty())
+			sendToChar(ch, "That must be a mistake...\r\n");
+		else {
+			for (pt = descriptorList; pt != null; pt = pt.next)
+				if (STATE(pt) == CON_PLAYING && pt.character != null && pt.character != ch)
+					sendToChar(pt.character, "%s\r\n", argument);
+
+			if (PRF_FLAGGED(ch, PRF_NOREPEAT))
+				sendToChar(ch, "%s", OK);
+			else
+				sendToChar(ch, "%s\r\n", argument);
+		}
+	}
+
+	public static void doPoofset(CharData ch, String argument, int cmd, int subcmd) {
+		boolean poofin;
+
+		switch (subcmd) {
+		case SCMD_POOFIN:    poofin = true;  break;
+		case SCMD_POOFOUT:   poofin = false; break;
+		default:    return;
+		}
+
+		argument = skipSpaces(argument);
+
+		String msg = argument.isEmpty() ? null : argument;
+		if (poofin)
+			POOFIN(ch, msg);
+		else
+			POOFOUT(ch, msg);
+
+		sendToChar(ch, "%s", OK);
+	}
+
+	public static void doDc(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder arg = new StringBuilder();
+		DescriptorData d;
+		int numToDc;
+
+		oneArgument(argument, arg);
+		if ((numToDc = atoi(arg.toString())) == 0) {
+			sendToChar(ch, "Usage: DC <user number> (type USERS for a list)\r\n");
+			return;
+		}
+		for (d = descriptorList; d != null && d.descNum != numToDc; d = d.next)
+			;
+
+		if (d == null) {
+			sendToChar(ch, "No such connection.\r\n");
+			return;
+		}
+		if (d.character != null && GET_LEVEL(d.character) >= GET_LEVEL(ch)) {
+			if (!CAN_SEE(ch, d.character))
+				sendToChar(ch, "No such connection.\r\n");
+			else
+				sendToChar(ch, "Umm.. maybe that's not such a good idea...\r\n");
+			return;
+		}
+
+		/* We used to just close the socket here using close_socket(), but
+		 * various people pointed out this could cause a crash if you're
+		 * closing the person below you on the descriptor list.  Just setting
+		 * to CON_CLOSE leaves things in a massively inconsistent state so I
+		 * had to add this new flag to the descriptor. -je
+		 *
+		 * It is a much more logical extension for a CON_DISCONNECT to be used
+		 * for in-game socket closes and CON_CLOSE for out of game closings.
+		 * This will retain the stability of the close_me hack while being
+		 * neater in appearance. -gg 12/1/97
+		 *
+		 * For those unlucky souls who actually manage to get disconnected
+		 * by two different immortals in the same 1/10th of a second, we have
+		 * the below 'if' check. -gg 12/17/99
+		 */
+		if (STATE(d) == CON_DISCONNECT || STATE(d) == CON_CLOSE)
+			sendToChar(ch, "They're already being disconnected.\r\n");
+		else {
+			/*
+			 * Remember that we can disconnect people not in the game and
+			 * that rather confuses the code when it expected there to be
+			 * a character context.
+			 */
+			if (STATE(d) == CON_PLAYING)
+				STATE(d, CON_DISCONNECT);
+			else
+				STATE(d, CON_CLOSE);
+
+			sendToChar(ch, "Connection #%d closed.\r\n", numToDc);
+			log("(GC) Connection closed by %s.", GET_NAME(ch));
+		}
+	}
+
+	public static void doWizlock(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder arg = new StringBuilder();
+		int value;
+		String when;
+
+		oneArgument(argument, arg);
+		if (arg.length() != 0) {
+			value = atoi(arg.toString());
+			if (value < 0 || value > GET_LEVEL(ch)) {
+				sendToChar(ch, "Invalid wizlock value.\r\n");
+				return;
+			}
+			circleRestrict = value;
+			when = "now";
+		} else
+			when = "currently";
+
+		switch (circleRestrict) {
+		case 0:
+			sendToChar(ch, "The game is %s completely open.\r\n", when);
+			break;
+		case 1:
+			sendToChar(ch, "The game is %s closed to new players.\r\n", when);
+			break;
+		default:
+			sendToChar(ch, "Only level %d and above may enter the game %s.\r\n", circleRestrict, when);
+			break;
+		}
+	}
+
+	public static void doDate(CharData ch, String argument, int cmd, int subcmd) {
+		String tmstr;
+		long mytime;
+		int d, h, m;
+
+		if (subcmd == SCMD_DATE)
+			mytime = time(0);
+		else
+			mytime = bootTime;
+
+		tmstr = asctime(mytime);
+		tmstr = tmstr.substring(0, tmstr.length() - 1);
+
+		if (subcmd == SCMD_DATE)
+			sendToChar(ch, "Current machine time: %s\r\n", tmstr);
+		else {
+			mytime = time(0) - bootTime;
+			d = (int) (mytime / 86400);
+			h = (int) ((mytime / 3600) % 24);
+			m = (int) ((mytime / 60) % 60);
+
+			sendToChar(ch, "Up since %s: %d day%s, %d:%02d\r\n", tmstr, d, d == 1 ? "" : "s", h, m);
+		}
+	}
+
+	public static void doLast(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder arg = new StringBuilder();
+		CharFileU chdata = new CharFileU();
+
+		oneArgument(argument, arg);
+		if (arg.length() == 0) {
+			sendToChar(ch, "For whom do you wish to search?\r\n");
+			return;
+		}
+		if (loadChar(arg.toString(), chdata) < 0) {
+			sendToChar(ch, "There is no such player.\r\n");
+			return;
+		}
+		if ((chdata.level > GET_LEVEL(ch)) && (GET_LEVEL(ch) < LVL_IMPL)) {
+			sendToChar(ch, "You are not sufficiently godly for that!\r\n");
+			return;
+		}
+		sendToChar(ch, "[%5d] [%2d %s] %-12s : %-18s : %-20s\r\n",
+			chdata.charSpecialsSaved.idnum, chdata.level,
+			PlayerClass.classAbbrevs[chdata.chclass], chdata.name, chdata.host,
+			asctime(chdata.lastLogon));
+	}
+
+	public static void doForce(CharData ch, String argument, int cmd, int subcmd) {
+		DescriptorData i, nextDesc;
+		CharData vict, nextForce;
+		StringBuilder arg = new StringBuilder(), toForceSb = new StringBuilder();
+		String toForce, buf1;
+
+		halfChop(argument, arg, toForceSb);
+		toForce = toForceSb.toString();
+
+		buf1 = strlcpyCopy(Printf.format("$n has forced you to '%s'.", toForce), MAX_INPUT_LENGTH + 32);
+
+		if (arg.length() == 0 || toForce.isEmpty())
+			sendToChar(ch, "Whom do you wish to force do what?\r\n");
+		else if ((GET_LEVEL(ch) < LVL_GRGOD) || (strCmp("all", arg.toString()) != 0 && strCmp("room", arg.toString()) != 0)) {
+			if ((vict = getCharVis(ch, arg.toString(), null, FIND_CHAR_WORLD)) == null)
+				sendToChar(ch, "%s", NOPERSON);
+			else if (!IS_NPC(vict) && GET_LEVEL(ch) <= GET_LEVEL(vict))
+				sendToChar(ch, "No, no, no!\r\n");
+			else {
+				sendToChar(ch, "%s", OK);
+				act(buf1, TRUE, ch, null, vict, TO_VICT);
+				mudlog(NRM, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s forced %s to %s", GET_NAME(ch), GET_NAME(vict), toForce);
+				commandInterpreter(vict, toForce);
+			}
+		} else if (strCmp("room", arg.toString()) == 0) {
+			sendToChar(ch, "%s", OK);
+			mudlog(NRM, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s forced room %d to %s",
+				GET_NAME(ch), GET_ROOM_VNUM(IN_ROOM(ch)), toForce);
+
+			for (vict = world[IN_ROOM(ch)].people; vict != null; vict = nextForce) {
+				nextForce = vict.nextInRoom;
+				if (!IS_NPC(vict) && GET_LEVEL(vict) >= GET_LEVEL(ch))
+					continue;
+				act(buf1, TRUE, ch, null, vict, TO_VICT);
+				commandInterpreter(vict, toForce);
+			}
+		} else { /* force all */
+			sendToChar(ch, "%s", OK);
+			mudlog(NRM, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s forced all to %s", GET_NAME(ch), toForce);
+
+			for (i = descriptorList; i != null; i = nextDesc) {
+				nextDesc = i.next;
+
+				if (STATE(i) != CON_PLAYING || (vict = i.character) == null || (!IS_NPC(vict) && GET_LEVEL(vict) >= GET_LEVEL(ch)))
+					continue;
+				act(buf1, TRUE, ch, null, vict, TO_VICT);
+				commandInterpreter(vict, toForce);
+			}
+		}
+	}
+
+	public static void doWiznet(CharData ch, String argument, int cmd, int subcmd) {
+		String buf1, buf2;
+		DescriptorData d;
+		boolean emote = false;
+		int level = LVL_IMMORT;
+
+		argument = skipSpaces(argument);
+		argument = deleteDoubledollar(argument);
+
+		if (argument.isEmpty()) {
+			sendToChar(ch, "Usage: wiznet <text> | #<level> <text> | *<emotetext> |\r\n        wiznet @<level> *<emotetext> | wiz @\r\n");
+			return;
+		}
+		switch (argument.charAt(0)) {
+		case '*':
+		case '#':
+			if (argument.charAt(0) == '*')
+				emote = true;
+			StringBuilder b1 = new StringBuilder();
+			oneArgument(argument.substring(1), b1);
+			if (isNumber(b1.toString()) != 0) {
+				StringBuilder rest = new StringBuilder();
+				halfChop(argument.substring(1), b1, rest);
+				argument = rest.toString();
+				level = MAX(atoi(b1.toString()), LVL_IMMORT);
+				if (level > GET_LEVEL(ch)) {
+					sendToChar(ch, "You can't wizline above your own level.\r\n");
+					return;
+				}
+			} else if (emote)
+				argument = argument.substring(1);
+			break;
+
+		case '@':
+			sendToChar(ch, "God channel status:\r\n");
+			for (d = descriptorList; d != null; d = d.next) {
+				if (STATE(d) != CON_PLAYING || GET_LEVEL(d.character) < LVL_IMMORT)
+					continue;
+				if (!CAN_SEE(ch, d.character))
+					continue;
+
+				sendToChar(ch, "  %-" + MAX_NAME_LENGTH + "s%s%s%s\r\n", GET_NAME(d.character),
+					PLR_FLAGGED(d.character, PLR_WRITING) ? " (Writing)" : "",
+					PLR_FLAGGED(d.character, PLR_MAILING) ? " (Writing mail)" : "",
+					PRF_FLAGGED(d.character, PRF_NOWIZ) ? " (Offline)" : "");
+			}
+			return;
+
+		case '\\':
+			argument = argument.substring(1);
+			break;
+		default:
+			break;
+		}
+		if (PRF_FLAGGED(ch, PRF_NOWIZ)) {
+			sendToChar(ch, "You are offline!\r\n");
+			return;
+		}
+		argument = skipSpaces(argument);
+
+		if (argument.isEmpty()) {
+			sendToChar(ch, "Don't bother the gods like that!\r\n");
+			return;
+		}
+		final int bufsize = MAX_INPUT_LENGTH + MAX_NAME_LENGTH + 32;
+		if (level > LVL_IMMORT) {
+			buf1 = strlcpyCopy(Printf.format("%s: <%d> %s%s\r\n", GET_NAME(ch), level, emote ? "<--- " : "", argument), bufsize);
+			buf2 = strlcpyCopy(Printf.format("Someone: <%d> %s%s\r\n", level, emote ? "<--- " : "", argument), bufsize);
+		} else {
+			buf1 = strlcpyCopy(Printf.format("%s: %s%s\r\n", GET_NAME(ch), emote ? "<--- " : "", argument), bufsize);
+			buf2 = strlcpyCopy(Printf.format("Someone: %s%s\r\n", emote ? "<--- " : "", argument), bufsize);
+		}
+
+		for (d = descriptorList; d != null; d = d.next) {
+			if ((STATE(d) == CON_PLAYING) && (GET_LEVEL(d.character) >= level) &&
+			    (!PRF_FLAGGED(d.character, PRF_NOWIZ)) &&
+			    (!PLR_FLAGGED(d.character, PLR_WRITING | PLR_MAILING))
+			    && (d != ch.desc || !(PRF_FLAGGED(d.character, PRF_NOREPEAT)))) {
+				sendToChar(d.character, "%s", CCCYN(d.character, cNRM));
+				if (CAN_SEE(d.character, ch))
+					sendToChar(d.character, "%s", buf1);
+				else
+					sendToChar(d.character, "%s", buf2);
+				sendToChar(d.character, "%s", CCNRM(d.character, cNRM));
+			}
+		}
+
+		if (PRF_FLAGGED(ch, PRF_NOREPEAT))
+			sendToChar(ch, "%s", OK);
+	}
+
+	public static void doZreset(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder arg = new StringBuilder();
+		int i;
+		int j;
+
+		oneArgument(argument, arg);
+		if (arg.length() == 0) {
+			sendToChar(ch, "You must specify a zone.\r\n");
+			return;
+		}
+		if (arg.charAt(0) == '*') {
+			for (i = 0; i <= topOfZoneTable; i++)
+				resetZone(i);
+			sendToChar(ch, "Reset world.\r\n");
+			mudlog(NRM, MAX(LVL_GRGOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s reset entire world.", GET_NAME(ch));
+			return;
+		} else if (arg.charAt(0) == '.')
+			i = world[IN_ROOM(ch)].zone;
+		else {
+			j = atoi(arg.toString());
+			for (i = 0; i <= topOfZoneTable; i++)
+				if (zoneTable[i].number == j)
+					break;
+		}
+		if (i <= topOfZoneTable) {
+			resetZone(i);
+			sendToChar(ch, "Reset zone %d (#%d): %s.\r\n", i, zoneTable[i].number, zoneTable[i].name);
+			mudlog(NRM, MAX(LVL_GRGOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s reset zone %d (%s)", GET_NAME(ch), i, zoneTable[i].name);
+		} else
+			sendToChar(ch, "Invalid zone number.\r\n");
+	}
+
+	/*
+	 *  General fn for wizcommands of the sort: cmd <player>
+	 */
+	public static void doWizutil(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder arg = new StringBuilder();
+		CharData vict;
+		long result;
+
+		oneArgument(argument, arg);
+
+		if (arg.length() == 0)
+			sendToChar(ch, "Yes, but for whom?!?\r\n");
+		else if ((vict = getCharVis(ch, arg.toString(), null, FIND_CHAR_WORLD)) == null)
+			sendToChar(ch, "There is no such player.\r\n");
+		else if (IS_NPC(vict))
+			sendToChar(ch, "You can't do that to a mob!\r\n");
+		else if (GET_LEVEL(vict) > GET_LEVEL(ch))
+			sendToChar(ch, "Hmmm...you'd better not.\r\n");
+		else {
+			switch (subcmd) {
+			case SCMD_REROLL:
+				sendToChar(ch, "Rerolled...\r\n");
+				PlayerClass.rollRealAbils(vict);
+				log("(GC) %s has rerolled %s.", GET_NAME(ch), GET_NAME(vict));
+				sendToChar(ch, "New stats: Str %d/%d, Int %d, Wis %d, Dex %d, Con %d, Cha %d\r\n",
+					GET_STR(vict), GET_ADD(vict), GET_INT(vict), GET_WIS(vict),
+					GET_DEX(vict), GET_CON(vict), GET_CHA(vict));
+				break;
+			case SCMD_PARDON:
+				if (!PLR_FLAGGED(vict, PLR_THIEF | PLR_KILLER)) {
+					sendToChar(ch, "Your victim is not flagged.\r\n");
+					return;
+				}
+				PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_THIEF | PLR_KILLER));
+				sendToChar(ch, "Pardoned.\r\n");
+				sendToChar(vict, "You have been pardoned by the Gods!\r\n");
+				mudlog(BRF, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s pardoned by %s", GET_NAME(vict), GET_NAME(ch));
+				break;
+			case SCMD_NOTITLE:
+				result = PLR_TOG_CHK(vict, PLR_NOTITLE);
+				mudlog(NRM, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) Notitle %s for %s by %s.",
+					ONOFF(result), GET_NAME(vict), GET_NAME(ch));
+				sendToChar(ch, "(GC) Notitle %s for %s by %s.\r\n", ONOFF(result), GET_NAME(vict), GET_NAME(ch));
+				break;
+			case SCMD_SQUELCH:
+				result = PLR_TOG_CHK(vict, PLR_NOSHOUT);
+				mudlog(BRF, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) Squelch %s for %s by %s.",
+					ONOFF(result), GET_NAME(vict), GET_NAME(ch));
+				sendToChar(ch, "(GC) Squelch %s for %s by %s.\r\n", ONOFF(result), GET_NAME(vict), GET_NAME(ch));
+				break;
+			case SCMD_FREEZE:
+				if (ch == vict) {
+					sendToChar(ch, "Oh, yeah, THAT'S real smart...\r\n");
+					return;
+				}
+				if (PLR_FLAGGED(vict, PLR_FROZEN)) {
+					sendToChar(ch, "Your victim is already pretty cold.\r\n");
+					return;
+				}
+				PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_FROZEN));
+				GET_FREEZE_LEV(vict, GET_LEVEL(ch));
+				sendToChar(vict, "A bitter wind suddenly rises and drains every erg of heat from your body!\r\nYou feel frozen!\r\n");
+				sendToChar(ch, "Frozen.\r\n");
+				act("A sudden cold wind conjured from nowhere freezes $n!", FALSE, vict, null, null, TO_ROOM);
+				mudlog(BRF, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s frozen by %s.", GET_NAME(vict), GET_NAME(ch));
+				break;
+			case SCMD_THAW:
+				if (!PLR_FLAGGED(vict, PLR_FROZEN)) {
+					sendToChar(ch, "Sorry, your victim is not morbidly encased in ice at the moment.\r\n");
+					return;
+				}
+				if (GET_FREEZE_LEV(vict) > GET_LEVEL(ch)) {
+					sendToChar(ch, "Sorry, a level %d God froze %s... you can't unfreeze %s.\r\n",
+						GET_FREEZE_LEV(vict), GET_NAME(vict), HMHR(vict));
+					return;
+				}
+				mudlog(BRF, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s un-frozen by %s.", GET_NAME(vict), GET_NAME(ch));
+				PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_FROZEN));
+				sendToChar(vict, "A fireball suddenly explodes in front of you, melting the ice!\r\nYou feel thawed.\r\n");
+				sendToChar(ch, "Thawed.\r\n");
+				act("A sudden fireball conjured from nowhere thaws $n!", FALSE, vict, null, null, TO_ROOM);
+				break;
+			case SCMD_UNAFFECT:
+				if (vict.affected != null) {
+					while (vict.affected != null)
+						affectRemove(vict, vict.affected);
+					sendToChar(vict, "There is a brief flash of light!\r\nYou feel slightly different.\r\n");
+					sendToChar(ch, "All spells removed.\r\n");
+				} else {
+					sendToChar(ch, "Your victim does not have any affections!\r\n");
+					return;
+				}
+				break;
+			default:
+				log("SYSERR: Unknown subcmd %d passed to do_wizutil (%s)", subcmd, "act.wizard.c");
+				break;
+			}
+			saveChar(vict);
+		}
+	}
+
+	/* single zone printing fn used by "show zone" so it's not repeated in the
+	   code 3 times ... -je, 4/6/93 */
+
+	/* FIXME: overflow possible */
+	public static String printZoneToBuf(int zone) {
+		return Printf.format("%3d %-30.30s Age: %3d; Reset: %3d (%1d); Range: %5d-%5d\r\n",
+			zoneTable[zone].number, zoneTable[zone].name,
+			zoneTable[zone].age, zoneTable[zone].lifespan,
+			zoneTable[zone].resetMode,
+			zoneTable[zone].bot, zoneTable[zone].top);
+	}
+
+	/* snprintf(buf + len, size - len, ...) into a StringBuilder: the (possibly truncated) text is
+	 * left after 'len' characters, exactly like C leaves it; returns the untruncated length. */
+	private static int snprintfAt(StringBuilder buf, int len, int size, String s) {
+		int room = size - len - 1;
+		buf.setLength(len);
+		buf.append(s.length() > room ? s.substring(0, Math.max(room, 0)) : s);
+		return s.length();
+	}
+
+	private static final class ShowStruct {
+		final String cmd;
+		final int level;
+		ShowStruct(String cmd, int level) { this.cmd = cmd; this.level = level; }
+	}
+
+	private static final ShowStruct[] showFields = {
+		new ShowStruct("nothing",	0),				/* 0 */
+		new ShowStruct("zones",		LVL_IMMORT),			/* 1 */
+		new ShowStruct("player",	LVL_GOD),
+		new ShowStruct("rent",		LVL_GOD),
+		new ShowStruct("stats",		LVL_IMMORT),
+		new ShowStruct("errors",	LVL_IMPL),			/* 5 */
+		new ShowStruct("death",		LVL_GOD),
+		new ShowStruct("godrooms",	LVL_GOD),
+		new ShowStruct("shops",		LVL_IMMORT),
+		new ShowStruct("houses",	LVL_GOD),
+		new ShowStruct("snoop",		LVL_GRGOD),			/* 10 */
+		new ShowStruct("\n", 0)
+	};
+
+	public static void doShow(CharData ch, String argument, int cmd, int subcmd) {
+		CharFileU vbuf = new CharFileU();
+		int i, j, k, l, con, nlen;		/* i, j, k to specifics? */
+		int len;
+		int zrn;
+		int zvn;
+		boolean self = false;
+		CharData vict;
+		ObjData obj;
+		DescriptorData d;
+		StringBuilder field = new StringBuilder(), valueSb = new StringBuilder();
+		String value;
+		StringBuilder buf = new StringBuilder();
+		final int SIZEOF_BUF = MAX_STRING_LENGTH;
+
+		argument = skipSpaces(argument);
+
+		if (argument.isEmpty()) {
+			sendToChar(ch, "Show options:\r\n");
+			for (j = 0, i = 1; showFields[i].level != 0; i++)
+				if (showFields[i].level <= GET_LEVEL(ch))
+					sendToChar(ch, "%-15s%s", showFields[i].cmd, (!((++j % 5) != 0) ? "\r\n" : ""));
+			sendToChar(ch, "\r\n");
+			return;
+		}
+
+		twoArguments(argument, field, valueSb);
+		value = valueSb.toString();
+
+		for (l = 0; showFields[l].cmd.charAt(0) != '\n'; l++)
+			if (showFields[l].cmd.startsWith(field.toString()))
+				break;
+
+		if (GET_LEVEL(ch) < showFields[l].level) {
+			sendToChar(ch, "You are not godly enough for that!\r\n");
+			return;
+		}
+		if (value.equals("."))
+			self = true;
+
+		switch (l) {
+		/* show zone */
+		case 1:
+			/* tightened up by JE 4/6/93 */
+			if (self)
+				buf.append(printZoneToBuf(world[IN_ROOM(ch)].zone));
+			else if (!value.isEmpty() && isNumber(value) != 0) {
+				for (zvn = atoi(value), zrn = 0; zrn <= topOfZoneTable && zoneTable[zrn].number != zvn; zrn++)	/* C tests zone_table[top+1] first: same result */
+					;
+				if (zrn <= topOfZoneTable)
+					buf.append(printZoneToBuf(zrn));
+				else {
+					sendToChar(ch, "That is not a valid zone.\r\n");
+					return;
+				}
+			} else
+				for (len = zrn = 0; zrn <= topOfZoneTable; zrn++) {
+					nlen = snprintfAt(buf, len, SIZEOF_BUF, printZoneToBuf(zrn));
+					if (len + nlen >= SIZEOF_BUF)
+						break;
+					len += nlen;
+				}
+			Modify.pageString(ch.desc, buf.toString(), TRUE);
+			break;
+
+		/* show player */
+		case 2:
+			if (value.isEmpty()) {
+				sendToChar(ch, "A name would help.\r\n");
+				return;
+			}
+
+			if (loadChar(value, vbuf) < 0) {
+				sendToChar(ch, "There is no such player.\r\n");
+				return;
+			}
+
+			sendToChar(ch, "Player: %-12s (%s) [%2d %s]\r\n", vbuf.name,
+				genders[vbuf.sex], vbuf.level, PlayerClass.classAbbrevs[vbuf.chclass]);
+			sendToChar(ch, "Au: %-8d  Bal: %-8d  Exp: %-8d  Align: %-5d  Lessons: %-3d\r\n",
+				vbuf.points.gold, vbuf.points.bankGold, vbuf.points.exp,
+				vbuf.charSpecialsSaved.alignment, vbuf.playerSpecialsSaved.spellsToLearn);
+			/* ctime() uses static buffer: do not combine. */
+			sendToChar(ch, "Started: %-20.16s  ", asctime(vbuf.birth));
+			sendToChar(ch, "Last: %-20.16s  Played: %3dh %2dm\r\n", asctime(vbuf.lastLogon), vbuf.played / 3600, vbuf.played / 60 % 60);
+			break;
+
+		/* show rent */
+		case 3:
+			if (value.isEmpty()) {
+				sendToChar(ch, "A name would help.\r\n");
+				return;
+			}
+			ObjSave.crashListrent(ch, value);
+			break;
+
+		/* show stats */
+		case 4:
+			i = 0;
+			j = 0;
+			k = 0;
+			con = 0;
+			for (vict = characterList; vict != null; vict = vict.next) {
+				if (IS_NPC(vict))
+					j++;
+				else if (CAN_SEE(ch, vict)) {
+					i++;
+					if (vict.desc != null)
+						con++;
+				}
+			}
+			for (obj = objectList; obj != null; obj = obj.next)
+				k++;
+			sendToChar(ch,
+				"Current stats:\r\n"
+				+ "  %5d players in game  %5d connected\r\n"
+				+ "  %5d registered\r\n"
+				+ "  %5d mobiles          %5d prototypes\r\n"
+				+ "  %5d objects          %5d prototypes\r\n"
+				+ "  %5d rooms            %5d zones\r\n"
+				+ "  %5d large bufs\r\n"
+				+ "  %5d buf switches     %5d overflows\r\n",
+				i, con,
+				topOfPTable + 1,
+				j, topOfMobt + 1,
+				k, topOfObjt + 1,
+				topOfWorld + 1, topOfZoneTable + 1,
+				Comm.bufLargecount,
+				Comm.bufSwitches, Comm.bufOverflows
+				);
+			break;
+
+		/* show errors */
+		case 5:
+			buf.append("Errant Rooms\r\n------------\r\n");
+			len = buf.length();
+			for (i = 0, k = 0; i <= topOfWorld; i++)
+				for (j = 0; j < NUM_OF_DIRS; j++)
+					if (world[i].dirOption[j] != null && world[i].dirOption[j].toRoom == 0) {
+						nlen = snprintfAt(buf, len, SIZEOF_BUF, Printf.format("%2d: [%5d] %s\r\n", ++k, GET_ROOM_VNUM(i), world[i].name));
+						if (len + nlen >= SIZEOF_BUF)
+							break;
+						len += nlen;
+					}
+			Modify.pageString(ch.desc, buf.toString(), TRUE);
+			break;
+
+		/* show death */
+		case 6:
+			buf.append("Death Traps\r\n-----------\r\n");
+			len = buf.length();
+			for (i = 0, j = 0; i <= topOfWorld; i++)
+				if (ROOM_FLAGGED(i, ROOM_DEATH)) {
+					nlen = snprintfAt(buf, len, SIZEOF_BUF, Printf.format("%2d: [%5d] %s\r\n", ++j, GET_ROOM_VNUM(i), world[i].name));
+					if (len + nlen >= SIZEOF_BUF)
+						break;
+					len += nlen;
+				}
+			Modify.pageString(ch.desc, buf.toString(), TRUE);
+			break;
+
+		/* show godrooms */
+		case 7:
+			buf.append("Godrooms\r\n--------------------------\r\n");
+			len = buf.length();
+			for (i = 0, j = 0; i <= topOfWorld; i++)
+				if (ROOM_FLAGGED(i, ROOM_GODROOM)) {
+					nlen = snprintfAt(buf, len, SIZEOF_BUF, Printf.format("%2d: [%5d] %s\r\n", ++j, GET_ROOM_VNUM(i), world[i].name));
+					if (len + nlen >= SIZEOF_BUF)
+						break;
+					len += nlen;
+				}
+			Modify.pageString(ch.desc, buf.toString(), TRUE);
+			break;
+
+		/* show shops */
+		case 8:
+			Shop.showShops(ch, value);
+			break;
+
+		/* show houses */
+		case 9:
+			House.hcontrolListHouses(ch);
+			break;
+
+		/* show snoop */
+		case 10:
+			i = 0;
+			sendToChar(ch, "People currently snooping:\r\n--------------------------\r\n");
+			for (d = descriptorList; d != null; d = d.next) {
+				if (d.snooping == null || d.character == null)
+					continue;
+				if (STATE(d) != CON_PLAYING || GET_LEVEL(ch) < GET_LEVEL(d.character))
+					continue;
+				if (!CAN_SEE(ch, d.character) || IN_ROOM(d.character) == NOWHERE)
+					continue;
+				i++;
+				sendToChar(ch, "%-10s - snooped by %s.\r\n", GET_NAME(d.snooping.character), GET_NAME(d.character));
+			}
+			if (i == 0)
+				sendToChar(ch, "No one is currently snooping.\r\n");
+			break;
+
+		/* show what? */
+		default:
+			sendToChar(ch, "Sorry, I don't understand that.\r\n");
+			break;
+		}
+	}
+
+	/***************** The do_set function ***********************************/
+
+	private static final int PC = 1;
+	private static final int NPC = 2;
+	private static final int BOTH = 3;
+
+	private static final int MISC = 0;
+	private static final int BINARY = 1;
+	private static final int NUMBER = 2;
+
+	private static final class SetStruct {
+		final String cmd;
+		final int level, pcnpc, type;
+		SetStruct(String cmd, int level, int pcnpc, int type) { this.cmd = cmd; this.level = level; this.pcnpc = pcnpc; this.type = type; }
+	}
+
+	/* The set options available */
+	private static final SetStruct[] setFields = {
+		new SetStruct("brief",		LVL_GOD,	PC,	BINARY),  /* 0 */
+		new SetStruct("invstart",	LVL_GOD,	PC,	BINARY),  /* 1 */
+		new SetStruct("title",		LVL_GOD,	PC,	MISC),
+		new SetStruct("nosummon",	LVL_GRGOD,	PC,	BINARY),
+		new SetStruct("maxhit",		LVL_GRGOD,	BOTH,	NUMBER),
+		new SetStruct("maxmana",	LVL_GRGOD,	BOTH,	NUMBER),  /* 5 */
+		new SetStruct("maxmove",	LVL_GRGOD,	BOTH,	NUMBER),
+		new SetStruct("hit",		LVL_GRGOD,	BOTH,	NUMBER),
+		new SetStruct("mana",		LVL_GRGOD,	BOTH,	NUMBER),
+		new SetStruct("move",		LVL_GRGOD,	BOTH,	NUMBER),
+		new SetStruct("align",		LVL_GOD,	BOTH,	NUMBER),  /* 10 */
+		new SetStruct("str",		LVL_GRGOD,	BOTH,	NUMBER),
+		new SetStruct("stradd",		LVL_GRGOD,	BOTH,	NUMBER),
+		new SetStruct("int",		LVL_GRGOD,	BOTH,	NUMBER),
+		new SetStruct("wis",		LVL_GRGOD,	BOTH,	NUMBER),
+		new SetStruct("dex",		LVL_GRGOD,	BOTH,	NUMBER),  /* 15 */
+		new SetStruct("con",		LVL_GRGOD,	BOTH,	NUMBER),
+		new SetStruct("cha",		LVL_GRGOD,	BOTH,	NUMBER),
+		new SetStruct("ac",		LVL_GRGOD,	BOTH,	NUMBER),
+		new SetStruct("gold",		LVL_GOD,	BOTH,	NUMBER),
+		new SetStruct("bank",		LVL_GOD,	PC,	NUMBER),  /* 20 */
+		new SetStruct("exp",		LVL_GRGOD,	BOTH,	NUMBER),
+		new SetStruct("hitroll",	LVL_GRGOD,	BOTH,	NUMBER),
+		new SetStruct("damroll",	LVL_GRGOD,	BOTH,	NUMBER),
+		new SetStruct("invis",		LVL_IMPL,	PC,	NUMBER),
+		new SetStruct("nohassle",	LVL_GRGOD,	PC,	BINARY),  /* 25 */
+		new SetStruct("frozen",		LVL_FREEZE,	PC,	BINARY),
+		new SetStruct("practices",	LVL_GRGOD,	PC,	NUMBER),
+		new SetStruct("lessons",	LVL_GRGOD,	PC,	NUMBER),
+		new SetStruct("drunk",		LVL_GRGOD,	BOTH,	MISC),
+		new SetStruct("hunger",		LVL_GRGOD,	BOTH,	MISC),    /* 30 */
+		new SetStruct("thirst",		LVL_GRGOD,	BOTH,	MISC),
+		new SetStruct("killer",		LVL_GOD,	PC,	BINARY),
+		new SetStruct("thief",		LVL_GOD,	PC,	BINARY),
+		new SetStruct("level",		LVL_IMPL,	BOTH,	NUMBER),
+		new SetStruct("room",		LVL_IMPL,	BOTH,	NUMBER),  /* 35 */
+		new SetStruct("roomflag",	LVL_GRGOD,	PC,	BINARY),
+		new SetStruct("siteok",		LVL_GRGOD,	PC,	BINARY),
+		new SetStruct("deleted",	LVL_IMPL,	PC,	BINARY),
+		new SetStruct("class",		LVL_GRGOD,	BOTH,	MISC),
+		new SetStruct("nowizlist",	LVL_GOD,	PC,	BINARY),  /* 40 */
+		new SetStruct("quest",		LVL_GOD,	PC,	BINARY),
+		new SetStruct("loadroom",	LVL_GRGOD,	PC,	MISC),
+		new SetStruct("color",		LVL_GOD,	PC,	BINARY),
+		new SetStruct("idnum",		LVL_IMPL,	PC,	NUMBER),
+		new SetStruct("passwd",		LVL_IMPL,	PC,	MISC),    /* 45 */
+		new SetStruct("nodelete",	LVL_GOD,	PC,	BINARY),
+		new SetStruct("sex",		LVL_GRGOD,	BOTH,	MISC),
+		new SetStruct("age",		LVL_GRGOD,	BOTH,	NUMBER),
+		new SetStruct("height",		LVL_GOD,	BOTH,	NUMBER),
+		new SetStruct("weight",		LVL_GOD,	BOTH,	NUMBER),  /* 50 */
+		new SetStruct("\n", 0, BOTH, MISC)
+	};
+
+	/* RANGE(low, high): value = MAX(low, MIN(high, value)) */
+	private static int RANGE(int low, int high, int value) {
+		return MAX(low, MIN(high, value));
+	}
+
+	public static int performSet(CharData ch, CharData vict, int mode, String valArg) {
+		int i, value = 0;
+		boolean on = false, off = false;
+		int rnum;
+		int rvnum;
+
+		/* Check to make sure all the levels are correct */
+		if (GET_LEVEL(ch) != LVL_IMPL) {
+			if (!IS_NPC(vict) && GET_LEVEL(ch) <= GET_LEVEL(vict) && vict != ch) {
+				sendToChar(ch, "Maybe that's not such a great idea...\r\n");
+				return (0);
+			}
+		}
+		if (GET_LEVEL(ch) < setFields[mode].level) {
+			sendToChar(ch, "You are not godly enough for that!\r\n");
+			return (0);
+		}
+
+		/* Make sure the PC/NPC is correct */
+		if (IS_NPC(vict) && (setFields[mode].pcnpc & NPC) == 0) {
+			sendToChar(ch, "You can't do that to a beast!\r\n");
+			return (0);
+		} else if (!IS_NPC(vict) && (setFields[mode].pcnpc & PC) == 0) {
+			sendToChar(ch, "That can only be done to a beast!\r\n");
+			return (0);
+		}
+
+		/* Find the value of the argument */
+		if (setFields[mode].type == BINARY) {
+			if (valArg.equals("on") || valArg.equals("yes"))
+				on = true;
+			else if (valArg.equals("off") || valArg.equals("no"))
+				off = true;
+			if (!(on || off)) {
+				sendToChar(ch, "Value must be 'on' or 'off'.\r\n");
+				return (0);
+			}
+			sendToChar(ch, "%s %s for %s.\r\n", setFields[mode].cmd, ONOFF(on), GET_NAME(vict));
+		} else if (setFields[mode].type == NUMBER) {
+			value = atoi(valArg);
+			sendToChar(ch, "%s's %s set to %d.\r\n", GET_NAME(vict), setFields[mode].cmd, value);
+		} else
+			sendToChar(ch, "%s", OK);
+
+		switch (mode) {
+		case 0:
+			if (on) PRF_FLAGS(vict, SET_BIT(PRF_FLAGS(vict), PRF_BRIEF));
+			else if (off) PRF_FLAGS(vict, REMOVE_BIT(PRF_FLAGS(vict), PRF_BRIEF));
+			break;
+		case 1:
+			if (on) PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_INVSTART));
+			else if (off) PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_INVSTART));
+			break;
+		case 2:
+			Limits.setTitle(vict, valArg);
+			sendToChar(ch, "%s's title is now: %s\r\n", GET_NAME(vict), GET_TITLE(vict));
+			break;
+		case 3:
+			if (on) PRF_FLAGS(vict, SET_BIT(PRF_FLAGS(vict), PRF_SUMMONABLE));
+			else if (off) PRF_FLAGS(vict, REMOVE_BIT(PRF_FLAGS(vict), PRF_SUMMONABLE));
+			sendToChar(ch, "Nosummon %s for %s.\r\n", ONOFF(!on), GET_NAME(vict));
+			break;
+		case 4:
+			value = RANGE(1, 5000, value);
+			vict.points.maxHit = value;
+			affectTotal(vict);
+			break;
+		case 5:
+			value = RANGE(1, 5000, value);
+			vict.points.maxMana = value;
+			affectTotal(vict);
+			break;
+		case 6:
+			value = RANGE(1, 5000, value);
+			vict.points.maxMove = value;
+			affectTotal(vict);
+			break;
+		case 7:
+			value = RANGE(-9, vict.points.maxHit, value);
+			vict.points.hit = value;
+			affectTotal(vict);
+			break;
+		case 8:
+			value = RANGE(0, vict.points.maxMana, value);
+			vict.points.mana = value;
+			affectTotal(vict);
+			break;
+		case 9:
+			value = RANGE(0, vict.points.maxMove, value);
+			vict.points.move = value;
+			affectTotal(vict);
+			break;
+		case 10:
+			value = RANGE(-1000, 1000, value);
+			GET_ALIGNMENT(vict, value);
+			affectTotal(vict);
+			break;
+		case 11:
+			if (IS_NPC(vict) || GET_LEVEL(vict) >= LVL_GRGOD)
+				value = RANGE(3, 25, value);
+			else
+				value = RANGE(3, 18, value);
+			vict.realAbils.str = value;
+			vict.realAbils.strAdd = 0;
+			affectTotal(vict);
+			break;
+		case 12:
+			value = RANGE(0, 100, value);
+			vict.realAbils.strAdd = value;
+			if (value > 0)
+				vict.realAbils.str = 18;
+			affectTotal(vict);
+			break;
+		case 13:
+			if (IS_NPC(vict) || GET_LEVEL(vict) >= LVL_GRGOD)
+				value = RANGE(3, 25, value);
+			else
+				value = RANGE(3, 18, value);
+			vict.realAbils.intel = value;
+			affectTotal(vict);
+			break;
+		case 14:
+			if (IS_NPC(vict) || GET_LEVEL(vict) >= LVL_GRGOD)
+				value = RANGE(3, 25, value);
+			else
+				value = RANGE(3, 18, value);
+			vict.realAbils.wis = value;
+			affectTotal(vict);
+			break;
+		case 15:
+			if (IS_NPC(vict) || GET_LEVEL(vict) >= LVL_GRGOD)
+				value = RANGE(3, 25, value);
+			else
+				value = RANGE(3, 18, value);
+			vict.realAbils.dex = value;
+			affectTotal(vict);
+			break;
+		case 16:
+			if (IS_NPC(vict) || GET_LEVEL(vict) >= LVL_GRGOD)
+				value = RANGE(3, 25, value);
+			else
+				value = RANGE(3, 18, value);
+			vict.realAbils.con = value;
+			affectTotal(vict);
+			break;
+		case 17:
+			if (IS_NPC(vict) || GET_LEVEL(vict) >= LVL_GRGOD)
+				value = RANGE(3, 25, value);
+			else
+				value = RANGE(3, 18, value);
+			vict.realAbils.cha = value;
+			affectTotal(vict);
+			break;
+		case 18:
+			value = RANGE(-100, 100, value);
+			vict.points.armor = value;
+			affectTotal(vict);
+			break;
+		case 19:
+			value = RANGE(0, 100000000, value);
+			GET_GOLD(vict, value);
+			break;
+		case 20:
+			value = RANGE(0, 100000000, value);
+			GET_BANK_GOLD(vict, value);
+			break;
+		case 21:
+			value = RANGE(0, 50000000, value);
+			vict.points.exp = value;
+			break;
+		case 22:
+			value = RANGE(-20, 20, value);
+			vict.points.hitroll = value;
+			affectTotal(vict);
+			break;
+		case 23:
+			value = RANGE(-20, 20, value);
+			vict.points.damroll = value;
+			affectTotal(vict);
+			break;
+		case 24:
+			if (GET_LEVEL(ch) < LVL_IMPL && ch != vict) {
+				sendToChar(ch, "You aren't godly enough for that!\r\n");
+				return (0);
+			}
+			value = RANGE(0, GET_LEVEL(vict), value);
+			GET_INVIS_LEV(vict, value);
+			break;
+		case 25:
+			if (GET_LEVEL(ch) < LVL_IMPL && ch != vict) {
+				sendToChar(ch, "You aren't godly enough for that!\r\n");
+				return (0);
+			}
+			if (on) PRF_FLAGS(vict, SET_BIT(PRF_FLAGS(vict), PRF_NOHASSLE));
+			else if (off) PRF_FLAGS(vict, REMOVE_BIT(PRF_FLAGS(vict), PRF_NOHASSLE));
+			break;
+		case 26:
+			if (ch == vict && on) {
+				sendToChar(ch, "Better not -- could be a long winter!\r\n");
+				return (0);
+			}
+			if (on) PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_FROZEN));
+			else if (off) PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_FROZEN));
+			break;
+		case 27:
+		case 28:
+			value = RANGE(0, 100, value);
+			GET_PRACTICES(vict, value);
+			break;
+		case 29:
+		case 30:
+		case 31:
+			if (strCmp(valArg, "off") == 0) {
+				GET_COND(vict, (mode - 29), -1); /* warning: magic number here */
+				sendToChar(ch, "%s's %s now off.\r\n", GET_NAME(vict), setFields[mode].cmd);
+			} else if (isNumber(valArg) != 0) {
+				value = atoi(valArg);
+				value = RANGE(0, 24, value);
+				GET_COND(vict, (mode - 29), value); /* and here too */
+				sendToChar(ch, "%s's %s set to %d.\r\n", GET_NAME(vict), setFields[mode].cmd, value);
+			} else {
+				sendToChar(ch, "Must be 'off' or a value from 0 to 24.\r\n");
+				return (0);
+			}
+			break;
+		case 32:
+			if (on) PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_KILLER));
+			else if (off) PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_KILLER));
+			break;
+		case 33:
+			if (on) PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_THIEF));
+			else if (off) PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_THIEF));
+			break;
+		case 34:
+			if (value > GET_LEVEL(ch) || value > LVL_IMPL) {
+				sendToChar(ch, "You can't do that.\r\n");
+				return (0);
+			}
+			value = RANGE(0, LVL_IMPL, value);
+			vict.player.level = value;
+			break;
+		case 35:
+			if ((rnum = realRoom(value)) == NOWHERE) {
+				sendToChar(ch, "No room exists with that number.\r\n");
+				return (0);
+			}
+			if (IN_ROOM(vict) != NOWHERE)	/* Another Eric Green special. */
+				charFromRoom(vict);
+			charToRoom(vict, rnum);
+			break;
+		case 36:
+			if (on) PRF_FLAGS(vict, SET_BIT(PRF_FLAGS(vict), PRF_ROOMFLAGS));
+			else if (off) PRF_FLAGS(vict, REMOVE_BIT(PRF_FLAGS(vict), PRF_ROOMFLAGS));
+			break;
+		case 37:
+			if (on) PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_SITEOK));
+			else if (off) PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_SITEOK));
+			break;
+		case 38:
+			if (on) PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_DELETED));
+			else if (off) PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_DELETED));
+			break;
+		case 39:
+			if ((i = PlayerClass.parseClass(valArg.isEmpty() ? (char) 0 : valArg.charAt(0))) == CLASS_UNDEFINED) {
+				sendToChar(ch, "That is not a class.\r\n");
+				return (0);
+			}
+			GET_CLASS(vict, i);
+			break;
+		case 40:
+			if (on) PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_NOWIZLIST));
+			else if (off) PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_NOWIZLIST));
+			break;
+		case 41:
+			if (on) PRF_FLAGS(vict, SET_BIT(PRF_FLAGS(vict), PRF_QUEST));
+			else if (off) PRF_FLAGS(vict, REMOVE_BIT(PRF_FLAGS(vict), PRF_QUEST));
+			break;
+		case 42:
+			if (strCmp(valArg, "off") == 0) {
+				PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_LOADROOM));
+			} else if (isNumber(valArg) != 0) {
+				rvnum = atoi(valArg);
+				if (realRoom(rvnum) != NOWHERE) {
+					PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_LOADROOM));
+					GET_LOADROOM(vict, rvnum);
+					sendToChar(ch, "%s will enter at room #%d.", GET_NAME(vict), GET_LOADROOM(vict));
+				} else {
+					sendToChar(ch, "That room does not exist!\r\n");
+					return (0);
+				}
+			} else {
+				sendToChar(ch, "Must be 'off' or a room's virtual number.\r\n");
+				return (0);
+			}
+			break;
+		case 43:
+			if (on) PRF_FLAGS(vict, SET_BIT(PRF_FLAGS(vict), (PRF_COLOR_1 | PRF_COLOR_2)));
+			else if (off) PRF_FLAGS(vict, REMOVE_BIT(PRF_FLAGS(vict), (PRF_COLOR_1 | PRF_COLOR_2)));
+			break;
+		case 44:
+			if (GET_IDNUM(ch) != 1 || !IS_NPC(vict))
+				return (0);
+			GET_IDNUM(vict, value);
+			break;
+		case 45:
+			if (GET_IDNUM(ch) > 1) {
+				sendToChar(ch, "Please don't use this command, yet.\r\n");
+				return (0);
+			}
+			if (GET_LEVEL(vict) >= LVL_GRGOD) {
+				sendToChar(ch, "You cannot change that.\r\n");
+				return (0);
+			}
+			GET_PASSWD(vict, strlcpyCopy(UnixCrypt.crypt(valArg, GET_NAME(vict)), MAX_PWD_LENGTH + 1));	/* strncpy: OK (G_P:MAX_PWD_LENGTH) */
+			sendToChar(ch, "Password changed to '%s'.\r\n", valArg);
+			break;
+		case 46:
+			if (on) PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_NODELETE));
+			else if (off) PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_NODELETE));
+			break;
+		case 47:
+			if ((i = searchBlock(valArg, genders, FALSE)) < 0) {
+				sendToChar(ch, "Must be 'male', 'female', or 'neutral'.\r\n");
+				return (0);
+			}
+			GET_SEX(vict, i);
+			break;
+		case 48:	/* set age */
+			if (value < 2 || value > 200) {	/* Arbitrary limits. */
+				sendToChar(ch, "Ages 2 to 200 accepted.\r\n");
+				return (0);
+			}
+			/*
+			 * NOTE: May not display the exact age specified due to the integer
+			 * division used elsewhere in the code.  Seems to only happen for
+			 * some values below the starting age (17) anyway. -gg 5/27/98
+			 */
+			vict.player.time.birth = time(0) - ((long) (value - 17) * SECS_PER_MUD_YEAR);
+			break;
+
+		case 49:	/* Blame/Thank Rick Glover. :) */
+			GET_HEIGHT(vict, value);
+			affectTotal(vict);
+			break;
+
+		case 50:
+			GET_WEIGHT(vict, value);
+			affectTotal(vict);
+			break;
+
+		default:
+			sendToChar(ch, "Can't set that!\r\n");
+			return (0);
+		}
+
+		return (1);
+	}
+
+	public static void doSet(CharData ch, String argument, int cmd, int subcmd) {
+		CharData vict = null, cbuf = null;
+		CharFileU tmpStore = new CharFileU();
+		StringBuilder field = new StringBuilder(), name = new StringBuilder(), buf = new StringBuilder();
+		int mode, len, playerI = 0, retval;
+		boolean isFile = false, isPlayer = false;
+
+		halfChop(argument, name, buf);
+
+		if (name.toString().equals("file")) {
+			isFile = true;
+			String b = buf.toString();
+			name.setLength(0); buf.setLength(0);
+			halfChop(b, name, buf);
+		} else if (strCmp(name.toString(), "player") == 0) {
+			isPlayer = true;
+			String b = buf.toString();
+			name.setLength(0); buf.setLength(0);
+			halfChop(b, name, buf);
+		} else if (strCmp(name.toString(), "mob") == 0) {
+			String b = buf.toString();
+			name.setLength(0); buf.setLength(0);
+			halfChop(b, name, buf);
+		}
+
+		{
+			String b = buf.toString();
+			buf.setLength(0);
+			halfChop(b, field, buf);
+		}
+
+		if (name.length() == 0 || field.length() == 0) {
+			sendToChar(ch, "Usage: set <victim> <field> <value>\r\n");
+			return;
+		}
+
+		/* find the target */
+		if (!isFile) {
+			if (isPlayer) {
+				if ((vict = getPlayerVis(ch, name.toString(), null, FIND_CHAR_WORLD)) == null) {
+					sendToChar(ch, "There is no such player.\r\n");
+					return;
+				}
+			} else { /* is_mob */
+				if ((vict = getCharVis(ch, name.toString(), null, FIND_CHAR_WORLD)) == null) {
+					sendToChar(ch, "There is no such creature.\r\n");
+					return;
+				}
+			}
+		} else if (isFile) {
+			/* try to load the player off disk */
+			cbuf = new CharData();
+			clearChar(cbuf);
+			if ((playerI = loadChar(name.toString(), tmpStore)) > -1) {
+				storeToChar(tmpStore, cbuf);
+				if (GET_LEVEL(cbuf) >= GET_LEVEL(ch)) {
+					freeChar(cbuf);
+					sendToChar(ch, "Sorry, you can't do that.\r\n");
+					return;
+				}
+				vict = cbuf;
+			} else {
+				sendToChar(ch, "There is no such player.\r\n");
+				return;
+			}
+		}
+
+		/* find the command in the list */
+		len = field.length();
+		for (mode = 0; setFields[mode].cmd.charAt(0) != '\n'; mode++)
+			if (setFields[mode].cmd.startsWith(field.toString()))
+				break;
+
+		/* perform the set */
+		retval = performSet(ch, vict, mode, buf.toString());
+
+		/* save the character if a change was made */
+		if (retval != 0) {
+			if (!isFile && !IS_NPC(vict))
+				saveChar(vict);
+			if (isFile) {
+				charToStore(vict, tmpStore);
+				byte[] raw = new byte[CharFileU.SIZE];
+				tmpStore.write(java.nio.ByteBuffer.wrap(raw).order(java.nio.ByteOrder.LITTLE_ENDIAN), 0);
+				playerFl.fseek((long) (playerI) * CharFileU.SIZE, CFile.SEEK_SET);
+				playerFl.fwrite(raw, 0, CharFileU.SIZE);
+				sendToChar(ch, "Saved in file.\r\n");
+			}
+		}
+
+		/* free the memory if we allocated it earlier */
+		if (isFile)
+			freeChar(cbuf);
+	}
+}

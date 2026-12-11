@@ -1,0 +1,1391 @@
+// Original CircleMUD notices, preserved as required by the CircleMUD and DikuMUD licenses (see LICENSE).
+// This file is a Java port of the CircleMUD 3.1 source file(s): act.item.c
+// and remains subject to the CircleMUD and DikuMUD licenses.
+//
+// /* ************************************************************************
+// *   File: act.item.c                                    Part of CircleMUD *
+// *  Usage: object handling routines -- get/drop and container handling     *
+// *                                                                         *
+// *  All rights reserved.  See license.doc for complete information.        *
+// *                                                                         *
+// *  Copyright (C) 1993, 94 by the Trustees of the Johns Hopkins University *
+// *  CircleMUD is based on DikuMUD, Copyright (C) 1990, 1991.               *
+// ************************************************************************ */
+//
+
+package com.dukemud;
+
+import static com.dukemud.Structs.*;
+import static com.dukemud.Utils.*;
+import static com.dukemud.Handler.*;
+import static com.dukemud.Spells.*;
+
+/** Port of act.item.c: object handling routines -- get/drop and container handling. */
+public final class ActItem {
+	private ActItem() {}
+
+	/* C's find_all_dots() edits the argument in place; here a one-element holder carries it. */
+	private static final class Arg {
+		String v;
+		Arg(String s) { v = s; }
+		int dots() {
+			return findAllDots(StrRef.of(() -> v, x -> v = x));
+		}
+	}
+
+	private static String threeArguments(String argument, StringBuilder a1, StringBuilder a2, StringBuilder a3) {
+		return Interpreter.oneArgument(Interpreter.twoArguments(argument, a1, a2), a3);
+	}
+
+	public static void performPut(CharData ch, ObjData obj, ObjData cont) {
+		if (GET_OBJ_WEIGHT(cont) + GET_OBJ_WEIGHT(obj) > GET_OBJ_VAL(cont, 0))
+			Comm.act("$p won't fit in $P.", FALSE, ch, obj, cont, Comm.TO_CHAR);
+		else if (OBJ_FLAGGED(obj, ITEM_NODROP) && cont.inRoom != NOWHERE)
+			Comm.act("You can't get $p out of your hand.", FALSE, ch, obj, null, Comm.TO_CHAR);
+		else {
+			objFromChar(obj);
+			objToObj(obj, cont);
+
+			Comm.act("$n puts $p in $P.", TRUE, ch, obj, cont, Comm.TO_ROOM);
+
+			/* Yes, I realize this is strange until we have auto-equip on rent. -gg */
+			if (OBJ_FLAGGED(obj, ITEM_NODROP) && !OBJ_FLAGGED(cont, ITEM_NODROP)) {
+				GET_OBJ_EXTRA(cont, (int) SET_BIT((long) GET_OBJ_EXTRA(cont), (long) ITEM_NODROP));
+				Comm.act("You get a strange feeling as you put $p in $P.", FALSE,
+						ch, obj, cont, Comm.TO_CHAR);
+			} else
+				Comm.act("You put $p in $P.", FALSE, ch, obj, cont, Comm.TO_CHAR);
+		}
+	}
+
+	/* The following put modes are supported by the code below:
+
+		1) put <object> <container>
+		2) put all.<object> <container>
+		3) put all <container>
+
+		<container> must be in inventory or on ground.
+		all objects to be put into container must be in inventory.
+	*/
+	public static void doPut(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder arg1 = new StringBuilder(), arg2 = new StringBuilder(), arg3 = new StringBuilder();
+		ObjData obj, nextObj, cont;
+		CharData[] tmpChar = new CharData[1];
+		ObjData[] tmpObj = new ObjData[1];
+		int objDotmode, contDotmode, found = 0, howmany = 1;
+		Arg theobj, thecont;
+
+		threeArguments(argument, arg1, arg2, arg3);
+
+		if (arg3.length() != 0 && Interpreter.isNumber(arg1.toString()) != 0) {
+			howmany = Db.atoi(arg1.toString());
+			theobj = new Arg(arg2.toString());
+			thecont = new Arg(arg3.toString());
+		} else {
+			theobj = new Arg(arg1.toString());
+			thecont = new Arg(arg2.toString());
+		}
+		objDotmode = theobj.dots();
+		contDotmode = thecont.dots();
+
+		if (theobj.v.isEmpty())
+			Comm.sendToChar(ch, "Put what in what?\r\n");
+		else if (contDotmode != FIND_INDIV)
+			Comm.sendToChar(ch, "You can only put things into one container at a time.\r\n");
+		else if (thecont.v.isEmpty()) {
+			Comm.sendToChar(ch, "What do you want to put %s in?\r\n", objDotmode == FIND_INDIV ? "it" : "them");
+		} else {
+			genericFind(thecont.v, FIND_OBJ_INV | FIND_OBJ_ROOM, ch, tmpChar, tmpObj);
+			cont = tmpObj[0];
+			if (cont == null)
+				Comm.sendToChar(ch, "You don't see %s %s here.\r\n", AN(thecont.v), thecont.v);
+			else if (GET_OBJ_TYPE(cont) != ITEM_CONTAINER)
+				Comm.act("$p is not a container.", FALSE, ch, cont, null, Comm.TO_CHAR);
+			else if (OBJVAL_FLAGGED(cont, CONT_CLOSED))
+				Comm.sendToChar(ch, "You'd better open it first!\r\n");
+			else {
+				if (objDotmode == FIND_INDIV) {	/* put <obj> <container> */
+					if ((obj = getObjInListVis(ch, theobj.v, null, ch.carrying)) == null)
+						Comm.sendToChar(ch, "You aren't carrying %s %s.\r\n", AN(theobj.v), theobj.v);
+					else if (obj == cont && howmany == 1)
+						Comm.sendToChar(ch, "You attempt to fold it into itself, but fail.\r\n");
+					else {
+						while (obj != null && howmany != 0) {
+							nextObj = obj.nextContent;
+							if (obj != cont) {
+								howmany--;
+								performPut(ch, obj, cont);
+							}
+							obj = getObjInListVis(ch, theobj.v, null, nextObj);
+						}
+					}
+				} else {
+					for (obj = ch.carrying; obj != null; obj = nextObj) {
+						nextObj = obj.nextContent;
+						if (obj != cont && CAN_SEE_OBJ(ch, obj) &&
+								(objDotmode == FIND_ALL || isname(theobj.v, obj.name) != 0)) {
+							found = 1;
+							performPut(ch, obj, cont);
+						}
+					}
+					if (found == 0) {
+						if (objDotmode == FIND_ALL)
+							Comm.sendToChar(ch, "You don't seem to have anything to put in it.\r\n");
+						else
+							Comm.sendToChar(ch, "You don't seem to have any %ss.\r\n", theobj.v);
+					}
+				}
+			}
+		}
+	}
+
+	public static int canTakeObj(CharData ch, ObjData obj) {
+		if (IS_CARRYING_N(ch) >= CAN_CARRY_N(ch)) {
+			Comm.act("$p: you can't carry that many items.", FALSE, ch, obj, null, Comm.TO_CHAR);
+			return (0);
+		} else if ((IS_CARRYING_W(ch) + GET_OBJ_WEIGHT(obj)) > CAN_CARRY_W(ch)) {
+			Comm.act("$p: you can't carry that much weight.", FALSE, ch, obj, null, Comm.TO_CHAR);
+			return (0);
+		} else if (!(CAN_WEAR(obj, ITEM_WEAR_TAKE))) {
+			Comm.act("$p: you can't take that!", FALSE, ch, obj, null, Comm.TO_CHAR);
+			return (0);
+		}
+		return (1);
+	}
+
+	public static void getCheckMoney(CharData ch, ObjData obj) {
+		int value = GET_OBJ_VAL(obj, 0);
+
+		if (GET_OBJ_TYPE(obj) != ITEM_MONEY || value <= 0)
+			return;
+
+		extractObj(obj);
+
+		GET_GOLD(ch, GET_GOLD(ch) + value);
+
+		if (value == 1)
+			Comm.sendToChar(ch, "There was 1 coin.\r\n");
+		else
+			Comm.sendToChar(ch, "There were %d coins.\r\n", value);
+	}
+
+	public static void performGetFromContainer(CharData ch, ObjData obj, ObjData cont, int mode) {
+		if (mode == FIND_OBJ_INV || canTakeObj(ch, obj) != 0) {
+			if (IS_CARRYING_N(ch) >= CAN_CARRY_N(ch))
+				Comm.act("$p: you can't hold any more items.", FALSE, ch, obj, null, Comm.TO_CHAR);
+			else {
+				objFromObj(obj);
+				objToChar(obj, ch);
+				Comm.act("You get $p from $P.", FALSE, ch, obj, cont, Comm.TO_CHAR);
+				Comm.act("$n gets $p from $P.", TRUE, ch, obj, cont, Comm.TO_ROOM);
+				getCheckMoney(ch, obj);
+			}
+		}
+	}
+
+	public static void getFromContainer(CharData ch, ObjData cont, String argp, int mode, int howmany) {
+		getFromContainer(ch, cont, new Arg(argp), mode, howmany);
+	}
+
+	/*
+	 * C's find_all_dots() strips "all." from the caller's buffer, and do_get() hands the same arg1
+	 * to get_from_container() once per container, so after the first container "all.sword" has
+	 * become "sword".  Passing the holder keeps that behaviour.
+	 */
+	private static void getFromContainer(CharData ch, ObjData cont, Arg a, int mode, int howmany) {
+		ObjData obj, nextObj;
+		int objDotmode, found = 0;
+
+		objDotmode = a.dots();
+		String arg = a.v;
+
+		if (OBJVAL_FLAGGED(cont, CONT_CLOSED))
+			Comm.act("$p is closed.", FALSE, ch, cont, null, Comm.TO_CHAR);
+		else if (objDotmode == FIND_INDIV) {
+			if ((obj = getObjInListVis(ch, arg, null, cont.contains)) == null) {
+				String buf = "There doesn't seem to be " + AN(arg) + " " + arg + " in $p.";
+				Comm.act(buf, FALSE, ch, cont, null, Comm.TO_CHAR);
+			} else {
+				ObjData objNext;
+				while (obj != null && howmany-- != 0) {
+					objNext = obj.nextContent;
+					performGetFromContainer(ch, obj, cont, mode);
+					obj = getObjInListVis(ch, arg, null, objNext);
+				}
+			}
+		} else {
+			if (objDotmode == FIND_ALLDOT && arg.isEmpty()) {
+				Comm.sendToChar(ch, "Get all of what?\r\n");
+				return;
+			}
+			for (obj = cont.contains; obj != null; obj = nextObj) {
+				nextObj = obj.nextContent;
+				if (CAN_SEE_OBJ(ch, obj) &&
+						(objDotmode == FIND_ALL || isname(arg, obj.name) != 0)) {
+					found = 1;
+					performGetFromContainer(ch, obj, cont, mode);
+				}
+			}
+			if (found == 0) {
+				if (objDotmode == FIND_ALL)
+					Comm.act("$p seems to be empty.", FALSE, ch, cont, null, Comm.TO_CHAR);
+				else {
+					String buf = "You can't seem to find any " + arg + "s in $p.";
+					Comm.act(buf, FALSE, ch, cont, null, Comm.TO_CHAR);
+				}
+			}
+		}
+	}
+
+	public static int performGetFromRoom(CharData ch, ObjData obj) {
+		if (canTakeObj(ch, obj) != 0) {
+			objFromRoom(obj);
+			objToChar(obj, ch);
+			Comm.act("You get $p.", FALSE, ch, obj, null, Comm.TO_CHAR);
+			Comm.act("$n gets $p.", TRUE, ch, obj, null, Comm.TO_ROOM);
+			getCheckMoney(ch, obj);
+			return (1);
+		}
+		return (0);
+	}
+
+	public static void getFromRoom(CharData ch, String argp, int howmany) {
+		ObjData obj, nextObj;
+		int dotmode, found = 0;
+		Arg a = new Arg(argp);
+
+		dotmode = a.dots();
+		String arg = a.v;
+
+		if (dotmode == FIND_INDIV) {
+			if ((obj = getObjInListVis(ch, arg, null, Db.world[IN_ROOM(ch)].contents)) == null)
+				Comm.sendToChar(ch, "You don't see %s %s here.\r\n", AN(arg), arg);
+			else {
+				ObjData objNext;
+				while (obj != null && howmany-- != 0) {
+					objNext = obj.nextContent;
+					performGetFromRoom(ch, obj);
+					obj = getObjInListVis(ch, arg, null, objNext);
+				}
+			}
+		} else {
+			if (dotmode == FIND_ALLDOT && arg.isEmpty()) {
+				Comm.sendToChar(ch, "Get all of what?\r\n");
+				return;
+			}
+			for (obj = Db.world[IN_ROOM(ch)].contents; obj != null; obj = nextObj) {
+				nextObj = obj.nextContent;
+				if (CAN_SEE_OBJ(ch, obj) &&
+						(dotmode == FIND_ALL || isname(arg, obj.name) != 0)) {
+					found = 1;
+					performGetFromRoom(ch, obj);
+				}
+			}
+			if (found == 0) {
+				if (dotmode == FIND_ALL)
+					Comm.sendToChar(ch, "There doesn't seem to be anything here.\r\n");
+				else
+					Comm.sendToChar(ch, "You don't see any %ss here.\r\n", arg);
+			}
+		}
+	}
+
+	public static void doGet(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder sb1 = new StringBuilder(), sb2 = new StringBuilder(), sb3 = new StringBuilder();
+		String arg1, arg2, arg3;
+
+		int contDotmode, found = 0, mode;
+		ObjData cont;
+		CharData[] tmpChar = new CharData[1];
+		ObjData[] tmpObj = new ObjData[1];
+
+		threeArguments(argument, sb1, sb2, sb3);
+		arg1 = sb1.toString();
+		arg2 = sb2.toString();
+		arg3 = sb3.toString();
+
+		if (arg1.isEmpty())
+			Comm.sendToChar(ch, "Get what?\r\n");
+		else if (arg2.isEmpty())
+			getFromRoom(ch, arg1, 1);
+		else if (Interpreter.isNumber(arg1) != 0 && arg3.isEmpty())
+			getFromRoom(ch, arg2, Db.atoi(arg1));
+		else {
+			int amount = 1;
+			if (Interpreter.isNumber(arg1) != 0) {
+				amount = Db.atoi(arg1);
+				arg1 = arg2;
+				arg2 = arg3;
+			}
+			Arg a1 = new Arg(arg1);
+			Arg a2 = new Arg(arg2);
+			contDotmode = a2.dots();
+			arg2 = a2.v;
+			if (contDotmode == FIND_INDIV) {
+				mode = genericFind(arg2, FIND_OBJ_INV | FIND_OBJ_ROOM, ch, tmpChar, tmpObj);
+				cont = tmpObj[0];
+				if (cont == null)
+					Comm.sendToChar(ch, "You don't have %s %s.\r\n", AN(arg2), arg2);
+				else if (GET_OBJ_TYPE(cont) != ITEM_CONTAINER)
+					Comm.act("$p is not a container.", FALSE, ch, cont, null, Comm.TO_CHAR);
+				else
+					getFromContainer(ch, cont, a1, mode, amount);
+			} else {
+				if (contDotmode == FIND_ALLDOT && arg2.isEmpty()) {
+					Comm.sendToChar(ch, "Get from all of what?\r\n");
+					return;
+				}
+				for (cont = ch.carrying; cont != null; cont = cont.nextContent)
+					if (CAN_SEE_OBJ(ch, cont) &&
+							(contDotmode == FIND_ALL || isname(arg2, cont.name) != 0)) {
+						if (GET_OBJ_TYPE(cont) == ITEM_CONTAINER) {
+							found = 1;
+							getFromContainer(ch, cont, a1, FIND_OBJ_INV, amount);
+						} else if (contDotmode == FIND_ALLDOT) {
+							found = 1;
+							Comm.act("$p is not a container.", FALSE, ch, cont, null, Comm.TO_CHAR);
+						}
+					}
+				for (cont = Db.world[IN_ROOM(ch)].contents; cont != null; cont = cont.nextContent)
+					if (CAN_SEE_OBJ(ch, cont) &&
+							(contDotmode == FIND_ALL || isname(arg2, cont.name) != 0)) {
+						if (GET_OBJ_TYPE(cont) == ITEM_CONTAINER) {
+							getFromContainer(ch, cont, a1, FIND_OBJ_ROOM, amount);
+							found = 1;
+						} else if (contDotmode == FIND_ALLDOT) {
+							Comm.act("$p is not a container.", FALSE, ch, cont, null, Comm.TO_CHAR);
+							found = 1;
+						}
+					}
+				if (found == 0) {
+					if (contDotmode == FIND_ALL)
+						Comm.sendToChar(ch, "You can't seem to find any containers.\r\n");
+					else
+						Comm.sendToChar(ch, "You can't seem to find any %ss here.\r\n", arg2);
+				}
+			}
+		}
+	}
+
+	public static void performDropGold(CharData ch, int amount, int mode, int RDR) {
+		ObjData obj;
+
+		if (amount <= 0)
+			Comm.sendToChar(ch, "Heh heh heh.. we are jolly funny today, eh?\r\n");
+		else if (GET_GOLD(ch) < amount)
+			Comm.sendToChar(ch, "You don't have that many coins!\r\n");
+		else {
+			if (mode != Interpreter.SCMD_JUNK) {
+				WAIT_STATE(ch, PULSE_VIOLENCE);	/* to prevent coin-bombing */
+				obj = createMoney(amount);
+				if (mode == Interpreter.SCMD_DONATE) {
+					Comm.sendToChar(ch, "You throw some gold into the air where it disappears in a puff of smoke!\r\n");
+					Comm.act("$n throws some gold into the air where it disappears in a puff of smoke!",
+							FALSE, ch, null, null, Comm.TO_ROOM);
+					objToRoom(obj, RDR);
+					Comm.act("$p suddenly appears in a puff of orange smoke!", 0, null, obj, null, Comm.TO_ROOM);
+				} else {
+					String buf = "$n drops " + moneyDesc(amount) + ".";
+					Comm.act(buf, TRUE, ch, null, null, Comm.TO_ROOM);
+
+					Comm.sendToChar(ch, "You drop some gold.\r\n");
+					objToRoom(obj, IN_ROOM(ch));
+				}
+			} else {
+				String buf = "$n drops " + moneyDesc(amount) + " which disappears in a puff of smoke!";
+				Comm.act(buf, FALSE, ch, null, null, Comm.TO_ROOM);
+
+				Comm.sendToChar(ch, "You drop some gold which disappears in a puff of smoke!\r\n");
+			}
+			GET_GOLD(ch, GET_GOLD(ch) - amount);
+		}
+	}
+
+	private static String VANISH(int mode) {
+		return (mode == Interpreter.SCMD_DONATE || mode == Interpreter.SCMD_JUNK) ?
+				"  It vanishes in a puff of smoke!" : "";
+	}
+
+	public static int performDrop(CharData ch, ObjData obj, int mode, String sname, int RDR) {
+		String buf;
+		int value;
+
+		if (OBJ_FLAGGED(obj, ITEM_NODROP)) {
+			buf = "You can't " + sname + " $p, it must be CURSED!";
+			Comm.act(buf, FALSE, ch, obj, null, Comm.TO_CHAR);
+			return (0);
+		}
+
+		buf = "You " + sname + " $p." + VANISH(mode);
+		Comm.act(buf, FALSE, ch, obj, null, Comm.TO_CHAR);
+
+		buf = "$n " + sname + "s $p." + VANISH(mode);
+		Comm.act(buf, TRUE, ch, obj, null, Comm.TO_ROOM);
+
+		objFromChar(obj);
+
+		if ((mode == Interpreter.SCMD_DONATE) && OBJ_FLAGGED(obj, ITEM_NODONATE))
+			mode = Interpreter.SCMD_JUNK;
+
+		switch (mode) {
+		case Interpreter.SCMD_DROP:
+			objToRoom(obj, IN_ROOM(ch));
+			return (0);
+		case Interpreter.SCMD_DONATE:
+			objToRoom(obj, RDR);
+			Comm.act("$p suddenly appears in a puff a smoke!", FALSE, null, obj, null, Comm.TO_ROOM);
+			return (0);
+		case Interpreter.SCMD_JUNK:
+			value = Math.max(1, Math.min(200, GET_OBJ_COST(obj) / 16));
+			extractObj(obj);
+			return (value);
+		default:
+			log("SYSERR: Incorrect argument %d passed to perform_drop.", mode);
+			break;
+		}
+
+		return (0);
+	}
+
+	public static void doDrop(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder argsb = new StringBuilder();
+		String arg;
+		ObjData obj, nextObj;
+		int RDR = 0;
+		int mode = Interpreter.SCMD_DROP;
+		int dotmode, amount = 0, multi;
+		String sname;
+
+		switch (subcmd) {
+		case Interpreter.SCMD_JUNK:
+			sname = "junk";
+			mode = Interpreter.SCMD_JUNK;
+			break;
+		case Interpreter.SCMD_DONATE:
+			sname = "donate";
+			mode = Interpreter.SCMD_DONATE;
+			switch (randNumber(0, 2)) {
+			case 0:
+				mode = Interpreter.SCMD_JUNK;
+				break;
+			case 1:
+			case 2:
+				RDR = Db.realRoom(Config.donationRoom1);
+				break;
+			}
+			if (RDR == NOWHERE) {
+				Comm.sendToChar(ch, "Sorry, you can't donate anything right now.\r\n");
+				return;
+			}
+			break;
+		default:
+			sname = "drop";
+			break;
+		}
+
+		argument = Interpreter.oneArgument(argument, argsb);
+		arg = argsb.toString();
+
+		if (arg.isEmpty()) {
+			Comm.sendToChar(ch, "What do you want to %s?\r\n", sname);
+			return;
+		} else if (Interpreter.isNumber(arg) != 0) {
+			multi = Db.atoi(arg);
+			argsb.setLength(0);
+			Interpreter.oneArgument(argument, argsb);
+			arg = argsb.toString();
+			if (strCmp("coins", arg) == 0 || strCmp("coin", arg) == 0)
+				performDropGold(ch, multi, mode, RDR);
+			else if (multi <= 0)
+				Comm.sendToChar(ch, "Yeah, that makes sense.\r\n");
+			else if (arg.isEmpty())
+				Comm.sendToChar(ch, "What do you want to %s %d of?\r\n", sname, multi);
+			else if ((obj = getObjInListVis(ch, arg, null, ch.carrying)) == null)
+				Comm.sendToChar(ch, "You don't seem to have any %ss.\r\n", arg);
+			else {
+				do {
+					nextObj = getObjInListVis(ch, arg, null, obj.nextContent);
+					amount += performDrop(ch, obj, mode, sname, RDR);
+					obj = nextObj;
+				} while (obj != null && --multi != 0);
+			}
+		} else {
+			Arg a = new Arg(arg);
+			dotmode = a.dots();
+			arg = a.v;
+
+			/* Can't junk or donate all */
+			if ((dotmode == FIND_ALL) && (subcmd == Interpreter.SCMD_JUNK || subcmd == Interpreter.SCMD_DONATE)) {
+				if (subcmd == Interpreter.SCMD_JUNK)
+					Comm.sendToChar(ch, "Go to the dump if you want to junk EVERYTHING!\r\n");
+				else
+					Comm.sendToChar(ch, "Go do the donation room if you want to donate EVERYTHING!\r\n");
+				return;
+			}
+			if (dotmode == FIND_ALL) {
+				if (ch.carrying == null)
+					Comm.sendToChar(ch, "You don't seem to be carrying anything.\r\n");
+				else
+					for (obj = ch.carrying; obj != null; obj = nextObj) {
+						nextObj = obj.nextContent;
+						amount += performDrop(ch, obj, mode, sname, RDR);
+					}
+			} else if (dotmode == FIND_ALLDOT) {
+				if (arg.isEmpty()) {
+					Comm.sendToChar(ch, "What do you want to %s all of?\r\n", sname);
+					return;
+				}
+				if ((obj = getObjInListVis(ch, arg, null, ch.carrying)) == null)
+					Comm.sendToChar(ch, "You don't seem to have any %ss.\r\n", arg);
+
+				while (obj != null) {
+					nextObj = getObjInListVis(ch, arg, null, obj.nextContent);
+					amount += performDrop(ch, obj, mode, sname, RDR);
+					obj = nextObj;
+				}
+			} else {
+				if ((obj = getObjInListVis(ch, arg, null, ch.carrying)) == null)
+					Comm.sendToChar(ch, "You don't seem to have %s %s.\r\n", AN(arg), arg);
+				else
+					amount += performDrop(ch, obj, mode, sname, RDR);
+			}
+		}
+
+		if (amount != 0 && (subcmd == Interpreter.SCMD_JUNK)) {
+			Comm.sendToChar(ch, "You have been rewarded by the gods!\r\n");
+			Comm.act("$n has been rewarded by the gods!", TRUE, ch, null, null, Comm.TO_ROOM);
+			GET_GOLD(ch, GET_GOLD(ch) + amount);
+		}
+	}
+
+	public static void performGive(CharData ch, CharData vict, ObjData obj) {
+		if (OBJ_FLAGGED(obj, ITEM_NODROP)) {
+			Comm.act("You can't let go of $p!!  Yeech!", FALSE, ch, obj, null, Comm.TO_CHAR);
+			return;
+		}
+		if (IS_CARRYING_N(vict) >= CAN_CARRY_N(vict)) {
+			Comm.act("$N seems to have $S hands full.", FALSE, ch, null, vict, Comm.TO_CHAR);
+			return;
+		}
+		if (GET_OBJ_WEIGHT(obj) + IS_CARRYING_W(vict) > CAN_CARRY_W(vict)) {
+			Comm.act("$E can't carry that much weight.", FALSE, ch, null, vict, Comm.TO_CHAR);
+			return;
+		}
+		objFromChar(obj);
+		objToChar(obj, vict);
+		Comm.act("You give $p to $N.", FALSE, ch, obj, vict, Comm.TO_CHAR);
+		Comm.act("$n gives you $p.", FALSE, ch, obj, vict, Comm.TO_VICT);
+		Comm.act("$n gives $p to $N.", TRUE, ch, obj, vict, Comm.TO_NOTVICT);
+	}
+
+	/* utility function for give */
+	public static CharData giveFindVict(CharData ch, String arg) {
+		CharData vict;
+
+		arg = Interpreter.skipSpaces(arg);
+		if (arg.isEmpty())
+			Comm.sendToChar(ch, "To who?\r\n");
+		else if ((vict = getCharVis(ch, arg, null, FIND_CHAR_ROOM)) == null)
+			Comm.sendToChar(ch, "%s", Config.NOPERSON);
+		else if (vict == ch)
+			Comm.sendToChar(ch, "What's the point of that?\r\n");
+		else
+			return (vict);
+
+		return (null);
+	}
+
+	public static void performGiveGold(CharData ch, CharData vict, int amount) {
+		String buf;
+
+		if (amount <= 0) {
+			Comm.sendToChar(ch, "Heh heh heh ... we are jolly funny today, eh?\r\n");
+			return;
+		}
+		if ((GET_GOLD(ch) < amount) && (IS_NPC(ch) || (GET_LEVEL(ch) < LVL_GOD))) {
+			Comm.sendToChar(ch, "You don't have that many coins!\r\n");
+			return;
+		}
+		Comm.sendToChar(ch, "%s", Config.OK);
+
+		buf = "$n gives you " + amount + " gold coin" + (amount == 1 ? "" : "s") + ".";
+		Comm.act(buf, FALSE, ch, null, vict, Comm.TO_VICT);
+
+		buf = "$n gives " + moneyDesc(amount) + " to $N.";
+		Comm.act(buf, TRUE, ch, null, vict, Comm.TO_NOTVICT);
+
+		if (IS_NPC(ch) || (GET_LEVEL(ch) < LVL_GOD))
+			GET_GOLD(ch, GET_GOLD(ch) - amount);
+		GET_GOLD(vict, GET_GOLD(vict) + amount);
+	}
+
+	public static void doGive(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder argsb = new StringBuilder();
+		String arg;
+		int amount, dotmode;
+		CharData vict;
+		ObjData obj, nextObj;
+
+		argument = Interpreter.oneArgument(argument, argsb);
+		arg = argsb.toString();
+
+		if (arg.isEmpty())
+			Comm.sendToChar(ch, "Give what to who?\r\n");
+		else if (Interpreter.isNumber(arg) != 0) {
+			amount = Db.atoi(arg);
+			argsb.setLength(0);
+			argument = Interpreter.oneArgument(argument, argsb);
+			arg = argsb.toString();
+			if (strCmp("coins", arg) == 0 || strCmp("coin", arg) == 0) {
+				argsb.setLength(0);
+				Interpreter.oneArgument(argument, argsb);
+				arg = argsb.toString();
+				if ((vict = giveFindVict(ch, arg)) != null)
+					performGiveGold(ch, vict, amount);
+				return;
+			} else if (arg.isEmpty())	/* Give multiple code. */
+				Comm.sendToChar(ch, "What do you want to give %d of?\r\n", amount);
+			else if ((vict = giveFindVict(ch, argument)) == null)
+				return;
+			else if ((obj = getObjInListVis(ch, arg, null, ch.carrying)) == null)
+				Comm.sendToChar(ch, "You don't seem to have any %ss.\r\n", arg);
+			else {
+				while (obj != null && amount-- != 0) {
+					nextObj = getObjInListVis(ch, arg, null, obj.nextContent);
+					performGive(ch, vict, obj);
+					obj = nextObj;
+				}
+			}
+		} else {
+			StringBuilder buf1 = new StringBuilder();
+
+			Interpreter.oneArgument(argument, buf1);
+			if ((vict = giveFindVict(ch, buf1.toString())) == null)
+				return;
+			Arg a = new Arg(arg);
+			dotmode = a.dots();
+			arg = a.v;
+			if (dotmode == FIND_INDIV) {
+				if ((obj = getObjInListVis(ch, arg, null, ch.carrying)) == null)
+					Comm.sendToChar(ch, "You don't seem to have %s %s.\r\n", AN(arg), arg);
+				else
+					performGive(ch, vict, obj);
+			} else {
+				if (dotmode == FIND_ALLDOT && arg.isEmpty()) {
+					Comm.sendToChar(ch, "All of what?\r\n");
+					return;
+				}
+				if (ch.carrying == null)
+					Comm.sendToChar(ch, "You don't seem to be holding anything.\r\n");
+				else
+					for (obj = ch.carrying; obj != null; obj = nextObj) {
+						nextObj = obj.nextContent;
+						if (CAN_SEE_OBJ(ch, obj) &&
+								((dotmode == FIND_ALL || isname(arg, obj.name) != 0)))
+							performGive(ch, vict, obj);
+					}
+			}
+		}
+	}
+
+	public static void weightChangeObject(ObjData obj, int weight) {
+		ObjData tmpObj;
+		CharData tmpCh;
+
+		if (obj.inRoom != NOWHERE) {
+			GET_OBJ_WEIGHT(obj, GET_OBJ_WEIGHT(obj) + weight);
+		} else if ((tmpCh = obj.carriedBy) != null) {
+			objFromChar(obj);
+			GET_OBJ_WEIGHT(obj, GET_OBJ_WEIGHT(obj) + weight);
+			objToChar(obj, tmpCh);
+		} else if ((tmpObj = obj.inObj) != null) {
+			objFromObj(obj);
+			GET_OBJ_WEIGHT(obj, GET_OBJ_WEIGHT(obj) + weight);
+			objToObj(obj, tmpObj);
+		} else {
+			log("SYSERR: Unknown attempt to subtract weight from an object.");
+		}
+	}
+
+	public static void nameFromDrinkcon(ObjData obj) {
+		String liqname;
+		int liqlen, cpylen;
+
+		if (obj == null || (GET_OBJ_TYPE(obj) != ITEM_DRINKCON && GET_OBJ_TYPE(obj) != ITEM_FOUNTAIN))
+			return;
+
+		liqname = Constants.drinknames[GET_OBJ_VAL(obj, 2)];
+		if (isname(liqname, obj.name) == 0) {
+			log("SYSERR: Can't remove liquid '%s' from '%s' (%d) item.", liqname, obj.name, obj.itemNumber);
+			return;
+		}
+
+		liqlen = liqname.length();
+		StringBuilder newName = new StringBuilder();
+
+		int cur = 0, next;
+		String name = obj.name;
+		for (; cur >= 0; cur = next) {
+			if (cur < name.length() && name.charAt(cur) == ' ')
+				cur++;
+
+			if ((next = name.indexOf(' ', cur)) >= 0)
+				cpylen = next - cur;
+			else
+				cpylen = name.length() - cur;
+
+			if (strnCmp(name.substring(cur), liqname, liqlen) == 0)
+				continue;
+
+			if (newName.length() != 0)
+				newName.append(' ');
+			newName.append(name, cur, cur + cpylen);
+		}
+
+		obj.name = newName.toString();
+	}
+
+	public static void nameToDrinkcon(ObjData obj, int type) {
+		if (obj == null || (GET_OBJ_TYPE(obj) != ITEM_DRINKCON && GET_OBJ_TYPE(obj) != ITEM_FOUNTAIN))
+			return;
+
+		obj.name = obj.name + " " + Constants.drinknames[type];
+	}
+
+	public static void doDrink(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder argsb = new StringBuilder();
+		String arg;
+		ObjData temp;
+		AffectedType af = new AffectedType();
+		int amount, weight;
+		int onGround = 0;
+
+		Interpreter.oneArgument(argument, argsb);
+		arg = argsb.toString();
+
+		if (IS_NPC(ch))	/* Cannot use GET_COND() on mobs. */
+			return;
+
+		if (arg.isEmpty()) {
+			Comm.sendToChar(ch, "Drink from what?\r\n");
+			return;
+		}
+		if ((temp = getObjInListVis(ch, arg, null, ch.carrying)) == null) {
+			if ((temp = getObjInListVis(ch, arg, null, Db.world[IN_ROOM(ch)].contents)) == null) {
+				Comm.sendToChar(ch, "You can't find it!\r\n");
+				return;
+			} else
+				onGround = 1;
+		}
+		if ((GET_OBJ_TYPE(temp) != ITEM_DRINKCON) &&
+				(GET_OBJ_TYPE(temp) != ITEM_FOUNTAIN)) {
+			Comm.sendToChar(ch, "You can't drink from that!\r\n");
+			return;
+		}
+		if (onGround != 0 && (GET_OBJ_TYPE(temp) == ITEM_DRINKCON)) {
+			Comm.sendToChar(ch, "You have to be holding that to drink from it.\r\n");
+			return;
+		}
+		if ((GET_COND(ch, DRUNK) > 10) && (GET_COND(ch, THIRST) > 0)) {
+			/* The pig is drunk */
+			Comm.sendToChar(ch, "You can't seem to get close enough to your mouth.\r\n");
+			Comm.act("$n tries to drink but misses $s mouth!", TRUE, ch, null, null, Comm.TO_ROOM);
+			return;
+		}
+		if ((GET_COND(ch, FULL) > 20) && (GET_COND(ch, THIRST) > 0)) {
+			Comm.sendToChar(ch, "Your stomach can't contain anymore!\r\n");
+			return;
+		}
+		if (GET_OBJ_VAL(temp, 1) == 0) {
+			Comm.sendToChar(ch, "It's empty.\r\n");
+			return;
+		}
+		if (subcmd == Interpreter.SCMD_DRINK) {
+			String buf = "$n drinks " + Constants.drinks[GET_OBJ_VAL(temp, 2)] + " from $p.";
+			Comm.act(buf, TRUE, ch, temp, null, Comm.TO_ROOM);
+
+			Comm.sendToChar(ch, "You drink the %s.\r\n", Constants.drinks[GET_OBJ_VAL(temp, 2)]);
+
+			if (Constants.drinkAff[GET_OBJ_VAL(temp, 2)][DRUNK] > 0)
+				amount = (25 - GET_COND(ch, THIRST)) / Constants.drinkAff[GET_OBJ_VAL(temp, 2)][DRUNK];
+			else
+				amount = randNumber(3, 10);
+
+		} else {
+			Comm.act("$n sips from $p.", TRUE, ch, temp, null, Comm.TO_ROOM);
+			Comm.sendToChar(ch, "It tastes like %s.\r\n", Constants.drinks[GET_OBJ_VAL(temp, 2)]);
+			amount = 1;
+		}
+
+		amount = Math.min(amount, GET_OBJ_VAL(temp, 1));
+
+		/* You can't subtract more than the object weighs */
+		weight = Math.min(amount, GET_OBJ_WEIGHT(temp));
+
+		weightChangeObject(temp, -weight);	/* Subtract amount */
+
+		Limits.gainCondition(ch, DRUNK,  Constants.drinkAff[GET_OBJ_VAL(temp, 2)][DRUNK]  * amount / 4);
+		Limits.gainCondition(ch, FULL,   Constants.drinkAff[GET_OBJ_VAL(temp, 2)][FULL]   * amount / 4);
+		Limits.gainCondition(ch, THIRST, Constants.drinkAff[GET_OBJ_VAL(temp, 2)][THIRST] * amount / 4);
+
+		if (GET_COND(ch, DRUNK) > 10)
+			Comm.sendToChar(ch, "You feel drunk.\r\n");
+
+		if (GET_COND(ch, THIRST) > 20)
+			Comm.sendToChar(ch, "You don't feel thirsty any more.\r\n");
+
+		if (GET_COND(ch, FULL) > 20)
+			Comm.sendToChar(ch, "You are full.\r\n");
+
+		if (GET_OBJ_VAL(temp, 3) != 0) {	/* The crap was poisoned ! */
+			Comm.sendToChar(ch, "Oops, it tasted rather strange!\r\n");
+			Comm.act("$n chokes and utters some strange sounds.", TRUE, ch, null, null, Comm.TO_ROOM);
+
+			af.type = SPELL_POISON;
+			af.duration = amount * 3;
+			af.modifier = 0;
+			af.location = APPLY_NONE;
+			af.bitvector = AFF_POISON;
+			affectJoin(ch, af, false, false, false, false);
+		}
+		/* empty the container, and no longer poison. */
+		GET_OBJ_VAL(temp, 1, GET_OBJ_VAL(temp, 1) - amount);
+		if (GET_OBJ_VAL(temp, 1) == 0) {	/* The last bit */
+			nameFromDrinkcon(temp);
+			GET_OBJ_VAL(temp, 2, 0);
+			GET_OBJ_VAL(temp, 3, 0);
+		}
+	}
+
+	public static void doEat(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder argsb = new StringBuilder();
+		String arg;
+		ObjData food;
+		AffectedType af = new AffectedType();
+		int amount;
+
+		Interpreter.oneArgument(argument, argsb);
+		arg = argsb.toString();
+
+		if (IS_NPC(ch))	/* Cannot use GET_COND() on mobs. */
+			return;
+
+		if (arg.isEmpty()) {
+			Comm.sendToChar(ch, "Eat what?\r\n");
+			return;
+		}
+		if ((food = getObjInListVis(ch, arg, null, ch.carrying)) == null) {
+			Comm.sendToChar(ch, "You don't seem to have %s %s.\r\n", AN(arg), arg);
+			return;
+		}
+		if (subcmd == Interpreter.SCMD_TASTE && ((GET_OBJ_TYPE(food) == ITEM_DRINKCON) ||
+				(GET_OBJ_TYPE(food) == ITEM_FOUNTAIN))) {
+			doDrink(ch, argument, 0, Interpreter.SCMD_SIP);
+			return;
+		}
+		if ((GET_OBJ_TYPE(food) != ITEM_FOOD) && (GET_LEVEL(ch) < LVL_GOD)) {
+			Comm.sendToChar(ch, "You can't eat THAT!\r\n");
+			return;
+		}
+		if (GET_COND(ch, FULL) > 20) {/* Stomach full */
+			Comm.sendToChar(ch, "You are too full to eat more!\r\n");
+			return;
+		}
+		if (subcmd == Interpreter.SCMD_EAT) {
+			Comm.act("You eat $p.", FALSE, ch, food, null, Comm.TO_CHAR);
+			Comm.act("$n eats $p.", TRUE, ch, food, null, Comm.TO_ROOM);
+		} else {
+			Comm.act("You nibble a little bit of $p.", FALSE, ch, food, null, Comm.TO_CHAR);
+			Comm.act("$n tastes a little bit of $p.", TRUE, ch, food, null, Comm.TO_ROOM);
+		}
+
+		amount = (subcmd == Interpreter.SCMD_EAT ? GET_OBJ_VAL(food, 0) : 1);
+
+		Limits.gainCondition(ch, FULL, amount);
+
+		if (GET_COND(ch, FULL) > 20)
+			Comm.sendToChar(ch, "You are full.\r\n");
+
+		if (GET_OBJ_VAL(food, 3) != 0 && (GET_LEVEL(ch) < LVL_IMMORT)) {
+			/* The crap was poisoned ! */
+			Comm.sendToChar(ch, "Oops, that tasted rather strange!\r\n");
+			Comm.act("$n coughs and utters some strange sounds.", FALSE, ch, null, null, Comm.TO_ROOM);
+
+			af.type = SPELL_POISON;
+			af.duration = amount * 2;
+			af.modifier = 0;
+			af.location = APPLY_NONE;
+			af.bitvector = AFF_POISON;
+			affectJoin(ch, af, false, false, false, false);
+		}
+		if (subcmd == Interpreter.SCMD_EAT)
+			extractObj(food);
+		else {
+			GET_OBJ_VAL(food, 0, GET_OBJ_VAL(food, 0) - 1);
+			if (GET_OBJ_VAL(food, 0) == 0) {
+				Comm.sendToChar(ch, "There's nothing left now.\r\n");
+				extractObj(food);
+			}
+		}
+	}
+
+	public static void doPour(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder sb1 = new StringBuilder(), sb2 = new StringBuilder();
+		String arg1, arg2;
+		ObjData fromObj = null, toObj = null;
+		int amount;
+
+		Interpreter.twoArguments(argument, sb1, sb2);
+		arg1 = sb1.toString();
+		arg2 = sb2.toString();
+
+		if (subcmd == Interpreter.SCMD_POUR) {
+			if (arg1.isEmpty()) {		/* No arguments */
+				Comm.sendToChar(ch, "From what do you want to pour?\r\n");
+				return;
+			}
+			if ((fromObj = getObjInListVis(ch, arg1, null, ch.carrying)) == null) {
+				Comm.sendToChar(ch, "You can't find it!\r\n");
+				return;
+			}
+			if (GET_OBJ_TYPE(fromObj) != ITEM_DRINKCON) {
+				Comm.sendToChar(ch, "You can't pour from that!\r\n");
+				return;
+			}
+		}
+		if (subcmd == Interpreter.SCMD_FILL) {
+			if (arg1.isEmpty()) {		/* no arguments */
+				Comm.sendToChar(ch, "What do you want to fill?  And what are you filling it from?\r\n");
+				return;
+			}
+			if ((toObj = getObjInListVis(ch, arg1, null, ch.carrying)) == null) {
+				Comm.sendToChar(ch, "You can't find it!\r\n");
+				return;
+			}
+			if (GET_OBJ_TYPE(toObj) != ITEM_DRINKCON) {
+				Comm.act("You can't fill $p!", FALSE, ch, toObj, null, Comm.TO_CHAR);
+				return;
+			}
+			if (arg2.isEmpty()) {		/* no 2nd argument */
+				Comm.act("What do you want to fill $p from?", FALSE, ch, toObj, null, Comm.TO_CHAR);
+				return;
+			}
+			if ((fromObj = getObjInListVis(ch, arg2, null, Db.world[IN_ROOM(ch)].contents)) == null) {
+				Comm.sendToChar(ch, "There doesn't seem to be %s %s here.\r\n", AN(arg2), arg2);
+				return;
+			}
+			if (GET_OBJ_TYPE(fromObj) != ITEM_FOUNTAIN) {
+				Comm.act("You can't fill something from $p.", FALSE, ch, fromObj, null, Comm.TO_CHAR);
+				return;
+			}
+		}
+		if (GET_OBJ_VAL(fromObj, 1) == 0) {
+			Comm.act("The $p is empty.", FALSE, ch, fromObj, null, Comm.TO_CHAR);
+			return;
+		}
+		if (subcmd == Interpreter.SCMD_POUR) {	/* pour */
+			if (arg2.isEmpty()) {
+				Comm.sendToChar(ch, "Where do you want it?  Out or in what?\r\n");
+				return;
+			}
+			if (strCmp(arg2, "out") == 0) {
+				Comm.act("$n empties $p.", TRUE, ch, fromObj, null, Comm.TO_ROOM);
+				Comm.act("You empty $p.", FALSE, ch, fromObj, null, Comm.TO_CHAR);
+
+				weightChangeObject(fromObj, -GET_OBJ_VAL(fromObj, 1)); /* Empty */
+
+				nameFromDrinkcon(fromObj);
+				GET_OBJ_VAL(fromObj, 1, 0);
+				GET_OBJ_VAL(fromObj, 2, 0);
+				GET_OBJ_VAL(fromObj, 3, 0);
+
+				return;
+			}
+			if ((toObj = getObjInListVis(ch, arg2, null, ch.carrying)) == null) {
+				Comm.sendToChar(ch, "You can't find it!\r\n");
+				return;
+			}
+			if ((GET_OBJ_TYPE(toObj) != ITEM_DRINKCON) &&
+					(GET_OBJ_TYPE(toObj) != ITEM_FOUNTAIN)) {
+				Comm.sendToChar(ch, "You can't pour anything into that.\r\n");
+				return;
+			}
+		}
+		if (toObj == fromObj) {
+			Comm.sendToChar(ch, "A most unproductive effort.\r\n");
+			return;
+		}
+		if ((GET_OBJ_VAL(toObj, 1) != 0) &&
+				(GET_OBJ_VAL(toObj, 2) != GET_OBJ_VAL(fromObj, 2))) {
+			Comm.sendToChar(ch, "There is already another liquid in it!\r\n");
+			return;
+		}
+		if (!(GET_OBJ_VAL(toObj, 1) < GET_OBJ_VAL(toObj, 0))) {
+			Comm.sendToChar(ch, "There is no room for more.\r\n");
+			return;
+		}
+		if (subcmd == Interpreter.SCMD_POUR)
+			Comm.sendToChar(ch, "You pour the %s into the %s.", Constants.drinks[GET_OBJ_VAL(fromObj, 2)], arg2);
+
+		if (subcmd == Interpreter.SCMD_FILL) {
+			Comm.act("You gently fill $p from $P.", FALSE, ch, toObj, fromObj, Comm.TO_CHAR);
+			Comm.act("$n gently fills $p from $P.", TRUE, ch, toObj, fromObj, Comm.TO_ROOM);
+		}
+		/* New alias */
+		if (GET_OBJ_VAL(toObj, 1) == 0)
+			nameToDrinkcon(toObj, GET_OBJ_VAL(fromObj, 2));
+
+		/* First same type liq. */
+		GET_OBJ_VAL(toObj, 2, GET_OBJ_VAL(fromObj, 2));
+
+		/* Then how much to pour */
+		amount = GET_OBJ_VAL(toObj, 0) - GET_OBJ_VAL(toObj, 1);
+		GET_OBJ_VAL(fromObj, 1, GET_OBJ_VAL(fromObj, 1) - amount);
+
+		GET_OBJ_VAL(toObj, 1, GET_OBJ_VAL(toObj, 0));
+
+		if (GET_OBJ_VAL(fromObj, 1) < 0) {	/* There was too little */
+			GET_OBJ_VAL(toObj, 1, GET_OBJ_VAL(toObj, 1) + GET_OBJ_VAL(fromObj, 1));
+			amount += GET_OBJ_VAL(fromObj, 1);
+			nameFromDrinkcon(fromObj);
+			GET_OBJ_VAL(fromObj, 1, 0);
+			GET_OBJ_VAL(fromObj, 2, 0);
+			GET_OBJ_VAL(fromObj, 3, 0);
+		}
+		/* Then the poison boogie */
+		GET_OBJ_VAL(toObj, 3,
+				(GET_OBJ_VAL(toObj, 3) != 0 || GET_OBJ_VAL(fromObj, 3) != 0) ? 1 : 0);
+
+		/* And the weight boogie */
+		weightChangeObject(fromObj, -amount);
+		weightChangeObject(toObj, amount);	/* Add weight */
+	}
+
+	public static void wearMessage(CharData ch, ObjData obj, int where) {
+		final String[][] wearMessages = {
+			{"$n lights $p and holds it.",
+			"You light $p and hold it."},
+
+			{"$n slides $p on to $s right ring finger.",
+			"You slide $p on to your right ring finger."},
+
+			{"$n slides $p on to $s left ring finger.",
+			"You slide $p on to your left ring finger."},
+
+			{"$n wears $p around $s neck.",
+			"You wear $p around your neck."},
+
+			{"$n wears $p around $s neck.",
+			"You wear $p around your neck."},
+
+			{"$n wears $p on $s body.",
+			"You wear $p on your body."},
+
+			{"$n wears $p on $s head.",
+			"You wear $p on your head."},
+
+			{"$n puts $p on $s legs.",
+			"You put $p on your legs."},
+
+			{"$n wears $p on $s feet.",
+			"You wear $p on your feet."},
+
+			{"$n puts $p on $s hands.",
+			"You put $p on your hands."},
+
+			{"$n wears $p on $s arms.",
+			"You wear $p on your arms."},
+
+			{"$n straps $p around $s arm as a shield.",
+			"You start to use $p as a shield."},
+
+			{"$n wears $p about $s body.",
+			"You wear $p around your body."},
+
+			{"$n wears $p around $s waist.",
+			"You wear $p around your waist."},
+
+			{"$n puts $p on around $s right wrist.",
+			"You put $p on around your right wrist."},
+
+			{"$n puts $p on around $s left wrist.",
+			"You put $p on around your left wrist."},
+
+			{"$n wields $p.",
+			"You wield $p."},
+
+			{"$n grabs $p.",
+			"You grab $p."}
+		};
+
+		Comm.act(wearMessages[where][0], TRUE, ch, obj, null, Comm.TO_ROOM);
+		Comm.act(wearMessages[where][1], FALSE, ch, obj, null, Comm.TO_CHAR);
+	}
+
+	public static void performWear(CharData ch, ObjData obj, int where) {
+		/*
+		 * ITEM_WEAR_TAKE is used for objects that do not require special bits
+		 * to be put into that position (e.g. you can hold any object, not just
+		 * an object with a HOLD bit.)
+		 */
+
+		final long[] wearBitvectors = {
+			ITEM_WEAR_TAKE, ITEM_WEAR_FINGER, ITEM_WEAR_FINGER, ITEM_WEAR_NECK,
+			ITEM_WEAR_NECK, ITEM_WEAR_BODY, ITEM_WEAR_HEAD, ITEM_WEAR_LEGS,
+			ITEM_WEAR_FEET, ITEM_WEAR_HANDS, ITEM_WEAR_ARMS, ITEM_WEAR_SHIELD,
+			ITEM_WEAR_ABOUT, ITEM_WEAR_WAIST, ITEM_WEAR_WRIST, ITEM_WEAR_WRIST,
+			ITEM_WEAR_WIELD, ITEM_WEAR_TAKE
+		};
+
+		final String[] alreadyWearing = {
+			"You're already using a light.\r\n",
+			"YOU SHOULD NEVER SEE THIS MESSAGE.  PLEASE REPORT.\r\n",
+			"You're already wearing something on both of your ring fingers.\r\n",
+			"YOU SHOULD NEVER SEE THIS MESSAGE.  PLEASE REPORT.\r\n",
+			"You can't wear anything else around your neck.\r\n",
+			"You're already wearing something on your body.\r\n",
+			"You're already wearing something on your head.\r\n",
+			"You're already wearing something on your legs.\r\n",
+			"You're already wearing something on your feet.\r\n",
+			"You're already wearing something on your hands.\r\n",
+			"You're already wearing something on your arms.\r\n",
+			"You're already using a shield.\r\n",
+			"You're already wearing something about your body.\r\n",
+			"You already have something around your waist.\r\n",
+			"YOU SHOULD NEVER SEE THIS MESSAGE.  PLEASE REPORT.\r\n",
+			"You're already wearing something around both of your wrists.\r\n",
+			"You're already wielding a weapon.\r\n",
+			"You're already holding something.\r\n"
+		};
+
+		/* first, make sure that the wear position is valid. */
+		if (!CAN_WEAR(obj, wearBitvectors[where])) {
+			Comm.act("You can't wear $p there.", FALSE, ch, obj, null, Comm.TO_CHAR);
+			return;
+		}
+		/* for neck, finger, and wrist, try pos 2 if pos 1 is already full */
+		if ((where == WEAR_FINGER_R) || (where == WEAR_NECK_1) || (where == WEAR_WRIST_R))
+			if (GET_EQ(ch, where) != null)
+				where++;
+
+		if (GET_EQ(ch, where) != null) {
+			Comm.sendToChar(ch, "%s", alreadyWearing[where]);
+			return;
+		}
+		wearMessage(ch, obj, where);
+		objFromChar(obj);
+		equipChar(ch, obj, where);
+	}
+
+	public static int findEqPos(CharData ch, ObjData obj, String arg) {
+		int where = -1;
+
+		final String[] keywords = {
+			"!RESERVED!",
+			"finger",
+			"!RESERVED!",
+			"neck",
+			"!RESERVED!",
+			"body",
+			"head",
+			"legs",
+			"feet",
+			"hands",
+			"arms",
+			"shield",
+			"about",
+			"waist",
+			"wrist",
+			"!RESERVED!",
+			"!RESERVED!",
+			"!RESERVED!",
+			"\n"
+		};
+
+		if (arg == null || arg.isEmpty()) {
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_FINGER))      where = Structs.WEAR_FINGER_R;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_NECK))        where = Structs.WEAR_NECK_1;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_BODY))        where = Structs.WEAR_BODY;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_HEAD))        where = Structs.WEAR_HEAD;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_LEGS))        where = Structs.WEAR_LEGS;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_FEET))        where = Structs.WEAR_FEET;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_HANDS))       where = Structs.WEAR_HANDS;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_ARMS))        where = Structs.WEAR_ARMS;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_SHIELD))      where = Structs.WEAR_SHIELD;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_ABOUT))       where = Structs.WEAR_ABOUT;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_WAIST))       where = Structs.WEAR_WAIST;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_WRIST))       where = Structs.WEAR_WRIST_R;
+		} else if ((where = Interpreter.searchBlock(arg, keywords, Utils.FALSE)) < 0)
+			Comm.sendToChar(ch, "'%s'?  What part of your body is THAT?\r\n", arg);
+
+		return where;
+	}
+
+	public static void doWear(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder sb1 = new StringBuilder(), sb2 = new StringBuilder();
+		String arg1, arg2;
+		ObjData obj, nextObj;
+		int where, dotmode, itemsWorn = 0;
+
+		Interpreter.twoArguments(argument, sb1, sb2);
+		arg1 = sb1.toString();
+		arg2 = sb2.toString();
+
+		if (arg1.isEmpty()) {
+			Comm.sendToChar(ch, "Wear what?\r\n");
+			return;
+		}
+		Arg a = new Arg(arg1);
+		dotmode = a.dots();
+		arg1 = a.v;
+
+		if (!arg2.isEmpty() && (dotmode != FIND_INDIV)) {
+			Comm.sendToChar(ch, "You can't specify the same body location for more than one item!\r\n");
+			return;
+		}
+		if (dotmode == FIND_ALL) {
+			for (obj = ch.carrying; obj != null; obj = nextObj) {
+				nextObj = obj.nextContent;
+				if (CAN_SEE_OBJ(ch, obj) && (where = findEqPos(ch, obj, null)) >= 0) {
+					itemsWorn++;
+					performWear(ch, obj, where);
+				}
+			}
+			if (itemsWorn == 0)
+				Comm.sendToChar(ch, "You don't seem to have anything wearable.\r\n");
+		} else if (dotmode == FIND_ALLDOT) {
+			if (arg1.isEmpty()) {
+				Comm.sendToChar(ch, "Wear all of what?\r\n");
+				return;
+			}
+			if ((obj = getObjInListVis(ch, arg1, null, ch.carrying)) == null)
+				Comm.sendToChar(ch, "You don't seem to have any %ss.\r\n", arg1);
+			else
+				while (obj != null) {
+					nextObj = getObjInListVis(ch, arg1, null, obj.nextContent);
+					if ((where = findEqPos(ch, obj, null)) >= 0)
+						performWear(ch, obj, where);
+					else
+						Comm.act("You can't wear $p.", FALSE, ch, obj, null, Comm.TO_CHAR);
+					obj = nextObj;
+				}
+		} else {
+			if ((obj = getObjInListVis(ch, arg1, null, ch.carrying)) == null)
+				Comm.sendToChar(ch, "You don't seem to have %s %s.\r\n", AN(arg1), arg1);
+			else {
+				if ((where = findEqPos(ch, obj, arg2)) >= 0)
+					performWear(ch, obj, where);
+				else if (arg2.isEmpty())
+					Comm.act("You can't wear $p.", FALSE, ch, obj, null, Comm.TO_CHAR);
+			}
+		}
+	}
+
+	public static void doWield(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder argsb = new StringBuilder();
+		ObjData obj;
+
+		Interpreter.oneArgument(argument, argsb);
+		String arg = argsb.toString();
+
+		if (arg.isEmpty())
+			Comm.sendToChar(ch, "Wield what?\r\n");
+		else if ((obj = getObjInListVis(ch, arg, null, ch.carrying)) == null)
+			Comm.sendToChar(ch, "You don't seem to have %s %s.\r\n", AN(arg), arg);
+		else {
+			if (!CAN_WEAR(obj, ITEM_WEAR_WIELD))
+				Comm.sendToChar(ch, "You can't wield that.\r\n");
+			else if (GET_OBJ_WEIGHT(obj) > Constants.strApp[STRENGTH_APPLY_INDEX(ch)].wieldW)
+				Comm.sendToChar(ch, "It's too heavy for you to use.\r\n");
+			else
+				performWear(ch, obj, WEAR_WIELD);
+		}
+	}
+
+	public static void doGrab(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder argsb = new StringBuilder();
+		ObjData obj;
+
+		Interpreter.oneArgument(argument, argsb);
+		String arg = argsb.toString();
+
+		if (arg.isEmpty())
+			Comm.sendToChar(ch, "Hold what?\r\n");
+		else if ((obj = getObjInListVis(ch, arg, null, ch.carrying)) == null)
+			Comm.sendToChar(ch, "You don't seem to have %s %s.\r\n", AN(arg), arg);
+		else {
+			if (GET_OBJ_TYPE(obj) == ITEM_LIGHT)
+				performWear(ch, obj, WEAR_LIGHT);
+			else {
+				if (!CAN_WEAR(obj, ITEM_WEAR_HOLD) && GET_OBJ_TYPE(obj) != ITEM_WAND &&
+						GET_OBJ_TYPE(obj) != ITEM_STAFF && GET_OBJ_TYPE(obj) != ITEM_SCROLL &&
+						GET_OBJ_TYPE(obj) != ITEM_POTION)
+					Comm.sendToChar(ch, "You can't hold that.\r\n");
+				else
+					performWear(ch, obj, WEAR_HOLD);
+			}
+		}
+	}
+
+	public static void performRemove(CharData ch, int pos) {
+		ObjData obj;
+
+		if ((obj = GET_EQ(ch, pos)) == null)
+			log("SYSERR: perform_remove: bad pos %d passed.", pos);
+		else if (OBJ_FLAGGED(obj, ITEM_NODROP))
+			Comm.act("You can't remove $p, it must be CURSED!", FALSE, ch, obj, null, Comm.TO_CHAR);
+		else if (IS_CARRYING_N(ch) >= CAN_CARRY_N(ch))
+			Comm.act("$p: you can't carry that many items!", FALSE, ch, obj, null, Comm.TO_CHAR);
+		else {
+			objToChar(unequipChar(ch, pos), ch);
+			Comm.act("You stop using $p.", FALSE, ch, obj, null, Comm.TO_CHAR);
+			Comm.act("$n stops using $p.", TRUE, ch, obj, null, Comm.TO_ROOM);
+		}
+	}
+
+	public static void doRemove(CharData ch, String argument, int cmd, int subcmd) {
+		StringBuilder argsb = new StringBuilder();
+		int i, dotmode, found;
+
+		Interpreter.oneArgument(argument, argsb);
+		String arg = argsb.toString();
+
+		if (arg.isEmpty()) {
+			Comm.sendToChar(ch, "Remove what?\r\n");
+			return;
+		}
+		Arg a = new Arg(arg);
+		dotmode = a.dots();
+		arg = a.v;
+
+		if (dotmode == FIND_ALL) {
+			found = 0;
+			for (i = 0; i < NUM_WEARS; i++)
+				if (GET_EQ(ch, i) != null) {
+					performRemove(ch, i);
+					found = 1;
+				}
+			if (found == 0)
+				Comm.sendToChar(ch, "You're not using anything.\r\n");
+		} else if (dotmode == FIND_ALLDOT) {
+			if (arg.isEmpty())
+				Comm.sendToChar(ch, "Remove all of what?\r\n");
+			else {
+				found = 0;
+				for (i = 0; i < NUM_WEARS; i++)
+					if (GET_EQ(ch, i) != null && CAN_SEE_OBJ(ch, GET_EQ(ch, i)) &&
+							isname(arg, GET_EQ(ch, i).name) != 0) {
+						performRemove(ch, i);
+						found = 1;
+					}
+				if (found == 0)
+					Comm.sendToChar(ch, "You don't seem to be using any %ss.\r\n", arg);
+			}
+		} else {
+			if ((i = getObjPosInEquipVis(ch, arg, null, ch.equipment)) < 0)
+				Comm.sendToChar(ch, "You don't seem to be using %s %s.\r\n", AN(arg), arg);
+			else
+				performRemove(ch, i);
+		}
+	}
+}
