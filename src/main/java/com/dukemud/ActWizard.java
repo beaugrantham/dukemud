@@ -401,7 +401,7 @@ public final class ActWizard {
 			j.shortDescription != null ? j.shortDescription : "<None>",
 			CCNRM(ch, cNRM), j.name);
 
-		sprinttype(GET_OBJ_TYPE(j), itemTypes, buf, MAX_STRING_LENGTH);
+		sprinttype(GET_OBJ_TYPE(j).value(), ItemType.NAMES, buf, MAX_STRING_LENGTH);
 		sendToChar(ch, "VNum: [%s%5d%s], RNum: [%5d], Type: %s, SpecProc: %s\r\n",
 			CCGRN(ch, cNRM), vnum, CCNRM(ch, cNRM), GET_OBJ_RNUM(j), buf,
 			GET_OBJ_SPEC(j) != null ? "Exists" : "None");
@@ -437,56 +437,56 @@ public final class ActWizard {
 		sendToChar(ch, "Worn by: %s\r\n", j.wornBy != null ? GET_NAME(j.wornBy) : "Nobody");
 
 		switch (GET_OBJ_TYPE(j)) {
-		case ITEM_LIGHT:
+		case LIGHT:
 			if (GET_OBJ_VAL(j, 2) == -1)
 				sendToChar(ch, "Hours left: Infinite\r\n");
 			else
 				sendToChar(ch, "Hours left: [%d]\r\n", GET_OBJ_VAL(j, 2));
 			break;
-		case ITEM_SCROLL:
-		case ITEM_POTION:
+		case SCROLL:
+		case POTION:
 			sendToChar(ch, "Spells: (Level %d) %s, %s, %s\r\n", GET_OBJ_VAL(j, 0),
 				SpellParser.skillName(GET_OBJ_VAL(j, 1)), SpellParser.skillName(GET_OBJ_VAL(j, 2)),
 				SpellParser.skillName(GET_OBJ_VAL(j, 3)));
 			break;
-		case ITEM_WAND:
-		case ITEM_STAFF:
+		case WAND:
+		case STAFF:
 			sendToChar(ch, "Spell: %s at level %d, %d (of %d) charges remaining\r\n",
 				SpellParser.skillName(GET_OBJ_VAL(j, 3)), GET_OBJ_VAL(j, 0),
 				GET_OBJ_VAL(j, 2), GET_OBJ_VAL(j, 1));
 			break;
-		case ITEM_WEAPON:
+		case WEAPON:
 			sendToChar(ch, "Todam: %dd%d, Message type: %d\r\n",
 				GET_OBJ_VAL(j, 1), GET_OBJ_VAL(j, 2), GET_OBJ_VAL(j, 3));
 			break;
-		case ITEM_ARMOR:
+		case ARMOR:
 			sendToChar(ch, "AC-apply: [%d]\r\n", GET_OBJ_VAL(j, 0));
 			break;
-		case ITEM_TRAP:
+		case TRAP:
 			sendToChar(ch, "Spell: %d, - Hitpoints: %d\r\n", GET_OBJ_VAL(j, 0), GET_OBJ_VAL(j, 1));
 			break;
-		case ITEM_CONTAINER:
+		case CONTAINER:
 			sprintbit(GET_OBJ_VAL(j, 1), containerBits, buf, MAX_STRING_LENGTH);
 			sendToChar(ch, "Weight capacity: %d, Lock Type: %s, Key Num: %d, Corpse: %s\r\n",
 				GET_OBJ_VAL(j, 0), buf, GET_OBJ_VAL(j, 2),
 				YESNO(GET_OBJ_VAL(j, 3)));
 			break;
-		case ITEM_DRINKCON:
-		case ITEM_FOUNTAIN:
+		case DRINKCON:
+		case FOUNTAIN:
 			sprinttype(GET_OBJ_VAL(j, 2), drinks, buf, MAX_STRING_LENGTH);
 			sendToChar(ch, "Capacity: %d, Contains: %d, Poisoned: %s, Liquid: %s\r\n",
 				GET_OBJ_VAL(j, 0), GET_OBJ_VAL(j, 1), YESNO(GET_OBJ_VAL(j, 3)), buf);
 			break;
-		case ITEM_NOTE:
+		case NOTE:
 			sendToChar(ch, "Tongue: %d\r\n", GET_OBJ_VAL(j, 0));
 			break;
-		case ITEM_KEY:
+		case KEY:
 			/* Nothing */
 			break;
-		case ITEM_FOOD:
+		case FOOD:
 			sendToChar(ch, "Makes full: %d, Poisoned: %s\r\n", GET_OBJ_VAL(j, 0), YESNO(GET_OBJ_VAL(j, 3)));
 			break;
-		case ITEM_MONEY:
+		case MONEY:
 			sendToChar(ch, "Coins: %d\r\n", GET_OBJ_VAL(j, 0));
 			break;
 		default:
@@ -522,7 +522,7 @@ public final class ActWizard {
 		sendToChar(ch, "Affections:");
 		for (i = 0; i < MAX_OBJ_AFFECT; i++)
 			if (j.affected[i].modifier != 0) {
-				sprinttype(j.affected[i].location, applyTypes, buf, MAX_STRING_LENGTH);
+				sprinttype(j.affected[i].location.value(), ApplyType.NAMES, buf, MAX_STRING_LENGTH);
 				sendToChar(ch, "%s %+d to %s", found++ != 0 ? "," : "", j.affected[i].modifier, buf);
 			}
 		if (found == 0)
@@ -663,7 +663,7 @@ public final class ActWizard {
 				sendToChar(ch, "SPL: (%3dhr) %s%-21s%s ", aff.duration + 1, CCCYN(ch, cNRM), SpellParser.skillName(aff.type), CCNRM(ch, cNRM));
 
 				if (aff.modifier != 0)
-					sendToChar(ch, "%+d to %s", aff.modifier, applyTypes[aff.location]);
+					sendToChar(ch, "%+d to %s", aff.modifier, ApplyType.NAMES[aff.location.value()]);
 
 				if (aff.bitvector != 0) {
 					if (aff.modifier != 0)

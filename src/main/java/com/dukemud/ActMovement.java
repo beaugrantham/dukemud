@@ -37,12 +37,12 @@ public final class ActMovement {
 
 		/* non-wearable boats in inventory will do it */
 		for (obj = ch.carrying; obj != null; obj = obj.nextContent)
-			if (GET_OBJ_TYPE(obj) == ITEM_BOAT && (ActItem.findEqPos(ch, obj, null) < 0))
+			if (GET_OBJ_TYPE(obj) == ItemType.BOAT && (ActItem.findEqPos(ch, obj, null) == null))
 				return 1;
 
 		/* and any boat you're wearing will do it too */
 		for (i = 0; i < NUM_WEARS; i++)
-			if (GET_EQ(ch, i) != null && GET_OBJ_TYPE(GET_EQ(ch, i)) == ITEM_BOAT)
+			if (GET_EQ(ch, i) != null && GET_OBJ_TYPE(GET_EQ(ch, i)) == ItemType.BOAT)
 				return 1;
 
 		return 0;
@@ -233,8 +233,8 @@ public final class ActMovement {
 			if (GET_OBJ_VNUM(o) == key)
 				return 1;
 
-		if (GET_EQ(ch, WEAR_HOLD) != null)
-			if (GET_OBJ_VNUM(GET_EQ(ch, WEAR_HOLD)) == key)
+		if (GET_EQ(ch, WearPosition.HOLD) != null)
+			if (GET_OBJ_VNUM(GET_EQ(ch, WearPosition.HOLD)) == key)
 				return 1;
 
 		return 0;
@@ -384,7 +384,7 @@ public final class ActMovement {
 
 	private static boolean DOOR_IS_OPENABLE(CharData ch, ObjData obj, int door) {
 		return obj != null ?
-				((GET_OBJ_TYPE(obj) == ITEM_CONTAINER) && OBJVAL_FLAGGED(obj, CONT_CLOSEABLE)) :
+				((GET_OBJ_TYPE(obj) == ItemType.CONTAINER) && OBJVAL_FLAGGED(obj, CONT_CLOSEABLE)) :
 				(EXIT_FLAGGED(EXIT(ch, door), EX_ISDOOR));
 	}
 

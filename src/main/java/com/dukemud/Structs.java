@@ -201,55 +201,9 @@ public final class Structs {
 	public static final int AFF_CHARM = (1 << 21);	/* Char is charmed		*/
 
 /* Character equipment positions: used as index for char_data.equipment[] */
-/* NOTE: Don't confuse these constants with the ITEM_ bitvectors
-   which control the valid places you can wear a piece of equipment */
-	public static final int WEAR_LIGHT = 0;	
-	public static final int WEAR_FINGER_R = 1;	
-	public static final int WEAR_FINGER_L = 2;	
-	public static final int WEAR_NECK_1 = 3;	
-	public static final int WEAR_NECK_2 = 4;	
-	public static final int WEAR_BODY = 5;	
-	public static final int WEAR_HEAD = 6;	
-	public static final int WEAR_LEGS = 7;	
-	public static final int WEAR_FEET = 8;	
-	public static final int WEAR_HANDS = 9;	
-	public static final int WEAR_ARMS = 10;	
-	public static final int WEAR_SHIELD = 11;	
-	public static final int WEAR_ABOUT = 12;	
-	public static final int WEAR_WAIST = 13;	
-	public static final int WEAR_WRIST_R = 14;	
-	public static final int WEAR_WRIST_L = 15;	
-	public static final int WEAR_WIELD = 16;	
-	public static final int WEAR_HOLD = 17;	
-
 	public static final int NUM_WEARS = 18;	/* This must be the # of eq positions!! */
 
 /* object-related defines ********************************************/
-
-/* Item types: used by obj_data.obj_flags.type_flag */
-	public static final int ITEM_LIGHT = 1;	/* Item is a light source	*/
-	public static final int ITEM_SCROLL = 2;	/* Item is a scroll		*/
-	public static final int ITEM_WAND = 3;	/* Item is a wand		*/
-	public static final int ITEM_STAFF = 4;	/* Item is a staff		*/
-	public static final int ITEM_WEAPON = 5;	/* Item is a weapon		*/
-	public static final int ITEM_FIREWEAPON = 6;	/* Unimplemented		*/
-	public static final int ITEM_MISSILE = 7;	/* Unimplemented		*/
-	public static final int ITEM_TREASURE = 8;	/* Item is a treasure, not gold	*/
-	public static final int ITEM_ARMOR = 9;	/* Item is armor		*/
-	public static final int ITEM_POTION = 10;	/* Item is a potion		*/
-	public static final int ITEM_WORN = 11;	/* Unimplemented		*/
-	public static final int ITEM_OTHER = 12;	/* Misc object			*/
-	public static final int ITEM_TRASH = 13;	/* Trash - shopkeeps won't buy	*/
-	public static final int ITEM_TRAP = 14;	/* Unimplemented		*/
-	public static final int ITEM_CONTAINER = 15;	/* Item is a container		*/
-	public static final int ITEM_NOTE = 16;	/* Item is note 		*/
-	public static final int ITEM_DRINKCON = 17;	/* Item is a drink container	*/
-	public static final int ITEM_KEY = 18;	/* Item is a key		*/
-	public static final int ITEM_FOOD = 19;	/* Item is food			*/
-	public static final int ITEM_MONEY = 20;	/* Item is money (gold)		*/
-	public static final int ITEM_PEN = 21;	/* Item is a pen		*/
-	public static final int ITEM_BOAT = 22;	/* Item is a boat		*/
-	public static final int ITEM_FOUNTAIN = 23;	/* Item is a fountain		*/
 
 /* Take/Wear flags: used by obj_data.obj_flags.wear_flags */
 	public static final int ITEM_WEAR_TAKE = (1 << 0);	/* Item can be takes		*/
@@ -286,33 +240,6 @@ public final class Structs {
 	public static final int ITEM_ANTI_THIEF = (1 << 14);	/* Not usable by thieves	*/
 	public static final int ITEM_ANTI_WARRIOR = (1 << 15);	/* Not usable by warriors	*/
 	public static final int ITEM_NOSELL = (1 << 16);	/* Shopkeepers won't touch it	*/
-
-/* Modifier constants used with obj affects ('A' fields) */
-	public static final int APPLY_NONE = 0;	/* No effect			*/
-	public static final int APPLY_STR = 1;	/* Apply to strength		*/
-	public static final int APPLY_DEX = 2;	/* Apply to dexterity		*/
-	public static final int APPLY_INT = 3;	/* Apply to intelligence	*/
-	public static final int APPLY_WIS = 4;	/* Apply to wisdom		*/
-	public static final int APPLY_CON = 5;	/* Apply to constitution	*/
-	public static final int APPLY_CHA = 6;	/* Apply to charisma		*/
-	public static final int APPLY_CLASS = 7;	/* Reserved			*/
-	public static final int APPLY_LEVEL = 8;	/* Reserved			*/
-	public static final int APPLY_AGE = 9;	/* Apply to age			*/
-	public static final int APPLY_CHAR_WEIGHT = 10;	/* Apply to weight		*/
-	public static final int APPLY_CHAR_HEIGHT = 11;	/* Apply to height		*/
-	public static final int APPLY_MANA = 12;	/* Apply to max mana		*/
-	public static final int APPLY_HIT = 13;	/* Apply to max hit points	*/
-	public static final int APPLY_MOVE = 14;	/* Apply to max move points	*/
-	public static final int APPLY_GOLD = 15;	/* Reserved			*/
-	public static final int APPLY_EXP = 16;	/* Reserved			*/
-	public static final int APPLY_AC = 17;	/* Apply to Armor Class		*/
-	public static final int APPLY_HITROLL = 18;	/* Apply to hitroll		*/
-	public static final int APPLY_DAMROLL = 19;	/* Apply to damage roll		*/
-	public static final int APPLY_SAVING_PARA = 20;	/* Apply to save throw: paralz	*/
-	public static final int APPLY_SAVING_ROD = 21;	/* Apply to save throw: rods	*/
-	public static final int APPLY_SAVING_PETRI = 22;	/* Apply to save throw: petrif	*/
-	public static final int APPLY_SAVING_BREATH = 23;	/* Apply to save throw: breath	*/
-	public static final int APPLY_SAVING_SPELL = 24;	/* Apply to save throw: spells	*/
 
 /* Container flags - value[1] */
 	public static final int CONT_CLOSEABLE = (1 << 0);	/* Container can be closed	*/
@@ -537,7 +464,7 @@ public final class Structs {
 /* object flags; used in obj_data */
 	public static class ObjFlagData {
 		public int[] value = new int[4];	/* Values of the item (see list)    */
-		public int typeFlag;			/* Type of item			    */
+		public ItemType typeFlag = ItemType.UNDEFINED;			/* Type of item			    */
 		public int wearFlags;			/* Where you can wear it	    */
 		public int extraFlags;			/* If it hums, glows, etc.	    */
 		public int weight;			/* Weigt what else                  */
@@ -549,7 +476,7 @@ public final class Structs {
 
 /* Used in obj_file_elem *DO*NOT*CHANGE* */
 	public static class ObjAffectedType {
-		public int location;			/* Which ability to change (APPLY_XXX) */
+		public ApplyType location = ApplyType.NONE;	/* Which ability to change (APPLY_XXX) */
 		public int modifier;			/* How much it changes by              */
 	}
 
@@ -612,7 +539,7 @@ public final class Structs {
 			e.timer = b.getInt(o + 28);
 			e.bitvector = b.getLong(o + 32);
 			for (int i = 0; i < MAX_OBJ_AFFECT; i++) {
-				e.affected[i].location = b.get(o + 40 + 2 * i);
+				e.affected[i].location = ApplyType.fromValue(b.get(o + 40 + 2 * i));
 				e.affected[i].modifier = b.get(o + 41 + 2 * i);
 			}
 			return e;
@@ -629,7 +556,7 @@ public final class Structs {
 			b.putInt(o + 28, timer);
 			b.putLong(o + 32, bitvector);
 			for (int i = 0; i < MAX_OBJ_AFFECT; i++) {
-				b.put(o + 40 + 2 * i, (byte) affected[i].location);
+				b.put(o + 40 + 2 * i, (byte) affected[i].location.value());
 				b.put(o + 41 + 2 * i, (byte) affected[i].modifier);
 			}
 		}
@@ -1082,7 +1009,7 @@ public final class Structs {
 		public int type;		/* The type of spell that caused this      */
 		public int duration;		/* For how long its effects will last      */
 		public int modifier;		/* This is added to apropriate ability     */
-		public int location;		/* Tells which ability to change(APPLY_XXX)*/
+		public ApplyType location = ApplyType.NONE;	/* Tells which ability to change(APPLY_XXX)*/
 		public long bitvector;		/* Tells which bits to set (AFF_XXX) */
 
 		public AffectedType next;
@@ -1092,7 +1019,7 @@ public final class Structs {
 			a.type = b.getShort(o);
 			a.duration = b.getShort(o + 2);
 			a.modifier = b.get(o + 4);
-			a.location = b.get(o + 5);
+			a.location = ApplyType.fromValue(b.get(o + 5));
 			a.bitvector = b.getLong(o + 8);
 			return a;
 		}
@@ -1101,7 +1028,7 @@ public final class Structs {
 			b.putShort(o, (short) type);
 			b.putShort(o + 2, (short) duration);
 			b.put(o + 4, (byte) modifier);
-			b.put(o + 5, (byte) location);
+			b.put(o + 5, (byte) location.value());
 			b.putLong(o + 8, bitvector);
 		}
 	}

@@ -631,7 +631,7 @@ public final class SpellParser {
 				Handler.FIND_OBJ_EQUIP, ch, tch, tobj);
 
 		switch (GET_OBJ_TYPE(obj)) {
-		case ITEM_STAFF:
+		case STAFF:
 			Comm.act("You tap $p three times on the ground.", FALSE, ch, obj, null, Comm.TO_CHAR);
 			if (obj.actionDescription != null)
 				Comm.act(obj.actionDescription, FALSE, ch, obj, null, Comm.TO_ROOM);
@@ -667,7 +667,7 @@ public final class SpellParser {
 				}
 			}
 			break;
-		case ITEM_WAND:
+		case WAND:
 			if (k == Handler.FIND_CHAR_ROOM) {
 				if (tch[0] == ch) {
 					Comm.act("You point $p at yourself.", FALSE, ch, obj, null, Comm.TO_CHAR);
@@ -708,7 +708,7 @@ public final class SpellParser {
 				callMagic(ch, tch[0], tobj[0], GET_OBJ_VAL(obj, 3),
 						DEFAULT_WAND_LVL, CAST_WAND);
 			break;
-		case ITEM_SCROLL:
+		case SCROLL:
 			if (arg.length() != 0) {
 				if (k == 0) {
 					Comm.act("There is nothing to here to affect with $p.", FALSE,
@@ -733,7 +733,7 @@ public final class SpellParser {
 			if (obj != null)
 				Handler.extractObj(obj);
 			break;
-		case ITEM_POTION:
+		case POTION:
 			tch[0] = ch;
 			Comm.act("You quaff $p.", FALSE, ch, obj, null, Comm.TO_CHAR);
 			if (obj.actionDescription != null)

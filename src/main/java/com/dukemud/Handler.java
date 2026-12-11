@@ -97,7 +97,7 @@ public final class Handler {
 		}
 	}
 
-	public static void affectModify(CharData ch, int loc, int mod, long bitv, boolean add) {
+	public static void affectModify(CharData ch, ApplyType loc, int mod, long bitv, boolean add) {
 		/* byte loc, sbyte mod: callers pass values that fit */
 		mod = (byte) mod;
 		if (add)
@@ -108,95 +108,95 @@ public final class Handler {
 		}
 
 		switch (loc) {
-		case APPLY_NONE:
+		case NONE:
 			break;
 
-		case APPLY_STR:
+		case STR:
 			GET_STR(ch, GET_STR(ch) + mod);
 			break;
-		case APPLY_DEX:
+		case DEX:
 			GET_DEX(ch, GET_DEX(ch) + mod);
 			break;
-		case APPLY_INT:
+		case INT:
 			GET_INT(ch, GET_INT(ch) + mod);
 			break;
-		case APPLY_WIS:
+		case WIS:
 			GET_WIS(ch, GET_WIS(ch) + mod);
 			break;
-		case APPLY_CON:
+		case CON:
 			GET_CON(ch, GET_CON(ch) + mod);
 			break;
-		case APPLY_CHA:
+		case CHA:
 			GET_CHA(ch, GET_CHA(ch) + mod);
 			break;
 
-		case APPLY_CLASS:
+		case CLASS:
 			/* ??? GET_CLASS(ch) += mod; */
 			break;
 
-		case APPLY_LEVEL:
+		case LEVEL:
 			/* ??? GET_LEVEL(ch) += mod; */
 			break;
 
-		case APPLY_AGE:
+		case AGE:
 			ch.player.time.birth -= ((long) mod * SECS_PER_MUD_YEAR);
 			break;
 
-		case APPLY_CHAR_WEIGHT:
+		case CHAR_WEIGHT:
 			GET_WEIGHT(ch, GET_WEIGHT(ch) + mod);
 			break;
 
-		case APPLY_CHAR_HEIGHT:
+		case CHAR_HEIGHT:
 			GET_HEIGHT(ch, GET_HEIGHT(ch) + mod);
 			break;
 
-		case APPLY_MANA:
+		case MANA:
 			GET_MAX_MANA(ch, GET_MAX_MANA(ch) + mod);
 			break;
 
-		case APPLY_HIT:
+		case HIT:
 			GET_MAX_HIT(ch, GET_MAX_HIT(ch) + mod);
 			break;
 
-		case APPLY_MOVE:
+		case MOVE:
 			GET_MAX_MOVE(ch, GET_MAX_MOVE(ch) + mod);
 			break;
 
-		case APPLY_GOLD:
+		case GOLD:
 			break;
 
-		case APPLY_EXP:
+		case EXP:
 			break;
 
-		case APPLY_AC:
+		case AC:
 			GET_AC(ch, GET_AC(ch) + mod);
 			break;
 
-		case APPLY_HITROLL:
+		case HITROLL:
 			GET_HITROLL(ch, GET_HITROLL(ch) + mod);
 			break;
 
-		case APPLY_DAMROLL:
+		case DAMROLL:
 			GET_DAMROLL(ch, GET_DAMROLL(ch) + mod);
 			break;
 
-		case APPLY_SAVING_PARA:
+		case SAVING_PARA:
 			GET_SAVE(ch, SAVING_PARA, GET_SAVE(ch, SAVING_PARA) + mod);
 			break;
 
-		case APPLY_SAVING_ROD:
+		case SAVING_ROD:
 			GET_SAVE(ch, SAVING_ROD, GET_SAVE(ch, SAVING_ROD) + mod);
 			break;
 
-		case APPLY_SAVING_PETRI:
+		case SAVING_PETRI:
 			GET_SAVE(ch, SAVING_PETRI, GET_SAVE(ch, SAVING_PETRI) + mod);
 			break;
 
-		case APPLY_SAVING_BREATH:
+		case SAVING_BREATH:
 			GET_SAVE(ch, SAVING_BREATH, GET_SAVE(ch, SAVING_BREATH) + mod);
 			break;
 
-		case APPLY_SAVING_SPELL:
+		case SAVING_SPELL:
 			GET_SAVE(ch, SAVING_SPELL, GET_SAVE(ch, SAVING_SPELL) + mod);
 			break;
 
@@ -368,9 +368,9 @@ public final class Handler {
 		if (FIGHTING(ch) != null)
 			Fight.stopFighting(ch);
 
-		if (GET_EQ(ch, WEAR_LIGHT) != null)
-			if (GET_OBJ_TYPE(GET_EQ(ch, WEAR_LIGHT)) == ITEM_LIGHT)
-				if (GET_OBJ_VAL(GET_EQ(ch, WEAR_LIGHT), 2) != 0)	/* Light is ON */
+		if (GET_EQ(ch, WearPosition.LIGHT) != null)
+			if (GET_OBJ_TYPE(GET_EQ(ch, WearPosition.LIGHT)) == ItemType.LIGHT)
+				if (GET_OBJ_VAL(GET_EQ(ch, WearPosition.LIGHT), 2) != 0)	/* Light is ON */
 					world[IN_ROOM(ch)].light--;
 
 		/* REMOVE_FROM_LIST(ch, world[IN_ROOM(ch)].people, next_in_room); */
@@ -398,9 +398,9 @@ public final class Handler {
 			world[room].people = ch;
 			IN_ROOM(ch, room);
 
-			if (GET_EQ(ch, WEAR_LIGHT) != null)
-				if (GET_OBJ_TYPE(GET_EQ(ch, WEAR_LIGHT)) == ITEM_LIGHT)
-					if (GET_OBJ_VAL(GET_EQ(ch, WEAR_LIGHT), 2) != 0)	/* Light ON */
+			if (GET_EQ(ch, WearPosition.LIGHT) != null)
+				if (GET_OBJ_TYPE(GET_EQ(ch, WearPosition.LIGHT)) == ItemType.LIGHT)
+					if (GET_OBJ_VAL(GET_EQ(ch, WearPosition.LIGHT), 2) != 0)	/* Light ON */
 						world[room].light++;
 
 			/* Stop fighting now, if we left. */
@@ -459,7 +459,7 @@ public final class Handler {
 	}
 
 	/* Return the effect of a piece of armor in position eq_pos */
-	public static int applyAc(CharData ch, int eqPos) {
+	public static int applyAc(CharData ch, WearPosition eqPos) {
 		int factor;
 
 		if (GET_EQ(ch, eqPos) == null) {
@@ -467,18 +467,18 @@ public final class Handler {
 			return 0;
 		}
 
-		if (!(GET_OBJ_TYPE(GET_EQ(ch, eqPos)) == ITEM_ARMOR))
+		if (!(GET_OBJ_TYPE(GET_EQ(ch, eqPos)) == ItemType.ARMOR))
 			return 0;
 
 		switch (eqPos) {
 
-		case WEAR_BODY:
+		case BODY:
 			factor = 3;
 			break;			/* 30% */
-		case WEAR_HEAD:
+		case HEAD:
 			factor = 2;
 			break;			/* 20% */
-		case WEAR_LEGS:
+		case LEGS:
 			factor = 2;
 			break;			/* 20% */
 		default:
@@ -499,10 +499,10 @@ public final class Handler {
 		return FALSE;
 	}
 
-	public static void equipChar(CharData ch, ObjData obj, int pos) {
+	public static void equipChar(CharData ch, ObjData obj, WearPosition pos) {
 		int j;
 
-		if (pos < 0 || pos >= NUM_WEARS) {
+		if (pos == null) {
 			coreDump();
 			return;
 		}
@@ -530,13 +530,13 @@ public final class Handler {
 
 		GET_EQ(ch, pos, obj);
 		obj.wornBy = ch;
-		obj.wornOn = pos;
+		obj.wornOn = pos.value();
 
-		if (GET_OBJ_TYPE(obj) == ITEM_ARMOR)
+		if (GET_OBJ_TYPE(obj) == ItemType.ARMOR)
 			GET_AC(ch, GET_AC(ch) - applyAc(ch, pos));
 
 		if (IN_ROOM(ch) != NOWHERE) {
-			if (pos == WEAR_LIGHT && GET_OBJ_TYPE(obj) == ITEM_LIGHT)
+			if (pos == WearPosition.LIGHT && GET_OBJ_TYPE(obj) == ItemType.LIGHT)
 				if (GET_OBJ_VAL(obj, 2) != 0)	/* if light is ON */
 					world[IN_ROOM(ch)].light++;
 		} else
@@ -550,11 +550,11 @@ public final class Handler {
 		affectTotal(ch);
 	}
 
-	public static ObjData unequipChar(CharData ch, int pos) {
+	public static ObjData unequipChar(CharData ch, WearPosition pos) {
 		int j;
 		ObjData obj;
 
-		if ((pos < 0 || pos >= NUM_WEARS) || GET_EQ(ch, pos) == null) {
+		if (pos == null || GET_EQ(ch, pos) == null) {
 			coreDump();
 			return null;
 		}
@@ -563,11 +563,11 @@ public final class Handler {
 		obj.wornBy = null;
 		obj.wornOn = -1;
 
-		if (GET_OBJ_TYPE(obj) == ITEM_ARMOR)
+		if (GET_OBJ_TYPE(obj) == ItemType.ARMOR)
 			GET_AC(ch, GET_AC(ch) + applyAc(ch, pos));
 
 		if (IN_ROOM(ch) != NOWHERE) {
-			if (pos == WEAR_LIGHT && GET_OBJ_TYPE(obj) == ITEM_LIGHT)
+			if (pos == WearPosition.LIGHT && GET_OBJ_TYPE(obj) == ItemType.LIGHT)
 				if (GET_OBJ_VAL(obj, 2) != 0)	/* if light is ON */
 					world[IN_ROOM(ch)].light--;
 		} else
@@ -778,7 +778,7 @@ public final class Handler {
 		ObjData temp;
 
 		if (obj.wornBy != null)
-			if (unequipChar(obj.wornBy, obj.wornOn) != obj)
+			if (unequipChar(obj.wornBy, WearPosition.fromValue(obj.wornOn)) != obj)
 				log("SYSERR: Inconsistent worn_by and worn_on pointers!!");
 		if (obj.inRoom != NOWHERE)
 			objFromRoom(obj);
@@ -819,11 +819,11 @@ public final class Handler {
 	public static void updateCharObjects(CharData ch) {
 		int i;
 
-		if (GET_EQ(ch, WEAR_LIGHT) != null)
-			if (GET_OBJ_TYPE(GET_EQ(ch, WEAR_LIGHT)) == ITEM_LIGHT)
-				if (GET_OBJ_VAL(GET_EQ(ch, WEAR_LIGHT), 2) > 0) {
-					i = GET_OBJ_VAL(GET_EQ(ch, WEAR_LIGHT), 2) - 1;
-					GET_OBJ_VAL(GET_EQ(ch, WEAR_LIGHT), 2, i);
+		if (GET_EQ(ch, WearPosition.LIGHT) != null)
+			if (GET_OBJ_TYPE(GET_EQ(ch, WearPosition.LIGHT)) == ItemType.LIGHT)
+				if (GET_OBJ_VAL(GET_EQ(ch, WearPosition.LIGHT), 2) > 0) {
+					i = GET_OBJ_VAL(GET_EQ(ch, WearPosition.LIGHT), 2) - 1;
+					GET_OBJ_VAL(GET_EQ(ch, WearPosition.LIGHT), 2, i);
 					if (i == 1) {
 						Comm.sendToChar(ch, "Your light begins to flicker and fade.\r\n");
 						Comm.act("$n's light begins to flicker and fade.", FALSE, ch, null, null, Comm.TO_ROOM);
@@ -913,7 +913,7 @@ public final class Handler {
 		/* transfer equipment to room, if any */
 		for (i = 0; i < NUM_WEARS; i++)
 			if (GET_EQ(ch, i) != null)
-				objToRoom(unequipChar(ch, i), IN_ROOM(ch));
+				objToRoom(unequipChar(ch, WearPosition.fromValue(i)), IN_ROOM(ch));
 
 		if (FIGHTING(ch) != null)
 			Fight.stopFighting(ch);
@@ -1274,7 +1274,7 @@ public final class Handler {
 		newDescr.next = null;
 		obj.exDescription = newDescr;
 
-		GET_OBJ_TYPE(obj, ITEM_MONEY);
+		GET_OBJ_TYPE(obj, ItemType.MONEY);
 		GET_OBJ_WEAR(obj, ITEM_WEAR_TAKE);
 		GET_OBJ_VAL(obj, 0, amount);
 		GET_OBJ_COST(obj, amount);

@@ -500,7 +500,7 @@ public final class SpecProcs {
 		for (i = Db.world[IN_ROOM(ch)].contents; i != null; i = i.nextContent) {
 			if (!CAN_WEAR(i, ITEM_WEAR_TAKE))
 				continue;
-			if (GET_OBJ_TYPE(i) != ITEM_DRINKCON && GET_OBJ_COST(i) >= 15)
+			if (GET_OBJ_TYPE(i) != ItemType.DRINKCON && GET_OBJ_COST(i) >= 15)
 				continue;
 			act("$n picks up some trash.", FALSE, ch, null, null, TO_ROOM);
 			objFromRoom(i);

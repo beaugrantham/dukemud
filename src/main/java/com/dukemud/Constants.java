@@ -185,55 +185,7 @@ public final class Constants {
 		"<held>               "
 	};
 
-	public static final String[] equipmentTypes = {
-		"Used as light",
-		"Worn on right finger",
-		"Worn on left finger",
-		"First worn around Neck",
-		"Second worn around Neck",
-		"Worn on body",
-		"Worn on head",
-		"Worn on legs",
-		"Worn on feet",
-		"Worn on hands",
-		"Worn on arms",
-		"Worn as shield",
-		"Worn about body",
-		"Worn around waist",
-		"Worn around right wrist",
-		"Worn around left wrist",
-		"Wielded",
-		"Held",
-		"\n"
-	};
 
-	public static final String[] itemTypes = {
-		"UNDEFINED",
-		"LIGHT",
-		"SCROLL",
-		"WAND",
-		"STAFF",
-		"WEAPON",
-		"FIRE WEAPON",
-		"MISSILE",
-		"TREASURE",
-		"ARMOR",
-		"POTION",
-		"WORN",
-		"OTHER",
-		"TRASH",
-		"TRAP",
-		"CONTAINER",
-		"NOTE",
-		"LIQ CONTAINER",
-		"KEY",
-		"FOOD",
-		"MONEY",
-		"PEN",
-		"BOAT",
-		"FOUNTAIN",
-		"\n"
-	};
 
 	public static final String[] wearBits = {
 		"TAKE",
@@ -275,34 +227,6 @@ public final class Constants {
 		"\n"
 	};
 
-	public static final String[] applyTypes = {
-		"NONE",
-		"STR",
-		"DEX",
-		"INT",
-		"WIS",
-		"CON",
-		"CHA",
-		"CLASS",
-		"LEVEL",
-		"AGE",
-		"CHAR_WEIGHT",
-		"CHAR_HEIGHT",
-		"MAXMANA",
-		"MAXHIT",
-		"MAXMOVE",
-		"GOLD",
-		"EXP",
-		"ARMOR",
-		"HITROLL",
-		"DAMROLL",
-		"SAVING_PARA",
-		"SAVING_ROD",
-		"SAVING_PETRI",
-		"SAVING_BREATH",
-		"SAVING_SPELL",
-		"\n"
-	};
 
 	public static final String[] containerBits = {
 		"CLOSEABLE",

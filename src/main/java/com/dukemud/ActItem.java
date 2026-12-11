@@ -99,7 +99,7 @@ public final class ActItem {
 			cont = tmpObj[0];
 			if (cont == null)
 				Comm.sendToChar(ch, "You don't see %s %s here.\r\n", AN(thecont.v), thecont.v);
-			else if (GET_OBJ_TYPE(cont) != ITEM_CONTAINER)
+			else if (GET_OBJ_TYPE(cont) != ItemType.CONTAINER)
 				Comm.act("$p is not a container.", FALSE, ch, cont, null, Comm.TO_CHAR);
 			else if (OBJVAL_FLAGGED(cont, CONT_CLOSED))
 				Comm.sendToChar(ch, "You'd better open it first!\r\n");
@@ -156,7 +156,7 @@ public final class ActItem {
 	public static void getCheckMoney(CharData ch, ObjData obj) {
 		int value = GET_OBJ_VAL(obj, 0);
 
-		if (GET_OBJ_TYPE(obj) != ITEM_MONEY || value <= 0)
+		if (GET_OBJ_TYPE(obj) != ItemType.MONEY || value <= 0)
 			return;
 
 		extractObj(obj);
@@ -326,7 +326,7 @@ public final class ActItem {
 				cont = tmpObj[0];
 				if (cont == null)
 					Comm.sendToChar(ch, "You don't have %s %s.\r\n", AN(arg2), arg2);
-				else if (GET_OBJ_TYPE(cont) != ITEM_CONTAINER)
+				else if (GET_OBJ_TYPE(cont) != ItemType.CONTAINER)
 					Comm.act("$p is not a container.", FALSE, ch, cont, null, Comm.TO_CHAR);
 				else
 					getFromContainer(ch, cont, a1, mode, amount);
@@ -338,7 +338,7 @@ public final class ActItem {
 				for (cont = ch.carrying; cont != null; cont = cont.nextContent)
 					if (CAN_SEE_OBJ(ch, cont) &&
 							(contDotmode == FIND_ALL || isname(arg2, cont.name) != 0)) {
-						if (GET_OBJ_TYPE(cont) == ITEM_CONTAINER) {
+						if (GET_OBJ_TYPE(cont) == ItemType.CONTAINER) {
 							found = 1;
 							getFromContainer(ch, cont, a1, FIND_OBJ_INV, amount);
 						} else if (contDotmode == FIND_ALLDOT) {
@@ -349,7 +349,7 @@ public final class ActItem {
 				for (cont = Db.world[IN_ROOM(ch)].contents; cont != null; cont = cont.nextContent)
 					if (CAN_SEE_OBJ(ch, cont) &&
 							(contDotmode == FIND_ALL || isname(arg2, cont.name) != 0)) {
-						if (GET_OBJ_TYPE(cont) == ITEM_CONTAINER) {
+						if (GET_OBJ_TYPE(cont) == ItemType.CONTAINER) {
 							getFromContainer(ch, cont, a1, FIND_OBJ_ROOM, amount);
 							found = 1;
 						} else if (contDotmode == FIND_ALLDOT) {
@@ -711,7 +711,7 @@ public final class ActItem {
 		String liqname;
 		int liqlen, cpylen;
 
-		if (obj == null || (GET_OBJ_TYPE(obj) != ITEM_DRINKCON && GET_OBJ_TYPE(obj) != ITEM_FOUNTAIN))
+		if (obj == null || (GET_OBJ_TYPE(obj) != ItemType.DRINKCON && GET_OBJ_TYPE(obj) != ItemType.FOUNTAIN))
 			return;
 
 		liqname = Constants.drinknames[GET_OBJ_VAL(obj, 2)];
@@ -746,7 +746,7 @@ public final class ActItem {
 	}
 
 	public static void nameToDrinkcon(ObjData obj, int type) {
-		if (obj == null || (GET_OBJ_TYPE(obj) != ITEM_DRINKCON && GET_OBJ_TYPE(obj) != ITEM_FOUNTAIN))
+		if (obj == null || (GET_OBJ_TYPE(obj) != ItemType.DRINKCON && GET_OBJ_TYPE(obj) != ItemType.FOUNTAIN))
 			return;
 
 		obj.name = obj.name + " " + Constants.drinknames[type];
@@ -777,12 +777,12 @@ public final class ActItem {
 			} else
 				onGround = 1;
 		}
-		if ((GET_OBJ_TYPE(temp) != ITEM_DRINKCON) &&
-				(GET_OBJ_TYPE(temp) != ITEM_FOUNTAIN)) {
+		if ((GET_OBJ_TYPE(temp) != ItemType.DRINKCON) &&
+				(GET_OBJ_TYPE(temp) != ItemType.FOUNTAIN)) {
 			Comm.sendToChar(ch, "You can't drink from that!\r\n");
 			return;
 		}
-		if (onGround != 0 && (GET_OBJ_TYPE(temp) == ITEM_DRINKCON)) {
+		if (onGround != 0 && (GET_OBJ_TYPE(temp) == ItemType.DRINKCON)) {
 			Comm.sendToChar(ch, "You have to be holding that to drink from it.\r\n");
 			return;
 		}
@@ -844,7 +844,7 @@ public final class ActItem {
 			af.type = SPELL_POISON;
 			af.duration = amount * 3;
 			af.modifier = 0;
-			af.location = APPLY_NONE;
+			af.location = ApplyType.NONE;
 			af.bitvector = AFF_POISON;
 			affectJoin(ch, af, false, false, false, false);
 		}
@@ -878,12 +878,12 @@ public final class ActItem {
 			Comm.sendToChar(ch, "You don't seem to have %s %s.\r\n", AN(arg), arg);
 			return;
 		}
-		if (subcmd == Interpreter.SCMD_TASTE && ((GET_OBJ_TYPE(food) == ITEM_DRINKCON) ||
-				(GET_OBJ_TYPE(food) == ITEM_FOUNTAIN))) {
+		if (subcmd == Interpreter.SCMD_TASTE && ((GET_OBJ_TYPE(food) == ItemType.DRINKCON) ||
+				(GET_OBJ_TYPE(food) == ItemType.FOUNTAIN))) {
 			doDrink(ch, argument, 0, Interpreter.SCMD_SIP);
 			return;
 		}
-		if ((GET_OBJ_TYPE(food) != ITEM_FOOD) && (GET_LEVEL(ch) < LVL_GOD)) {
+		if ((GET_OBJ_TYPE(food) != ItemType.FOOD) && (GET_LEVEL(ch) < LVL_GOD)) {
 			Comm.sendToChar(ch, "You can't eat THAT!\r\n");
 			return;
 		}
@@ -914,7 +914,7 @@ public final class ActItem {
 			af.type = SPELL_POISON;
 			af.duration = amount * 2;
 			af.modifier = 0;
-			af.location = APPLY_NONE;
+			af.location = ApplyType.NONE;
 			af.bitvector = AFF_POISON;
 			affectJoin(ch, af, false, false, false, false);
 		}
@@ -948,7 +948,7 @@ public final class ActItem {
 				Comm.sendToChar(ch, "You can't find it!\r\n");
 				return;
 			}
-			if (GET_OBJ_TYPE(fromObj) != ITEM_DRINKCON) {
+			if (GET_OBJ_TYPE(fromObj) != ItemType.DRINKCON) {
 				Comm.sendToChar(ch, "You can't pour from that!\r\n");
 				return;
 			}
@@ -962,7 +962,7 @@ public final class ActItem {
 				Comm.sendToChar(ch, "You can't find it!\r\n");
 				return;
 			}
-			if (GET_OBJ_TYPE(toObj) != ITEM_DRINKCON) {
+			if (GET_OBJ_TYPE(toObj) != ItemType.DRINKCON) {
 				Comm.act("You can't fill $p!", FALSE, ch, toObj, null, Comm.TO_CHAR);
 				return;
 			}
@@ -974,7 +974,7 @@ public final class ActItem {
 				Comm.sendToChar(ch, "There doesn't seem to be %s %s here.\r\n", AN(arg2), arg2);
 				return;
 			}
-			if (GET_OBJ_TYPE(fromObj) != ITEM_FOUNTAIN) {
+			if (GET_OBJ_TYPE(fromObj) != ItemType.FOUNTAIN) {
 				Comm.act("You can't fill something from $p.", FALSE, ch, fromObj, null, Comm.TO_CHAR);
 				return;
 			}
@@ -1005,8 +1005,8 @@ public final class ActItem {
 				Comm.sendToChar(ch, "You can't find it!\r\n");
 				return;
 			}
-			if ((GET_OBJ_TYPE(toObj) != ITEM_DRINKCON) &&
-					(GET_OBJ_TYPE(toObj) != ITEM_FOUNTAIN)) {
+			if ((GET_OBJ_TYPE(toObj) != ItemType.DRINKCON) &&
+					(GET_OBJ_TYPE(toObj) != ItemType.FOUNTAIN)) {
 				Comm.sendToChar(ch, "You can't pour anything into that.\r\n");
 				return;
 			}
@@ -1061,7 +1061,7 @@ public final class ActItem {
 		weightChangeObject(toObj, amount);	/* Add weight */
 	}
 
-	public static void wearMessage(CharData ch, ObjData obj, int where) {
+	public static void wearMessage(CharData ch, ObjData obj, WearPosition where) {
 		final String[][] wearMessages = {
 			{"$n lights $p and holds it.",
 			"You light $p and hold it."},
@@ -1118,11 +1118,11 @@ public final class ActItem {
 			"You grab $p."}
 		};
 
-		Comm.act(wearMessages[where][0], TRUE, ch, obj, null, Comm.TO_ROOM);
-		Comm.act(wearMessages[where][1], FALSE, ch, obj, null, Comm.TO_CHAR);
+		Comm.act(wearMessages[where.value()][0], TRUE, ch, obj, null, Comm.TO_ROOM);
+		Comm.act(wearMessages[where.value()][1], FALSE, ch, obj, null, Comm.TO_CHAR);
 	}
 
-	public static void performWear(CharData ch, ObjData obj, int where) {
+	public static void performWear(CharData ch, ObjData obj, WearPosition where) {
 		/*
 		 * ITEM_WEAR_TAKE is used for objects that do not require special bits
 		 * to be put into that position (e.g. you can hold any object, not just
@@ -1159,17 +1159,17 @@ public final class ActItem {
 		};
 
 		/* first, make sure that the wear position is valid. */
-		if (!CAN_WEAR(obj, wearBitvectors[where])) {
+		if (!CAN_WEAR(obj, wearBitvectors[where.value()])) {
 			Comm.act("You can't wear $p there.", FALSE, ch, obj, null, Comm.TO_CHAR);
 			return;
 		}
 		/* for neck, finger, and wrist, try pos 2 if pos 1 is already full */
-		if ((where == WEAR_FINGER_R) || (where == WEAR_NECK_1) || (where == WEAR_WRIST_R))
+		if ((where == WearPosition.FINGER_R) || (where == WearPosition.NECK_1) || (where == WearPosition.WRIST_R))
 			if (GET_EQ(ch, where) != null)
-				where++;
+				where = where.next();
 
 		if (GET_EQ(ch, where) != null) {
-			Comm.sendToChar(ch, "%s", alreadyWearing[where]);
+			Comm.sendToChar(ch, "%s", alreadyWearing[where.value()]);
 			return;
 		}
 		wearMessage(ch, obj, where);
@@ -1177,8 +1177,9 @@ public final class ActItem {
 		equipChar(ch, obj, where);
 	}
 
-	public static int findEqPos(CharData ch, ObjData obj, String arg) {
-		int where = -1;
+	public static WearPosition findEqPos(CharData ch, ObjData obj, String arg) {
+		WearPosition where = null;
+		int keywordIndex;
 
 		final String[] keywords = {
 			"!RESERVED!",
@@ -1203,20 +1204,22 @@ public final class ActItem {
 		};
 
 		if (arg == null || arg.isEmpty()) {
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_FINGER))      where = Structs.WEAR_FINGER_R;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_NECK))        where = Structs.WEAR_NECK_1;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_BODY))        where = Structs.WEAR_BODY;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_HEAD))        where = Structs.WEAR_HEAD;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_LEGS))        where = Structs.WEAR_LEGS;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_FEET))        where = Structs.WEAR_FEET;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_HANDS))       where = Structs.WEAR_HANDS;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_ARMS))        where = Structs.WEAR_ARMS;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_SHIELD))      where = Structs.WEAR_SHIELD;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_ABOUT))       where = Structs.WEAR_ABOUT;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_WAIST))       where = Structs.WEAR_WAIST;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_WRIST))       where = Structs.WEAR_WRIST_R;
-		} else if ((where = Interpreter.searchBlock(arg, keywords, Utils.FALSE)) < 0)
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_FINGER))      where = WearPosition.FINGER_R;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_NECK))        where = WearPosition.NECK_1;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_BODY))        where = WearPosition.BODY;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_HEAD))        where = WearPosition.HEAD;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_LEGS))        where = WearPosition.LEGS;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_FEET))        where = WearPosition.FEET;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_HANDS))       where = WearPosition.HANDS;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_ARMS))        where = WearPosition.ARMS;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_SHIELD))      where = WearPosition.SHIELD;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_ABOUT))       where = WearPosition.ABOUT;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_WAIST))       where = WearPosition.WAIST;
+			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_WRIST))       where = WearPosition.WRIST_R;
+		} else if ((keywordIndex = Interpreter.searchBlock(arg, keywords, Utils.FALSE)) < 0)
 			Comm.sendToChar(ch, "'%s'?  What part of your body is THAT?\r\n", arg);
+		else
+			where = WearPosition.fromValue(keywordIndex);
 
 		return where;
 	}
@@ -1225,7 +1228,8 @@ public final class ActItem {
 		StringBuilder sb1 = new StringBuilder(), sb2 = new StringBuilder();
 		String arg1, arg2;
 		ObjData obj, nextObj;
-		int where, dotmode, itemsWorn = 0;
+		WearPosition where;
+		int dotmode, itemsWorn = 0;
 
 		Interpreter.twoArguments(argument, sb1, sb2);
 		arg1 = sb1.toString();
@@ -1246,7 +1250,7 @@ public final class ActItem {
 		if (dotmode == FIND_ALL) {
 			for (obj = ch.carrying; obj != null; obj = nextObj) {
 				nextObj = obj.nextContent;
-				if (CAN_SEE_OBJ(ch, obj) && (where = findEqPos(ch, obj, null)) >= 0) {
+				if (CAN_SEE_OBJ(ch, obj) && (where = findEqPos(ch, obj, null)) != null) {
 					itemsWorn++;
 					performWear(ch, obj, where);
 				}
@@ -1263,7 +1267,7 @@ public final class ActItem {
 			else
 				while (obj != null) {
 					nextObj = getObjInListVis(ch, arg1, null, obj.nextContent);
-					if ((where = findEqPos(ch, obj, null)) >= 0)
+					if ((where = findEqPos(ch, obj, null)) != null)
 						performWear(ch, obj, where);
 					else
 						Comm.act("You can't wear $p.", FALSE, ch, obj, null, Comm.TO_CHAR);
@@ -1273,7 +1277,7 @@ public final class ActItem {
 			if ((obj = getObjInListVis(ch, arg1, null, ch.carrying)) == null)
 				Comm.sendToChar(ch, "You don't seem to have %s %s.\r\n", AN(arg1), arg1);
 			else {
-				if ((where = findEqPos(ch, obj, arg2)) >= 0)
+				if ((where = findEqPos(ch, obj, arg2)) != null)
 					performWear(ch, obj, where);
 				else if (arg2.isEmpty())
 					Comm.act("You can't wear $p.", FALSE, ch, obj, null, Comm.TO_CHAR);
@@ -1298,7 +1302,7 @@ public final class ActItem {
 			else if (GET_OBJ_WEIGHT(obj) > Constants.strApp[STRENGTH_APPLY_INDEX(ch)].wieldW)
 				Comm.sendToChar(ch, "It's too heavy for you to use.\r\n");
 			else
-				performWear(ch, obj, WEAR_WIELD);
+				performWear(ch, obj, WearPosition.WIELD);
 		}
 	}
 
@@ -1314,24 +1318,24 @@ public final class ActItem {
 		else if ((obj = getObjInListVis(ch, arg, null, ch.carrying)) == null)
 			Comm.sendToChar(ch, "You don't seem to have %s %s.\r\n", AN(arg), arg);
 		else {
-			if (GET_OBJ_TYPE(obj) == ITEM_LIGHT)
-				performWear(ch, obj, WEAR_LIGHT);
+			if (GET_OBJ_TYPE(obj) == ItemType.LIGHT)
+				performWear(ch, obj, WearPosition.LIGHT);
 			else {
-				if (!CAN_WEAR(obj, ITEM_WEAR_HOLD) && GET_OBJ_TYPE(obj) != ITEM_WAND &&
-						GET_OBJ_TYPE(obj) != ITEM_STAFF && GET_OBJ_TYPE(obj) != ITEM_SCROLL &&
-						GET_OBJ_TYPE(obj) != ITEM_POTION)
+				if (!CAN_WEAR(obj, ITEM_WEAR_HOLD) && GET_OBJ_TYPE(obj) != ItemType.WAND &&
+						GET_OBJ_TYPE(obj) != ItemType.STAFF && GET_OBJ_TYPE(obj) != ItemType.SCROLL &&
+						GET_OBJ_TYPE(obj) != ItemType.POTION)
 					Comm.sendToChar(ch, "You can't hold that.\r\n");
 				else
-					performWear(ch, obj, WEAR_HOLD);
+					performWear(ch, obj, WearPosition.HOLD);
 			}
 		}
 	}
 
-	public static void performRemove(CharData ch, int pos) {
+	public static void performRemove(CharData ch, WearPosition pos) {
 		ObjData obj;
 
 		if ((obj = GET_EQ(ch, pos)) == null)
-			log("SYSERR: perform_remove: bad pos %d passed.", pos);
+			log("SYSERR: perform_remove: bad pos %d passed.", pos.value());
 		else if (OBJ_FLAGGED(obj, ITEM_NODROP))
 			Comm.act("You can't remove $p, it must be CURSED!", FALSE, ch, obj, null, Comm.TO_CHAR);
 		else if (IS_CARRYING_N(ch) >= CAN_CARRY_N(ch))
@@ -1362,7 +1366,7 @@ public final class ActItem {
 			found = 0;
 			for (i = 0; i < NUM_WEARS; i++)
 				if (GET_EQ(ch, i) != null) {
-					performRemove(ch, i);
+					performRemove(ch, WearPosition.fromValue(i));
 					found = 1;
 				}
 			if (found == 0)
@@ -1375,7 +1379,7 @@ public final class ActItem {
 				for (i = 0; i < NUM_WEARS; i++)
 					if (GET_EQ(ch, i) != null && CAN_SEE_OBJ(ch, GET_EQ(ch, i)) &&
 							isname(arg, GET_EQ(ch, i).name) != 0) {
-						performRemove(ch, i);
+						performRemove(ch, WearPosition.fromValue(i));
 						found = 1;
 					}
 				if (found == 0)
@@ -1385,7 +1389,7 @@ public final class ActItem {
 			if ((i = getObjPosInEquipVis(ch, arg, null, ch.equipment)) < 0)
 				Comm.sendToChar(ch, "You don't seem to be using %s %s.\r\n", AN(arg), arg);
 			else
-				performRemove(ch, i);
+				performRemove(ch, WearPosition.fromValue(i));
 		}
 	}
 }

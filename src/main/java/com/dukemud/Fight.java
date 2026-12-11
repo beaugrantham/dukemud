@@ -254,7 +254,7 @@ public final class Fight {
 		buf2 = Printf.format("the corpse of %s", GET_NAME(ch));
 		corpse.shortDescription = buf2;
 
-		GET_OBJ_TYPE(corpse, ITEM_CONTAINER);
+		GET_OBJ_TYPE(corpse, ItemType.CONTAINER);
 		GET_OBJ_WEAR(corpse, ITEM_WEAR_TAKE);
 		GET_OBJ_EXTRA(corpse, ITEM_NODONATE);
 		GET_OBJ_VAL(corpse, 0, 0);	/* You can't store stuff in a corpse */
@@ -275,7 +275,7 @@ public final class Fight {
 		/* transfer character's equipment to the corpse */
 		for (i = 0; i < NUM_WEARS; i++)
 			if (GET_EQ(ch, i) != null)
-				objToObj(unequipChar(ch, i), corpse);
+				objToObj(unequipChar(ch, WearPosition.fromValue(i)), corpse);
 
 		/* transfer gold */
 		if (GET_GOLD(ch) > 0) {
@@ -532,7 +532,7 @@ public final class Fight {
 		int i, j, nr;
 		MessageType msg;
 
-		ObjData weap = GET_EQ(ch, WEAR_WIELD);
+		ObjData weap = GET_EQ(ch, WearPosition.WIELD);
 
 		for (i = 0; i < MAX_MESSAGES; i++) {
 			if (Db.fightMessages[i] != null && Db.fightMessages[i].aType == attacktype) {
@@ -784,7 +784,7 @@ public final class Fight {
 	}
 
 	public static void hit(CharData ch, CharData victim, int type) {
-		ObjData wielded = GET_EQ(ch, WEAR_WIELD);
+		ObjData wielded = GET_EQ(ch, WearPosition.WIELD);
 		int wType, victimAc, calcThaco, dam, diceroll;
 
 		/* Do some sanity checking, in case someone flees, etc. */
@@ -795,7 +795,7 @@ public final class Fight {
 		}
 
 		/* Find the weapon type (for display purposes only) */
-		if (wielded != null && GET_OBJ_TYPE(wielded) == ITEM_WEAPON)
+		if (wielded != null && GET_OBJ_TYPE(wielded) == ItemType.WEAPON)
 			wType = GET_OBJ_VAL(wielded, 3) + TYPE_HIT;
 		else {
 			if (IS_NPC(ch) && ch.mobSpecials.attackType != 0)
@@ -840,7 +840,7 @@ public final class Fight {
 			dam += GET_DAMROLL(ch);
 
 			/* Maybe holding arrow? */
-			if (wielded != null && GET_OBJ_TYPE(wielded) == ITEM_WEAPON) {
+			if (wielded != null && GET_OBJ_TYPE(wielded) == ItemType.WEAPON) {
 				/* Add weapon-based damage if a weapon is being wielded */
 				dam += dice(GET_OBJ_VAL(wielded, 1), GET_OBJ_VAL(wielded, 2));
 			} else {

@@ -269,13 +269,13 @@ public final class Magic {
 			af[i].type = spellnum;
 			af[i].bitvector = 0;
 			af[i].modifier = 0;
-			af[i].location = APPLY_NONE;
+			af[i].location = ApplyType.NONE;
 		}
 
 		switch (spellnum) {
 
 		case SPELL_CHILL_TOUCH:
-			af[0].location = APPLY_STR;
+			af[0].location = ApplyType.STR;
 			if (magSavingthrow(victim, savetype, 0) != 0)
 				af[0].duration = 1;
 			else
@@ -286,7 +286,7 @@ public final class Magic {
 			break;
 
 		case SPELL_ARMOR:
-			af[0].location = APPLY_AC;
+			af[0].location = ApplyType.AC;
 			af[0].modifier = -20;
 			af[0].duration = 24;
 			accumDuration = true;
@@ -294,11 +294,11 @@ public final class Magic {
 			break;
 
 		case SPELL_BLESS:
-			af[0].location = APPLY_HITROLL;
+			af[0].location = ApplyType.HITROLL;
 			af[0].modifier = 2;
 			af[0].duration = 6;
 
-			af[1].location = APPLY_SAVING_SPELL;
+			af[1].location = ApplyType.SAVING_SPELL;
 			af[1].modifier = -1;
 			af[1].duration = 6;
 
@@ -312,12 +312,12 @@ public final class Magic {
 				return;
 			}
 
-			af[0].location = APPLY_HITROLL;
+			af[0].location = ApplyType.HITROLL;
 			af[0].modifier = -4;
 			af[0].duration = 2;
 			af[0].bitvector = AFF_BLIND;
 
-			af[1].location = APPLY_AC;
+			af[1].location = ApplyType.AC;
 			af[1].modifier = 40;
 			af[1].duration = 2;
 			af[1].bitvector = AFF_BLIND;
@@ -332,12 +332,12 @@ public final class Magic {
 				return;
 			}
 
-			af[0].location = APPLY_HITROLL;
+			af[0].location = ApplyType.HITROLL;
 			af[0].duration = 1 + (GET_LEVEL(ch) / 2);
 			af[0].modifier = -1;
 			af[0].bitvector = AFF_CURSE;
 
-			af[1].location = APPLY_DAMROLL;
+			af[1].location = ApplyType.DAMROLL;
 			af[1].duration = 1 + (GET_LEVEL(ch) / 2);
 			af[1].modifier = -1;
 			af[1].bitvector = AFF_CURSE;
@@ -383,7 +383,7 @@ public final class Magic {
 
 			af[0].duration = 12 + (GET_LEVEL(ch) / 4);
 			af[0].modifier = -40;
-			af[0].location = APPLY_AC;
+			af[0].location = ApplyType.AC;
 			af[0].bitvector = AFF_INVISIBLE;
 			accumDuration = true;
 			toVict = "You vanish.";
@@ -396,7 +396,7 @@ public final class Magic {
 				return;
 			}
 
-			af[0].location = APPLY_STR;
+			af[0].location = ApplyType.STR;
 			af[0].duration = GET_LEVEL(ch);
 			af[0].modifier = -2;
 			af[0].bitvector = AFF_POISON;
@@ -442,7 +442,7 @@ public final class Magic {
 			if (GET_ADD(victim) == 100)
 				return;
 
-			af[0].location = APPLY_STR;
+			af[0].location = ApplyType.STR;
 			af[0].duration = (GET_LEVEL(ch) / 2) + 4;
 			af[0].modifier = 1 + (level > 18 ? 1 : 0);
 			accumDuration = true;
@@ -487,7 +487,7 @@ public final class Magic {
 		}
 
 		for (i = 0; i < MAX_SPELL_AFFECTS; i++)
-			if (af[i].bitvector != 0 || (af[i].location != APPLY_NONE))
+			if (af[i].bitvector != 0 || (af[i].location != ApplyType.NONE))
 				Handler.affectJoin(victim, af[i], accumDuration, false, accumAffect, false);
 
 		if (toVict != null)
@@ -854,7 +854,7 @@ public final class Magic {
 		case SPELL_CURSE:
 			if (!OBJ_FLAGGED(obj, ITEM_NODROP)) {
 				GET_OBJ_EXTRA(obj, SET_BIT(GET_OBJ_EXTRA(obj), ITEM_NODROP));
-				if (GET_OBJ_TYPE(obj) == ITEM_WEAPON)
+				if (GET_OBJ_TYPE(obj) == ItemType.WEAPON)
 					GET_OBJ_VAL(obj, 2, GET_OBJ_VAL(obj, 2) - 1);
 				toChar = "$p briefly glows red.";
 			}
@@ -866,9 +866,9 @@ public final class Magic {
 			}
 			break;
 		case SPELL_POISON:
-			if (((GET_OBJ_TYPE(obj) == ITEM_DRINKCON) ||
-					(GET_OBJ_TYPE(obj) == ITEM_FOUNTAIN) ||
-					(GET_OBJ_TYPE(obj) == ITEM_FOOD)) && GET_OBJ_VAL(obj, 3) == 0) {
+			if (((GET_OBJ_TYPE(obj) == ItemType.DRINKCON) ||
+					(GET_OBJ_TYPE(obj) == ItemType.FOUNTAIN) ||
+					(GET_OBJ_TYPE(obj) == ItemType.FOOD)) && GET_OBJ_VAL(obj, 3) == 0) {
 				GET_OBJ_VAL(obj, 3, 1);
 				toChar = "$p steams briefly.";
 			}
@@ -876,15 +876,15 @@ public final class Magic {
 		case SPELL_REMOVE_CURSE:
 			if (OBJ_FLAGGED(obj, ITEM_NODROP)) {
 				GET_OBJ_EXTRA(obj, REMOVE_BIT(GET_OBJ_EXTRA(obj), ITEM_NODROP));
-				if (GET_OBJ_TYPE(obj) == ITEM_WEAPON)
+				if (GET_OBJ_TYPE(obj) == ItemType.WEAPON)
 					GET_OBJ_VAL(obj, 2, GET_OBJ_VAL(obj, 2) + 1);
 				toChar = "$p briefly glows blue.";
 			}
 			break;
 		case SPELL_REMOVE_POISON:
-			if (((GET_OBJ_TYPE(obj) == ITEM_DRINKCON) ||
-					(GET_OBJ_TYPE(obj) == ITEM_FOUNTAIN) ||
-					(GET_OBJ_TYPE(obj) == ITEM_FOOD)) && GET_OBJ_VAL(obj, 3) != 0) {
+			if (((GET_OBJ_TYPE(obj) == ItemType.DRINKCON) ||
+					(GET_OBJ_TYPE(obj) == ItemType.FOUNTAIN) ||
+					(GET_OBJ_TYPE(obj) == ItemType.FOOD)) && GET_OBJ_VAL(obj, 3) != 0) {
 				GET_OBJ_VAL(obj, 3, 0);
 				toChar = "$p steams briefly.";
 			}

@@ -50,7 +50,7 @@ public final class ActInformative {
 
 		case SHOW_OBJ_ACTION:
 			switch (GET_OBJ_TYPE(obj)) {
-			case ITEM_NOTE:
+			case NOTE:
 				if (obj.actionDescription != null) {
 					String notebuf = Printf.format("There is something written on it:\r\n\r\n%s", obj.actionDescription);
 					if (notebuf.length() > MAX_NOTE_LENGTH + 63)	/* snprintf(notebuf, sizeof(notebuf)) */
@@ -60,7 +60,7 @@ public final class ActInformative {
 					Comm.sendToChar(ch, "It's blank.\r\n");
 				return;
 
-			case ITEM_DRINKCON:
+			case DRINKCON:
 				Comm.sendToChar(ch, "It looks like a drink container.");
 				break;
 
@@ -381,12 +381,12 @@ public final class ActInformative {
 		else if ((bits = genericFind(arg, FIND_OBJ_INV | FIND_OBJ_ROOM |
 				FIND_OBJ_EQUIP, ch, dummy, obj)) == 0) {
 			Comm.sendToChar(ch, "There doesn't seem to be %s %s here.\r\n", AN(arg), arg);
-		} else if ((GET_OBJ_TYPE(obj[0]) != ITEM_DRINKCON) &&
-				(GET_OBJ_TYPE(obj[0]) != ITEM_FOUNTAIN) &&
-				(GET_OBJ_TYPE(obj[0]) != ITEM_CONTAINER))
+		} else if ((GET_OBJ_TYPE(obj[0]) != ItemType.DRINKCON) &&
+				(GET_OBJ_TYPE(obj[0]) != ItemType.FOUNTAIN) &&
+				(GET_OBJ_TYPE(obj[0]) != ItemType.CONTAINER))
 			Comm.sendToChar(ch, "There's nothing inside that!\r\n");
 		else {
-			if (GET_OBJ_TYPE(obj[0]) == ITEM_CONTAINER) {
+			if (GET_OBJ_TYPE(obj[0]) == ItemType.CONTAINER) {
 				if (OBJVAL_FLAGGED(obj[0], CONT_CLOSED))
 					Comm.sendToChar(ch, "It is closed.\r\n");
 				else {
@@ -580,9 +580,9 @@ public final class ActInformative {
 				FIND_OBJ_EQUIP, ch, tmpChar, tmpObject);
 
 		if (tmpObject[0] != null) {
-			if ((GET_OBJ_TYPE(tmpObject[0]) == ITEM_DRINKCON) ||
-					(GET_OBJ_TYPE(tmpObject[0]) == ITEM_FOUNTAIN) ||
-					(GET_OBJ_TYPE(tmpObject[0]) == ITEM_CONTAINER)) {
+			if ((GET_OBJ_TYPE(tmpObject[0]) == ItemType.DRINKCON) ||
+					(GET_OBJ_TYPE(tmpObject[0]) == ItemType.FOUNTAIN) ||
+					(GET_OBJ_TYPE(tmpObject[0]) == ItemType.CONTAINER)) {
 				Comm.sendToChar(ch, "When you look inside, you see:\r\n");
 				lookInObj(ch, arg.toString());
 			}

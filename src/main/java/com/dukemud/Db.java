@@ -1392,7 +1392,7 @@ public final class Db {
 		t[0] = r.i(0); f1 = r.s(1); f2 = r.s(2);
 
 		/* Object flags checked in check_object(). */
-		GET_OBJ_TYPE(op, t[0]);
+		GET_OBJ_TYPE(op, ItemType.fromValue(t[0]));
 		GET_OBJ_EXTRA(op, (int) asciiflagConv(f1));
 		GET_OBJ_WEAR(op, (int) asciiflagConv(f2));
 
@@ -1424,7 +1424,7 @@ public final class Db {
 		GET_OBJ_RENT(op, r.i(2));
 
 		/* check to make sure that weight of containers exceeds curr. quantity */
-		if (GET_OBJ_TYPE(op) == ITEM_DRINKCON || GET_OBJ_TYPE(op) == ITEM_FOUNTAIN) {
+		if (GET_OBJ_TYPE(op) == ItemType.DRINKCON || GET_OBJ_TYPE(op) == ItemType.FOUNTAIN) {
 			if (GET_OBJ_WEIGHT(op) < GET_OBJ_VAL(op, 1))
 				GET_OBJ_WEIGHT(op, GET_OBJ_VAL(op, 1) + 5);
 		}
@@ -1432,7 +1432,7 @@ public final class Db {
 		/* *** extra descriptions and affect fields *** */
 
 		for (j = 0; j < MAX_OBJ_AFFECT; j++) {
-			op.affected[j].location = APPLY_NONE;
+			op.affected[j].location = ApplyType.NONE;
 			op.affected[j].modifier = 0;
 		}
 
@@ -1471,7 +1471,7 @@ public final class Db {
 						+ "...offending line: '%s'", buf2, retval, line);
 					exit(1);
 				}
-				op.affected[j].location = r.i(0);
+				op.affected[j].location = ApplyType.fromValue(r.i(0));
 				op.affected[j].modifier = r.i(1);
 				j++;
 				break;
@@ -1882,7 +1882,7 @@ public final class Db {
 		error |= checkBitvectorNames(GET_OBJ_AFFECT(obj), affectedBitsCount, objname, "object affect") != 0;
 
 		switch (GET_OBJ_TYPE(obj)) {
-		case ITEM_DRINKCON:
+		case DRINKCON:
 		{
 			int space = obj.name.lastIndexOf(' ');
 			String onealias = strlcpyCopy(space >= 0 ? obj.name.substring(space + 1) : obj.name, MAX_INPUT_LENGTH);
@@ -1892,21 +1892,21 @@ public final class Db {
 					GET_OBJ_VNUM(obj), obj.shortDescription, obj.name);
 		}
 		/* Fall through. */
-		case ITEM_FOUNTAIN:
+		case FOUNTAIN:
 			if (GET_OBJ_VAL(obj, 1) > GET_OBJ_VAL(obj, 0) && (error = true))
 				log("SYSERR: Object #%d (%s) contains (%d) more than maximum (%d).",
 					GET_OBJ_VNUM(obj), obj.shortDescription,
 					GET_OBJ_VAL(obj, 1), GET_OBJ_VAL(obj, 0));
 			break;
-		case ITEM_SCROLL:
-		case ITEM_POTION:
+		case SCROLL:
+		case POTION:
 			error |= checkObjectLevel(obj, 0) != 0;
 			error |= checkObjectSpellNumber(obj, 1) != 0;
 			error |= checkObjectSpellNumber(obj, 2) != 0;
 			error |= checkObjectSpellNumber(obj, 3) != 0;
 			break;
-		case ITEM_WAND:
-		case ITEM_STAFF:
+		case WAND:
+		case STAFF:
 			error |= checkObjectLevel(obj, 0) != 0;
 			error |= checkObjectSpellNumber(obj, 3) != 0;
 			if (GET_OBJ_VAL(obj, 2) > GET_OBJ_VAL(obj, 1) && (error = true))
@@ -2390,7 +2390,7 @@ public final class Db {
 						lastCmd = 0;
 					} else {
 						obj = readObject(ZCMD.arg1, REAL);
-						Handler.equipChar(mob, obj, ZCMD.arg3);
+						Handler.equipChar(mob, obj, WearPosition.fromValue(ZCMD.arg3));
 						lastCmd = 1;
 					}
 				} else
@@ -2651,7 +2651,7 @@ public final class Db {
 
 		for (i = 0; i < NUM_WEARS; i++) {
 			if (GET_EQ(ch, i) != null)
-				charEq[i] = Handler.unequipChar(ch, i);
+				charEq[i] = Handler.unequipChar(ch, WearPosition.fromValue(i));
 			else
 				charEq[i] = null;
 		}
@@ -2729,7 +2729,7 @@ public final class Db {
 
 		for (i = 0; i < NUM_WEARS; i++) {
 			if (charEq[i] != null)
-				Handler.equipChar(ch, charEq[i], i);
+				Handler.equipChar(ch, charEq[i], WearPosition.fromValue(i));
 		}
 	}				/* Char to store */
 

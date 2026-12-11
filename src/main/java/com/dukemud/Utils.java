@@ -912,7 +912,9 @@ public final class Utils {
 	public static void SET_SKILL(CharData ch, int i, int pct) { GET_SKILL(ch, i, pct); }
 
 	public static ObjData GET_EQ(CharData ch, int i) { return ch.equipment[i]; }
+	public static ObjData GET_EQ(CharData ch, WearPosition i) { return ch.equipment[i.value()]; }
 	public static void GET_EQ(CharData ch, int i, ObjData value) { ch.equipment[i] = value; }
+	public static void GET_EQ(CharData ch, WearPosition i, ObjData value) { ch.equipment[i.value()] = value; }
 
 	public static Special GET_MOB_SPEC(CharData ch) { return IS_MOB(ch) ? Db.mobIndex[ch.nr].func : null; }
 	public static int GET_MOB_RNUM(CharData mob) { return mob.nr; }
@@ -968,8 +970,8 @@ public final class Utils {
  */
 	public static boolean VALID_OBJ_RNUM(ObjData obj) { return GET_OBJ_RNUM(obj) <= Db.topOfObjt && GET_OBJ_RNUM(obj) != NOTHING; }
 
-	public static int GET_OBJ_TYPE(ObjData obj) { return obj.objFlags.typeFlag; }
-	public static void GET_OBJ_TYPE(ObjData obj, int value) { obj.objFlags.typeFlag = value; }
+	public static ItemType GET_OBJ_TYPE(ObjData obj) { return obj.objFlags.typeFlag; }
+	public static void GET_OBJ_TYPE(ObjData obj, ItemType value) { obj.objFlags.typeFlag = value; }
 	public static int GET_OBJ_COST(ObjData obj) { return obj.objFlags.cost; }
 	public static void GET_OBJ_COST(ObjData obj, int value) { obj.objFlags.cost = value; }
 	public static int GET_OBJ_RENT(ObjData obj) { return obj.objFlags.costPerDay; }
@@ -991,7 +993,7 @@ public final class Utils {
 	public static int GET_OBJ_VNUM(ObjData obj) { return VALID_OBJ_RNUM(obj) ? Db.objIndex[GET_OBJ_RNUM(obj)].vnum : NOTHING; }
 	public static Special GET_OBJ_SPEC(ObjData obj) { return VALID_OBJ_RNUM(obj) ? Db.objIndex[GET_OBJ_RNUM(obj)].func : null; }
 
-	public static boolean IS_CORPSE(ObjData obj) { return GET_OBJ_TYPE(obj) == ITEM_CONTAINER && GET_OBJ_VAL(obj, 3) == 1; }
+	public static boolean IS_CORPSE(ObjData obj) { return GET_OBJ_TYPE(obj) == ItemType.CONTAINER && GET_OBJ_VAL(obj, 3) == 1; }
 
 	public static boolean CAN_WEAR(ObjData obj, long part) { return OBJWEAR_FLAGGED(obj, part); }
 

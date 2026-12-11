@@ -150,11 +150,11 @@ public final class ActOffensive {
 			Comm.sendToChar(ch, "How can you sneak up on yourself?\r\n");
 			return;
 		}
-		if (GET_EQ(ch, WEAR_WIELD) == null) {
+		if (GET_EQ(ch, WearPosition.WIELD) == null) {
 			Comm.sendToChar(ch, "You need to wield a weapon to make it a success.\r\n");
 			return;
 		}
-		if (GET_OBJ_VAL(GET_EQ(ch, WEAR_WIELD), 3) != TYPE_PIERCE - TYPE_HIT) {
+		if (GET_OBJ_VAL(GET_EQ(ch, WearPosition.WIELD), 3) != TYPE_PIERCE - TYPE_HIT) {
 			Comm.sendToChar(ch, "Only piercing weapons can be used for backstabbing.\r\n");
 			return;
 		}
@@ -277,7 +277,7 @@ public final class ActOffensive {
 			Comm.sendToChar(ch, "This room just has such a peaceful, easy feeling...\r\n");
 			return;
 		}
-		if (GET_EQ(ch, WEAR_WIELD) == null) {
+		if (GET_EQ(ch, WearPosition.WIELD) == null) {
 			Comm.sendToChar(ch, "You need to wield a weapon to make it a success.\r\n");
 			return;
 		}

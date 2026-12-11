@@ -111,7 +111,7 @@ public final class ActOther {
 		af.type = SKILL_SNEAK;
 		af.duration = GET_LEVEL(ch);
 		af.modifier = 0;
-		af.location = APPLY_NONE;
+		af.location = ApplyType.NONE;
 		af.bitvector = AFF_SNEAK;
 		affectToChar(ch, af);
 	}
@@ -200,7 +200,7 @@ public final class ActOther {
 					} else {
 						Comm.act("You unequip $p and steal it.", FALSE, ch, obj, null, Comm.TO_CHAR);
 						Comm.act("$n steals $p from $N.", FALSE, ch, obj, vict, Comm.TO_NOTVICT);
-						objToChar(unequipChar(vict, eqPos), ch);
+						objToChar(unequipChar(vict, WearPosition.fromValue(eqPos)), ch);
 					}
 				}
 			} else {			/* obj found in inventory */
@@ -551,7 +551,7 @@ public final class ActOther {
 			Comm.sendToChar(ch, "What do you want to %s?\r\n", Interpreter.CMD_NAME(cmd));
 			return;
 		}
-		magItem = GET_EQ(ch, WEAR_HOLD);
+		magItem = GET_EQ(ch, WearPosition.HOLD);
 
 		if (magItem == null || isname(arg.toString(), magItem.name) == 0) {
 			switch (subcmd) {
@@ -572,20 +572,20 @@ public final class ActOther {
 		}
 		switch (subcmd) {
 		case Interpreter.SCMD_QUAFF:
-			if (GET_OBJ_TYPE(magItem) != ITEM_POTION) {
+			if (GET_OBJ_TYPE(magItem) != ItemType.POTION) {
 				Comm.sendToChar(ch, "You can only quaff potions.\r\n");
 				return;
 			}
 			break;
 		case Interpreter.SCMD_RECITE:
-			if (GET_OBJ_TYPE(magItem) != ITEM_SCROLL) {
+			if (GET_OBJ_TYPE(magItem) != ItemType.SCROLL) {
 				Comm.sendToChar(ch, "You can only recite scrolls.\r\n");
 				return;
 			}
 			break;
 		case Interpreter.SCMD_USE:
-			if ((GET_OBJ_TYPE(magItem) != ITEM_WAND) &&
-					(GET_OBJ_TYPE(magItem) != ITEM_STAFF)) {
+			if ((GET_OBJ_TYPE(magItem) != ItemType.WAND) &&
+					(GET_OBJ_TYPE(magItem) != ItemType.STAFF)) {
 				Comm.sendToChar(ch, "You can't seem to figure out how to use it.\r\n");
 				return;
 			}

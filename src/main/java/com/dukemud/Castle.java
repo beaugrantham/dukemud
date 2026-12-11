@@ -339,7 +339,7 @@ public final class Castle {
 		if (!OBJWEAR_FLAGGED(i, ITEM_WEAR_TAKE))
 			return (FALSE);
 
-		if (GET_OBJ_TYPE(i) == ITEM_DRINKCON || GET_OBJ_COST(i) <= 10)
+		if (GET_OBJ_TYPE(i) == ItemType.DRINKCON || GET_OBJ_COST(i) <= 10)
 			return (TRUE);
 
 		return (FALSE);

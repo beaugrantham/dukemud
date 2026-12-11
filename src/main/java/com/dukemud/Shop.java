@@ -390,10 +390,10 @@ public final class Shop {
 			return (OBJECT_NOTOK);
 
 		for (counter = 0; SHOP_BUYTYPE(shopNr, counter) != NOTHING; counter++)
-			if (SHOP_BUYTYPE(shopNr, counter) == GET_OBJ_TYPE(item)) {
+			if (SHOP_BUYTYPE(shopNr, counter) == GET_OBJ_TYPE(item).value()) {
 				if (GET_OBJ_VAL(item, 2) == 0 &&
-				    (GET_OBJ_TYPE(item) == ITEM_WAND ||
-				     GET_OBJ_TYPE(item) == ITEM_STAFF))
+				    (GET_OBJ_TYPE(item) == ItemType.WAND ||
+				     GET_OBJ_TYPE(item) == ItemType.STAFF))
 					return (OBJECT_DEAD);
 				else if (evaluateExpression(item, SHOP_BUYWORD(shopNr, counter)) != 0)
 					return (OBJECT_OK);
@@ -894,15 +894,15 @@ public final class Shop {
 			quantity = Printf.format("%d", cnt);
 
 		switch (GET_OBJ_TYPE(obj)) {
-		case ITEM_DRINKCON:
+		case DRINKCON:
 			if (GET_OBJ_VAL(obj, 1) != 0)
 				itemname = sn(Printf.format("%s of %s", obj.shortDescription, drinks[GET_OBJ_VAL(obj, 2)]), 128);
 			else
 				itemname = sn(obj.shortDescription, 128);
 			break;
 
-		case ITEM_WAND:
-		case ITEM_STAFF:
+		case WAND:
+		case STAFF:
 			itemname = sn(Printf.format("%s%s", obj.shortDescription,
 				GET_OBJ_VAL(obj, 2) < GET_OBJ_VAL(obj, 1) ? " (partially used)" : ""), 128);
 			break;
@@ -1154,10 +1154,10 @@ public final class Shop {
 			num[0] = NOTHING;
 
 			if (!buf.toString().equals("-1"))	/* strncmp(buf, "-1", 4) != 0 */
-				for (tindex = 0; itemTypes[tindex].charAt(0) != '\n'; tindex++)
-					if (strnCmp(itemTypes[tindex], buf.toString(), itemTypes[tindex].length()) == 0) {
+				for (tindex = 0; ItemType.NAMES[tindex].charAt(0) != '\n'; tindex++)
+					if (strnCmp(ItemType.NAMES[tindex], buf.toString(), ItemType.NAMES[tindex].length()) == 0) {
 						num[0] = tindex;
-						buf.delete(0, itemTypes[tindex].length());	/* strcpy(buf, buf + strlen(...)) */
+						buf.delete(0, ItemType.NAMES[tindex].length());	/* strcpy(buf, buf + strlen(...)) */
 						break;
 					}
 
@@ -1493,7 +1493,7 @@ public final class Shop {
 			}
 
 			buf1 = Printf.format("%s (#%d) [%s]",
-				itemTypes[SHOP_BUYTYPE(shopNr, sindex)],
+				ItemType.NAMES[SHOP_BUYTYPE(shopNr, sindex)],
 				SHOP_BUYTYPE(shopNr, sindex),
 				SHOP_BUYWORD(shopNr, sindex) != null ? SHOP_BUYWORD(shopNr, sindex) : "all");
 			linelen = buf1.length();

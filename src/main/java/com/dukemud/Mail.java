@@ -686,7 +686,7 @@ public final class Mail {
 			obj.shortDescription = "a piece of mail";
 			obj.description = "Someone has left a piece of mail here.";
 
-			GET_OBJ_TYPE(obj, ITEM_NOTE);
+			GET_OBJ_TYPE(obj, ItemType.NOTE);
 			GET_OBJ_WEAR(obj, ITEM_WEAR_TAKE | ITEM_WEAR_HOLD);
 			GET_OBJ_WEIGHT(obj, 1);
 			GET_OBJ_COST(obj, 30);

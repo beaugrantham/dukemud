@@ -118,68 +118,71 @@ public final class ObjSave {
 
 		/* Lots of checks... */
 		if (location > 0) {	/* Was wearing it. */
-			switch (j = (location - 1)) {
-			case WEAR_LIGHT:
+			WearPosition pos = WearPosition.fromValue(j = (location - 1));
+			if (pos == null)	/* not a wear position: the C default case */
+				location = LOC_INVENTORY;
+			else switch (pos) {
+			case LIGHT:
 				break;
-			case WEAR_FINGER_R:
-			case WEAR_FINGER_L:
+			case FINGER_R:
+			case FINGER_L:
 				if (!CAN_WEAR(obj, ITEM_WEAR_FINGER)) /* not fitting :( */
 					location = LOC_INVENTORY;
 				break;
-			case WEAR_NECK_1:
-			case WEAR_NECK_2:
+			case NECK_1:
+			case NECK_2:
 				if (!CAN_WEAR(obj, ITEM_WEAR_NECK))
 					location = LOC_INVENTORY;
 				break;
-			case WEAR_BODY:
+			case BODY:
 				if (!CAN_WEAR(obj, ITEM_WEAR_BODY))
 					location = LOC_INVENTORY;
 				break;
-			case WEAR_HEAD:
+			case HEAD:
 				if (!CAN_WEAR(obj, ITEM_WEAR_HEAD))
 					location = LOC_INVENTORY;
 				break;
-			case WEAR_LEGS:
+			case LEGS:
 				if (!CAN_WEAR(obj, ITEM_WEAR_LEGS))
 					location = LOC_INVENTORY;
 				break;
-			case WEAR_FEET:
+			case FEET:
 				if (!CAN_WEAR(obj, ITEM_WEAR_FEET))
 					location = LOC_INVENTORY;
 				break;
-			case WEAR_HANDS:
+			case HANDS:
 				if (!CAN_WEAR(obj, ITEM_WEAR_HANDS))
 					location = LOC_INVENTORY;
 				break;
-			case WEAR_ARMS:
+			case ARMS:
 				if (!CAN_WEAR(obj, ITEM_WEAR_ARMS))
 					location = LOC_INVENTORY;
 				break;
-			case WEAR_SHIELD:
+			case SHIELD:
 				if (!CAN_WEAR(obj, ITEM_WEAR_SHIELD))
 					location = LOC_INVENTORY;
 				break;
-			case WEAR_ABOUT:
+			case ABOUT:
 				if (!CAN_WEAR(obj, ITEM_WEAR_ABOUT))
 					location = LOC_INVENTORY;
 				break;
-			case WEAR_WAIST:
+			case WAIST:
 				if (!CAN_WEAR(obj, ITEM_WEAR_WAIST))
 					location = LOC_INVENTORY;
 				break;
-			case WEAR_WRIST_R:
-			case WEAR_WRIST_L:
+			case WRIST_R:
+			case WRIST_L:
 				if (!CAN_WEAR(obj, ITEM_WEAR_WRIST))
 					location = LOC_INVENTORY;
 				break;
-			case WEAR_WIELD:
+			case WIELD:
 				if (!CAN_WEAR(obj, ITEM_WEAR_WIELD))
 					location = LOC_INVENTORY;
 				break;
-			case WEAR_HOLD:
+			case HOLD:
 				if (CAN_WEAR(obj, ITEM_WEAR_HOLD))
 					break;
-				if (IS_WARRIOR(ch) && CAN_WEAR(obj, ITEM_WEAR_WIELD) && GET_OBJ_TYPE(obj) == ITEM_WEAPON)
+				if (IS_WARRIOR(ch) && CAN_WEAR(obj, ITEM_WEAR_WIELD) && GET_OBJ_TYPE(obj) == ItemType.WEAPON)
 					break;
 				location = LOC_INVENTORY;
 				break;
@@ -188,7 +191,7 @@ public final class ObjSave {
 			}
 
 			if (location > 0) {	    /* Wearable. */
-				if (GET_EQ(ch, j) == null) {
+				if (GET_EQ(ch, pos) == null) {
 					/*
 					 * Check the characters's alignment to prevent them from being
 					 * zapped through the auto-equipping.
@@ -196,7 +199,7 @@ public final class ObjSave {
 					if (invalidAlign(ch, obj) != 0 || PlayerClass.invalidClass(ch, obj) != 0)
 						location = LOC_INVENTORY;
 					else
-						equipChar(ch, obj, j);
+						equipChar(ch, obj, pos);
 				} else {	/* Oops, saved a player with double equipment? */
 					mudlog(BRF, LVL_IMMORT, TRUE, "SYSERR: autoeq: '%s' already equipped in position %d.", GET_NAME(ch), location);
 					location = LOC_INVENTORY;
@@ -505,15 +508,15 @@ public final class ObjSave {
 					}
 				}
 				if (contRow[0] != null) {	/* Content list existing. */
-					if (GET_OBJ_TYPE(obj) == ITEM_CONTAINER) {
+					if (GET_OBJ_TYPE(obj) == ItemType.CONTAINER) {
 						/* Remove object, fill it, equip again. */
-						obj = unequipChar(ch, location - 1);
+						obj = unequipChar(ch, WearPosition.fromValue(location - 1));
 						obj.contains = null;	/* Should be NULL anyway, but just in case. */
 						for (; contRow[0] != null; contRow[0] = obj2) {
 							obj2 = contRow[0].nextContent;
 							objToObj(contRow[0], obj);
 						}
-						equipChar(ch, obj, location - 1);
+						equipChar(ch, obj, WearPosition.fromValue(location - 1));
 					} else {			/* Object isn't container, empty the list. */
 						for (; contRow[0] != null; contRow[0] = obj2) {
 							obj2 = contRow[0].nextContent;
@@ -533,7 +536,7 @@ public final class ObjSave {
 					}
 				}
 				if (j == -location && contRow[j] != null) {	/* Content list exists. */
-					if (GET_OBJ_TYPE(obj) == ITEM_CONTAINER) {
+					if (GET_OBJ_TYPE(obj) == ItemType.CONTAINER) {
 						/* Take the item, fill it, and give it back. */
 						objFromChar(obj);
 						obj.contains = null;
@@ -624,7 +627,7 @@ public final class ObjSave {
 				continue;
 
 			if (crashIsUnrentable(GET_EQ(ch, j)) != 0)
-				objToChar(unequipChar(ch, j), ch);
+				objToChar(unequipChar(ch, WearPosition.fromValue(j)), ch);
 			else
 				crashExtractNorents(GET_EQ(ch, j));
 		}
@@ -643,7 +646,7 @@ public final class ObjSave {
 			return (0);
 
 		if (OBJ_FLAGGED(obj, ITEM_NORENT) || GET_OBJ_RENT(obj) < 0 ||
-				GET_OBJ_RNUM(obj) == NOTHING || GET_OBJ_TYPE(obj) == ITEM_KEY)
+				GET_OBJ_RNUM(obj) == NOTHING || GET_OBJ_TYPE(obj) == ItemType.KEY)
 			return (1);
 
 		return (0);
@@ -747,7 +750,7 @@ public final class ObjSave {
 		if (cost.value > GET_GOLD(ch) + GET_BANK_GOLD(ch)) {
 			for (j = 0; j < NUM_WEARS; j++)	/* Unequip players with low gold. */
 				if (GET_EQ(ch, j) != null)
-					objToChar(unequipChar(ch, j), ch);
+					objToChar(unequipChar(ch, WearPosition.fromValue(j)), ch);
 
 			while ((cost.value > GET_GOLD(ch) + GET_BANK_GOLD(ch)) && ch.carrying != null) {
 				crashExtractExpensive(ch.carrying);

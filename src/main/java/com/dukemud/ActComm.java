@@ -238,32 +238,32 @@ public final class ActComm {
 				Comm.sendToChar(ch, "There is no %s in your inventory.\r\n", papername.toString());
 				return;
 			}
-			if (GET_OBJ_TYPE(paper) == ITEM_PEN) {	/* oops, a pen.. */
+			if (GET_OBJ_TYPE(paper) == ItemType.PEN) {	/* oops, a pen.. */
 				pen = paper;
 				paper = null;
-			} else if (GET_OBJ_TYPE(paper) != ITEM_NOTE) {
+			} else if (GET_OBJ_TYPE(paper) != ItemType.NOTE) {
 				Comm.sendToChar(ch, "That thing has nothing to do with writing.\r\n");
 				return;
 			}
 			/* One object was found.. now for the other one. */
-			if (GET_EQ(ch, WEAR_HOLD) == null) {
+			if (GET_EQ(ch, WearPosition.HOLD) == null) {
 				Comm.sendToChar(ch, "You can't write with %s %s alone.\r\n", AN(papername.toString()), papername.toString());
 				return;
 			}
-			if (!CAN_SEE_OBJ(ch, GET_EQ(ch, WEAR_HOLD))) {
+			if (!CAN_SEE_OBJ(ch, GET_EQ(ch, WearPosition.HOLD))) {
 				Comm.sendToChar(ch, "The stuff in your hand is invisible!  Yeech!!\r\n");
 				return;
 			}
 			if (pen != null)
-				paper = GET_EQ(ch, WEAR_HOLD);
+				paper = GET_EQ(ch, WearPosition.HOLD);
 			else
-				pen = GET_EQ(ch, WEAR_HOLD);
+				pen = GET_EQ(ch, WearPosition.HOLD);
 		}
 
 		/* ok.. now let's see what kind of stuff we've found */
-		if (GET_OBJ_TYPE(pen) != ITEM_PEN)
+		if (GET_OBJ_TYPE(pen) != ItemType.PEN)
 			Comm.act("$p is no good for writing with.", FALSE, ch, pen, null, Comm.TO_CHAR);
-		else if (GET_OBJ_TYPE(paper) != ITEM_NOTE)
+		else if (GET_OBJ_TYPE(paper) != ItemType.NOTE)
 			Comm.act("You can't write on $p.", FALSE, ch, paper, null, Comm.TO_CHAR);
 		else if (paper.actionDescription != null)
 			Comm.sendToChar(ch, "There's something written on it already.\r\n");
