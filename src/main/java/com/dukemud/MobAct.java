@@ -43,18 +43,18 @@ public final class MobAct {
 		for (ch = Db.characterList; ch != null; ch = nextCh) {
 			nextCh = ch.next;
 
-			if (!IS_MOB(ch))
+			if (!ch.isMob())
 				continue;
 
 			/* Examine call for special procedure */
 			if (ch.isMobFlagged(MobFlag.SPEC) && Comm.noSpecials == 0) {
-				if (Db.mobIndex[GET_MOB_RNUM(ch)].func == null) {
+				if (Db.mobIndex[ch.getMobRnum()].func == null) {
 					log("SYSERR: %s (#%d): Attempting to call non-existing mob function.",
-							ch.getName(), GET_MOB_VNUM(ch));
+							ch.getName(), ch.getMobVnum());
 					ch.removeMobFlag(MobFlag.SPEC);
 				} else {
 					String actbuf = "";
-					if (Db.mobIndex[GET_MOB_RNUM(ch)].func.call(ch, ch, 0, actbuf) != 0)
+					if (Db.mobIndex[ch.getMobRnum()].func.call(ch, ch, 0, actbuf) != 0)
 						continue;		/* go to next char */
 				}
 			}
@@ -69,7 +69,7 @@ public final class MobAct {
 					max = 1;
 					bestObj = null;
 					for (obj = Db.world[ch.getInRoom()].contents; obj != null; obj = obj.nextContent)
-						if (CAN_GET_OBJ(ch, obj) && GET_OBJ_COST(obj) > max) {
+						if (ch.canGetObj(obj) && GET_OBJ_COST(obj) > max) {
 							bestObj = obj;
 							max = GET_OBJ_COST(obj);
 						}
@@ -82,10 +82,10 @@ public final class MobAct {
 
 			/* Mob Movement */
 			if (!ch.isMobFlagged(MobFlag.SENTINEL) && (ch.getPos() == Position.STANDING) &&
-					((door = Direction.fromValue(randNumber(0, 18))) != null) && CAN_GO(ch, door) &&
-					!Db.world[EXIT(ch, door).toRoom].isFlagged(RoomFlag.NOMOB, RoomFlag.DEATH) &&
+					((door = Direction.fromValue(randNumber(0, 18))) != null) && ch.canGo(door) &&
+					!Db.world[ch.exit(door).toRoom].isFlagged(RoomFlag.NOMOB, RoomFlag.DEATH) &&
 					(!ch.isMobFlagged(MobFlag.STAY_ZONE) ||
-					(Db.world[EXIT(ch, door).toRoom].zone == Db.world[ch.getInRoom()].zone))) {
+					(Db.world[ch.exit(door).toRoom].zone == Db.world[ch.getInRoom()].zone))) {
 				ActMovement.performMove(ch, door, 1);
 			}
 
@@ -93,7 +93,7 @@ public final class MobAct {
 			if (ch.isMobFlagged(MobFlag.AGGRESSIVE) || ch.isMobFlagged(MOB_AGGR_TO_ALIGN)) {
 				found = false;
 				for (vict = Db.world[ch.getInRoom()].people; vict != null && !found; vict = vict.nextInRoom) {
-					if (vict.isNpc() || !CAN_SEE(ch, vict) || vict.isPrefFlagged(PrefFlag.NOHASSLE))
+					if (vict.isNpc() || !ch.canSee(vict) || vict.isPrefFlagged(PrefFlag.NOHASSLE))
 						continue;
 
 					if (ch.isMobFlagged(MobFlag.WIMPY) && vict.isAwake())
@@ -115,13 +115,13 @@ public final class MobAct {
 			}
 
 			/* Mob Memory */
-			if (ch.isMobFlagged(MobFlag.MEMORY) && MEMORY(ch) != null) {
+			if (ch.isMobFlagged(MobFlag.MEMORY) && ch.getMemory() != null) {
 				found = false;
 				for (vict = Db.world[ch.getInRoom()].people; vict != null && !found; vict = vict.nextInRoom) {
-					if (vict.isNpc() || !CAN_SEE(ch, vict) || vict.isPrefFlagged(PrefFlag.NOHASSLE))
+					if (vict.isNpc() || !ch.canSee(vict) || vict.isPrefFlagged(PrefFlag.NOHASSLE))
 						continue;
 
-					for (names = MEMORY(ch); names != null && !found; names = names.next) {
+					for (names = ch.getMemory(); names != null && !found; names = names.next) {
 						if (names.id != vict.getIdnum())
 							continue;
 
@@ -147,7 +147,7 @@ public final class MobAct {
 			 */
 			if (ch.isAffectFlagged(AffectFlag.CHARM) && ch.master != null && numFollowersCharmed(ch.master) > (ch.master.getCha() - 2) / 3) {
 				if (!aggressiveMobOnALeash(ch, ch.master, ch.master)) {
-					if (CAN_SEE(ch, ch.master) && !ch.master.isPrefFlagged(PrefFlag.NOHASSLE))
+					if (ch.canSee(ch.master) && !ch.master.isPrefFlagged(PrefFlag.NOHASSLE))
 						Fight.hit(ch, ch.master, Spells.TYPE_UNDEFINED);
 					stopFollower(ch);
 				}
@@ -183,15 +183,15 @@ public final class MobAct {
 		if (!ch.isNpc() || victim.isNpc() || victim.isPrefFlagged(PrefFlag.NOHASSLE))
 			return;
 
-		for (tmp = MEMORY(ch); tmp != null && !present; tmp = tmp.next)
+		for (tmp = ch.getMemory(); tmp != null && !present; tmp = tmp.next)
 			if (tmp.id == victim.getIdnum())
 				present = true;
 
 		if (!present) {
 			tmp = new MemoryRec();
-			tmp.next = MEMORY(ch);
+			tmp.next = ch.getMemory();
 			tmp.id = victim.getIdnum();
-			MEMORY(ch, tmp);
+			ch.setMemory(tmp);
 		}
 	}
 
@@ -199,7 +199,7 @@ public final class MobAct {
 	public static void forget(CharData ch, CharData victim) {
 		MemoryRec curr, prev = null;
 
-		if ((curr = MEMORY(ch)) == null)
+		if ((curr = ch.getMemory()) == null)
 			return;
 
 		while (curr != null && curr.id != victim.getIdnum()) {
@@ -210,15 +210,15 @@ public final class MobAct {
 		if (curr == null)
 			return;			/* person wasn't there at all. */
 
-		if (curr == MEMORY(ch))
-			MEMORY(ch, curr.next);
+		if (curr == ch.getMemory())
+			ch.setMemory(curr.next);
 		else
 			prev.next = curr.next;
 	}
 
 	/* erase ch's memory */
 	public static void clearMemory(CharData ch) {
-		MEMORY(ch, null);
+		ch.setMemory(null);
 	}
 
 	private static int snarlCmd;		/* static local in aggressive_mob_on_a_leash */

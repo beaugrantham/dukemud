@@ -1138,7 +1138,7 @@ public final class Db {
 		t[0] = r.i(0); t[1] = r.i(1); t[2] = r.i(2);
 
 		mp.setPos(Position.fromValue(t[0]));
-		GET_DEFAULT_POS(mp, Position.fromValue(t[1]));
+		mp.setDefaultPos(Position.fromValue(t[1]));
 		mp.setSex(Sex.fromValue(t[2]));
 
 		mp.setCharClass(CharClass.MAGIC_USER);
@@ -1150,7 +1150,7 @@ public final class Db {
 		 * the warrior save table.
 		 */
 		for (j = 0; j < 5; j++)
-			GET_SAVE(mp, j, 0);
+			mp.setSave(j, 0);
 	}
 
 	/*
@@ -2840,15 +2840,15 @@ public final class Db {
 
 		for (i = 1; i <= MAX_SKILLS; i++) {
 			if (ch.getLevel() < LVL_IMPL)
-				SET_SKILL(ch, i, 0);
+				ch.setSkill(i, 0);
 			else
-				SET_SKILL(ch, i, 100);
+				ch.setSkill(i, 100);
 		}
 
 		ch.affectFlags(Flags.fromBits(0));
 
 		for (i = 0; i < 5; i++)
-			GET_SAVE(ch, i, 0);
+			ch.setSave(i, 0);
 
 		ch.realAbils.intel = 25;
 		ch.realAbils.wis = 25;

@@ -200,7 +200,7 @@ public final class Modify {
 		 * find_skill_num() guarantees a valid spell_info[] index, or -1, and we
 		 * checked for the -1 above so we are safe here.
 		 */
-		Utils.SET_SKILL(vict, skill, value);
+		vict.setSkill(skill, value);
 		Utils.mudlog(Utils.BRF, Structs.LVL_IMMORT, Utils.TRUE, "%s changed %s's %s to %d.", ch.getName(), vict.getName(), SpellParser.spellInfo[skill].name, value);
 		Comm.sendToChar(ch, "You change %s's %s to %d.\r\n", vict.getName(), SpellParser.spellInfo[skill].name, value);
 	}

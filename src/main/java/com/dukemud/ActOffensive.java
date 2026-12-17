@@ -61,7 +61,7 @@ public final class ActOffensive {
 
 			if (opponent == null)
 				Comm.act("But nobody is fighting $M!", FALSE, ch, null, helpee, Comm.TO_CHAR);
-			else if (!CAN_SEE(ch, opponent))
+			else if (!ch.canSee(opponent))
 				Comm.act("You can't see who is fighting $M!", FALSE, ch, null, helpee, Comm.TO_CHAR);
 			else if (Config.pkAllowed == 0 && !opponent.isNpc())	/* prevent accidental pkill */
 				Comm.act("Use 'murder' if you really want to attack $N.", FALSE,
@@ -105,7 +105,7 @@ public final class ActOffensive {
 			}
 			if ((ch.getPos() == Position.STANDING) && (vict != ch.getFighting())) {
 				Fight.hit(ch, vict, TYPE_UNDEFINED);
-				WAIT_STATE(ch, PULSE_VIOLENCE + 2);
+				ch.setWaitState(PULSE_VIOLENCE + 2);
 			} else
 				Comm.sendToChar(ch, "You do the best you can!\r\n");
 		}
@@ -142,7 +142,7 @@ public final class ActOffensive {
 		CharData vict;
 		int percent, prob;
 
-		if (ch.isNpc() || GET_SKILL(ch, SKILL_BACKSTAB) == 0) {
+		if (ch.isNpc() || ch.getSkill(SKILL_BACKSTAB) == 0) {
 			Comm.sendToChar(ch, "You have no idea how to do that.\r\n");
 			return;
 		}
@@ -179,14 +179,14 @@ public final class ActOffensive {
 		}
 
 		percent = randNumber(1, 101);	/* 101% is a complete failure */
-		prob = GET_SKILL(ch, SKILL_BACKSTAB);
+		prob = ch.getSkill(SKILL_BACKSTAB);
 
 		if (vict.isAwake() && (percent > prob))
 			Fight.damage(ch, vict, 0, SKILL_BACKSTAB);
 		else
 			Fight.hit(ch, vict, SKILL_BACKSTAB);
 
-		WAIT_STATE(ch, 2 * PULSE_VIOLENCE);
+		ch.setWaitState(2 * PULSE_VIOLENCE);
 	}
 
 	public static void doOrder(CharData ch, String argument, int cmd, int subcmd) {
@@ -250,8 +250,8 @@ public final class ActOffensive {
 
 		for (i = 0; i < 6; i++) {
 			attempt = Direction.fromValue(Utils.randNumber(0, Structs.NUM_OF_DIRS - 1));	/* Select a random direction */
-			if (Utils.CAN_GO(ch, attempt) &&
-					!Db.world[Utils.EXIT(ch, attempt).toRoom].isFlagged(RoomFlag.DEATH)) {
+			if (ch.canGo(attempt) &&
+					!Db.world[ch.exit(attempt).toRoom].isFlagged(RoomFlag.DEATH)) {
 				Comm.act("$n panics, and attempts to flee!", Utils.TRUE, ch, null, null, Comm.TO_ROOM);
 				wasFighting = ch.getFighting();
 				if (ActMovement.doSimpleMove(ch, attempt, Utils.TRUE) != 0) {
@@ -277,7 +277,7 @@ public final class ActOffensive {
 
 		Interpreter.oneArgument(argument, arg);
 
-		if (ch.isNpc() || GET_SKILL(ch, SKILL_BASH) == 0) {
+		if (ch.isNpc() || ch.getSkill(SKILL_BASH) == 0) {
 			Comm.sendToChar(ch, "You have no idea how.\r\n");
 			return;
 		}
@@ -302,7 +302,7 @@ public final class ActOffensive {
 			return;
 		}
 		percent = randNumber(1, 101);	/* 101% is a complete failure */
-		prob = GET_SKILL(ch, SKILL_BASH);
+		prob = ch.getSkill(SKILL_BASH);
 
 		if (vict.isMobFlagged(MobFlag.NOBASH))
 			percent = 101;
@@ -318,12 +318,12 @@ public final class ActOffensive {
 			 * we only set them sitting if they didn't flee. -gg 9/21/98
 			 */
 			if (Fight.damage(ch, vict, 1, SKILL_BASH) > 0) {	/* -1 = dead, 0 = miss */
-				WAIT_STATE(vict, PULSE_VIOLENCE);
+				vict.setWaitState(PULSE_VIOLENCE);
 				if (ch.getInRoom() == vict.getInRoom())
 					vict.setPos(Position.SITTING);
 			}
 		}
-		WAIT_STATE(ch, PULSE_VIOLENCE * 2);
+		ch.setWaitState(PULSE_VIOLENCE * 2);
 	}
 
 	public static void doRescue(CharData ch, String argument, int cmd, int subcmd) {
@@ -331,7 +331,7 @@ public final class ActOffensive {
 		CharData vict, tmpCh;
 		int percent, prob;
 
-		if (ch.isNpc() || GET_SKILL(ch, SKILL_RESCUE) == 0) {
+		if (ch.isNpc() || ch.getSkill(SKILL_RESCUE) == 0) {
 			Comm.sendToChar(ch, "You have no idea how to do that.\r\n");
 			return;
 		}
@@ -359,7 +359,7 @@ public final class ActOffensive {
 			return;
 		}
 		percent = randNumber(1, 101);	/* 101% is a complete failure */
-		prob = GET_SKILL(ch, SKILL_RESCUE);
+		prob = ch.getSkill(SKILL_RESCUE);
 
 		if (percent > prob) {
 			Comm.sendToChar(ch, "You fail the rescue!\r\n");
@@ -379,7 +379,7 @@ public final class ActOffensive {
 		Fight.setFighting(ch, tmpCh);
 		Fight.setFighting(tmpCh, ch);
 
-		WAIT_STATE(vict, 2 * PULSE_VIOLENCE);
+		vict.setWaitState(2 * PULSE_VIOLENCE);
 	}
 
 	public static void doKick(CharData ch, String argument, int cmd, int subcmd) {
@@ -387,7 +387,7 @@ public final class ActOffensive {
 		CharData vict;
 		int percent, prob;
 
-		if (ch.isNpc() || GET_SKILL(ch, SKILL_KICK) == 0) {
+		if (ch.isNpc() || ch.getSkill(SKILL_KICK) == 0) {
 			Comm.sendToChar(ch, "You have no idea how.\r\n");
 			return;
 		}
@@ -407,13 +407,13 @@ public final class ActOffensive {
 		}
 		/* 101% is a complete failure */
 		percent = ((10 - (Fight.computeArmorClass(vict) / 10)) * 2) + randNumber(1, 101);
-		prob = GET_SKILL(ch, SKILL_KICK);
+		prob = ch.getSkill(SKILL_KICK);
 
 		if (percent > prob) {
 			Fight.damage(ch, vict, 0, SKILL_KICK);
 		} else
 			Fight.damage(ch, vict, ch.getLevel() / 2, SKILL_KICK);
 
-		WAIT_STATE(ch, PULSE_VIOLENCE * 3);
+		ch.setWaitState(PULSE_VIOLENCE * 3);
 	}
 }

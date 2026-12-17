@@ -190,7 +190,7 @@ public final class ObjSave {
 			case HOLD:
 				if (obj.canWear(ObjWearFlag.HOLD))
 					break;
-				if (IS_WARRIOR(ch) && obj.canWear(ObjWearFlag.WIELD) && GET_OBJ_TYPE(obj) == ItemType.WEAPON)
+				if (ch.isWarrior() && obj.canWear(ObjWearFlag.WIELD) && GET_OBJ_TYPE(obj) == ItemType.WEAPON)
 					break;
 				location = LOC_INVENTORY;
 				break;
@@ -1015,11 +1015,11 @@ public final class ObjSave {
 			return (FALSE);
 
 		if (!recep.isAwake()) {
-			Comm.sendToChar(ch, "%s is unable to talk to you...\r\n", HSSH(recep));
+			Comm.sendToChar(ch, "%s is unable to talk to you...\r\n", recep.heShe());
 			return (TRUE);
 		}
 
-		if (!CAN_SEE(recep, ch)) {
+		if (!recep.canSee(ch)) {
 			Comm.act("$n says, 'I don't deal with people I can't see!'", FALSE, recep, null, null, Comm.TO_ROOM);
 			return (TRUE);
 		}

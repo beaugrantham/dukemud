@@ -113,7 +113,7 @@ public final class SpecProcs {
 		for (sortpos = 1; sortpos <= MAX_SKILLS; sortpos++) {
 			i = spellSortInfo[sortpos];
 			if (ch.getLevel() >= spellInfo[i].minLevel[ch.getCharClass().value()]) {
-				String line = Printf.format("%-20s %s\r\n", spellInfo[i].name, howGood(GET_SKILL(ch, i)));
+				String line = Printf.format("%-20s %s\r\n", spellInfo[i].name, howGood(ch.getSkill(i)));
 				nlen = line.length();
 				if (buf2.length() + nlen >= bufsize)
 					break;
@@ -154,19 +154,19 @@ public final class SpecProcs {
 			sendToChar(ch, "You do not know of that %s.\r\n", SPLSKL(ch));
 			return (TRUE);
 		}
-		if (GET_SKILL(ch, skillNum) >= LEARNED(ch)) {
+		if (ch.getSkill(skillNum) >= LEARNED(ch)) {
 			sendToChar(ch, "You are already learned in that area.\r\n");
 			return (TRUE);
 		}
 		sendToChar(ch, "You practice for a while...\r\n");
 		ch.setPractices(ch.getPractices() - 1);
 
-		percent = GET_SKILL(ch, skillNum);
+		percent = ch.getSkill(skillNum);
 		percent += MIN(MAXGAIN(ch), MAX(MINGAIN(ch), intApp[ch.getInt()].learn));
 
-		SET_SKILL(ch, skillNum, MIN(LEARNED(ch), percent));
+		ch.setSkill(skillNum, MIN(LEARNED(ch), percent));
 
-		if (GET_SKILL(ch, skillNum) >= LEARNED(ch))
+		if (ch.getSkill(skillNum) >= LEARNED(ch))
 			sendToChar(ch, "You are now learned in that area.\r\n");
 
 		return (TRUE);
@@ -304,7 +304,7 @@ public final class SpecProcs {
 			return;
 		if (victim.getLevel() >= LVL_IMMORT)
 			return;
-		if (!CAN_SEE(ch, victim))
+		if (!ch.canSee(victim))
 			return;
 
 		if (victim.isAwake() && (randNumber(0, ch.getLevel()) == 0)) {
@@ -532,7 +532,7 @@ public final class SpecProcs {
 		spittle = evil = null;
 
 		for (tch = Db.world[ch.getInRoom()].people; tch != null; tch = tch.nextInRoom) {
-			if (!CAN_SEE(ch, tch))
+			if (!ch.canSee(tch))
 				continue;
 
 			if (!tch.isNpc() && tch.isPlayerFlagged(PlayerFlag.KILLER)) {
@@ -613,7 +613,7 @@ public final class SpecProcs {
 			}
 			ch.setGold(ch.getGold() - PET_PRICE(pet));
 
-			pet = Db.readMobile(GET_MOB_RNUM(pet), Db.REAL);
+			pet = Db.readMobile(pet.getMobRnum(), Db.REAL);
 			pet.setExp(0);
 			pet.setAffectFlag(AffectFlag.CHARM);
 

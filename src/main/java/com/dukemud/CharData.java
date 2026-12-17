@@ -17,11 +17,16 @@ package com.dukemud;
 
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.CharClass;
+import com.dukemud.type.Direction;
+import com.dukemud.type.ExitFlag;
 import com.dukemud.type.Flags;
 import com.dukemud.type.MobFlag;
+import com.dukemud.type.ObjExtraFlag;
+import com.dukemud.type.ObjWearFlag;
 import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.PrefFlag;
+import com.dukemud.type.RoomFlag;
 import com.dukemud.type.Sex;
 import com.dukemud.type.WearPosition;
 
@@ -341,4 +346,122 @@ public class CharData {
 	public long getLastTell() { return Utils.checkPlayerSpecial(this, "last_tell", 2).lastTell; }
 	/** C: GET_LAST_TELL (assigned) */
 	public void setLastTell(long value) { Utils.checkPlayerSpecial(this, "last_tell", 2).lastTell = value; }
+
+	/* ---- Computed helpers ---- */
+
+	/** C: IS_MOB (an NPC with a valid rnum) */
+	public boolean isMob() { return isNpc() && getMobRnum() <= Db.topOfMobt && getMobRnum() != NOBODY; }
+	/** C: GET_AGE */
+	public int getAge() { return Utils.age(this).year; }
+	/** C: GET_REAL_LEVEL (the original's level while switched) */
+	public int getRealLevel() { return (desc != null && desc.original != null) ? desc.original.getLevel() : getLevel(); }
+	/** C: GET_SAVE */
+	public int getSave(int i) { return charSpecials.saved.applySavingThrow[i]; }
+	/** C: GET_SAVE (assigned) */
+	public void setSave(int i, int value) { charSpecials.saved.applySavingThrow[i] = value; }
+	/*
+	 * SPELL_IDENTIFY (201) is one past the end of skills[MAX_SKILLS + 1]: in C the access lands on
+	 * the next member of the struct, the PADDING0 byte (do_skillset can reach it), so mirror that.
+	 */
+	/** C: GET_SKILL (player only; using it on a mob is logged) */
+	public int getSkill(int i) {
+		PlayerSpecialDataSaved sv = Utils.checkPlayerSpecial(this, "saved.skills[i]", 2).saved;
+		return i == MAX_SKILLS + 1 ? sv.PADDING0 : sv.skills[i];
+	}
+	/** C: GET_SKILL (assigned) / SET_SKILL */
+	public void setSkill(int i, int value) {
+		PlayerSpecialDataSaved sv = Utils.checkPlayerSpecial(this, "saved.skills[i]", 2).saved;
+		if (i == MAX_SKILLS + 1) sv.PADDING0 = value; else sv.skills[i] = value;
+	}
+	/** C: GET_MOB_SPEC */
+	public Special getMobSpec() { return isMob() ? Db.mobIndex[nr].func : null; }
+	/** C: GET_MOB_RNUM */
+	public int getMobRnum() { return nr; }
+	/** C: GET_MOB_VNUM */
+	public int getMobVnum() { return isMob() ? Db.mobIndex[getMobRnum()].vnum : NOBODY; }
+	/** C: GET_DEFAULT_POS */
+	public Position getDefaultPos() { return mobSpecials.defaultPos; }
+	/** C: GET_DEFAULT_POS (assigned) */
+	public void setDefaultPos(Position value) { mobSpecials.defaultPos = value; }
+	/** C: MEMORY */
+	public MemoryRec getMemory() { return mobSpecials.memory; }
+	/** C: MEMORY (assigned) */
+	public void setMemory(MemoryRec value) { mobSpecials.memory = value; }
+	/** C: STRENGTH_APPLY_INDEX */
+	public int strengthApplyIndex() {
+		return ((getAdd() == 0) || (getStr() != 18)) ? getStr() :
+			(getAdd() <= 50) ? 26 :
+			(getAdd() <= 75) ? 27 :
+			(getAdd() <= 90) ? 28 :
+			(getAdd() <= 99) ? 29 : 30;
+	}
+	/** C: CAN_CARRY_W */
+	public int canCarryW() { return Constants.strApp[strengthApplyIndex()].carryW; }
+	/** C: CAN_CARRY_N */
+	public int canCarryN() { return 5 + (getDex() >> 1) + (getLevel() >> 1); }
+	/** C: CAN_SEE_IN_DARK */
+	public boolean canSeeInDark() { return isAffectFlagged(AffectFlag.INFRAVISION) || (!isNpc() && isPrefFlagged(PrefFlag.HOLYLIGHT)); }
+	/** C: CHECK_WAIT (deprecated in C: WAIT_STATE / GET_MOB_WAIT are setWaitState / getWaitState) */
+	public boolean isWaiting() { return wait > 0; }
+	/** C: HSHR */
+	public String hisHer() { return getSex().hisHer(); }
+	/** C: HSSH */
+	public String heShe() { return getSex().heShe(); }
+	/** C: HMHR */
+	public String himHer() { return getSex().himHer(); }
+
+	/* Various macros building up to CAN_SEE */
+	/** C: LIGHT_OK */
+	public boolean lightOk() { return !isAffectFlagged(AffectFlag.BLIND) && (Utils.IS_LIGHT(getInRoom()) || isAffectFlagged(AffectFlag.INFRAVISION)); }
+	/** C: INVIS_OK (this = subject, target = the character looked at) */
+	public boolean invisOk(CharData target) {
+		return (!target.isAffectFlagged(AffectFlag.INVISIBLE) || isAffectFlagged(AffectFlag.DETECT_INVIS)) &&
+			(!target.isAffectFlagged(AffectFlag.HIDE) || isAffectFlagged(AffectFlag.SENSE_LIFE));
+	}
+	/** C: MORT_CAN_SEE */
+	public boolean mortCanSee(CharData target) { return lightOk() && invisOk(target); }
+	/** C: IMM_CAN_SEE */
+	public boolean immCanSee(CharData target) { return mortCanSee(target) || (!isNpc() && isPrefFlagged(PrefFlag.HOLYLIGHT)); }
+	/** C: CAN_SEE: can this character see "target"? */
+	public boolean canSee(CharData target) {
+		return this == target ||
+			((getRealLevel() >= (target.isNpc() ? 0 : target.getInvisLevel())) && immCanSee(target));
+	}
+	/** C: INVIS_OK_OBJ */
+	public boolean invisOkObj(ObjData obj) { return !obj.isExtraFlagged(ObjExtraFlag.INVISIBLE) || isAffectFlagged(AffectFlag.DETECT_INVIS); }
+	/** C: CAN_SEE_OBJ_CARRIER: is anyone carrying this object and if so, are they visible? */
+	public boolean canSeeObjCarrier(ObjData obj) {
+		return (obj.carriedBy == null || canSee(obj.carriedBy)) &&
+			(obj.wornBy == null || canSee(obj.wornBy));
+	}
+	/** C: MORT_CAN_SEE_OBJ */
+	public boolean mortCanSeeObj(ObjData obj) { return lightOk() && invisOkObj(obj) && canSeeObjCarrier(obj); }
+	/** C: CAN_SEE_OBJ */
+	public boolean canSeeObj(ObjData obj) { return mortCanSeeObj(obj) || (!isNpc() && isPrefFlagged(PrefFlag.HOLYLIGHT)); }
+	/** C: CAN_CARRY_OBJ */
+	public boolean canCarryObj(ObjData obj) {
+		return ((getCarryWeight() + Utils.GET_OBJ_WEIGHT(obj)) <= canCarryW()) && ((getCarryItems() + 1) <= canCarryN());
+	}
+	/** C: CAN_GET_OBJ */
+	public boolean canGetObj(ObjData obj) { return obj.canWear(ObjWearFlag.TAKE) && canCarryObj(obj) && canSeeObj(obj); }
+	/** C: PERS: this character's name as seen by viewer */
+	public String pers(CharData viewer) { return viewer.canSee(this) ? getName() : "someone"; }
+	/** C: EXIT */
+	public RoomDirectionData exit(Direction door) { return Db.world[getInRoom()].exit(door); }
+	/** C: CAN_GO */
+	public boolean canGo(Direction door) {
+		return exit(door) != null && (exit(door).toRoom != NOWHERE) && !exit(door).isFlagged(ExitFlag.CLOSED);
+	}
+	/** C: CLASS_ABBR */
+	public String classAbbr() { return isNpc() ? "--" : PlayerClass.classAbbrevs[getCharClass().value()]; }
+	/** C: IS_MAGIC_USER */
+	public boolean isMagicUser() { return !isNpc() && getCharClass() == CharClass.MAGIC_USER; }
+	/** C: IS_CLERIC */
+	public boolean isCleric() { return !isNpc() && getCharClass() == CharClass.CLERIC; }
+	/** C: IS_THIEF */
+	public boolean isThief() { return !isNpc() && getCharClass() == CharClass.THIEF; }
+	/** C: IS_WARRIOR */
+	public boolean isWarrior() { return !isNpc() && getCharClass() == CharClass.WARRIOR; }
+	/** C: OUTSIDE */
+	public boolean outside() { return !Db.world[getInRoom()].isFlagged(RoomFlag.INDOORS); }
 }

@@ -207,7 +207,7 @@ public final class Limits {
 				break;
 			}
 
-			if (IS_MAGIC_USER(ch) || IS_CLERIC(ch))
+			if (ch.isMagicUser() || ch.isCleric())
 				gain *= 2;
 
 			if ((ch.getCond(FULL) == 0) || (ch.getCond(THIRST) == 0))
@@ -243,7 +243,7 @@ public final class Limits {
 				break;
 			}
 
-			if (IS_MAGIC_USER(ch) || IS_CLERIC(ch))
+			if (ch.isMagicUser() || ch.isCleric())
 				gain /= 2;	/* Ouch. */
 
 			if ((ch.getCond(FULL) == 0) || (ch.getCond(THIRST) == 0))

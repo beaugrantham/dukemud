@@ -231,7 +231,7 @@ public final class Shop {
 	public static int isOkChar(CharData keeper, CharData ch, int shopNr) {
 		String buf;
 
-		if (!CAN_SEE(keeper, ch)) {
+		if (!keeper.canSee(ch)) {
 			String actbuf = MSG_NO_SEE_CHAR;
 			ActComm.doSay(keeper, actbuf, cmdSay, 0);
 			return (FALSE);
@@ -249,10 +249,10 @@ public final class Shop {
 		if (ch.isNpc())
 			return (TRUE);
 
-		if ((IS_MAGIC_USER(ch) && NOTRADE_MAGIC_USER(shopNr)) ||
-		    (IS_CLERIC(ch) && NOTRADE_CLERIC(shopNr)) ||
-		    (IS_THIEF(ch) && NOTRADE_THIEF(shopNr)) ||
-		    (IS_WARRIOR(ch) && NOTRADE_WARRIOR(shopNr))) {
+		if ((ch.isMagicUser() && NOTRADE_MAGIC_USER(shopNr)) ||
+		    (ch.isCleric() && NOTRADE_CLERIC(shopNr)) ||
+		    (ch.isThief() && NOTRADE_THIEF(shopNr)) ||
+		    (ch.isWarrior() && NOTRADE_WARRIOR(shopNr))) {
 			buf = sn(Printf.format("%s %s", ch.getName(), MSG_NO_SELL_CLASS), MAX_INPUT_LENGTH);
 			ActComm.doTell(keeper, buf, cmdTell, 0);
 			return (FALSE);
@@ -493,7 +493,7 @@ public final class Shop {
 
 		for (i = list, j = 1; i != null && (j <= number); i = i.nextContent)
 			if (isname(tmp.get(), i.name) != 0)
-				if (CAN_SEE_OBJ(ch, i) && sameObj(lastMatch, i) == 0) {
+				if (ch.canSeeObj(i) && sameObj(lastMatch, i) == 0) {
 					if (j == number)
 						return (i);
 					lastMatch = i;
@@ -514,7 +514,7 @@ public final class Shop {
 			return (null);
 
 		for (loop = list; loop != null; loop = loop.nextContent)
-			if (CAN_SEE_OBJ(ch, loop) && GET_OBJ_COST(loop) > 0)
+			if (ch.canSeeObj(loop) && GET_OBJ_COST(loop) > 0)
 				if (sameObj(lastObj, loop) == 0) {
 					if (--qindex == 0)
 						return (loop);
@@ -621,17 +621,17 @@ public final class Shop {
 				return;
 			}
 		}
-		if (ch.getCarryItems() + 1 > CAN_CARRY_N(ch)) {
+		if (ch.getCarryItems() + 1 > ch.canCarryN()) {
 			sendToChar(ch, "%s: You can't carry any more items.\r\n", fname(obj.name));
 			return;
 		}
-		if (ch.getCarryWeight() + GET_OBJ_WEIGHT(obj) > CAN_CARRY_W(ch)) {
+		if (ch.getCarryWeight() + GET_OBJ_WEIGHT(obj) > ch.canCarryW()) {
 			sendToChar(ch, "%s: You can't carry that much weight.\r\n", fname(obj.name));
 			return;
 		}
 		while (obj != null && (ch.getGold() >= buyPrice(obj, shopNr, keeper, ch) || IS_GOD(ch))
-		       && ch.getCarryItems() < CAN_CARRY_N(ch) && bought < buynum
-		       && ch.getCarryWeight() + GET_OBJ_WEIGHT(obj) <= CAN_CARRY_W(ch)) {
+		       && ch.getCarryItems() < ch.canCarryN() && bought < buynum
+		       && ch.getCarryWeight() + GET_OBJ_WEIGHT(obj) <= ch.canCarryW()) {
 			int charged;
 
 			bought++;
@@ -662,9 +662,9 @@ public final class Shop {
 				buf = sn(Printf.format("%s I only have %d to sell you.", ch.getName(), bought), MAX_INPUT_LENGTH);
 			else if (ch.getGold() < buyPrice(obj, shopNr, keeper, ch))
 				buf = sn(Printf.format("%s You can only afford %d.", ch.getName(), bought), MAX_INPUT_LENGTH);
-			else if (ch.getCarryItems() >= CAN_CARRY_N(ch))
+			else if (ch.getCarryItems() >= ch.canCarryN())
 				buf = sn(Printf.format("%s You can only hold %d.", ch.getName(), bought), MAX_INPUT_LENGTH);
-			else if (ch.getCarryWeight() + GET_OBJ_WEIGHT(obj) > CAN_CARRY_W(ch))
+			else if (ch.getCarryWeight() + GET_OBJ_WEIGHT(obj) > ch.canCarryW())
 				buf = sn(Printf.format("%s You can only carry %d.", ch.getName(), bought), MAX_INPUT_LENGTH);
 			else
 				buf = sn(Printf.format("%s Something screwy only gave you %d.", ch.getName(), bought), MAX_INPUT_LENGTH);
@@ -952,7 +952,7 @@ public final class Shop {
 		len = buf.length();
 		if (keeper.carrying != null)
 			for (obj = keeper.carrying; obj != null; obj = obj.nextContent)
-				if (CAN_SEE_OBJ(ch, obj) && GET_OBJ_COST(obj) > 0) {
+				if (ch.canSeeObj(obj) && GET_OBJ_COST(obj) > 0) {
 					if (lastObj == null) {
 						lastObj = obj;
 						cnt = 1;
@@ -1049,7 +1049,7 @@ public final class Shop {
 	public static boolean okDamageShopkeeper(CharData ch, CharData victim) {
 		int sindex;
 
-		if (!IS_MOB(victim) || mobIndex[GET_MOB_RNUM(victim)].func != shopKeeper)
+		if (!victim.isMob() || mobIndex[victim.getMobRnum()].func != shopKeeper)
 			return (true);
 
 		/* Prevent "invincible" shopkeepers if they're charmed. */
@@ -1057,7 +1057,7 @@ public final class Shop {
 			return (true);
 
 		for (sindex = 0; sindex <= topShop; sindex++)
-			if (GET_MOB_RNUM(victim) == SHOP_KEEPER(sindex) && !SHOP_KILL_CHARS(sindex)) {
+			if (victim.getMobRnum() == SHOP_KEEPER(sindex) && !SHOP_KILL_CHARS(sindex)) {
 				String buf;
 
 				buf = sn(Printf.format("%s %s", ch.getName(), MSG_CANT_KILL_KEEPER), MAX_INPUT_LENGTH);

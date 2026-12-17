@@ -690,7 +690,7 @@ public final class Comm {
 		for (i = descriptorList; i != null; i = i.next) {
 			if (STATE(i) != ConnectionState.PLAYING || i.character == null)
 				continue;
-			if (!i.character.isAwake() || !OUTSIDE(i.character))
+			if (!i.character.isAwake() || !i.character.outside())
 				continue;
 
 			vwriteToOutput(i, messg, args);
@@ -727,28 +727,28 @@ public final class Comm {
 				char code = o < orig.length() ? orig.charAt(o) : 0;
 				switch (code) {
 				case 'n':
-					i = PERS(ch, to);
+					i = ch.pers(to);
 					break;
 				case 'N':
-					i = victObj == null ? ACTNULL : PERS((CharData) victObj, to);
+					i = victObj == null ? ACTNULL : ((CharData) victObj).pers(to);
 					break;
 				case 'm':
-					i = HMHR(ch);
+					i = ch.himHer();
 					break;
 				case 'M':
-					i = victObj == null ? ACTNULL : HMHR((CharData) victObj);
+					i = victObj == null ? ACTNULL : ((CharData) victObj).himHer();
 					break;
 				case 's':
-					i = HSHR(ch);
+					i = ch.hisHer();
 					break;
 				case 'S':
-					i = victObj == null ? ACTNULL : HSHR((CharData) victObj);
+					i = victObj == null ? ACTNULL : ((CharData) victObj).hisHer();
 					break;
 				case 'e':
-					i = HSSH(ch);
+					i = ch.heShe();
 					break;
 				case 'E':
-					i = victObj == null ? ACTNULL : HSSH((CharData) victObj);
+					i = victObj == null ? ACTNULL : ((CharData) victObj).heShe();
 					break;
 				case 'o':
 					i = obj == null ? ACTNULL : OBJN(obj, to);
@@ -877,7 +877,7 @@ public final class Comm {
 		for (; to != null; to = to.nextInRoom) {
 			if (!SENDOK(to, toSleeping) || (to == ch))
 				continue;
-			if (hideInvisible != 0 && ch != null && !CAN_SEE(to, ch))
+			if (hideInvisible != 0 && ch != null && !to.canSee(ch))
 				continue;
 			if (type != TO_ROOM && to == victObj)
 				continue;

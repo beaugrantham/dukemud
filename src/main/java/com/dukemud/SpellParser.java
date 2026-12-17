@@ -648,7 +648,7 @@ public final class SpellParser {
 				Comm.act("Nothing seems to happen.", FALSE, ch, obj, null, Comm.TO_ROOM);
 			} else {
 				GET_OBJ_VAL(obj, 2, GET_OBJ_VAL(obj, 2) - 1);
-				WAIT_STATE(ch, PULSE_VIOLENCE);
+				ch.setWaitState(PULSE_VIOLENCE);
 				/* Level to cast spell at. */
 				k = GET_OBJ_VAL(obj, 0) != 0 ? GET_OBJ_VAL(obj, 0) : DEFAULT_STAFF_LVL;
 
@@ -705,7 +705,7 @@ public final class SpellParser {
 				return;
 			}
 			GET_OBJ_VAL(obj, 2, GET_OBJ_VAL(obj, 2) - 1);
-			WAIT_STATE(ch, PULSE_VIOLENCE);
+			ch.setWaitState(PULSE_VIOLENCE);
 			if (GET_OBJ_VAL(obj, 0) != 0)
 				callMagic(ch, tch[0], tobj[0], GET_OBJ_VAL(obj, 3),
 						GET_OBJ_VAL(obj, 0), CAST_WAND);
@@ -729,7 +729,7 @@ public final class SpellParser {
 			else
 				Comm.act("$n recites $p.", FALSE, ch, obj, null, Comm.TO_ROOM);
 
-			WAIT_STATE(ch, PULSE_VIOLENCE);
+			ch.setWaitState(PULSE_VIOLENCE);
 			for (i = 1; i <= 3; i++)
 				if (callMagic(ch, tch[0], tobj[0], GET_OBJ_VAL(obj, i),
 						GET_OBJ_VAL(obj, 0), CAST_SCROLL) <= 0)
@@ -746,7 +746,7 @@ public final class SpellParser {
 			else
 				Comm.act("$n quaffs $p.", TRUE, ch, obj, null, Comm.TO_ROOM);
 
-			WAIT_STATE(ch, PULSE_VIOLENCE);
+			ch.setWaitState(PULSE_VIOLENCE);
 			for (i = 1; i <= 3; i++)
 				if (callMagic(ch, ch, null, GET_OBJ_VAL(obj, i),
 						GET_OBJ_VAL(obj, 0), CAST_POTION) <= 0)
@@ -878,7 +878,7 @@ public final class SpellParser {
 			Comm.sendToChar(ch, "You do not know that spell!\r\n");
 			return;
 		}
-		if (GET_SKILL(ch, spellnum) == 0) {
+		if (ch.getSkill(spellnum) == 0) {
 			Comm.sendToChar(ch, "You are unfamiliar with that spell.\r\n");
 			return;
 		}
@@ -957,8 +957,8 @@ public final class SpellParser {
 		}
 
 		/* You throws the dice and you takes your chances.. 101% is total failure */
-		if (randNumber(0, 101) > GET_SKILL(ch, spellnum)) {
-			WAIT_STATE(ch, PULSE_VIOLENCE);
+		if (randNumber(0, 101) > ch.getSkill(spellnum)) {
+			ch.setWaitState(PULSE_VIOLENCE);
 			if (tch == null || Fight.skillMessage(0, ch, tch, spellnum) == 0)
 				Comm.sendToChar(ch, "You lost your concentration!\r\n");
 			if (mana > 0)
@@ -967,7 +967,7 @@ public final class SpellParser {
 				Fight.hit(tch, ch, TYPE_UNDEFINED);
 		} else { /* cast spell returns 1 on success; subtract mana & set waitstate */
 			if (castSpell(ch, tch, tobj, spellnum) != 0) {
-				WAIT_STATE(ch, PULSE_VIOLENCE);
+				ch.setWaitState(PULSE_VIOLENCE);
 				if (mana > 0)
 					ch.setMana(Math.max(0, Math.min(ch.getMaxMana(), ch.getMana() - mana)));
 			}

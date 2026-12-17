@@ -53,16 +53,16 @@ public final class PlayerClass {
 	 * usable by a particular class, based on the ITEM_ANTI_{class} bitvectors.
 	 */
 	public static int invalidClass(CharData ch, ObjData obj) {
-		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_MAGIC_USER) && Utils.IS_MAGIC_USER(ch))
+		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_MAGIC_USER) && ch.isMagicUser())
 			return Utils.TRUE;
 
-		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_CLERIC) && Utils.IS_CLERIC(ch))
+		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_CLERIC) && ch.isCleric())
 			return Utils.TRUE;
 
-		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_WARRIOR) && Utils.IS_WARRIOR(ch))
+		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_WARRIOR) && ch.isWarrior())
 			return Utils.TRUE;
 
-		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_THIEF) && Utils.IS_THIEF(ch))
+		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_THIEF) && ch.isThief())
 			return Utils.TRUE;
 
 		return Utils.FALSE;
@@ -465,12 +465,12 @@ public final class PlayerClass {
 			break;
 
 		case THIEF:
-			Utils.SET_SKILL(ch, Spells.SKILL_SNEAK, 10);
-			Utils.SET_SKILL(ch, Spells.SKILL_HIDE, 5);
-			Utils.SET_SKILL(ch, Spells.SKILL_STEAL, 15);
-			Utils.SET_SKILL(ch, Spells.SKILL_BACKSTAB, 10);
-			Utils.SET_SKILL(ch, Spells.SKILL_PICK_LOCK, 10);
-			Utils.SET_SKILL(ch, Spells.SKILL_TRACK, 10);
+			ch.setSkill(Spells.SKILL_SNEAK, 10);
+			ch.setSkill(Spells.SKILL_HIDE, 5);
+			ch.setSkill(Spells.SKILL_STEAL, 15);
+			ch.setSkill(Spells.SKILL_BACKSTAB, 10);
+			ch.setSkill(Spells.SKILL_PICK_LOCK, 10);
+			ch.setSkill(Spells.SKILL_TRACK, 10);
 			break;
 
 		case WARRIOR:
@@ -896,7 +896,7 @@ public final class PlayerClass {
 		if (ch.getLevel() > 1)
 			ch.points.maxMana += addMana;
 
-		if (Utils.IS_MAGIC_USER(ch) || Utils.IS_CLERIC(ch))
+		if (ch.isMagicUser() || ch.isCleric())
 			ch.setPractices(ch.getPractices() + Utils.MAX(2, Constants.wisApp[ch.getWis()].bonus));
 		else
 			ch.setPractices(ch.getPractices() + Utils.MIN(2, Utils.MAX(1, Constants.wisApp[ch.getWis()].bonus)));

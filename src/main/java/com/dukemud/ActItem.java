@@ -131,7 +131,7 @@ public final class ActItem {
 				} else {
 					for (obj = ch.carrying; obj != null; obj = nextObj) {
 						nextObj = obj.nextContent;
-						if (obj != cont && CAN_SEE_OBJ(ch, obj) &&
+						if (obj != cont && ch.canSeeObj(obj) &&
 								(objDotmode == FIND_ALL || isname(theobj.v, obj.name) != 0)) {
 							found = 1;
 							performPut(ch, obj, cont);
@@ -149,10 +149,10 @@ public final class ActItem {
 	}
 
 	public static int canTakeObj(CharData ch, ObjData obj) {
-		if (ch.getCarryItems() >= CAN_CARRY_N(ch)) {
+		if (ch.getCarryItems() >= ch.canCarryN()) {
 			Comm.act("$p: you can't carry that many items.", FALSE, ch, obj, null, Comm.TO_CHAR);
 			return (0);
-		} else if ((ch.getCarryWeight() + GET_OBJ_WEIGHT(obj)) > CAN_CARRY_W(ch)) {
+		} else if ((ch.getCarryWeight() + GET_OBJ_WEIGHT(obj)) > ch.canCarryW()) {
 			Comm.act("$p: you can't carry that much weight.", FALSE, ch, obj, null, Comm.TO_CHAR);
 			return (0);
 		} else if (!(obj.canWear(ObjWearFlag.TAKE))) {
@@ -180,7 +180,7 @@ public final class ActItem {
 
 	public static void performGetFromContainer(CharData ch, ObjData obj, ObjData cont, int mode) {
 		if (mode == FIND_OBJ_INV || canTakeObj(ch, obj) != 0) {
-			if (ch.getCarryItems() >= CAN_CARRY_N(ch))
+			if (ch.getCarryItems() >= ch.canCarryN())
 				Comm.act("$p: you can't hold any more items.", FALSE, ch, obj, null, Comm.TO_CHAR);
 			else {
 				objFromObj(obj);
@@ -229,7 +229,7 @@ public final class ActItem {
 			}
 			for (obj = cont.contains; obj != null; obj = nextObj) {
 				nextObj = obj.nextContent;
-				if (CAN_SEE_OBJ(ch, obj) &&
+				if (ch.canSeeObj(obj) &&
 						(objDotmode == FIND_ALL || isname(arg, obj.name) != 0)) {
 					found = 1;
 					performGetFromContainer(ch, obj, cont, mode);
@@ -284,7 +284,7 @@ public final class ActItem {
 			}
 			for (obj = Db.world[ch.getInRoom()].contents; obj != null; obj = nextObj) {
 				nextObj = obj.nextContent;
-				if (CAN_SEE_OBJ(ch, obj) &&
+				if (ch.canSeeObj(obj) &&
 						(dotmode == FIND_ALL || isname(arg, obj.name) != 0)) {
 					found = 1;
 					performGetFromRoom(ch, obj);
@@ -345,7 +345,7 @@ public final class ActItem {
 					return;
 				}
 				for (cont = ch.carrying; cont != null; cont = cont.nextContent)
-					if (CAN_SEE_OBJ(ch, cont) &&
+					if (ch.canSeeObj(cont) &&
 							(contDotmode == FIND_ALL || isname(arg2, cont.name) != 0)) {
 						if (GET_OBJ_TYPE(cont) == ItemType.CONTAINER) {
 							found = 1;
@@ -356,7 +356,7 @@ public final class ActItem {
 						}
 					}
 				for (cont = Db.world[ch.getInRoom()].contents; cont != null; cont = cont.nextContent)
-					if (CAN_SEE_OBJ(ch, cont) &&
+					if (ch.canSeeObj(cont) &&
 							(contDotmode == FIND_ALL || isname(arg2, cont.name) != 0)) {
 						if (GET_OBJ_TYPE(cont) == ItemType.CONTAINER) {
 							getFromContainer(ch, cont, a1, FIND_OBJ_ROOM, amount);
@@ -385,7 +385,7 @@ public final class ActItem {
 			Comm.sendToChar(ch, "You don't have that many coins!\r\n");
 		else {
 			if (mode != Interpreter.SCMD_JUNK) {
-				WAIT_STATE(ch, PULSE_VIOLENCE);	/* to prevent coin-bombing */
+				ch.setWaitState(PULSE_VIOLENCE);	/* to prevent coin-bombing */
 				obj = createMoney(amount);
 				if (mode == Interpreter.SCMD_DONATE) {
 					Comm.sendToChar(ch, "You throw some gold into the air where it disappears in a puff of smoke!\r\n");
@@ -572,11 +572,11 @@ public final class ActItem {
 			Comm.act("You can't let go of $p!!  Yeech!", FALSE, ch, obj, null, Comm.TO_CHAR);
 			return;
 		}
-		if (vict.getCarryItems() >= CAN_CARRY_N(vict)) {
+		if (vict.getCarryItems() >= vict.canCarryN()) {
 			Comm.act("$N seems to have $S hands full.", FALSE, ch, null, vict, Comm.TO_CHAR);
 			return;
 		}
-		if (GET_OBJ_WEIGHT(obj) + vict.getCarryWeight() > CAN_CARRY_W(vict)) {
+		if (GET_OBJ_WEIGHT(obj) + vict.getCarryWeight() > vict.canCarryW()) {
 			Comm.act("$E can't carry that much weight.", FALSE, ch, null, vict, Comm.TO_CHAR);
 			return;
 		}
@@ -689,7 +689,7 @@ public final class ActItem {
 				else
 					for (obj = ch.carrying; obj != null; obj = nextObj) {
 						nextObj = obj.nextContent;
-						if (CAN_SEE_OBJ(ch, obj) &&
+						if (ch.canSeeObj(obj) &&
 								((dotmode == FIND_ALL || isname(arg, obj.name) != 0)))
 							performGive(ch, vict, obj);
 					}
@@ -1259,7 +1259,7 @@ public final class ActItem {
 		if (dotmode == FIND_ALL) {
 			for (obj = ch.carrying; obj != null; obj = nextObj) {
 				nextObj = obj.nextContent;
-				if (CAN_SEE_OBJ(ch, obj) && (where = findEqPos(ch, obj, null)) != null) {
+				if (ch.canSeeObj(obj) && (where = findEqPos(ch, obj, null)) != null) {
 					itemsWorn++;
 					performWear(ch, obj, where);
 				}
@@ -1308,7 +1308,7 @@ public final class ActItem {
 		else {
 			if (!obj.canWear(ObjWearFlag.WIELD))
 				Comm.sendToChar(ch, "You can't wield that.\r\n");
-			else if (GET_OBJ_WEIGHT(obj) > Constants.strApp[STRENGTH_APPLY_INDEX(ch)].wieldW)
+			else if (GET_OBJ_WEIGHT(obj) > Constants.strApp[ch.strengthApplyIndex()].wieldW)
 				Comm.sendToChar(ch, "It's too heavy for you to use.\r\n");
 			else
 				performWear(ch, obj, WearPosition.WIELD);
@@ -1347,7 +1347,7 @@ public final class ActItem {
 			log("SYSERR: perform_remove: bad pos %d passed.", pos.value());
 		else if (obj.isExtraFlagged(ObjExtraFlag.NODROP))
 			Comm.act("You can't remove $p, it must be CURSED!", FALSE, ch, obj, null, Comm.TO_CHAR);
-		else if (ch.getCarryItems() >= CAN_CARRY_N(ch))
+		else if (ch.getCarryItems() >= ch.canCarryN())
 			Comm.act("$p: you can't carry that many items!", FALSE, ch, obj, null, Comm.TO_CHAR);
 		else {
 			objToChar(unequipChar(ch, pos), ch);
@@ -1386,7 +1386,7 @@ public final class ActItem {
 			else {
 				found = 0;
 				for (i = 0; i < NUM_WEARS; i++)
-					if (ch.getEq(i) != null && CAN_SEE_OBJ(ch, ch.getEq(i)) &&
+					if (ch.getEq(i) != null && ch.canSeeObj(ch.getEq(i)) &&
 							isname(arg, ch.getEq(i).name) != 0) {
 						performRemove(ch, WearPosition.fromValue(i));
 						found = 1;

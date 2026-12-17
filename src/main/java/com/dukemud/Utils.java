@@ -503,7 +503,7 @@ public final class Utils {
 		leader.followers = k;
 
 		Comm.act("You now follow $N.", FALSE, ch, null, leader, Comm.TO_CHAR);
-		if (CAN_SEE(leader, ch))
+		if (leader.canSee(ch))
 			Comm.act("$n starts following you.", TRUE, ch, null, leader, Comm.TO_VICT);
 		Comm.act("$n starts to follow $N.", TRUE, ch, null, leader, Comm.TO_NOTVICT);
 	}
@@ -724,9 +724,6 @@ public final class Utils {
  * See http://www.circlemud.org/~greerga/todo/todo.009 to eliminate MOB_ISNPC.
  * IS_MOB() acts as a VALID_MOB_RNUM()-like function.
  */
-	public static boolean IS_MOB(CharData ch) {
-		return ch.isNpc() && GET_MOB_RNUM(ch) <= Db.topOfMobt && GET_MOB_RNUM(ch) != NOBODY;
-	}
 
 	/* HAS_SPELL_ROUTINE(spl, flag) is added with spell_parser.c */
 
@@ -766,68 +763,30 @@ public final class Utils {
 
 /* char utils ************************************************************/
 
-	public static int GET_AGE(CharData ch) { return age(ch).year; }
 
 
 /*
  * I wonder if this definition of GET_REAL_LEVEL should be the definition
  * of GET_LEVEL?  JE
  */
-	public static int GET_REAL_LEVEL(CharData ch) {
-		return (ch.desc != null && ch.desc.original != null) ? ch.desc.original.getLevel() : ch.getLevel();
-	}
 
 
 
 
-	public static int GET_SAVE(CharData ch, int i) { return ch.charSpecials.saved.applySavingThrow[i]; }
-	public static void GET_SAVE(CharData ch, int i, int value) { ch.charSpecials.saved.applySavingThrow[i] = value; }
 
 
 	/*
 	 * SPELL_IDENTIFY (201) is one past the end of skills[MAX_SKILLS + 1]: in C the access lands on
 	 * the next member of the struct, the PADDING0 byte (do_skillset can reach it), so mirror that.
 	 */
-	public static int GET_SKILL(CharData ch, int i) {
-		PlayerSpecialDataSaved sv = CHECK_PLAYER_SPECIAL(ch, "saved.skills[i]").saved;
-		return i == MAX_SKILLS + 1 ? sv.PADDING0 : sv.skills[i];
-	}
-	public static void GET_SKILL(CharData ch, int i, int value) {
-		PlayerSpecialDataSaved sv = CHECK_PLAYER_SPECIAL(ch, "saved.skills[i]").saved;
-		if (i == MAX_SKILLS + 1) sv.PADDING0 = value; else sv.skills[i] = value;
-	}
-	public static void SET_SKILL(CharData ch, int i, int pct) { GET_SKILL(ch, i, pct); }
 
 
-	public static Special GET_MOB_SPEC(CharData ch) { return IS_MOB(ch) ? Db.mobIndex[ch.nr].func : null; }
-	public static int GET_MOB_RNUM(CharData mob) { return mob.nr; }
-	public static int GET_MOB_VNUM(CharData mob) { return IS_MOB(mob) ? Db.mobIndex[GET_MOB_RNUM(mob)].vnum : NOBODY; }
 
-	public static Position GET_DEFAULT_POS(CharData ch) { return ch.mobSpecials.defaultPos; }
-	public static void GET_DEFAULT_POS(CharData ch, Position value) { ch.mobSpecials.defaultPos = value; }
-	public static MemoryRec MEMORY(CharData ch) { return ch.mobSpecials.memory; }
-	public static void MEMORY(CharData ch, MemoryRec value) { ch.mobSpecials.memory = value; }
 
-	public static int STRENGTH_APPLY_INDEX(CharData ch) {
-		return ((ch.getAdd() == 0) || (ch.getStr() != 18)) ? ch.getStr() :
-			(ch.getAdd() <= 50) ? 26 :
-			(ch.getAdd() <= 75) ? 27 :
-			(ch.getAdd() <= 90) ? 28 :
-			(ch.getAdd() <= 99) ? 29 : 30;
-	}
 
-	public static int CAN_CARRY_W(CharData ch) { return Constants.strApp[STRENGTH_APPLY_INDEX(ch)].carryW; }
-	public static int CAN_CARRY_N(CharData ch) { return 5 + (ch.getDex() >> 1) + (ch.getLevel() >> 1); }
-	public static boolean CAN_SEE_IN_DARK(CharData ch) {
-		return ch.isAffectFlagged(AffectFlag.INFRAVISION) || (!ch.isNpc() && ch.isPrefFlagged(PrefFlag.HOLYLIGHT));
-	}
 
 
 /* These three deprecated. */
-	public static void WAIT_STATE(CharData ch, int cycle) { ch.setWaitState(cycle); }
-	public static boolean CHECK_WAIT(CharData ch) { return ch.wait > 0; }
-	public static int GET_MOB_WAIT(CharData ch) { return ch.getWaitState(); }
-	public static void GET_MOB_WAIT(CharData ch, int value) { ch.setWaitState(value); }
 /* New, preferred macro. */
 
 
@@ -877,9 +836,6 @@ public final class Utils {
 		return (major << 16) + (minor << 8) + patchlevel;
 	}
 
-	public static String HSHR(CharData ch) { return ch.getSex().hisHer(); }
-	public static String HSSH(CharData ch) { return ch.getSex().heShe(); }
-	public static String HMHR(CharData ch) { return ch.getSex().himHer(); }
 
 	private static boolean startsWithVowel(String s) {
 		return s.isEmpty() || "aeiouAEIOU".indexOf(s.charAt(0)) >= 0;	/* strchr() matches the NUL too */
@@ -889,78 +845,31 @@ public final class Utils {
 
 /* Various macros building up to CAN_SEE */
 
-	public static boolean LIGHT_OK(CharData sub) {
-		return !sub.isAffectFlagged(AffectFlag.BLIND) && (IS_LIGHT(sub.getInRoom()) || sub.isAffectFlagged(AffectFlag.INFRAVISION));
-	}
 
-	public static boolean INVIS_OK(CharData sub, CharData obj) {
-		return (!obj.isAffectFlagged(AffectFlag.INVISIBLE) || sub.isAffectFlagged(AffectFlag.DETECT_INVIS)) &&
-			(!obj.isAffectFlagged(AffectFlag.HIDE) || sub.isAffectFlagged(AffectFlag.SENSE_LIFE));
-	}
 
-	public static boolean MORT_CAN_SEE(CharData sub, CharData obj) { return LIGHT_OK(sub) && INVIS_OK(sub, obj); }
 
-	public static boolean IMM_CAN_SEE(CharData sub, CharData obj) {
-		return MORT_CAN_SEE(sub, obj) || (!sub.isNpc() && sub.isPrefFlagged(PrefFlag.HOLYLIGHT));
-	}
 
-	public static boolean SELF(CharData sub, CharData obj) { return sub == obj; }
 
 	/* Can subject see character "obj"? */
-	public static boolean CAN_SEE(CharData sub, CharData obj) {
-		return SELF(sub, obj) ||
-			((GET_REAL_LEVEL(sub) >= (obj.isNpc() ? 0 : obj.getInvisLevel())) && IMM_CAN_SEE(sub, obj));
-	}
 
 /* End of CAN_SEE */
 
-	public static boolean INVIS_OK_OBJ(CharData sub, ObjData obj) {
-		return !obj.isExtraFlagged(ObjExtraFlag.INVISIBLE) || sub.isAffectFlagged(AffectFlag.DETECT_INVIS);
-	}
 
 	/* Is anyone carrying this object and if so, are they visible? */
-	public static boolean CAN_SEE_OBJ_CARRIER(CharData sub, ObjData obj) {
-		return (obj.carriedBy == null || CAN_SEE(sub, obj.carriedBy)) &&
-			(obj.wornBy == null || CAN_SEE(sub, obj.wornBy));
-	}
 
-	public static boolean MORT_CAN_SEE_OBJ(CharData sub, ObjData obj) {
-		return LIGHT_OK(sub) && INVIS_OK_OBJ(sub, obj) && CAN_SEE_OBJ_CARRIER(sub, obj);
-	}
 
-	public static boolean CAN_SEE_OBJ(CharData sub, ObjData obj) {
-		return MORT_CAN_SEE_OBJ(sub, obj) || (!sub.isNpc() && sub.isPrefFlagged(PrefFlag.HOLYLIGHT));
-	}
 
-	public static boolean CAN_CARRY_OBJ(CharData ch, ObjData obj) {
-		return ((ch.getCarryWeight() + GET_OBJ_WEIGHT(obj)) <= CAN_CARRY_W(ch)) &&
-			((ch.getCarryItems() + 1) <= CAN_CARRY_N(ch));
-	}
 
-	public static boolean CAN_GET_OBJ(CharData ch, ObjData obj) {
-		return obj.canWear(ObjWearFlag.TAKE) && CAN_CARRY_OBJ(ch, obj) && CAN_SEE_OBJ(ch, obj);
-	}
 
-	public static String PERS(CharData ch, CharData vict) { return CAN_SEE(vict, ch) ? ch.getName() : "someone"; }
 
-	public static String OBJS(ObjData obj, CharData vict) { return CAN_SEE_OBJ(vict, obj) ? obj.shortDescription : "something"; }
+	public static String OBJS(ObjData obj, CharData vict) { return vict.canSeeObj(obj) ? obj.shortDescription : "something"; }
 
-	public static String OBJN(ObjData obj, CharData vict) { return CAN_SEE_OBJ(vict, obj) ? Handler.fname(obj.name) : "something"; }
+	public static String OBJN(ObjData obj, CharData vict) { return vict.canSeeObj(obj) ? Handler.fname(obj.name) : "something"; }
 
-	public static RoomDirectionData EXIT(CharData ch, Direction door) { return Db.world[ch.getInRoom()].exit(door); }
 
-	public static boolean CAN_GO(CharData ch, Direction door) {
-		return EXIT(ch, door) != null && (EXIT(ch, door).toRoom != NOWHERE) && !EXIT(ch, door).isFlagged(ExitFlag.CLOSED);
-	}
 
-	public static String CLASS_ABBR(CharData ch) { return ch.isNpc() ? "--" : PlayerClass.classAbbrevs[ch.getCharClass().value()]; }
 
-	public static boolean IS_MAGIC_USER(CharData ch) { return !ch.isNpc() && (ch.getCharClass() == CharClass.MAGIC_USER); }
-	public static boolean IS_CLERIC(CharData ch) { return !ch.isNpc() && (ch.getCharClass() == CharClass.CLERIC); }
-	public static boolean IS_THIEF(CharData ch) { return !ch.isNpc() && (ch.getCharClass() == CharClass.THIEF); }
-	public static boolean IS_WARRIOR(CharData ch) { return !ch.isNpc() && (ch.getCharClass() == CharClass.WARRIOR); }
 
-	public static boolean OUTSIDE(CharData ch) { return !Db.world[ch.getInRoom()].isFlagged(RoomFlag.INDOORS); }
 
 /* OS compatibility ******************************************************/
 

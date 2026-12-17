@@ -324,7 +324,7 @@ public final class Fight {
 		Comm.act("Your blood freezes as you hear $n's death cry.", FALSE, ch, null, null, Comm.TO_ROOM);
 
 		for (Direction door : Direction.values())
-			if (CAN_GO(ch, door))
+			if (ch.canGo(door))
 				Comm.sendToRoom(Db.world[ch.getInRoom()].exit(door).toRoom, "Your blood freezes as you hear someone's death cry.\r\n");
 	}
 
@@ -785,7 +785,7 @@ public final class Fight {
 			calcThaco = PlayerClass.thaco(ch.getCharClass(), ch.getLevel());
 		else		/* THAC0 for monsters is set in the HitRoll */
 			calcThaco = 20;
-		calcThaco -= strApp[STRENGTH_APPLY_INDEX(ch)].tohit;
+		calcThaco -= strApp[ch.strengthApplyIndex()].tohit;
 		calcThaco -= ch.getHitroll();
 		calcThaco -= (int) ((ch.getInt() - 13) / 1.5);	/* Intelligence helps! */
 		calcThaco -= (int) ((ch.getWis() - 13) / 1.5);	/* So does wisdom */
@@ -846,7 +846,7 @@ public final class Fight {
 			/* okay, we know the guy has been hit.  now calculate damage. */
 
 			/* Start with the damage bonuses: the damroll and strength apply */
-			dam = strApp[STRENGTH_APPLY_INDEX(ch)].todam;
+			dam = strApp[ch.strengthApplyIndex()].todam;
 			dam += ch.getDamroll();
 
 			/* Maybe holding arrow? */
@@ -900,11 +900,11 @@ public final class Fight {
 			}
 
 			if (ch.isNpc()) {
-				if (GET_MOB_WAIT(ch) > 0) {
-					GET_MOB_WAIT(ch, GET_MOB_WAIT(ch) - PULSE_VIOLENCE);
+				if (ch.getWaitState() > 0) {
+					ch.setWaitState(ch.getWaitState() - PULSE_VIOLENCE);
 					continue;
 				}
-				GET_MOB_WAIT(ch, 0);
+				ch.setWaitState(0);
 				if (ch.getPos().isBelow(Position.FIGHTING)) {
 					ch.setPos(Position.FIGHTING);
 					Comm.act("$n scrambles to $s feet!", TRUE, ch, null, null, Comm.TO_ROOM);
@@ -917,9 +917,9 @@ public final class Fight {
 			}
 
 			hit(ch, ch.getFighting(), TYPE_UNDEFINED);
-			if (ch.isMobFlagged(MobFlag.SPEC) && GET_MOB_SPEC(ch) != null && !ch.isMobFlagged(MobFlag.NOTDEADYET)) {
+			if (ch.isMobFlagged(MobFlag.SPEC) && ch.getMobSpec() != null && !ch.isMobFlagged(MobFlag.NOTDEADYET)) {
 				String actbuf = "";
-				GET_MOB_SPEC(ch).call(ch, ch, 0, actbuf);
+				ch.getMobSpec().call(ch, ch, 0, actbuf);
 			}
 		}
 	}

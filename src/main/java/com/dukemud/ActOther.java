@@ -105,7 +105,7 @@ public final class ActOther {
 		AffectedType af = new AffectedType();
 		int percent;
 
-		if (ch.isNpc() || GET_SKILL(ch, SKILL_SNEAK) == 0) {
+		if (ch.isNpc() || ch.getSkill(SKILL_SNEAK) == 0) {
 			Comm.sendToChar(ch, "You have no idea how to do that.\r\n");
 			return;
 		}
@@ -115,7 +115,7 @@ public final class ActOther {
 
 		percent = randNumber(1, 101);	/* 101% is a complete failure */
 
-		if (percent > GET_SKILL(ch, SKILL_SNEAK) + Constants.dexAppSkill[ch.getDex()].sneak)
+		if (percent > ch.getSkill(SKILL_SNEAK) + Constants.dexAppSkill[ch.getDex()].sneak)
 			return;
 
 		af.type = SKILL_SNEAK;
@@ -129,7 +129,7 @@ public final class ActOther {
 	public static void doHide(CharData ch, String argument, int cmd, int subcmd) {
 		int percent;
 
-		if (ch.isNpc() || GET_SKILL(ch, SKILL_HIDE) == 0) {
+		if (ch.isNpc() || ch.getSkill(SKILL_HIDE) == 0) {
 			Comm.sendToChar(ch, "You have no idea how to do that.\r\n");
 			return;
 		}
@@ -141,7 +141,7 @@ public final class ActOther {
 
 		percent = randNumber(1, 101);	/* 101% is a complete failure */
 
-		if (percent > GET_SKILL(ch, SKILL_HIDE) + Constants.dexAppSkill[ch.getDex()].hide)
+		if (percent > ch.getSkill(SKILL_HIDE) + Constants.dexAppSkill[ch.getDex()].hide)
 			return;
 
 		ch.setAffectFlag(AffectFlag.HIDE);
@@ -153,7 +153,7 @@ public final class ActOther {
 		StringBuilder victName = new StringBuilder(), objName = new StringBuilder();
 		int percent, gold, eqPos, pcsteal = 0, ohoh = 0;
 
-		if (ch.isNpc() || GET_SKILL(ch, SKILL_STEAL) == 0) {
+		if (ch.isNpc() || ch.getSkill(SKILL_STEAL) == 0) {
 			Comm.sendToChar(ch, "You have no idea how to do that.\r\n");
 			return;
 		}
@@ -186,7 +186,7 @@ public final class ActOther {
 
 		/* NO NO With Imp's and Shopkeepers, and if player thieving is not allowed */
 		if (vict.getLevel() >= LVL_IMMORT || pcsteal != 0 ||
-				GET_MOB_SPEC(vict) == Shop.shopKeeper)
+				vict.getMobSpec() == Shop.shopKeeper)
 			percent = 101;		/* Failure */
 
 		if (strCmp(objName.toString(), "coins") != 0 && strCmp(objName.toString(), "gold") != 0) {
@@ -196,7 +196,7 @@ public final class ActOther {
 				for (eqPos = 0; eqPos < NUM_WEARS; eqPos++)
 					if (vict.getEq(eqPos) != null &&
 							(isname(objName.toString(), vict.getEq(eqPos).name) != 0) &&
-							CAN_SEE_OBJ(ch, vict.getEq(eqPos))) {
+							ch.canSeeObj(vict.getEq(eqPos))) {
 						obj = vict.getEq(eqPos);
 						break;
 					}
@@ -217,14 +217,14 @@ public final class ActOther {
 
 				percent += GET_OBJ_WEIGHT(obj);	/* Make heavy harder */
 
-				if (percent > GET_SKILL(ch, SKILL_STEAL)) {
+				if (percent > ch.getSkill(SKILL_STEAL)) {
 					ohoh = TRUE;
 					Comm.sendToChar(ch, "Oops..\r\n");
 					Comm.act("$n tried to steal something from you!", FALSE, ch, null, vict, Comm.TO_VICT);
 					Comm.act("$n tries to steal something from $N.", TRUE, ch, null, vict, Comm.TO_NOTVICT);
 				} else {			/* Steal the item */
-					if (ch.getCarryItems() + 1 < CAN_CARRY_N(ch)) {
-						if (ch.getCarryWeight() + GET_OBJ_WEIGHT(obj) < CAN_CARRY_W(ch)) {
+					if (ch.getCarryItems() + 1 < ch.canCarryN()) {
+						if (ch.getCarryWeight() + GET_OBJ_WEIGHT(obj) < ch.canCarryW()) {
 							objFromChar(obj);
 							objToChar(obj, ch);
 							Comm.sendToChar(ch, "Got it!\r\n");
@@ -234,7 +234,7 @@ public final class ActOther {
 				}
 			}
 		} else {			/* Steal some coins */
-			if (vict.isAwake() && (percent > GET_SKILL(ch, SKILL_STEAL))) {
+			if (vict.isAwake() && (percent > ch.getSkill(SKILL_STEAL))) {
 				ohoh = TRUE;
 				Comm.sendToChar(ch, "Oops..\r\n");
 				Comm.act("You discover that $n has $s hands in your wallet.", FALSE, ch, null, vict, Comm.TO_VICT);
@@ -306,7 +306,7 @@ public final class ActOther {
 	}
 
 	public static int performGroup(CharData ch, CharData vict) {
-		if (vict.isAffectFlagged(AffectFlag.GROUP) || !CAN_SEE(ch, vict))
+		if (vict.isAffectFlagged(AffectFlag.GROUP) || !ch.canSee(vict))
 			return (0);
 
 		vict.setAffectFlag(AffectFlag.GROUP);
@@ -332,7 +332,7 @@ public final class ActOther {
 
 			if (k.isAffectFlagged(AffectFlag.GROUP)) {
 				buf = Printf.format("     [%3dH %3dM %3dV] [%2d %s] $N (Head of group)",
-						k.getHit(), k.getMana(), k.getMove(), k.getLevel(), CLASS_ABBR(k));
+						k.getHit(), k.getMana(), k.getMove(), k.getLevel(), k.classAbbr());
 				Comm.act(buf, FALSE, ch, null, k, Comm.TO_CHAR);
 			}
 
@@ -342,7 +342,7 @@ public final class ActOther {
 
 				buf = Printf.format("     [%3dH %3dM %3dV] [%2d %s] $N", f.follower.getHit(),
 						f.follower.getMana(), f.follower.getMove(),
-						f.follower.getLevel(), CLASS_ABBR(f.follower));
+						f.follower.getLevel(), f.follower.classAbbr());
 				Comm.act(buf, FALSE, ch, null, f.follower, Comm.TO_CHAR);
 			}
 		}

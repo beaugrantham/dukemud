@@ -149,7 +149,7 @@ public final class Castle {
 		if (!chChar.isNpc())
 			return (FALSE);
 
-		chNum = GET_MOB_VNUM(chChar);
+		chNum = chChar.getMobVnum();
 
 		if (chNum == castleVirtual(1))
 			return (TRUE);
@@ -178,7 +178,7 @@ public final class Castle {
 		if (chChar == null || !chChar.isNpc())
 			return (FALSE);
 
-		chNum = GET_MOB_VNUM(chChar);
+		chNum = chChar.getMobVnum();
 
 		if (chNum == castleVirtual(3) || chNum == castleVirtual(6))
 			return (TRUE);

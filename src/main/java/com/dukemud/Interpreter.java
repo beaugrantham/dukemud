@@ -537,7 +537,7 @@ public final class Interpreter {
 		} else {			/* otherwise, add or remove aliases */
 			/* is this an alias we've already defined? */
 			if ((a = findAlias(ch.getAliases(), arg.toString())) != null) {
-				/* REMOVE_FROM_LIST(a, ch.getAliases(), next) */
+				/* REMOVE_FROM_LIST(a, GET_ALIASES(ch), next) */
 				if (a == ch.getAliases())
 					ch.setAliases(a.next);
 				else {
@@ -717,7 +717,7 @@ public final class Interpreter {
 		/* special in mobile present? */
 		for (k = Db.world[ch.getInRoom()].people; k != null; k = k.nextInRoom)
 			if (!k.isMobFlagged(MobFlag.NOTDEADYET))
-				if (GET_MOB_SPEC(k) != null && GET_MOB_SPEC(k).call(ch, k, cmd, arg) != 0)
+				if (k.getMobSpec() != null && k.getMobSpec().call(ch, k, cmd, arg) != 0)
 					return (1);
 
 		/* special in object present? */

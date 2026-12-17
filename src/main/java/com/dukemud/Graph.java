@@ -141,7 +141,7 @@ public final class Graph {
 		Direction randDir;
 
 		/* The character must have the track skill. */
-		if (ch.isNpc() || GET_SKILL(ch, Spells.SKILL_TRACK) == 0) {
+		if (ch.isNpc() || ch.getSkill(Spells.SKILL_TRACK) == 0) {
 			Comm.sendToChar(ch, "You have no idea how.\r\n");
 			return;
 		}
@@ -162,12 +162,12 @@ public final class Graph {
 		}
 
 		/* 101 is a complete failure, no matter what the proficiency. */
-		if (randNumber(0, 101) >= GET_SKILL(ch, Spells.SKILL_TRACK)) {
+		if (randNumber(0, 101) >= ch.getSkill(Spells.SKILL_TRACK)) {
 			int tries = 10;
 			/* Find a random direction. :) */
 			do {
 				randDir = Direction.fromValue(randNumber(0, NUM_OF_DIRS - 1));
-			} while (!CAN_GO(ch, randDir) && --tries != 0);
+			} while (!ch.canGo(randDir) && --tries != 0);
 			Comm.sendToChar(ch, "You sense a trail %s from here!\r\n", randDir.displayName());
 			return;
 		}
@@ -183,7 +183,7 @@ public final class Graph {
 			Comm.sendToChar(ch, "You're already in the same room!!\r\n");
 			break;
 		case BFS_NO_PATH:
-			Comm.sendToChar(ch, "You can't sense a trail to %s from here.\r\n", HMHR(vict));
+			Comm.sendToChar(ch, "You can't sense a trail to %s from here.\r\n", vict.himHer());
 			break;
 		default:	/* Success! */
 			Comm.sendToChar(ch, "You sense a trail %s from here!\r\n", Direction.NAMES[dir]);
@@ -212,7 +212,7 @@ public final class Graph {
 			return;
 		}
 		if ((dir = findFirstStep(ch.getInRoom(), (ch.getHunting()).getInRoom())) < 0) {
-			String buf = Printf.format("Damn!  I lost %s!", HMHR(ch.getHunting()));
+			String buf = Printf.format("Damn!  I lost %s!", (ch.getHunting()).himHer());
 			ActComm.doSay(ch, buf, 0, 0);
 			ch.setHunting(null);
 		} else {

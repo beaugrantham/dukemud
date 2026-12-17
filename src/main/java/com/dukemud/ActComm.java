@@ -258,7 +258,7 @@ public final class ActComm {
 				Comm.sendToChar(ch, "You can't write with %s %s alone.\r\n", AN(papername.toString()), papername.toString());
 				return;
 			}
-			if (!CAN_SEE_OBJ(ch, ch.getEq(WearPosition.HOLD))) {
+			if (!ch.canSeeObj(ch.getEq(WearPosition.HOLD))) {
 				Comm.sendToChar(ch, "The stuff in your hand is invisible!  Yeech!!\r\n");
 				return;
 			}

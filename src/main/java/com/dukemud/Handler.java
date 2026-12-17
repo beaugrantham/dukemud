@@ -193,23 +193,23 @@ public final class Handler {
 			break;
 
 		case SAVING_PARA:
-			GET_SAVE(ch, SAVING_PARA, GET_SAVE(ch, SAVING_PARA) + mod);
+			ch.setSave(SAVING_PARA, ch.getSave(SAVING_PARA) + mod);
 			break;
 
 		case SAVING_ROD:
-			GET_SAVE(ch, SAVING_ROD, GET_SAVE(ch, SAVING_ROD) + mod);
+			ch.setSave(SAVING_ROD, ch.getSave(SAVING_ROD) + mod);
 			break;
 
 		case SAVING_PETRI:
-			GET_SAVE(ch, SAVING_PETRI, GET_SAVE(ch, SAVING_PETRI) + mod);
+			ch.setSave(SAVING_PETRI, ch.getSave(SAVING_PETRI) + mod);
 			break;
 
 		case SAVING_BREATH:
-			GET_SAVE(ch, SAVING_BREATH, GET_SAVE(ch, SAVING_BREATH) + mod);
+			ch.setSave(SAVING_BREATH, ch.getSave(SAVING_BREATH) + mod);
 			break;
 
 		case SAVING_SPELL:
-			GET_SAVE(ch, SAVING_SPELL, GET_SAVE(ch, SAVING_SPELL) + mod);
+			ch.setSave(SAVING_SPELL, ch.getSave(SAVING_SPELL) + mod);
 			break;
 
 		default:
@@ -671,7 +671,7 @@ public final class Handler {
 		CharData i;
 
 		for (i = characterList; i != null; i = i.next)
-			if (GET_MOB_RNUM(i) == nr)
+			if (i.getMobRnum() == nr)
 				return i;
 
 		return null;
@@ -943,8 +943,8 @@ public final class Handler {
 		charFromRoom(ch);
 
 		if (ch.isNpc()) {
-			if (GET_MOB_RNUM(ch) != NOTHING)	/* prototyped */
-				mobIndex[GET_MOB_RNUM(ch)].number--;
+			if (ch.getMobRnum() != NOTHING)	/* prototyped */
+				mobIndex[ch.getMobRnum()].number--;
 			MobAct.clearMemory(ch);
 		} else {
 			saveChar(ch);
@@ -1043,7 +1043,7 @@ public final class Handler {
 				continue;
 			if (strCmp(i.player.name, name) != 0) /* If not same, continue */
 				continue;
-			if (!CAN_SEE(ch, i))
+			if (!ch.canSee(i))
 				continue;
 			if (--number.value != 0)
 				continue;
@@ -1072,7 +1072,7 @@ public final class Handler {
 
 		for (i = world[ch.getInRoom()].people; i != null && number.value != 0; i = i.nextInRoom)
 			if (isname(name, i.player.name) != 0)
-				if (CAN_SEE(ch, i))
+				if (ch.canSee(i))
 					if (--number.value == 0)
 						return i;
 
@@ -1099,7 +1099,7 @@ public final class Handler {
 				continue;
 			if (isname(name, i.player.name) == 0)
 				continue;
-			if (!CAN_SEE(ch, i))
+			if (!ch.canSee(i))
 				continue;
 			if (--number.value != 0)
 				continue;
@@ -1132,7 +1132,7 @@ public final class Handler {
 
 		for (i = list; i != null && number.value != 0; i = i.nextContent)
 			if (isname(name, i.name) != 0)
-				if (CAN_SEE_OBJ(ch, i))
+				if (ch.canSeeObj(i))
 					if (--number.value == 0)
 						return i;
 
@@ -1163,7 +1163,7 @@ public final class Handler {
 		/* ok.. no luck yet. scan the entire obj list   */
 		for (i = objectList; i != null && number.value != 0; i = i.next)
 			if (isname(name, i.name) != 0)
-				if (CAN_SEE_OBJ(ch, i))
+				if (ch.canSeeObj(i))
 					if (--number.value == 0)
 						return i;
 
@@ -1183,7 +1183,7 @@ public final class Handler {
 			return null;
 
 		for (j = 0; j < NUM_WEARS; j++)
-			if (equipment[j] != null && CAN_SEE_OBJ(ch, equipment[j]) && isname(arg, equipment[j].name) != 0)
+			if (equipment[j] != null && ch.canSeeObj(equipment[j]) && isname(arg, equipment[j].name) != 0)
 				if (--number.value == 0)
 					return equipment[j];
 
@@ -1203,7 +1203,7 @@ public final class Handler {
 			return -1;
 
 		for (j = 0; j < NUM_WEARS; j++)
-			if (equipment[j] != null && CAN_SEE_OBJ(ch, equipment[j]) && isname(arg, equipment[j].name) != 0)
+			if (equipment[j] != null && ch.canSeeObj(equipment[j]) && isname(arg, equipment[j].name) != 0)
 				if (--number.value == 0)
 					return j;
 

@@ -356,11 +356,11 @@ public final class ActWizard {
 		sendToChar(ch, "Chars present:%s", CCYEL(ch, cNRM));
 		column = 14;	/* ^^^ strlen ^^^ */
 		for (found = FALSE, k = rm.people; k != null; k = k.nextInRoom) {
-			if (!CAN_SEE(ch, k))
+			if (!ch.canSee(k))
 				continue;
 
 			column += sendToChar(ch, "%s %s(%s)", found++ != 0 ? "," : "", k.getName(),
-				!k.isNpc() ? "PC" : (!IS_MOB(k) ? "NPC" : "MOB"));
+				!k.isNpc() ? "PC" : (!k.isMob() ? "NPC" : "MOB"));
 			if (column >= 62) {
 				sendToChar(ch, "%s\r\n", k.nextInRoom != null ? "," : "");
 				found = FALSE;
@@ -374,7 +374,7 @@ public final class ActWizard {
 			column = 9;	/* ^^^ strlen ^^^ */
 
 			for (found = 0, j = rm.contents; j != null; j = j.nextContent) {
-				if (!CAN_SEE_OBJ(ch, j))
+				if (!ch.canSeeObj(j))
 					continue;
 
 				column += sendToChar(ch, "%s %s", found++ != 0 ? "," : "", j.shortDescription);
@@ -559,11 +559,11 @@ public final class ActWizard {
 
 		sprinttype(k.getSex().value(), Sex.NAMES, buf, MAX_STRING_LENGTH);
 		sendToChar(ch, "%s %s '%s'  IDNum: [%5d], In room [%5d]\r\n",
-			buf, (!k.isNpc() ? "PC" : (!IS_MOB(k) ? "NPC" : "MOB")),
+			buf, (!k.isNpc() ? "PC" : (!k.isMob() ? "NPC" : "MOB")),
 			k.getName(), k.getIdnum(), GET_ROOM_VNUM(k.getInRoom()));
 
-		if (IS_MOB(k))
-			sendToChar(ch, "Alias: %s, VNum: [%5d], RNum: [%5d]\r\n", k.player.name, GET_MOB_VNUM(k), GET_MOB_RNUM(k));
+		if (k.isMob())
+			sendToChar(ch, "Alias: %s, VNum: [%5d], RNum: [%5d]\r\n", k.player.name, k.getMobVnum(), k.getMobRnum());
 
 		sendToChar(ch, "Title: %s\r\n", k.player.title != null ? k.player.title : "<None>");
 
@@ -610,8 +610,8 @@ public final class ActWizard {
 
 		sendToChar(ch, "AC: [%d%+d/10], Hitroll: [%2d], Damroll: [%2d], Saving throws: [%d/%d/%d/%d/%d]\r\n",
 			k.getAc(), dexApp[k.getDex()].defensive, k.points.hitroll,
-			k.points.damroll, GET_SAVE(k, 0), GET_SAVE(k, 1), GET_SAVE(k, 2),
-			GET_SAVE(k, 3), GET_SAVE(k, 4));
+			k.points.damroll, k.getSave(0), k.getSave(1), k.getSave(2),
+			k.getSave(3), k.getSave(4));
 
 		sprinttype(k.getPos().value(), Position.NAMES, buf, MAX_STRING_LENGTH);
 		sendToChar(ch, "Pos: %s, Fighting: %s", buf, k.getFighting() != null ? (k.getFighting()).getName() : "Nobody");
@@ -639,9 +639,9 @@ public final class ActWizard {
 			sendToChar(ch, "PRF: %s%s%s\r\n", CCGRN(ch, cNRM), buf, CCNRM(ch, cNRM));
 		}
 
-		if (IS_MOB(k))
+		if (k.isMob())
 			sendToChar(ch, "Mob Spec-Proc: %s, NPC Bare Hand Dam: %dd%d\r\n",
-				(mobIndex[GET_MOB_RNUM(k)].func != null ? "Exists" : "None"),
+				(mobIndex[k.getMobRnum()].func != null ? "Exists" : "None"),
 				k.mobSpecials.damnodice, k.mobSpecials.damsizedice);
 
 		for (i = 0, j = k.carrying; j != null; j = j.nextContent, i++)
@@ -661,7 +661,7 @@ public final class ActWizard {
 			sendToChar(ch, " <none>\r\n");
 		else {
 			for (fol = k.followers; fol != null; fol = fol.next) {
-				column += sendToChar(ch, "%s %s", found++ != 0 ? "," : "", PERS(fol.follower, ch));
+				column += sendToChar(ch, "%s %s", found++ != 0 ? "," : "", fol.follower.pers(ch));
 				if (column >= 62) {
 					sendToChar(ch, "%s\r\n", fol.next != null ? "," : "");
 					found = FALSE;
@@ -1208,7 +1208,7 @@ public final class ActWizard {
 			if (!vict.isNpc() && ch.getLevel() >= LVL_GRGOD) {
 				if (vict.getLevel() >= LVL_IMMORT)
 					for (i = 1; i <= MAX_SKILLS; i++)
-						SET_SKILL(vict, i, 100);
+						vict.setSkill(i, 100);
 
 				if (vict.getLevel() >= LVL_GRGOD) {
 					vict.realAbils.strAdd = 100;
@@ -1361,7 +1361,7 @@ public final class ActWizard {
 			return;
 		}
 		if (d.character != null && d.character.getLevel() >= ch.getLevel()) {
-			if (!CAN_SEE(ch, d.character))
+			if (!ch.canSee(d.character))
 				sendToChar(ch, "No such connection.\r\n");
 			else
 				sendToChar(ch, "Umm.. maybe that's not such a good idea...\r\n");
@@ -1568,7 +1568,7 @@ public final class ActWizard {
 			for (d = descriptorList; d != null; d = d.next) {
 				if (STATE(d) != ConnectionState.PLAYING || d.character.getLevel() < LVL_IMMORT)
 					continue;
-				if (!CAN_SEE(ch, d.character))
+				if (!ch.canSee(d.character))
 					continue;
 
 				sendToChar(ch, "  %-" + MAX_NAME_LENGTH + "s%s%s%s\r\n", d.character.getName(),
@@ -1609,7 +1609,7 @@ public final class ActWizard {
 			    (!d.character.isPlayerFlagged(PlayerFlag.WRITING, PlayerFlag.MAILING))
 			    && (d != ch.desc || !(d.character.isPrefFlagged(PrefFlag.NOREPEAT)))) {
 				sendToChar(d.character, "%s", CCCYN(d.character, cNRM));
-				if (CAN_SEE(d.character, ch))
+				if (d.character.canSee(ch))
 					sendToChar(d.character, "%s", buf1);
 				else
 					sendToChar(d.character, "%s", buf2);
@@ -1728,7 +1728,7 @@ public final class ActWizard {
 				}
 				if (vict.getFreezeLevel() > ch.getLevel()) {
 					sendToChar(ch, "Sorry, a level %d God froze %s... you can't unfreeze %s.\r\n",
-						vict.getFreezeLevel(), vict.getName(), HMHR(vict));
+						vict.getFreezeLevel(), vict.getName(), vict.himHer());
 					return;
 				}
 				mudlog(BRF, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s un-frozen by %s.", vict.getName(), ch.getName());
@@ -1903,7 +1903,7 @@ public final class ActWizard {
 			for (vict = characterList; vict != null; vict = vict.next) {
 				if (vict.isNpc())
 					j++;
-				else if (CAN_SEE(ch, vict)) {
+				else if (ch.canSee(vict)) {
 					i++;
 					if (vict.desc != null)
 						con++;
@@ -1992,7 +1992,7 @@ public final class ActWizard {
 					continue;
 				if (STATE(d) != ConnectionState.PLAYING || ch.getLevel() < d.character.getLevel())
 					continue;
-				if (!CAN_SEE(ch, d.character) || d.character.getInRoom() == NOWHERE)
+				if (!ch.canSee(d.character) || d.character.getInRoom() == NOWHERE)
 					continue;
 				i++;
 				sendToChar(ch, "%-10s - snooped by %s.\r\n", d.snooping.character.getName(), d.character.getName());

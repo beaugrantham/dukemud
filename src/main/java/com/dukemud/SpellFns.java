@@ -172,13 +172,13 @@ public final class SpellFns {
 			sendToChar(ch, "%c%s", UPPER(i.shortDescription.charAt(0)), i.shortDescription);
 
 			if (i.carriedBy != null)
-				sendToChar(ch, " is being carried by %s.\r\n", PERS(i.carriedBy, ch));
+				sendToChar(ch, " is being carried by %s.\r\n", i.carriedBy.pers(ch));
 			else if (i.inRoom != NOWHERE)
 				sendToChar(ch, " is in %s.\r\n", Db.world[i.inRoom].name);
 			else if (i.inObj != null)
 				sendToChar(ch, " is in %s.\r\n", i.inObj.shortDescription);
 			else if (i.wornBy != null)
-				sendToChar(ch, " is being worn by %s.\r\n", PERS(i.wornBy, ch));
+				sendToChar(ch, " is being worn by %s.\r\n", i.wornBy.pers(ch));
 			else
 				sendToChar(ch, "'s location is uncertain.\r\n");
 
