@@ -18,6 +18,7 @@ package com.dukemud;
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.PlayerFlag;
+import com.dukemud.type.PrefFlag;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.WearPosition;
 
@@ -39,7 +40,7 @@ public final class ActComm {
 			String buf = "$n says, '" + argument + "'";
 			Comm.act(buf, FALSE, ch, null, null, Comm.TO_ROOM);
 
-			if (!IS_NPC(ch) && PRF_FLAGGED(ch, PRF_NOREPEAT))
+			if (!IS_NPC(ch) && ch.isPrefFlagged(PrefFlag.NOREPEAT))
 				Comm.sendToChar(ch, "%s", Config.OK);
 			else {
 				argument = Interpreter.deleteDoubledollar(argument);
@@ -74,7 +75,7 @@ public final class ActComm {
 				if (AFF_FLAGGED(f.follower, AFF_GROUP) && (f.follower != ch))
 					Comm.act(buf, FALSE, ch, null, f.follower, Comm.TO_VICT | Comm.TO_SLEEP);
 
-			if (PRF_FLAGGED(ch, PRF_NOREPEAT))
+			if (ch.isPrefFlagged(PrefFlag.NOREPEAT))
 				Comm.sendToChar(ch, "%s", Config.OK);
 			else
 				Comm.sendToChar(ch, "You tell the group, '%s'\r\n", argument);
@@ -87,7 +88,7 @@ public final class ActComm {
 		Comm.act(buf, FALSE, ch, null, vict, Comm.TO_VICT | Comm.TO_SLEEP);
 		Comm.sendToChar(vict, "%s", CCNRM(vict, cNRM));
 
-		if (!IS_NPC(ch) && PRF_FLAGGED(ch, PRF_NOREPEAT))
+		if (!IS_NPC(ch) && ch.isPrefFlagged(PrefFlag.NOREPEAT))
 			Comm.sendToChar(ch, "%s", Config.OK);
 		else {
 			Comm.sendToChar(ch, "%s", CCRED(ch, cCMP));
@@ -103,7 +104,7 @@ public final class ActComm {
 	public static boolean isTellOk(CharData ch, CharData vict) {
 		if (ch == vict)
 			Comm.sendToChar(ch, "You try to tell yourself something.\r\n");
-		else if (!IS_NPC(ch) && PRF_FLAGGED(ch, PRF_NOTELL))
+		else if (!IS_NPC(ch) && ch.isPrefFlagged(PrefFlag.NOTELL))
 			Comm.sendToChar(ch, "You can't tell other people while you have notell on.\r\n");
 		else if (Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.SOUNDPROOF))
 			Comm.sendToChar(ch, "The walls seem to absorb your words.\r\n");
@@ -111,7 +112,7 @@ public final class ActComm {
 			Comm.act("$E's linkless at the moment.", FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
 		else if (vict.isPlayerFlagged(PlayerFlag.WRITING))
 			Comm.act("$E's writing a message right now; try again later.", FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
-		else if ((!IS_NPC(vict) && PRF_FLAGGED(vict, PRF_NOTELL)) || Db.world[IN_ROOM(vict)].isFlagged(RoomFlag.SOUNDPROOF))
+		else if ((!IS_NPC(vict) && vict.isPrefFlagged(PrefFlag.NOTELL)) || Db.world[IN_ROOM(vict)].isFlagged(RoomFlag.SOUNDPROOF))
 			Comm.act("$E can't hear you.", FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
 		else
 			return true;
@@ -205,7 +206,7 @@ public final class ActComm {
 			String buf1 = "$n " + actionPlur + " you, '" + buf2 + "'";
 			Comm.act(buf1, FALSE, ch, null, vict, Comm.TO_VICT);
 
-			if (PRF_FLAGGED(ch, PRF_NOREPEAT))
+			if (ch.isPrefFlagged(PrefFlag.NOREPEAT))
 				Comm.sendToChar(ch, "%s", Config.OK);
 			else
 				Comm.sendToChar(ch, "You %s %s, '%s'\r\n", actionSing, GET_NAME(vict), buf2.toString());
@@ -307,7 +308,7 @@ public final class ActComm {
 			}
 			if ((vict = getCharVis(ch, arg.toString(), null, FIND_CHAR_WORLD)) != null) {
 				Comm.act(buf, FALSE, ch, null, vict, Comm.TO_VICT);
-				if (PRF_FLAGGED(ch, PRF_NOREPEAT))
+				if (ch.isPrefFlagged(PrefFlag.NOREPEAT))
 					Comm.sendToChar(ch, "%s", Config.OK);
 				else
 					Comm.act(buf, FALSE, ch, null, vict, Comm.TO_CHAR);
@@ -325,13 +326,13 @@ public final class ActComm {
 		String colorOn;
 
 		/* Array of flags which must _not_ be set in order for comm to be heard */
-		final long[] channels = {
-			0,
-			PRF_DEAF,
-			PRF_NOGOSS,
-			PRF_NOAUCT,
-			PRF_NOGRATZ,
-			0
+		final PrefFlag[] channels = {
+			null,
+			PrefFlag.DEAF,
+			PrefFlag.NOGOSS,
+			PrefFlag.NOAUCT,
+			PrefFlag.NOGRATZ,
+			null
 		};
 
 		/*
@@ -366,7 +367,7 @@ public final class ActComm {
 			return;
 		}
 		/* make sure the char is on the channel */
-		if (PRF_FLAGGED(ch, channels[subcmd])) {
+		if (channels[subcmd] != null && ch.isPrefFlagged(channels[subcmd])) {
 			Comm.sendToChar(ch, "%s", comMsgs[subcmd][2]);
 			return;
 		}
@@ -389,7 +390,7 @@ public final class ActComm {
 		colorOn = comMsgs[subcmd][3];
 
 		/* first, set up strings to be given to the communicator */
-		if (PRF_FLAGGED(ch, PRF_NOREPEAT))
+		if (ch.isPrefFlagged(PrefFlag.NOREPEAT))
 			Comm.sendToChar(ch, "%s", Config.OK);
 		else
 			Comm.sendToChar(ch, "%sYou %s, '%s'%s\r\n", COLOR_LEV(ch) >= cCMP ? colorOn : "", comMsgs[subcmd][1], argument, CCNRM(ch, cCMP));
@@ -399,7 +400,7 @@ public final class ActComm {
 		/* now send all the strings out */
 		for (i = Db.descriptorList; i != null; i = i.next) {
 			if (STATE(i) == ConnectionState.PLAYING && i != ch.desc && i.character != null &&
-					!PRF_FLAGGED(i.character, channels[subcmd]) &&
+					!(channels[subcmd] != null && i.character.isPrefFlagged(channels[subcmd])) &&
 					!i.character.isPlayerFlagged(PlayerFlag.WRITING) &&
 					!Db.world[IN_ROOM(i.character)].isFlagged(RoomFlag.SOUNDPROOF)) {
 
@@ -418,7 +419,7 @@ public final class ActComm {
 	}
 
 	public static void doQcomm(CharData ch, String argument, int cmd, int subcmd) {
-		if (!PRF_FLAGGED(ch, PRF_QUEST)) {
+		if (!ch.isPrefFlagged(PrefFlag.QUEST)) {
 			Comm.sendToChar(ch, "You aren't even part of the quest!\r\n");
 			return;
 		}
@@ -431,7 +432,7 @@ public final class ActComm {
 			String buf;
 			DescriptorData i;
 
-			if (PRF_FLAGGED(ch, PRF_NOREPEAT))
+			if (ch.isPrefFlagged(PrefFlag.NOREPEAT))
 				Comm.sendToChar(ch, "%s", Config.OK);
 			else if (subcmd == Interpreter.SCMD_QSAY) {
 				buf = "You quest-say, '" + argument + "'";
@@ -445,7 +446,7 @@ public final class ActComm {
 				buf = argument;
 
 			for (i = Db.descriptorList; i != null; i = i.next)
-				if (STATE(i) == ConnectionState.PLAYING && i != ch.desc && PRF_FLAGGED(i.character, PRF_QUEST))
+				if (STATE(i) == ConnectionState.PLAYING && i != ch.desc && i.character.isPrefFlagged(PrefFlag.QUEST))
 					Comm.act(buf, 0, ch, null, i.character, Comm.TO_VICT | Comm.TO_SLEEP);
 		}
 	}

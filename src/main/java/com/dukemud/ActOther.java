@@ -19,6 +19,7 @@ import com.dukemud.type.ApplyType;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
+import com.dukemud.type.PrefFlag;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.WearPosition;
 
@@ -656,28 +657,28 @@ public final class ActOther {
 		}
 
 		if (strCmp(argument, "auto") == 0) {
-			PRF_FLAGS(ch, TOGGLE_BIT(PRF_FLAGS(ch), PRF_DISPAUTO));
-			Comm.sendToChar(ch, "Auto prompt %sabled.\r\n", PRF_FLAGGED(ch, PRF_DISPAUTO) ? "en" : "dis");
+			ch.togglePrefFlag(PrefFlag.DISPAUTO);
+			Comm.sendToChar(ch, "Auto prompt %sabled.\r\n", ch.isPrefFlagged(PrefFlag.DISPAUTO) ? "en" : "dis");
 			return;
 		}
 
 		if (strCmp(argument, "on") == 0 || strCmp(argument, "all") == 0)
-			PRF_FLAGS(ch, SET_BIT(PRF_FLAGS(ch), PRF_DISPHP | PRF_DISPMANA | PRF_DISPMOVE));
+			ch.setPrefFlag(PrefFlag.DISPHP, PrefFlag.DISPMANA, PrefFlag.DISPMOVE);
 		else if (strCmp(argument, "off") == 0 || strCmp(argument, "none") == 0)
-			PRF_FLAGS(ch, REMOVE_BIT(PRF_FLAGS(ch), PRF_DISPHP | PRF_DISPMANA | PRF_DISPMOVE));
+			ch.removePrefFlag(PrefFlag.DISPHP, PrefFlag.DISPMANA, PrefFlag.DISPMOVE);
 		else {
-			PRF_FLAGS(ch, REMOVE_BIT(PRF_FLAGS(ch), PRF_DISPHP | PRF_DISPMANA | PRF_DISPMOVE));
+			ch.removePrefFlag(PrefFlag.DISPHP, PrefFlag.DISPMANA, PrefFlag.DISPMOVE);
 
 			for (i = 0; i < argument.length(); i++) {
 				switch (LOWER(argument.charAt(i))) {
 				case 'h':
-					PRF_FLAGS(ch, SET_BIT(PRF_FLAGS(ch), PRF_DISPHP));
+					ch.setPrefFlag(PrefFlag.DISPHP);
 					break;
 				case 'm':
-					PRF_FLAGS(ch, SET_BIT(PRF_FLAGS(ch), PRF_DISPMANA));
+					ch.setPrefFlag(PrefFlag.DISPMANA);
 					break;
 				case 'v':
-					PRF_FLAGS(ch, SET_BIT(PRF_FLAGS(ch), PRF_DISPMOVE));
+					ch.setPrefFlag(PrefFlag.DISPMOVE);
 					break;
 				default:
 					Comm.sendToChar(ch, "Usage: prompt { { H | M | V } | all | auto | none }\r\n");
@@ -753,9 +754,10 @@ public final class ActOther {
 	private static final int TOG_OFF = 0;
 	private static final int TOG_ON = 1;
 
-	private static long PRF_TOG_CHK(CharData ch, long flag) {
-		PRF_FLAGS(ch, TOGGLE_BIT(PRF_FLAGS(ch), flag));
-		return PRF_FLAGS(ch) & flag;
+	/* Toggles the flag; returns nonzero if it is now set. */
+	private static long PRF_TOG_CHK(CharData ch, PrefFlag flag) {
+		ch.togglePrefFlag(flag);
+		return ch.isPrefFlagged(flag) ? flag.value() : 0;
 	}
 
 	public static void doGenTog(CharData ch, String argument, int cmd, int subcmd) {
@@ -803,53 +805,53 @@ public final class ActOther {
 
 		switch (subcmd) {
 		case Interpreter.SCMD_NOSUMMON:
-			result = PRF_TOG_CHK(ch, PRF_SUMMONABLE);
+			result = PRF_TOG_CHK(ch, PrefFlag.SUMMONABLE);
 			break;
 		case Interpreter.SCMD_NOHASSLE:
-			result = PRF_TOG_CHK(ch, PRF_NOHASSLE);
+			result = PRF_TOG_CHK(ch, PrefFlag.NOHASSLE);
 			break;
 		case Interpreter.SCMD_BRIEF:
-			result = PRF_TOG_CHK(ch, PRF_BRIEF);
+			result = PRF_TOG_CHK(ch, PrefFlag.BRIEF);
 			break;
 		case Interpreter.SCMD_COMPACT:
-			result = PRF_TOG_CHK(ch, PRF_COMPACT);
+			result = PRF_TOG_CHK(ch, PrefFlag.COMPACT);
 			break;
 		case Interpreter.SCMD_NOTELL:
-			result = PRF_TOG_CHK(ch, PRF_NOTELL);
+			result = PRF_TOG_CHK(ch, PrefFlag.NOTELL);
 			break;
 		case Interpreter.SCMD_NOAUCTION:
-			result = PRF_TOG_CHK(ch, PRF_NOAUCT);
+			result = PRF_TOG_CHK(ch, PrefFlag.NOAUCT);
 			break;
 		case Interpreter.SCMD_DEAF:
-			result = PRF_TOG_CHK(ch, PRF_DEAF);
+			result = PRF_TOG_CHK(ch, PrefFlag.DEAF);
 			break;
 		case Interpreter.SCMD_NOGOSSIP:
-			result = PRF_TOG_CHK(ch, PRF_NOGOSS);
+			result = PRF_TOG_CHK(ch, PrefFlag.NOGOSS);
 			break;
 		case Interpreter.SCMD_NOGRATZ:
-			result = PRF_TOG_CHK(ch, PRF_NOGRATZ);
+			result = PRF_TOG_CHK(ch, PrefFlag.NOGRATZ);
 			break;
 		case Interpreter.SCMD_NOWIZ:
-			result = PRF_TOG_CHK(ch, PRF_NOWIZ);
+			result = PRF_TOG_CHK(ch, PrefFlag.NOWIZ);
 			break;
 		case Interpreter.SCMD_QUEST:
-			result = PRF_TOG_CHK(ch, PRF_QUEST);
+			result = PRF_TOG_CHK(ch, PrefFlag.QUEST);
 			break;
 		case Interpreter.SCMD_ROOMFLAGS:
-			result = PRF_TOG_CHK(ch, PRF_ROOMFLAGS);
+			result = PRF_TOG_CHK(ch, PrefFlag.ROOMFLAGS);
 			break;
 		case Interpreter.SCMD_NOREPEAT:
-			result = PRF_TOG_CHK(ch, PRF_NOREPEAT);
+			result = PRF_TOG_CHK(ch, PrefFlag.NOREPEAT);
 			break;
 		case Interpreter.SCMD_HOLYLIGHT:
-			result = PRF_TOG_CHK(ch, PRF_HOLYLIGHT);
+			result = PRF_TOG_CHK(ch, PrefFlag.HOLYLIGHT);
 			break;
 		case Interpreter.SCMD_SLOWNS:
 			Config.nameserverIsSlow = (Config.nameserverIsSlow == 0) ? 1 : 0;
 			result = Config.nameserverIsSlow;
 			break;
 		case Interpreter.SCMD_AUTOEXIT:
-			result = PRF_TOG_CHK(ch, PRF_AUTOEXIT);
+			result = PRF_TOG_CHK(ch, PrefFlag.AUTOEXIT);
 			break;
 		case Interpreter.SCMD_TRACK:
 			Config.trackThroughDoors = (Config.trackThroughDoors == 0) ? 1 : 0;

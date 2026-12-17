@@ -23,6 +23,7 @@ import com.dukemud.type.ItemType;
 import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
+import com.dukemud.type.PrefFlag;
 import com.dukemud.type.RoomFlag;
 
 import static com.dukemud.Structs.*;
@@ -341,7 +342,7 @@ public final class ActInformative {
 			return;
 		}
 		Comm.sendToChar(ch, "%s", CCCYN(ch, cNRM));
-		if (!IS_NPC(ch) && PRF_FLAGGED(ch, PRF_ROOMFLAGS)) {
+		if (!IS_NPC(ch) && ch.isPrefFlagged(PrefFlag.ROOMFLAGS)) {
 			StringBuilder buf = new StringBuilder();
 			sprintbit(Db.world[IN_ROOM(ch)].flags().bits(), RoomFlag.NAMES, buf, MAX_STRING_LENGTH);
 			Comm.sendToChar(ch, "[%5d] %s [ %s]", GET_ROOM_VNUM(IN_ROOM(ch)), Db.world[IN_ROOM(ch)].name, buf);
@@ -350,12 +351,12 @@ public final class ActInformative {
 
 		Comm.sendToChar(ch, "%s\r\n", CCNRM(ch, cNRM));
 
-		if ((!IS_NPC(ch) && !PRF_FLAGGED(ch, PRF_BRIEF)) || ignoreBrief != 0 ||
+		if ((!IS_NPC(ch) && !ch.isPrefFlagged(PrefFlag.BRIEF)) || ignoreBrief != 0 ||
 				Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.DEATH))
 			Comm.sendToChar(ch, "%s", Db.world[IN_ROOM(ch)].description);
 
 		/* autoexits */
-		if (!IS_NPC(ch) && PRF_FLAGGED(ch, PRF_AUTOEXIT))
+		if (!IS_NPC(ch) && ch.isPrefFlagged(PrefFlag.AUTOEXIT))
 			doAutoExits(ch);
 
 		/* now list characters & objects */
@@ -737,7 +738,7 @@ public final class ActInformative {
 		if (AFF_FLAGGED(ch, AFF_INFRAVISION))
 			Comm.sendToChar(ch, "Your eyes are glowing red.\r\n");
 
-		if (PRF_FLAGGED(ch, PRF_SUMMONABLE))
+		if (ch.isPrefFlagged(PrefFlag.SUMMONABLE))
 			Comm.sendToChar(ch, "You are summonable by other players.\r\n");
 	}
 
@@ -950,7 +951,7 @@ public final class ActInformative {
 			if (outlaws != 0 && !tch.isPlayerFlagged(PlayerFlag.KILLER) &&
 					!tch.isPlayerFlagged(PlayerFlag.THIEF))
 				continue;
-			if (questwho != 0 && !PRF_FLAGGED(tch, PRF_QUEST))
+			if (questwho != 0 && !tch.isPrefFlagged(PrefFlag.QUEST))
 				continue;
 			if (localwho != 0 && Db.world[IN_ROOM(ch)].zone != Db.world[IN_ROOM(tch)].zone)
 				continue;
@@ -981,11 +982,11 @@ public final class ActInformative {
 				else if (tch.isPlayerFlagged(PlayerFlag.WRITING))
 					Comm.sendToChar(ch, " (writing)");
 
-				if (PRF_FLAGGED(tch, PRF_DEAF))
+				if (tch.isPrefFlagged(PrefFlag.DEAF))
 					Comm.sendToChar(ch, " (deaf)");
-				if (PRF_FLAGGED(tch, PRF_NOTELL))
+				if (tch.isPrefFlagged(PrefFlag.NOTELL))
 					Comm.sendToChar(ch, " (notell)");
-				if (PRF_FLAGGED(tch, PRF_QUEST))
+				if (tch.isPrefFlagged(PrefFlag.QUEST))
 					Comm.sendToChar(ch, " (quest)");
 				if (tch.isPlayerFlagged(PlayerFlag.THIEF))
 					Comm.sendToChar(ch, " (THIEF)");
@@ -1424,8 +1425,9 @@ public final class ActInformative {
 			Comm.sendToChar(ch, "Usage: color { Off | Sparse | Normal | Complete }\r\n");
 			return;
 		}
-		PRF_FLAGS(ch, REMOVE_BIT(PRF_FLAGS(ch), PRF_COLOR_1 | PRF_COLOR_2));
-		PRF_FLAGS(ch, SET_BIT(PRF_FLAGS(ch), (PRF_COLOR_1 * (tp & 1)) | (PRF_COLOR_2 * (tp & 2) >> 1)));
+		ch.removePrefFlag(PrefFlag.COLOR_1, PrefFlag.COLOR_2);
+		if ((tp & 1) != 0) ch.setPrefFlag(PrefFlag.COLOR_1);
+		if ((tp & 2) != 0) ch.setPrefFlag(PrefFlag.COLOR_2);
 
 		Comm.sendToChar(ch, "Your %scolor%s is now %s.\r\n", CCRED(ch, cSPR), CCNRM(ch, cOFF), ctypes[tp]);
 	}
@@ -1446,9 +1448,9 @@ public final class ActInformative {
 					"      No Hassle: %-3s    "
 					+ "      Holylight: %-3s    "
 					+ "     Room Flags: %-3s\r\n",
-					ONOFF(PRF_FLAGGED(ch, PRF_NOHASSLE)),
-					ONOFF(PRF_FLAGGED(ch, PRF_HOLYLIGHT)),
-					ONOFF(PRF_FLAGGED(ch, PRF_ROOMFLAGS)));
+					ONOFF(ch.isPrefFlagged(PrefFlag.NOHASSLE)),
+					ONOFF(ch.isPrefFlagged(PrefFlag.HOLYLIGHT)),
+					ONOFF(ch.isPrefFlagged(PrefFlag.ROOMFLAGS)));
 		}
 
 		Comm.sendToChar(ch,
@@ -1474,25 +1476,25 @@ public final class ActInformative {
 
 				+ "    Color Level: %s\r\n",
 
-				ONOFF(PRF_FLAGGED(ch, PRF_DISPHP)),
-				ONOFF(PRF_FLAGGED(ch, PRF_BRIEF)),
-				ONOFF(!PRF_FLAGGED(ch, PRF_SUMMONABLE)),
+				ONOFF(ch.isPrefFlagged(PrefFlag.DISPHP)),
+				ONOFF(ch.isPrefFlagged(PrefFlag.BRIEF)),
+				ONOFF(!ch.isPrefFlagged(PrefFlag.SUMMONABLE)),
 
-				ONOFF(PRF_FLAGGED(ch, PRF_DISPMOVE)),
-				ONOFF(PRF_FLAGGED(ch, PRF_COMPACT)),
-				YESNO(PRF_FLAGGED(ch, PRF_QUEST)),
+				ONOFF(ch.isPrefFlagged(PrefFlag.DISPMOVE)),
+				ONOFF(ch.isPrefFlagged(PrefFlag.COMPACT)),
+				YESNO(ch.isPrefFlagged(PrefFlag.QUEST)),
 
-				ONOFF(PRF_FLAGGED(ch, PRF_DISPMANA)),
-				ONOFF(PRF_FLAGGED(ch, PRF_NOTELL)),
-				YESNO(!PRF_FLAGGED(ch, PRF_NOREPEAT)),
+				ONOFF(ch.isPrefFlagged(PrefFlag.DISPMANA)),
+				ONOFF(ch.isPrefFlagged(PrefFlag.NOTELL)),
+				YESNO(!ch.isPrefFlagged(PrefFlag.NOREPEAT)),
 
-				ONOFF(PRF_FLAGGED(ch, PRF_AUTOEXIT)),
-				YESNO(PRF_FLAGGED(ch, PRF_DEAF)),
+				ONOFF(ch.isPrefFlagged(PrefFlag.AUTOEXIT)),
+				YESNO(ch.isPrefFlagged(PrefFlag.DEAF)),
 				buf2,
 
-				ONOFF(!PRF_FLAGGED(ch, PRF_NOGOSS)),
-				ONOFF(!PRF_FLAGGED(ch, PRF_NOAUCT)),
-				ONOFF(!PRF_FLAGGED(ch, PRF_NOGRATZ)),
+				ONOFF(!ch.isPrefFlagged(PrefFlag.NOGOSS)),
+				ONOFF(!ch.isPrefFlagged(PrefFlag.NOAUCT)),
+				ONOFF(!ch.isPrefFlagged(PrefFlag.NOGRATZ)),
 
 				ctypes[COLOR_LEV(ch)]);
 	}

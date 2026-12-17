@@ -34,32 +34,6 @@ public final class Constants {
 	/* strings corresponding to ordinals/bitvectors in structs.h ***********/
 
 
-	public static final String[] preferenceBits = {
-		"BRIEF",
-		"COMPACT",
-		"DEAF",
-		"NO_TELL",
-		"D_HP",
-		"D_MANA",
-		"D_MOVE",
-		"AUTOEX",
-		"NO_HASS",
-		"QUEST",
-		"SUMN",
-		"NO_REP",
-		"LIGHT",
-		"C1",
-		"C2",
-		"NO_WIZ",
-		"L1",
-		"L2",
-		"NO_AUC",
-		"NO_GOS",
-		"NO_GTZ",
-		"RMFLG",
-		"\n"
-	};
-
 	public static final String[] affectedBits = {
 		"BLIND",
 		"INVIS",

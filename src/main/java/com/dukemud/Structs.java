@@ -28,6 +28,7 @@ import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.ObjWearFlag;
 import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
+import com.dukemud.type.PrefFlag;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.SectorType;
 import com.dukemud.type.Sex;
@@ -106,29 +107,6 @@ public final class Structs {
 /* Mobile flags: used by char_data.char_specials.act */
 
 /* Preference flags: used by char_data.player_specials.pref */
-	public static final int PRF_BRIEF = (1 << 0);	/* Room descs won't normally be shown	*/
-	public static final int PRF_COMPACT = (1 << 1);	/* No extra CRLF pair before prompts	*/
-	public static final int PRF_DEAF = (1 << 2);	/* Can't hear shouts			*/
-	public static final int PRF_NOTELL = (1 << 3);	/* Can't receive tells		*/
-	public static final int PRF_DISPHP = (1 << 4);	/* Display hit points in prompt	*/
-	public static final int PRF_DISPMANA = (1 << 5);	/* Display mana points in prompt	*/
-	public static final int PRF_DISPMOVE = (1 << 6);	/* Display move points in prompt	*/
-	public static final int PRF_AUTOEXIT = (1 << 7);	/* Display exits in a room		*/
-	public static final int PRF_NOHASSLE = (1 << 8);	/* Aggr mobs won't attack		*/
-	public static final int PRF_QUEST = (1 << 9);	/* On quest				*/
-	public static final int PRF_SUMMONABLE = (1 << 10);	/* Can be summoned			*/
-	public static final int PRF_NOREPEAT = (1 << 11);	/* No repetition of comm commands	*/
-	public static final int PRF_HOLYLIGHT = (1 << 12);	/* Can see in dark			*/
-	public static final int PRF_COLOR_1 = (1 << 13);	/* Color (low bit)			*/
-	public static final int PRF_COLOR_2 = (1 << 14);	/* Color (high bit)			*/
-	public static final int PRF_NOWIZ = (1 << 15);	/* Can't hear wizline			*/
-	public static final int PRF_LOG1 = (1 << 16);	/* On-line System Log (low bit)	*/
-	public static final int PRF_LOG2 = (1 << 17);	/* On-line System Log (high bit)	*/
-	public static final int PRF_NOAUCT = (1 << 18);	/* Can't hear auction channel		*/
-	public static final int PRF_NOGOSS = (1 << 19);	/* Can't hear gossip channel		*/
-	public static final int PRF_NOGRATZ = (1 << 20);	/* Can't hear grats channel		*/
-	public static final int PRF_ROOMFLAGS = (1 << 21);	/* Can see room flags (ROOM_x)	*/
-	public static final int PRF_DISPAUTO = (1 << 22);	/* Show prompt HP, MP, MV when < 30%.	*/
 
 /* Affect bits: used in char_data.char_specials.saved.affected_by */
 /* WARNING: In the world files, NEVER set the bits marked "R" ("Reserved") */
@@ -1051,6 +1029,19 @@ public final class Structs {
 		public void setPlayerFlag(PlayerFlag... f) { playerFlags(playerFlags().with(f)); }
 		public void removePlayerFlag(PlayerFlag... f) { playerFlags(playerFlags().without(f)); }
 		public void togglePlayerFlag(PlayerFlag f) { playerFlags(playerFlags().toggled(f)); }
+
+		/*
+		 * Preference flags live in player_specials.saved.pref; like the C macro, using them on a mob is logged.
+		 * Each method reads the storage through prefSaved() directly so the log names the real call site.
+		 */
+		private PlayerSpecialDataSaved prefSaved() { return Utils.checkPlayerSpecial(this, "ch.player_specials.saved.pref", 3).saved; }
+		public Flags<PrefFlag> prefFlags() { return Flags.fromBits(prefSaved().pref); }
+		public void prefFlags(Flags<PrefFlag> f) { prefSaved().pref = f.bits(); }
+		/** True if any of the flags is set (C PRF_FLAGGED). */
+		public boolean isPrefFlagged(PrefFlag... f) { return Flags.<PrefFlag>fromBits(prefSaved().pref).hasAny(f); }
+		public void setPrefFlag(PrefFlag... f) { PlayerSpecialDataSaved s = prefSaved(); s.pref = Flags.<PrefFlag>fromBits(s.pref).with(f).bits(); }
+		public void removePrefFlag(PrefFlag... f) { PlayerSpecialDataSaved s = prefSaved(); s.pref = Flags.<PrefFlag>fromBits(s.pref).without(f).bits(); }
+		public void togglePrefFlag(PrefFlag f) { PlayerSpecialDataSaved s = prefSaved(); s.pref = Flags.<PrefFlag>fromBits(s.pref).toggled(f).bits(); }
 	}
 /* ====================================================================== */
 

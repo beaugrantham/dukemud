@@ -20,6 +20,7 @@ import com.dukemud.type.ItemType;
 import com.dukemud.type.MobFlag;
 import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.PlayerFlag;
+import com.dukemud.type.PrefFlag;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.Sex;
 
@@ -117,7 +118,7 @@ public final class SpellFns {
 						FALSE, ch, null, victim, TO_CHAR);
 				return;
 			}
-			if (!IS_NPC(victim) && !PRF_FLAGGED(victim, PRF_SUMMONABLE) &&
+			if (!IS_NPC(victim) && !victim.isPrefFlagged(PrefFlag.SUMMONABLE) &&
 					!victim.isPlayerFlagged(PlayerFlag.KILLER)) {
 				sendToChar(victim, "%s just tried to summon you to: %s.\r\n" +
 						"%s failed because you have summon protection on.\r\n" +
@@ -194,7 +195,7 @@ public final class SpellFns {
 
 		if (victim == ch)
 			sendToChar(ch, "You like yourself even better!\r\n");
-		else if (!IS_NPC(victim) && !PRF_FLAGGED(victim, PRF_SUMMONABLE))
+		else if (!IS_NPC(victim) && !victim.isPrefFlagged(PrefFlag.SUMMONABLE))
 			sendToChar(ch, "You fail because SUMMON protection is on!\r\n");
 		else if (AFF_FLAGGED(victim, AFF_SANCTUARY))
 			sendToChar(ch, "Your victim is protected by sanctuary!\r\n");

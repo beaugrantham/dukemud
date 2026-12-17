@@ -18,6 +18,7 @@ package com.dukemud;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.PlayerFlag;
+import com.dukemud.type.PrefFlag;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Spells.*;
@@ -903,7 +904,7 @@ public final class PlayerClass {
 		if (Utils.GET_LEVEL(ch) >= Structs.LVL_IMMORT) {
 			for (i = 0; i < 3; i++)
 				Utils.GET_COND(ch, i, -1);
-			Utils.PRF_FLAGS(ch, Utils.SET_BIT(Utils.PRF_FLAGS(ch), Structs.PRF_HOLYLIGHT));
+			ch.setPrefFlag(PrefFlag.HOLYLIGHT);
 		}
 
 		ActWizard.snoopCheck(ch);

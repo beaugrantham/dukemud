@@ -15,6 +15,8 @@
 
 package com.dukemud;
 
+import com.dukemud.type.PrefFlag;
+
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 
@@ -39,7 +41,7 @@ public final class Screen {
 	public static final int cCMP = 3;
 
 	public static int _clrlevel(CharData ch) {
-		return !IS_NPC(ch) ? (PRF_FLAGGED(ch, PRF_COLOR_1) ? 1 : 0) + (PRF_FLAGGED(ch, PRF_COLOR_2) ? 2 : 0) : 0;
+		return !IS_NPC(ch) ? (ch.isPrefFlagged(PrefFlag.COLOR_1) ? 1 : 0) + (ch.isPrefFlagged(PrefFlag.COLOR_2) ? 2 : 0) : 0;
 	}
 	public static boolean clr(CharData ch, int lvl) { return _clrlevel(ch) >= lvl; }
 

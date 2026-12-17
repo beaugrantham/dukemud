@@ -34,6 +34,7 @@ import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.ObjWearFlag;
 import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
+import com.dukemud.type.PrefFlag;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.SectorType;
 import com.dukemud.type.Sex;
@@ -272,7 +273,7 @@ public final class Utils {
 				continue;
 			if (i.character.isPlayerFlagged(PlayerFlag.WRITING))
 				continue;
-			if (type > (PRF_FLAGGED(i.character, PRF_LOG1) ? 1 : 0) + (PRF_FLAGGED(i.character, PRF_LOG2) ? 2 : 0))
+			if (type > (i.character.isPrefFlagged(PrefFlag.LOG1) ? 1 : 0) + (i.character.isPrefFlagged(PrefFlag.LOG2) ? 2 : 0))
 				continue;
 
 			Comm.sendToChar(i.character, "%s%s%s", Screen.CCGRN(i.character, Screen.cNRM), buf, Screen.CCNRM(i.character, Screen.cNRM));
@@ -700,15 +701,21 @@ public final class Utils {
  */
 	/* CHECK_PLAYER_SPECIAL(ch, var): logs (with the caller's file:line) if ch is a mob. */
 	private static PlayerSpecialData CHECK_PLAYER_SPECIAL(CharData ch, String var) {
+		return checkPlayerSpecial(ch, var, 3);
+	}
+
+	/**
+	 * Same check for callers outside Utils (the CharData accessors); callerDepth is the index of the
+	 * call site in the stack trace taken inside this method (0 = this method).
+	 */
+	static PlayerSpecialData checkPlayerSpecial(CharData ch, String var, int callerDepth) {
 		if (ch.playerSpecials == Db.dummyMob) {
-			StackTraceElement e = new Throwable().getStackTrace()[2];
+			StackTraceElement e = new Throwable().getStackTrace()[callerDepth];
 			log("SYSERR: Mob using '" + var + "' at " + e.getFileName() + ":" + e.getLineNumber() + ".");
 		}
 		return ch.playerSpecials;
 	}
 
-	public static long PRF_FLAGS(CharData ch) { return CHECK_PLAYER_SPECIAL(ch, "ch.player_specials.saved.pref").saved.pref; }
-	public static void PRF_FLAGS(CharData ch, long value) { CHECK_PLAYER_SPECIAL(ch, "ch.player_specials.saved.pref").saved.pref = value; }
 	public static long AFF_FLAGS(CharData ch) { return ch.charSpecials.saved.affectedBy; }
 	public static void AFF_FLAGS(CharData ch, long value) { ch.charSpecials.saved.affectedBy = value; }
 	/* SPELL_ROUTINES(spl) -- (spell_info[spl].routines) is added with spell_parser.c */
@@ -723,18 +730,12 @@ public final class Utils {
 	}
 
 	public static boolean AFF_FLAGGED(CharData ch, long flag) { return IS_SET(AFF_FLAGS(ch), flag); }
-	public static boolean PRF_FLAGGED(CharData ch, long flag) { return IS_SET(PRF_FLAGS(ch), flag); }
 	public static boolean OBJAFF_FLAGGED(ObjData obj, long flag) { return IS_SET(GET_OBJ_AFFECT(obj), flag); }
 	/* HAS_SPELL_ROUTINE(spl, flag) is added with spell_parser.c */
 
 	/* IS_AFFECTED for backwards compatibility */
 	public static boolean IS_AFFECTED(CharData ch, long skill) { return AFF_FLAGGED(ch, skill); }
 
-	/* PRF_TOG_CHK: toggle the flag and return (new flags & flag) */
-	public static long PRF_TOG_CHK(CharData ch, long flag) {
-		PRF_FLAGS(ch, TOGGLE_BIT(PRF_FLAGS(ch), flag));
-		return PRF_FLAGS(ch) & flag;
-	}
 
 /* room utils ************************************************************/
 
@@ -934,7 +935,7 @@ public final class Utils {
 	public static int CAN_CARRY_N(CharData ch) { return 5 + (GET_DEX(ch) >> 1) + (GET_LEVEL(ch) >> 1); }
 	public static boolean AWAKE(CharData ch) { return GET_POS(ch).isAbove(Position.SLEEPING); }
 	public static boolean CAN_SEE_IN_DARK(CharData ch) {
-		return AFF_FLAGGED(ch, AFF_INFRAVISION) || (!IS_NPC(ch) && PRF_FLAGGED(ch, PRF_HOLYLIGHT));
+		return AFF_FLAGGED(ch, AFF_INFRAVISION) || (!IS_NPC(ch) && ch.isPrefFlagged(PrefFlag.HOLYLIGHT));
 	}
 
 	public static boolean IS_GOOD(CharData ch) { return GET_ALIGNMENT(ch) >= 350; }
@@ -1023,7 +1024,7 @@ public final class Utils {
 	public static boolean MORT_CAN_SEE(CharData sub, CharData obj) { return LIGHT_OK(sub) && INVIS_OK(sub, obj); }
 
 	public static boolean IMM_CAN_SEE(CharData sub, CharData obj) {
-		return MORT_CAN_SEE(sub, obj) || (!IS_NPC(sub) && PRF_FLAGGED(sub, PRF_HOLYLIGHT));
+		return MORT_CAN_SEE(sub, obj) || (!IS_NPC(sub) && sub.isPrefFlagged(PrefFlag.HOLYLIGHT));
 	}
 
 	public static boolean SELF(CharData sub, CharData obj) { return sub == obj; }
@@ -1051,7 +1052,7 @@ public final class Utils {
 	}
 
 	public static boolean CAN_SEE_OBJ(CharData sub, ObjData obj) {
-		return MORT_CAN_SEE_OBJ(sub, obj) || (!IS_NPC(sub) && PRF_FLAGGED(sub, PRF_HOLYLIGHT));
+		return MORT_CAN_SEE_OBJ(sub, obj) || (!IS_NPC(sub) && sub.isPrefFlagged(PrefFlag.HOLYLIGHT));
 	}
 
 	public static boolean CAN_CARRY_OBJ(CharData ch, ObjData obj) {

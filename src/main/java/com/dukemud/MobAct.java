@@ -18,6 +18,7 @@ package com.dukemud;
 import com.dukemud.type.Direction;
 import com.dukemud.type.MobFlag;
 import com.dukemud.type.Position;
+import com.dukemud.type.PrefFlag;
 import com.dukemud.type.RoomFlag;
 
 import static com.dukemud.Structs.*;
@@ -91,7 +92,7 @@ public final class MobAct {
 			if (ch.isMobFlagged(MobFlag.AGGRESSIVE) || ch.isMobFlagged(MOB_AGGR_TO_ALIGN)) {
 				found = false;
 				for (vict = Db.world[IN_ROOM(ch)].people; vict != null && !found; vict = vict.nextInRoom) {
-					if (IS_NPC(vict) || !CAN_SEE(ch, vict) || PRF_FLAGGED(vict, PRF_NOHASSLE))
+					if (IS_NPC(vict) || !CAN_SEE(ch, vict) || vict.isPrefFlagged(PrefFlag.NOHASSLE))
 						continue;
 
 					if (ch.isMobFlagged(MobFlag.WIMPY) && AWAKE(vict))
@@ -116,7 +117,7 @@ public final class MobAct {
 			if (ch.isMobFlagged(MobFlag.MEMORY) && MEMORY(ch) != null) {
 				found = false;
 				for (vict = Db.world[IN_ROOM(ch)].people; vict != null && !found; vict = vict.nextInRoom) {
-					if (IS_NPC(vict) || !CAN_SEE(ch, vict) || PRF_FLAGGED(vict, PRF_NOHASSLE))
+					if (IS_NPC(vict) || !CAN_SEE(ch, vict) || vict.isPrefFlagged(PrefFlag.NOHASSLE))
 						continue;
 
 					for (names = MEMORY(ch); names != null && !found; names = names.next) {
@@ -145,7 +146,7 @@ public final class MobAct {
 			 */
 			if (AFF_FLAGGED(ch, AFF_CHARM) && ch.master != null && numFollowersCharmed(ch.master) > (GET_CHA(ch.master) - 2) / 3) {
 				if (!aggressiveMobOnALeash(ch, ch.master, ch.master)) {
-					if (CAN_SEE(ch, ch.master) && !PRF_FLAGGED(ch.master, PRF_NOHASSLE))
+					if (CAN_SEE(ch, ch.master) && !ch.master.isPrefFlagged(PrefFlag.NOHASSLE))
 						Fight.hit(ch, ch.master, Spells.TYPE_UNDEFINED);
 					stopFollower(ch);
 				}
@@ -178,7 +179,7 @@ public final class MobAct {
 		MemoryRec tmp;
 		boolean present = false;
 
-		if (!IS_NPC(ch) || IS_NPC(victim) || PRF_FLAGGED(victim, PRF_NOHASSLE))
+		if (!IS_NPC(ch) || IS_NPC(victim) || victim.isPrefFlagged(PrefFlag.NOHASSLE))
 			return;
 
 		for (tmp = MEMORY(ch); tmp != null && !present; tmp = tmp.next)

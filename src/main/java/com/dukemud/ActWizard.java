@@ -27,6 +27,7 @@ import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.ObjWearFlag;
 import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
+import com.dukemud.type.PrefFlag;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.SectorType;
 import com.dukemud.type.Sex;
@@ -86,7 +87,7 @@ public final class ActWizard {
 
 			Comm.act(buf, Utils.FALSE, ch, null, null, Comm.TO_ROOM);
 
-			if (Utils.PRF_FLAGGED(ch, Structs.PRF_NOREPEAT))
+			if (ch.isPrefFlagged(PrefFlag.NOREPEAT))
 				Comm.sendToChar(ch, "%s", Config.OK);
 			else
 				Comm.act(buf, Utils.FALSE, ch, null, null, Comm.TO_CHAR);
@@ -110,7 +111,7 @@ public final class ActWizard {
 			return;
 		}
 		sendToChar(vict, "%s\r\n", buf);
-		if (PRF_FLAGGED(ch, PRF_NOREPEAT))
+		if (ch.isPrefFlagged(PrefFlag.NOREPEAT))
 			sendToChar(ch, "Sent.\r\n");
 		else
 			sendToChar(ch, "You send '%s' to %s.\r\n", buf, GET_NAME(vict));
@@ -633,7 +634,7 @@ public final class ActWizard {
 			sprintbit(k.playerFlags().bits(), PlayerFlag.NAMES, buf, MAX_STRING_LENGTH);
 			sendToChar(ch, "PLR: %s%s%s\r\n", CCCYN(ch, cNRM), buf, CCNRM(ch, cNRM));
 
-			sprintbit(PRF_FLAGS(k), preferenceBits, buf, MAX_STRING_LENGTH);
+			sprintbit(k.prefFlags().bits(), PrefFlag.NAMES, buf, MAX_STRING_LENGTH);
 			sendToChar(ch, "PRF: %s%s%s\r\n", CCGRN(ch, cNRM), buf, CCNRM(ch, cNRM));
 		}
 
@@ -1088,15 +1089,16 @@ public final class ActWizard {
 		oneArgument(argument, arg);
 		if (arg.length() == 0) {
 			sendToChar(ch, "Your syslog is currently %s.\r\n",
-				logtypes[(PRF_FLAGGED(ch, PRF_LOG1) ? 1 : 0) + (PRF_FLAGGED(ch, PRF_LOG2) ? 2 : 0)]);
+				logtypes[(ch.isPrefFlagged(PrefFlag.LOG1) ? 1 : 0) + (ch.isPrefFlagged(PrefFlag.LOG2) ? 2 : 0)]);
 			return;
 		}
 		if (((tp = searchBlock(arg.toString(), logtypes, FALSE)) == -1)) {
 			sendToChar(ch, "Usage: syslog { Off | Brief | Normal | Complete }\r\n");
 			return;
 		}
-		PRF_FLAGS(ch, REMOVE_BIT(PRF_FLAGS(ch), PRF_LOG1 | PRF_LOG2));
-		PRF_FLAGS(ch, SET_BIT(PRF_FLAGS(ch), (PRF_LOG1 * (tp & 1)) | (PRF_LOG2 * (tp & 2) >> 1)));
+		ch.removePrefFlag(PrefFlag.LOG1, PrefFlag.LOG2);
+		if ((tp & 1) != 0) ch.setPrefFlag(PrefFlag.LOG1);
+		if ((tp & 2) != 0) ch.setPrefFlag(PrefFlag.LOG2);
 
 		sendToChar(ch, "Your syslog is now %s.\r\n", logtypes[tp]);
 	}
@@ -1175,8 +1177,8 @@ public final class ActWizard {
 			/* If they are no longer an immortal, let's remove some of the
 			 * nice immortal only flags, shall we?
 			 */
-			PRF_FLAGS(victim, REMOVE_BIT(PRF_FLAGS(victim), PRF_LOG1 | PRF_LOG2));
-			PRF_FLAGS(victim, REMOVE_BIT(PRF_FLAGS(victim), PRF_NOHASSLE | PRF_HOLYLIGHT));
+			victim.removePrefFlag(PrefFlag.LOG1, PrefFlag.LOG2);
+			victim.removePrefFlag(PrefFlag.NOHASSLE, PrefFlag.HOLYLIGHT);
 			Limits.runAutowiz();
 		}
 
@@ -1313,7 +1315,7 @@ public final class ActWizard {
 				if (STATE(pt) == ConnectionState.PLAYING && pt.character != null && pt.character != ch)
 					sendToChar(pt.character, "%s\r\n", argument);
 
-			if (PRF_FLAGGED(ch, PRF_NOREPEAT))
+			if (ch.isPrefFlagged(PrefFlag.NOREPEAT))
 				sendToChar(ch, "%s", OK);
 			else
 				sendToChar(ch, "%s\r\n", argument);
@@ -1571,7 +1573,7 @@ public final class ActWizard {
 				sendToChar(ch, "  %-" + MAX_NAME_LENGTH + "s%s%s%s\r\n", GET_NAME(d.character),
 					d.character.isPlayerFlagged(PlayerFlag.WRITING) ? " (Writing)" : "",
 					d.character.isPlayerFlagged(PlayerFlag.MAILING) ? " (Writing mail)" : "",
-					PRF_FLAGGED(d.character, PRF_NOWIZ) ? " (Offline)" : "");
+					d.character.isPrefFlagged(PrefFlag.NOWIZ) ? " (Offline)" : "");
 			}
 			return;
 
@@ -1581,7 +1583,7 @@ public final class ActWizard {
 		default:
 			break;
 		}
-		if (PRF_FLAGGED(ch, PRF_NOWIZ)) {
+		if (ch.isPrefFlagged(PrefFlag.NOWIZ)) {
 			sendToChar(ch, "You are offline!\r\n");
 			return;
 		}
@@ -1602,9 +1604,9 @@ public final class ActWizard {
 
 		for (d = descriptorList; d != null; d = d.next) {
 			if ((STATE(d) == ConnectionState.PLAYING) && (GET_LEVEL(d.character) >= level) &&
-			    (!PRF_FLAGGED(d.character, PRF_NOWIZ)) &&
+			    (!d.character.isPrefFlagged(PrefFlag.NOWIZ)) &&
 			    (!d.character.isPlayerFlagged(PlayerFlag.WRITING, PlayerFlag.MAILING))
-			    && (d != ch.desc || !(PRF_FLAGGED(d.character, PRF_NOREPEAT)))) {
+			    && (d != ch.desc || !(d.character.isPrefFlagged(PrefFlag.NOREPEAT)))) {
 				sendToChar(d.character, "%s", CCCYN(d.character, cNRM));
 				if (CAN_SEE(d.character, ch))
 					sendToChar(d.character, "%s", buf1);
@@ -1614,7 +1616,7 @@ public final class ActWizard {
 			}
 		}
 
-		if (PRF_FLAGGED(ch, PRF_NOREPEAT))
+		if (ch.isPrefFlagged(PrefFlag.NOREPEAT))
 			sendToChar(ch, "%s", OK);
 	}
 
@@ -2128,8 +2130,8 @@ public final class ActWizard {
 
 		switch (mode) {
 		case 0:
-			if (on) PRF_FLAGS(vict, SET_BIT(PRF_FLAGS(vict), PRF_BRIEF));
-			else if (off) PRF_FLAGS(vict, REMOVE_BIT(PRF_FLAGS(vict), PRF_BRIEF));
+			if (on) vict.setPrefFlag(PrefFlag.BRIEF);
+			else if (off) vict.removePrefFlag(PrefFlag.BRIEF);
 			break;
 		case 1:
 			if (on) vict.setPlayerFlag(PlayerFlag.INVSTART);
@@ -2140,8 +2142,8 @@ public final class ActWizard {
 			sendToChar(ch, "%s's title is now: %s\r\n", GET_NAME(vict), GET_TITLE(vict));
 			break;
 		case 3:
-			if (on) PRF_FLAGS(vict, SET_BIT(PRF_FLAGS(vict), PRF_SUMMONABLE));
-			else if (off) PRF_FLAGS(vict, REMOVE_BIT(PRF_FLAGS(vict), PRF_SUMMONABLE));
+			if (on) vict.setPrefFlag(PrefFlag.SUMMONABLE);
+			else if (off) vict.removePrefFlag(PrefFlag.SUMMONABLE);
 			sendToChar(ch, "Nosummon %s for %s.\r\n", ONOFF(!on), GET_NAME(vict));
 			break;
 		case 4:
@@ -2275,8 +2277,8 @@ public final class ActWizard {
 				sendToChar(ch, "You aren't godly enough for that!\r\n");
 				return (0);
 			}
-			if (on) PRF_FLAGS(vict, SET_BIT(PRF_FLAGS(vict), PRF_NOHASSLE));
-			else if (off) PRF_FLAGS(vict, REMOVE_BIT(PRF_FLAGS(vict), PRF_NOHASSLE));
+			if (on) vict.setPrefFlag(PrefFlag.NOHASSLE);
+			else if (off) vict.removePrefFlag(PrefFlag.NOHASSLE);
 			break;
 		case 26:
 			if (ch == vict && on) {
@@ -2333,8 +2335,8 @@ public final class ActWizard {
 			charToRoom(vict, rnum);
 			break;
 		case 36:
-			if (on) PRF_FLAGS(vict, SET_BIT(PRF_FLAGS(vict), PRF_ROOMFLAGS));
-			else if (off) PRF_FLAGS(vict, REMOVE_BIT(PRF_FLAGS(vict), PRF_ROOMFLAGS));
+			if (on) vict.setPrefFlag(PrefFlag.ROOMFLAGS);
+			else if (off) vict.removePrefFlag(PrefFlag.ROOMFLAGS);
 			break;
 		case 37:
 			if (on) vict.setPlayerFlag(PlayerFlag.SITEOK);
@@ -2358,8 +2360,8 @@ public final class ActWizard {
 			else if (off) vict.removePlayerFlag(PlayerFlag.NOWIZLIST);
 			break;
 		case 41:
-			if (on) PRF_FLAGS(vict, SET_BIT(PRF_FLAGS(vict), PRF_QUEST));
-			else if (off) PRF_FLAGS(vict, REMOVE_BIT(PRF_FLAGS(vict), PRF_QUEST));
+			if (on) vict.setPrefFlag(PrefFlag.QUEST);
+			else if (off) vict.removePrefFlag(PrefFlag.QUEST);
 			break;
 		case 42:
 			if (strCmp(valArg, "off") == 0) {
@@ -2380,8 +2382,8 @@ public final class ActWizard {
 			}
 			break;
 		case 43:
-			if (on) PRF_FLAGS(vict, SET_BIT(PRF_FLAGS(vict), (PRF_COLOR_1 | PRF_COLOR_2)));
-			else if (off) PRF_FLAGS(vict, REMOVE_BIT(PRF_FLAGS(vict), (PRF_COLOR_1 | PRF_COLOR_2)));
+			if (on) vict.setPrefFlag(PrefFlag.COLOR_1, PrefFlag.COLOR_2);
+			else if (off) vict.removePrefFlag(PrefFlag.COLOR_1, PrefFlag.COLOR_2);
 			break;
 		case 44:
 			if (GET_IDNUM(ch) != 1 || !IS_NPC(vict))

@@ -27,6 +27,7 @@ package com.dukemud;
 
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.PlayerFlag;
+import com.dukemud.type.PrefFlag;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
@@ -94,13 +95,13 @@ public final class Comm {
 			if (GET_INVIS_LEV(d.character) != 0 && prompt.length() < MAX_PROMPT_LENGTH)
 				prompt.append(Printf.format("i%d ", GET_INVIS_LEV(d.character)));
 
-			if (PRF_FLAGGED(d.character, PRF_DISPHP) && prompt.length() < MAX_PROMPT_LENGTH)
+			if (d.character.isPrefFlagged(PrefFlag.DISPHP) && prompt.length() < MAX_PROMPT_LENGTH)
 				prompt.append(Printf.format("%dH ", GET_HIT(d.character)));
 
-			if (PRF_FLAGGED(d.character, PRF_DISPMANA) && prompt.length() < MAX_PROMPT_LENGTH)
+			if (d.character.isPrefFlagged(PrefFlag.DISPMANA) && prompt.length() < MAX_PROMPT_LENGTH)
 				prompt.append(Printf.format("%dM ", GET_MANA(d.character)));
 
-			if (PRF_FLAGGED(d.character, PRF_DISPMOVE) && prompt.length() < MAX_PROMPT_LENGTH)
+			if (d.character.isPrefFlagged(PrefFlag.DISPMOVE) && prompt.length() < MAX_PROMPT_LENGTH)
 				prompt.append(Printf.format("%dV ", GET_MOVE(d.character)));
 
 			if (prompt.length() < MAX_PROMPT_LENGTH)
@@ -245,7 +246,7 @@ public final class Comm {
 			osbb.append("**OVERFLOW**\r\n");
 
 		/* add the extra CRLF if the person isn't in compact mode */
-		if (STATE(t) == ConnectionState.PLAYING && t.character != null && !IS_NPC(t.character) && !PRF_FLAGGED(t.character, PRF_COMPACT))
+		if (STATE(t) == ConnectionState.PLAYING && t.character != null && !IS_NPC(t.character) && !t.character.isPrefFlagged(PrefFlag.COMPACT))
 			osbb.append("\r\n");
 
 		/* add a prompt (C: strcat(i, ...) also extends osb, which aliases i + 2) */
