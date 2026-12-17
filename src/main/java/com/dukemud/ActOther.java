@@ -47,7 +47,7 @@ public final class ActOther {
 			Fight.die(ch);
 		} else {
 			Comm.act("$n has left the game.", TRUE, ch, null, null, Comm.TO_ROOM);
-			mudlog(NRM, Math.max(LVL_IMMORT, GET_INVIS_LEV(ch)), TRUE, "%s has quit the game.", GET_NAME(ch));
+			mudlog(NRM, Math.max(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s has quit the game.", GET_NAME(ch));
 			Comm.sendToChar(ch, "Goodbye, friend.. Come back soon!\r\n");
 
 			/*  We used to check here for duping attempts, but we may as well
@@ -181,7 +181,7 @@ public final class ActOther {
 		if (Config.ptAllowed == 0 && !IS_NPC(vict))
 			pcsteal = 1;
 
-		if (!AWAKE(vict))	/* Easier to steal from sleeping people. */
+		if (!vict.isAwake())	/* Easier to steal from sleeping people. */
 			percent -= 50;
 
 		/* NO NO With Imp's and Shopkeepers, and if player thieving is not allowed */
@@ -234,7 +234,7 @@ public final class ActOther {
 				}
 			}
 		} else {			/* Steal some coins */
-			if (AWAKE(vict) && (percent > GET_SKILL(ch, SKILL_STEAL))) {
+			if (vict.isAwake() && (percent > GET_SKILL(ch, SKILL_STEAL))) {
 				ohoh = TRUE;
 				Comm.sendToChar(ch, "Oops..\r\n");
 				Comm.act("You discover that $n has $s hands in your wallet.", FALSE, ch, null, vict, Comm.TO_VICT);
@@ -256,7 +256,7 @@ public final class ActOther {
 			}
 		}
 
-		if (ohoh != 0 && IS_NPC(vict) && AWAKE(vict))
+		if (ohoh != 0 && IS_NPC(vict) && vict.isAwake())
 			Fight.hit(vict, ch, TYPE_UNDEFINED);
 	}
 
@@ -332,7 +332,7 @@ public final class ActOther {
 
 			if (k.isAffectFlagged(AffectFlag.GROUP)) {
 				buf = Printf.format("     [%3dH %3dM %3dV] [%2d %s] $N (Head of group)",
-						GET_HIT(k), GET_MANA(k), GET_MOVE(k), GET_LEVEL(k), CLASS_ABBR(k));
+						k.getHit(), k.getMana(), k.getMove(), GET_LEVEL(k), CLASS_ABBR(k));
 				Comm.act(buf, FALSE, ch, null, k, Comm.TO_CHAR);
 			}
 
@@ -340,8 +340,8 @@ public final class ActOther {
 				if (!f.follower.isAffectFlagged(AffectFlag.GROUP))
 					continue;
 
-				buf = Printf.format("     [%3dH %3dM %3dV] [%2d %s] $N", GET_HIT(f.follower),
-						GET_MANA(f.follower), GET_MOVE(f.follower),
+				buf = Printf.format("     [%3dH %3dM %3dV] [%2d %s] $N", f.follower.getHit(),
+						f.follower.getMana(), f.follower.getMove(),
 						GET_LEVEL(f.follower), CLASS_ABBR(f.follower));
 				Comm.act(buf, FALSE, ch, null, f.follower, Comm.TO_CHAR);
 			}
@@ -455,9 +455,9 @@ public final class ActOther {
 		}
 
 		buf = Printf.format("$n reports: %d/%dH, %d/%dM, %d/%dV\r\n",
-				GET_HIT(ch), GET_MAX_HIT(ch),
-				GET_MANA(ch), GET_MAX_MANA(ch),
-				GET_MOVE(ch), GET_MAX_MOVE(ch));
+				ch.getHit(), ch.getMaxHit(),
+				ch.getMana(), ch.getMaxMana(),
+				ch.getMove(), ch.getMaxMove());
 
 		k = (ch.master != null ? ch.master : ch);
 
@@ -628,9 +628,9 @@ public final class ActOther {
 			if ((wimpLev = Db.atoi(arg.toString())) != 0) {
 				if (wimpLev < 0)
 					Comm.sendToChar(ch, "Heh, heh, heh.. we are jolly funny today, eh?\r\n");
-				else if (wimpLev > GET_MAX_HIT(ch))
+				else if (wimpLev > ch.getMaxHit())
 					Comm.sendToChar(ch, "That doesn't make much sense, now does it?\r\n");
-				else if (wimpLev > (GET_MAX_HIT(ch) / 2))
+				else if (wimpLev > (ch.getMaxHit() / 2))
 					Comm.sendToChar(ch, "You can't set your wimp level above half your hit points.\r\n");
 				else {
 					Comm.sendToChar(ch, "Okay, you'll wimp out if you drop below %d hit points.\r\n", wimpLev);

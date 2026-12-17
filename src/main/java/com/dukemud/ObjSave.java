@@ -423,7 +423,7 @@ public final class ObjSave {
 						+ "There was a problem loading your objects from disk.\r\n"
 						+ "Contact a God for assistance.\r\n");
 			}
-			mudlog(NRM, MAX(LVL_IMMORT, GET_INVIS_LEV(ch)), TRUE, "%s entering game with no equipment.", GET_NAME(ch));
+			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s entering game with no equipment.", GET_NAME(ch));
 			return (1);
 		}
 		if (!fl.feof())
@@ -443,7 +443,7 @@ public final class ObjSave {
 			cost = (int) (rent.netCostPerDiem * numOfDays);
 			if (cost > GET_GOLD(ch) + GET_BANK_GOLD(ch)) {
 				fl.fclose();
-				mudlog(BRF, MAX(LVL_IMMORT, GET_INVIS_LEV(ch)), TRUE, "%s entering game, rented equipment lost (no $).", GET_NAME(ch));
+				mudlog(BRF, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s entering game, rented equipment lost (no $).", GET_NAME(ch));
 				crashCrashsave(ch);
 				return (2);
 			} else {
@@ -454,20 +454,20 @@ public final class ObjSave {
 		}
 		switch (origRentCode = rent.rentcode) {
 		case RENT_RENTED:
-			mudlog(NRM, MAX(LVL_IMMORT, GET_INVIS_LEV(ch)), TRUE, "%s un-renting and entering game.", GET_NAME(ch));
+			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s un-renting and entering game.", GET_NAME(ch));
 			break;
 		case RENT_CRASH:
-			mudlog(NRM, MAX(LVL_IMMORT, GET_INVIS_LEV(ch)), TRUE, "%s retrieving crash-saved items and entering game.", GET_NAME(ch));
+			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s retrieving crash-saved items and entering game.", GET_NAME(ch));
 			break;
 		case RENT_CRYO:
-			mudlog(NRM, MAX(LVL_IMMORT, GET_INVIS_LEV(ch)), TRUE, "%s un-cryo'ing and entering game.", GET_NAME(ch));
+			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s un-cryo'ing and entering game.", GET_NAME(ch));
 			break;
 		case RENT_FORCED:
 		case RENT_TIMEDOUT:
-			mudlog(NRM, MAX(LVL_IMMORT, GET_INVIS_LEV(ch)), TRUE, "%s retrieving force-saved items and entering game.", GET_NAME(ch));
+			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s retrieving force-saved items and entering game.", GET_NAME(ch));
 			break;
 		default:
-			mudlog(BRF, MAX(LVL_IMMORT, GET_INVIS_LEV(ch)), TRUE,
+			mudlog(BRF, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE,
 					"SYSERR: %s entering game with undefined rent code %d.", GET_NAME(ch), rent.rentcode);
 			break;
 		}
@@ -579,7 +579,7 @@ public final class ObjSave {
 		}
 
 		/* Little hoarding check. -gg 3/1/98 */
-		mudlog(NRM, MAX(GET_INVIS_LEV(ch), LVL_GOD), TRUE, "%s (level %d) has %d object%s (max %d).",
+		mudlog(NRM, MAX(ch.getInvisLevel(), LVL_GOD), TRUE, "%s (level %d) has %d object%s (max %d).",
 				GET_NAME(ch), GET_LEVEL(ch), numObjs, numObjs != 1 ? "s" : "", Config.maxObjSave);
 
 		/* turn this into a crash file by re-writing the control block */
@@ -1014,7 +1014,7 @@ public final class ObjSave {
 		if (!Interpreter.CMD_IS("offer", cmd) && !Interpreter.CMD_IS("rent", cmd))
 			return (FALSE);
 
-		if (!AWAKE(recep)) {
+		if (!recep.isAwake()) {
 			Comm.sendToChar(ch, "%s is unable to talk to you...\r\n", HSSH(recep));
 			return (TRUE);
 		}
@@ -1052,7 +1052,7 @@ public final class ObjSave {
 			if (mode == RENT_FACTOR) {
 				Comm.act("$n stores your belongings and helps you into your private chamber.", FALSE, recep, null, ch, Comm.TO_VICT);
 				crashRentsave(ch, cost);
-				mudlog(NRM, MAX(LVL_IMMORT, GET_INVIS_LEV(ch)), TRUE, "%s has rented (%d/day, %d tot.)",
+				mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s has rented (%d/day, %d tot.)",
 						GET_NAME(ch), cost, GET_GOLD(ch) + GET_BANK_GOLD(ch));
 			} else {			/* cryo */
 				Comm.act("$n stores your belongings and helps you into your private chamber.\r\n"
@@ -1060,7 +1060,7 @@ public final class ObjSave {
 						+ "You begin to lose consciousness...",
 						FALSE, recep, null, ch, Comm.TO_VICT);
 				crashCryosave(ch, cost);
-				mudlog(NRM, MAX(LVL_IMMORT, GET_INVIS_LEV(ch)), TRUE, "%s has cryo-rented.", GET_NAME(ch));
+				mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s has cryo-rented.", GET_NAME(ch));
 				ch.setPlayerFlag(PlayerFlag.CRYO);
 			}
 

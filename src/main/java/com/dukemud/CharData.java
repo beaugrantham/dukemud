@@ -19,6 +19,7 @@ import com.dukemud.type.AffectFlag;
 import com.dukemud.type.Flags;
 import com.dukemud.type.MobFlag;
 import com.dukemud.type.PlayerFlag;
+import com.dukemud.type.Position;
 import com.dukemud.type.PrefFlag;
 
 import static com.dukemud.Structs.*;
@@ -94,4 +95,41 @@ public class CharData {
 	public void setAffectFlag(AffectFlag... f) { affectFlags(affectFlags().with(f)); }
 	public void removeAffectFlag(AffectFlag... f) { affectFlags(affectFlags().without(f)); }
 	public void toggleAffectFlag(AffectFlag f) { affectFlags(affectFlags().toggled(f)); }
+
+	/* Vitals */
+	/** C: GET_HIT */
+	public int getHit() { return points.hit; }
+	/** C: GET_HIT (assigned) */
+	public void setHit(int value) { points.hit = value; }
+	/** C: GET_MAX_HIT */
+	public int getMaxHit() { return points.maxHit; }
+	/** C: GET_MAX_HIT (assigned) */
+	public void setMaxHit(int value) { points.maxHit = value; }
+	/** C: GET_MANA */
+	public int getMana() { return points.mana; }
+	/** C: GET_MANA (assigned) */
+	public void setMana(int value) { points.mana = value; }
+	/** C: GET_MAX_MANA */
+	public int getMaxMana() { return points.maxMana; }
+	/** C: GET_MAX_MANA (assigned) */
+	public void setMaxMana(int value) { points.maxMana = value; }
+	/** C: GET_MOVE */
+	public int getMove() { return points.move; }
+	/** C: GET_MOVE (assigned) */
+	public void setMove(int value) { points.move = value; }
+	/** C: GET_MAX_MOVE */
+	public int getMaxMove() { return points.maxMove; }
+	/** C: GET_MAX_MOVE (assigned) */
+	public void setMaxMove(int value) { points.maxMove = value; }
+	/** C: AWAKE (position above sleeping) */
+	public boolean isAwake() { return charSpecials.position.isAbove(Position.SLEEPING); }
+	/*
+	 * Invisibility level lives in player_specials.saved.invis_level; like the C macro, using it on a mob is logged.
+	 * Each method reads the storage through invisSaved() directly so the log names the real call site.
+	 */
+	private PlayerSpecialDataSaved invisSaved() { return Utils.checkPlayerSpecial(this, "saved.invis_level", 3).saved; }
+	/** C: GET_INVIS_LEV */
+	public int getInvisLevel() { return invisSaved().invisLevel; }
+	/** C: GET_INVIS_LEV (assigned) */
+	public void setInvisLevel(int value) { invisSaved().invisLevel = value; }
 }

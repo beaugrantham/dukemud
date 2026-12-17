@@ -864,19 +864,19 @@ public final class Interpreter {
 		case RECON:
 			Comm.writeToOutput(d, "Reconnecting.\r\n");
 			Comm.act("$n has reconnected.", TRUE, d.character, null, null, Comm.TO_ROOM);
-			mudlog(NRM, MAX(Structs.LVL_IMMORT, GET_INVIS_LEV(d.character)), TRUE, "%s [%s] has reconnected.", GET_NAME(d.character), d.host);
+			mudlog(NRM, MAX(Structs.LVL_IMMORT, d.character.getInvisLevel()), TRUE, "%s [%s] has reconnected.", GET_NAME(d.character), d.host);
 			break;
 		case USURP:
 			Comm.writeToOutput(d, "You take over your own body, already in use!\r\n");
 			Comm.act("$n suddenly keels over in pain, surrounded by a white aura...\r\n"
 				+ "$n's body has been taken over by a new spirit!",
 				TRUE, d.character, null, null, Comm.TO_ROOM);
-			mudlog(NRM, MAX(Structs.LVL_IMMORT, GET_INVIS_LEV(d.character)), TRUE,
+			mudlog(NRM, MAX(Structs.LVL_IMMORT, d.character.getInvisLevel()), TRUE,
 				"%s has re-logged in ... disconnecting old socket.", GET_NAME(d.character));
 			break;
 		case UNSWITCH:
 			Comm.writeToOutput(d, "Reconnecting to unswitched char.");
-			mudlog(NRM, MAX(Structs.LVL_IMMORT, GET_INVIS_LEV(d.character)), TRUE, "%s [%s] has reconnected.", GET_NAME(d.character), d.host);
+			mudlog(NRM, MAX(Structs.LVL_IMMORT, d.character.getInvisLevel()), TRUE, "%s [%s] has reconnected.", GET_NAME(d.character), d.host);
 			break;
 		}
 
@@ -1044,7 +1044,7 @@ public final class Interpreter {
 				else
 					Comm.writeToOutput(d, "%s", Db.motd);
 
-				mudlog(BRF, MAX(Structs.LVL_IMMORT, GET_INVIS_LEV(d.character)), TRUE, "%s [%s] has connected.", GET_NAME(d.character), d.host);
+				mudlog(BRF, MAX(Structs.LVL_IMMORT, d.character.getInvisLevel()), TRUE, "%s [%s] has connected.", GET_NAME(d.character), d.host);
 
 				if (loadResult != 0) {
 					Comm.writeToOutput(d, "\r\n\r\n\007\007\007"
@@ -1158,7 +1158,7 @@ public final class Interpreter {
 				Alias.readAliases(d.character);
 
 				if (d.character.isPlayerFlagged(PlayerFlag.INVSTART))
-					GET_INVIS_LEV(d.character, GET_LEVEL(d.character));
+					d.character.setInvisLevel(GET_LEVEL(d.character));
 
 				/*
 				 * We have to place the character in a room before equipping them

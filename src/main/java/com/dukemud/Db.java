@@ -1094,13 +1094,13 @@ public final class Db {
 		GET_AC(mp, 10 * t[2]);
 
 		/* max hit = 0 is a flag that H, M, V is xdy+z */
-		GET_MAX_HIT(mp, 0);
-		GET_HIT(mp, t[3]);
-		GET_MANA(mp, t[4]);
-		GET_MOVE(mp, t[5]);
+		mp.setMaxHit(0);
+		mp.setHit(t[3]);
+		mp.setMana(t[4]);
+		mp.setMove(t[5]);
 
-		GET_MAX_MANA(mp, 10);
-		GET_MAX_MOVE(mp, 50);
+		mp.setMaxMana(10);
+		mp.setMaxMove(50);
 
 		mp.mobSpecials.damnodice = t[6];
 		mp.mobSpecials.damsizedice = t[7];
@@ -1730,12 +1730,12 @@ public final class Db {
 		ch.charSpecials.carryWeight = 0;
 		ch.charSpecials.carryItems = 0;
 
-		if (GET_HIT(ch) <= 0)
-			GET_HIT(ch, 1);
-		if (GET_MOVE(ch) <= 0)
-			GET_MOVE(ch, 1);
-		if (GET_MANA(ch) <= 0)
-			GET_MANA(ch, 1);
+		if (ch.getHit() <= 0)
+			ch.setHit(1);
+		if (ch.getMove() <= 0)
+			ch.setMove(1);
+		if (ch.getMana() <= 0)
+			ch.setMana(1);
 
 		GET_LAST_TELL(ch, NOBODY);
 	}
@@ -2645,9 +2645,9 @@ public final class Db {
 
 		if (!ch.isAffectFlagged(AffectFlag.POISON) &&
 			time(0) - st.lastLogon >= SECS_PER_REAL_HOUR) {
-			GET_HIT(ch, GET_MAX_HIT(ch));
-			GET_MOVE(ch, GET_MAX_MOVE(ch));
-			GET_MANA(ch, GET_MAX_MANA(ch));
+			ch.setHit(ch.getMaxHit());
+			ch.setMove(ch.getMaxMove());
+			ch.setMana(ch.getMaxMana());
 		}
 	}				/* store_to_char */
 
@@ -2793,12 +2793,12 @@ public final class Db {
 			GET_EXP(ch, 7000000);
 
 			/* The implementor never goes through do_start(). */
-			GET_MAX_HIT(ch, 500);
-			GET_MAX_MANA(ch, 100);
-			GET_MAX_MOVE(ch, 82);
-			GET_HIT(ch, GET_MAX_HIT(ch));
-			GET_MANA(ch, GET_MAX_MANA(ch));
-			GET_MOVE(ch, GET_MAX_MOVE(ch));
+			ch.setMaxHit(500);
+			ch.setMaxMana(100);
+			ch.setMaxMove(82);
+			ch.setHit(ch.getMaxHit());
+			ch.setMana(ch.getMaxMana());
+			ch.setMove(ch.getMaxMove());
 		}
 
 		Limits.setTitle(ch, null);

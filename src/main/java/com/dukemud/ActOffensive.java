@@ -170,7 +170,7 @@ public final class ActOffensive {
 			return;
 		}
 
-		if (vict.isMobFlagged(MobFlag.AWARE) && AWAKE(vict)) {
+		if (vict.isMobFlagged(MobFlag.AWARE) && vict.isAwake()) {
 			Comm.act("You notice $N lunging at you!", FALSE, vict, null, ch, Comm.TO_CHAR);
 			Comm.act("$e notices you lunging at $m!", FALSE, vict, null, ch, Comm.TO_VICT);
 			Comm.act("$n notices $N lunging at $m!", FALSE, vict, null, ch, Comm.TO_NOTVICT);
@@ -181,7 +181,7 @@ public final class ActOffensive {
 		percent = randNumber(1, 101);	/* 101% is a complete failure */
 		prob = GET_SKILL(ch, SKILL_BACKSTAB);
 
-		if (AWAKE(vict) && (percent > prob))
+		if (vict.isAwake() && (percent > prob))
 			Fight.damage(ch, vict, 0, SKILL_BACKSTAB);
 		else
 			Fight.hit(ch, vict, SKILL_BACKSTAB);
@@ -257,7 +257,7 @@ public final class ActOffensive {
 				if (ActMovement.doSimpleMove(ch, attempt, Utils.TRUE) != 0) {
 					Comm.sendToChar(ch, "You flee head over heels.\r\n");
 					if (wasFighting != null && !Utils.IS_NPC(ch)) {
-						loss = Utils.GET_MAX_HIT(wasFighting) - Utils.GET_HIT(wasFighting);
+						loss = wasFighting.getMaxHit() - wasFighting.getHit();
 						loss *= Utils.GET_LEVEL(wasFighting);
 						Limits.gainExp(ch, -loss);
 					}

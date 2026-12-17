@@ -81,7 +81,7 @@ public final class Fight {
 	public static int computeArmorClass(CharData ch) {
 		int armorclass = GET_AC(ch);
 
-		if (AWAKE(ch))
+		if (ch.isAwake())
 			armorclass += dexApp[GET_DEX(ch)].defensive * 10;
 
 		return MAX(-100, armorclass);      /* -100 is lowest */
@@ -176,15 +176,15 @@ public final class Fight {
 	}
 
 	public static void updatePos(CharData victim) {
-		if ((GET_HIT(victim) > 0) && (GET_POS(victim).isAbove(Position.STUNNED)))
+		if ((victim.getHit() > 0) && (GET_POS(victim).isAbove(Position.STUNNED)))
 			return;
-		else if (GET_HIT(victim) > 0)
+		else if (victim.getHit() > 0)
 			GET_POS(victim, Position.STANDING);
-		else if (GET_HIT(victim) <= -11)
+		else if (victim.getHit() <= -11)
 			GET_POS(victim, Position.DEAD);
-		else if (GET_HIT(victim) <= -6)
+		else if (victim.getHit() <= -6)
 			GET_POS(victim, Position.MORTALLYW);
-		else if (GET_HIT(victim) <= -3)
+		else if (victim.getHit() <= -3)
 			GET_POS(victim, Position.INCAP);
 		else
 			GET_POS(victim, Position.STUNNED);
@@ -669,7 +669,7 @@ public final class Fight {
 
 		/* Set the maximum damage per round and subtract the hit points */
 		dam = MAX(MIN(dam, 100), 0);
-		GET_HIT(victim, GET_HIT(victim) - dam);
+		victim.setHit(victim.getHit() - dam);
 
 		/* Gain exp for the hit */
 		if (ch != victim)
@@ -719,17 +719,17 @@ public final class Fight {
 			break;
 
 		default:			/* >= POSITION SLEEPING */
-			if (dam > (GET_MAX_HIT(victim) / 4))
+			if (dam > (victim.getMaxHit() / 4))
 				Comm.sendToChar(victim, "That really did HURT!\r\n");
 
-			if (GET_HIT(victim) < (GET_MAX_HIT(victim) / 4)) {
+			if (victim.getHit() < (victim.getMaxHit() / 4)) {
 				Comm.sendToChar(victim, "%sYou wish that your wounds would stop BLEEDING so much!%s\r\n",
 						CCRED(victim, cSPR), CCNRM(victim, cSPR));
 				if (ch != victim && victim.isMobFlagged(MobFlag.WIMPY))
 					ActOffensive.doFlee(victim, null, 0, 0);
 			}
 			if (!IS_NPC(victim) && GET_WIMP_LEV(victim) != 0 && (victim != ch) &&
-					GET_HIT(victim) < GET_WIMP_LEV(victim) && GET_HIT(victim) > 0) {
+					victim.getHit() < GET_WIMP_LEV(victim) && victim.getHit() > 0) {
 				Comm.sendToChar(victim, "You wimp out, and attempt to flee!\r\n");
 				ActOffensive.doFlee(victim, null, 0, 0);
 			}
@@ -832,7 +832,7 @@ public final class Fight {
 		 *    20   = Automatic hit.
 		 */
 		boolean hitp;
-		if (diceroll == 20 || !AWAKE(victim))
+		if (diceroll == 20 || !victim.isAwake())
 			hitp = true;
 		else if (diceroll == 1)
 			hitp = false;

@@ -503,7 +503,7 @@ public final class House {
 		else if ((i = findHouse(atoi(arg))) == NOWHERE)
 			sendToChar(ch, "Unknown house.\r\n");
 		else {
-			mudlog(NRM, MAX(LVL_IMMORT, GET_INVIS_LEV(ch)), TRUE, "Payment for house %s collected by %s.", arg, GET_NAME(ch));
+			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "Payment for house %s collected by %s.", arg, GET_NAME(ch));
 
 			houseControl[i].lastPayment = System.currentTimeMillis() / 1000L;
 			houseSaveControl();

@@ -82,7 +82,7 @@ public final class Limits {
 			}
 
 			if (isAltered) {
-				mudlog(BRF, MAX(LVL_IMMORT, GET_INVIS_LEV(ch)), TRUE, "%s advanced %d level%s to level %d.",
+				mudlog(BRF, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s advanced %d level%s to level %d.",
 						GET_NAME(ch), numLevels, numLevels == 1 ? "" : "s", GET_LEVEL(ch));
 				if (numLevels == 1)
 					Comm.sendToChar(ch, "You rise a level!\r\n");
@@ -118,7 +118,7 @@ public final class Limits {
 			}
 
 			if (isAltered) {
-				mudlog(BRF, MAX(LVL_IMMORT, GET_INVIS_LEV(ch)), TRUE, "%s advanced %d level%s to level %d.",
+				mudlog(BRF, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s advanced %d level%s to level %d.",
 						GET_NAME(ch), numLevels, numLevels == 1 ? "" : "s", GET_LEVEL(ch));
 				if (numLevels == 1)
 					Comm.sendToChar(ch, "You rise a level!\r\n");
@@ -340,9 +340,9 @@ public final class Limits {
 			gainCondition(i, THIRST, -1);
 
 			if (GET_POS(i).isAtLeast(Position.STUNNED)) {
-				GET_HIT(i, Math.min(GET_HIT(i) + hitGain(i), GET_MAX_HIT(i)));
-				GET_MANA(i, Math.min(GET_MANA(i) + manaGain(i), GET_MAX_MANA(i)));
-				GET_MOVE(i, Math.min(GET_MOVE(i) + moveGain(i), GET_MAX_MOVE(i)));
+				i.setHit(Math.min(i.getHit() + hitGain(i), i.getMaxHit()));
+				i.setMana(Math.min(i.getMana() + manaGain(i), i.getMaxMana()));
+				i.setMove(Math.min(i.getMove() + moveGain(i), i.getMaxMove()));
 				if (i.isAffectFlagged(AffectFlag.POISON))
 					if (Fight.damage(i, i, 2, Spells.SPELL_POISON) == -1)
 						continue;	/* Oops, they died. -gg 6/24/98 */

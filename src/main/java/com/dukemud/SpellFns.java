@@ -329,7 +329,7 @@ public final class SpellFns {
 						GET_NAME(victim), a.year, a.month, a.day, a.hours);
 			}
 			sendToChar(ch, "Height %d cm, Weight %d pounds\r\n", GET_HEIGHT(victim), GET_WEIGHT(victim));
-			sendToChar(ch, "Level: %d, Hits: %d, Mana: %d\r\n", GET_LEVEL(victim), GET_HIT(victim), GET_MANA(victim));
+			sendToChar(ch, "Level: %d, Hits: %d, Mana: %d\r\n", GET_LEVEL(victim), victim.getHit(), victim.getMana());
 			sendToChar(ch, "AC: %d, Hitroll: %d, Damroll: %d\r\n", Fight.computeArmorClass(victim), GET_HITROLL(victim), GET_DAMROLL(victim));
 			sendToChar(ch, "Str: %d/%d, Int: %d, Wis: %d, Dex: %d, Con: %d, Cha: %d\r\n",
 					GET_STR(victim), GET_ADD(victim), GET_INT(victim),

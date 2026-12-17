@@ -163,15 +163,15 @@ public final class Handler {
 			break;
 
 		case MANA:
-			GET_MAX_MANA(ch, GET_MAX_MANA(ch) + mod);
+			ch.setMaxMana(ch.getMaxMana() + mod);
 			break;
 
 		case HIT:
-			GET_MAX_HIT(ch, GET_MAX_HIT(ch) + mod);
+			ch.setMaxHit(ch.getMaxHit() + mod);
 			break;
 
 		case MOVE:
-			GET_MAX_MOVE(ch, GET_MAX_MOVE(ch) + mod);
+			ch.setMaxMove(ch.getMaxMove() + mod);
 			break;
 
 		case GOLD:

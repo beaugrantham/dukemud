@@ -138,8 +138,8 @@ public final class ActInformative {
 		int percent, arIndex;
 		String pers = PERS(i, ch);
 
-		if (GET_MAX_HIT(i) > 0)
-			percent = (100 * GET_HIT(i)) / GET_MAX_HIT(i);
+		if (i.getMaxHit() > 0)
+			percent = (100 * i.getHit()) / i.getMaxHit();
 		else
 			percent = -1;		/* How could MAX_HIT be < 1?? */
 
@@ -651,8 +651,8 @@ public final class ActInformative {
 			Comm.sendToChar(ch, "\r\n");
 
 		Comm.sendToChar(ch, "You have %d(%d) hit, %d(%d) mana and %d(%d) movement points.\r\n",
-				GET_HIT(ch), GET_MAX_HIT(ch), GET_MANA(ch), GET_MAX_MANA(ch),
-				GET_MOVE(ch), GET_MAX_MOVE(ch));
+				ch.getHit(), ch.getMaxHit(), ch.getMana(), ch.getMaxMana(),
+				ch.getMove(), ch.getMaxMove());
 
 		Comm.sendToChar(ch, "Your armor class is %d/10, and your alignment is %d.\r\n",
 				Fight.computeArmorClass(ch), GET_ALIGNMENT(ch));
@@ -973,8 +973,8 @@ public final class ActInformative {
 						GET_LEVEL(tch), CLASS_ABBR(tch), GET_NAME(tch),
 						GET_TITLE(tch));
 
-				if (GET_INVIS_LEV(tch) != 0)
-					Comm.sendToChar(ch, " (i%d)", GET_INVIS_LEV(tch));
+				if (tch.getInvisLevel() != 0)
+					Comm.sendToChar(ch, " (i%d)", tch.getInvisLevel());
 				else if (tch.isAffectFlagged(AffectFlag.INVISIBLE))
 					Comm.sendToChar(ch, " (invis)");
 
@@ -1106,7 +1106,7 @@ public final class ActInformative {
 					continue;
 				if (showclass != 0 && (showclass & (1L << GET_CLASS(tch).value())) == 0)
 					continue;
-				if (GET_INVIS_LEV(ch) > GET_LEVEL(ch))
+				if (ch.getInvisLevel() > GET_LEVEL(ch))
 					continue;
 
 				if (d.original != null)

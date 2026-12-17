@@ -60,7 +60,7 @@ public final class MobAct {
 			}
 
 			/* If the mob has no specproc, do the default actions */
-			if (FIGHTING(ch) != null || !AWAKE(ch))
+			if (FIGHTING(ch) != null || !ch.isAwake())
 				continue;
 
 			/* Scavenger (picking up objects) */
@@ -96,7 +96,7 @@ public final class MobAct {
 					if (IS_NPC(vict) || !CAN_SEE(ch, vict) || vict.isPrefFlagged(PrefFlag.NOHASSLE))
 						continue;
 
-					if (ch.isMobFlagged(MobFlag.WIMPY) && AWAKE(vict))
+					if (ch.isMobFlagged(MobFlag.WIMPY) && vict.isAwake())
 						continue;
 
 					if (ch.isMobFlagged(MobFlag.AGGRESSIVE) ||

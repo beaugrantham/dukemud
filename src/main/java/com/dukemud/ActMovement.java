@@ -97,7 +97,7 @@ public final class ActMovement {
 		needMovement = (movementLoss[SECT(IN_ROOM(ch)).value()] +
 				movementLoss[SECT(EXIT(ch, dir).toRoom).value()]) / 2;
 
-		if (GET_MOVE(ch) < needMovement && !IS_NPC(ch)) {
+		if (ch.getMove() < needMovement && !IS_NPC(ch)) {
 			if (needSpecialsCheck != 0 && ch.master != null)
 				Comm.sendToChar(ch, "You are too exhausted to follow.\r\n");
 			else
@@ -128,7 +128,7 @@ public final class ActMovement {
 
 		/* Now we know we're allow to go into the room. */
 		if (GET_LEVEL(ch) < LVL_IMMORT && !IS_NPC(ch))
-			GET_MOVE(ch, GET_MOVE(ch) - needMovement);
+			ch.setMove(ch.getMove() - needMovement);
 
 		if (!ch.isAffectFlagged(AffectFlag.SNEAK)) {
 			String buf2 = Printf.format("$n leaves %s.", dir.displayName());
@@ -634,7 +634,7 @@ public final class ActMovement {
 				Comm.sendToChar(ch, "%s", Config.NOPERSON);
 			else if (vict == ch)
 				self = 1;
-			else if (AWAKE(vict))
+			else if (vict.isAwake())
 				Comm.act("$E is already awake.", FALSE, ch, null, vict, Comm.TO_CHAR);
 			else if (vict.isAffectFlagged(AffectFlag.SLEEP))
 				Comm.act("You can't wake $M up!", FALSE, ch, null, vict, Comm.TO_CHAR);

@@ -53,9 +53,9 @@ import static com.dukemud.Structs.*;
  *
  * Macro conventions:
  *   - A C macro that is only read becomes a static method with the same name.
- *   - A C macro that is also assigned to (GET_LEVEL(ch) = 5, GET_HIT(ch) -= x,
+ *   - A C macro that is also assigned to (GET_LEVEL(ch) = 5, ch.getHit() -= x,
  *     SET_BIT(ch.playerFlags().bits(), f)) becomes a getter  FOO(ch)  plus a setter
- *     overload  FOO(ch, value):   GET_LEVEL(ch, 5);  GET_HIT(ch, GET_HIT(ch) - x);
+ *     overload  FOO(ch, value):   GET_LEVEL(ch, 5);  ch.setHit(ch.getHit() - x);
  *     PLR_FLAGS(ch, SET_BIT(PLR_FLAGS(ch), f));
  *   - Macros used as conditions return boolean.
  */
@@ -822,18 +822,6 @@ public final class Utils {
 	public static void GET_EXP(CharData ch, int value) { ch.points.exp = value; }
 	public static int GET_AC(CharData ch) { return ch.points.armor; }
 	public static void GET_AC(CharData ch, int value) { ch.points.armor = value; }
-	public static int GET_HIT(CharData ch) { return ch.points.hit; }
-	public static void GET_HIT(CharData ch, int value) { ch.points.hit = value; }
-	public static int GET_MAX_HIT(CharData ch) { return ch.points.maxHit; }
-	public static void GET_MAX_HIT(CharData ch, int value) { ch.points.maxHit = value; }
-	public static int GET_MOVE(CharData ch) { return ch.points.move; }
-	public static void GET_MOVE(CharData ch, int value) { ch.points.move = value; }
-	public static int GET_MAX_MOVE(CharData ch) { return ch.points.maxMove; }
-	public static void GET_MAX_MOVE(CharData ch, int value) { ch.points.maxMove = value; }
-	public static int GET_MANA(CharData ch) { return ch.points.mana; }
-	public static void GET_MANA(CharData ch, int value) { ch.points.mana = value; }
-	public static int GET_MAX_MANA(CharData ch) { return ch.points.maxMana; }
-	public static void GET_MAX_MANA(CharData ch, int value) { ch.points.maxMana = value; }
 	public static int GET_GOLD(CharData ch) { return ch.points.gold; }
 	public static void GET_GOLD(CharData ch, int value) { ch.points.gold = value; }
 	public static int GET_BANK_GOLD(CharData ch) { return ch.points.bankGold; }
@@ -866,8 +854,6 @@ public final class Utils {
 	public static void GET_LOADROOM(CharData ch, int value) { CHECK_PLAYER_SPECIAL(ch, "saved.load_room").saved.loadRoom = value; }
 	public static int GET_PRACTICES(CharData ch) { return CHECK_PLAYER_SPECIAL(ch, "saved.spells_to_learn").saved.spellsToLearn; }
 	public static void GET_PRACTICES(CharData ch, int value) { CHECK_PLAYER_SPECIAL(ch, "saved.spells_to_learn").saved.spellsToLearn = value; }
-	public static int GET_INVIS_LEV(CharData ch) { return CHECK_PLAYER_SPECIAL(ch, "saved.invis_level").saved.invisLevel; }
-	public static void GET_INVIS_LEV(CharData ch, int value) { CHECK_PLAYER_SPECIAL(ch, "saved.invis_level").saved.invisLevel = value; }
 	public static int GET_WIMP_LEV(CharData ch) { return CHECK_PLAYER_SPECIAL(ch, "saved.wimp_level").saved.wimpLevel; }
 	public static void GET_WIMP_LEV(CharData ch, int value) { CHECK_PLAYER_SPECIAL(ch, "saved.wimp_level").saved.wimpLevel = value; }
 	public static int GET_FREEZE_LEV(CharData ch) { return CHECK_PLAYER_SPECIAL(ch, "saved.freeze_level").saved.freezeLevel; }
@@ -927,7 +913,6 @@ public final class Utils {
 
 	public static int CAN_CARRY_W(CharData ch) { return Constants.strApp[STRENGTH_APPLY_INDEX(ch)].carryW; }
 	public static int CAN_CARRY_N(CharData ch) { return 5 + (GET_DEX(ch) >> 1) + (GET_LEVEL(ch) >> 1); }
-	public static boolean AWAKE(CharData ch) { return GET_POS(ch).isAbove(Position.SLEEPING); }
 	public static boolean CAN_SEE_IN_DARK(CharData ch) {
 		return ch.isAffectFlagged(AffectFlag.INFRAVISION) || (!IS_NPC(ch) && ch.isPrefFlagged(PrefFlag.HOLYLIGHT));
 	}
@@ -1024,7 +1009,7 @@ public final class Utils {
 	/* Can subject see character "obj"? */
 	public static boolean CAN_SEE(CharData sub, CharData obj) {
 		return SELF(sub, obj) ||
-			((GET_REAL_LEVEL(sub) >= (IS_NPC(obj) ? 0 : GET_INVIS_LEV(obj))) && IMM_CAN_SEE(sub, obj));
+			((GET_REAL_LEVEL(sub) >= (IS_NPC(obj) ? 0 : obj.getInvisLevel())) && IMM_CAN_SEE(sub, obj));
 	}
 
 /* End of CAN_SEE */

@@ -92,17 +92,17 @@ public final class Comm {
 				"\r\n[ Return to continue, (q)uit, (r)efresh, (b)ack, or page number (%d/%d) ]",
 				d.showstrPage, d.showstrCount));
 		} else if (STATE(d) == ConnectionState.PLAYING && !IS_NPC(d.character)) {
-			if (GET_INVIS_LEV(d.character) != 0 && prompt.length() < MAX_PROMPT_LENGTH)
-				prompt.append(Printf.format("i%d ", GET_INVIS_LEV(d.character)));
+			if (d.character.getInvisLevel() != 0 && prompt.length() < MAX_PROMPT_LENGTH)
+				prompt.append(Printf.format("i%d ", d.character.getInvisLevel()));
 
 			if (d.character.isPrefFlagged(PrefFlag.DISPHP) && prompt.length() < MAX_PROMPT_LENGTH)
-				prompt.append(Printf.format("%dH ", GET_HIT(d.character)));
+				prompt.append(Printf.format("%dH ", d.character.getHit()));
 
 			if (d.character.isPrefFlagged(PrefFlag.DISPMANA) && prompt.length() < MAX_PROMPT_LENGTH)
-				prompt.append(Printf.format("%dM ", GET_MANA(d.character)));
+				prompt.append(Printf.format("%dM ", d.character.getMana()));
 
 			if (d.character.isPrefFlagged(PrefFlag.DISPMOVE) && prompt.length() < MAX_PROMPT_LENGTH)
-				prompt.append(Printf.format("%dV ", GET_MOVE(d.character)));
+				prompt.append(Printf.format("%dV ", d.character.getMove()));
 
 			if (prompt.length() < MAX_PROMPT_LENGTH)
 				prompt.append("> ");
@@ -630,7 +630,7 @@ public final class Comm {
 				/* We are guaranteed to have a person. */
 				act("$n has lost $s link.", TRUE, linkChallenged, null, null, TO_ROOM);
 				saveChar(linkChallenged);
-				mudlog(NRM, MAX(LVL_IMMORT, GET_INVIS_LEV(linkChallenged)), TRUE, "Closing link to: %s.", GET_NAME(linkChallenged));
+				mudlog(NRM, MAX(LVL_IMMORT, linkChallenged.getInvisLevel()), TRUE, "Closing link to: %s.", GET_NAME(linkChallenged));
 			} else {
 				mudlog(CMP, LVL_IMMORT, TRUE, "Losing player: %s.", GET_NAME(d.character) != null ? GET_NAME(d.character) : "<null>");
 				freeChar(d.character);
@@ -690,7 +690,7 @@ public final class Comm {
 		for (i = descriptorList; i != null; i = i.next) {
 			if (STATE(i) != ConnectionState.PLAYING || i.character == null)
 				continue;
-			if (!AWAKE(i.character) || !OUTSIDE(i.character))
+			if (!i.character.isAwake() || !OUTSIDE(i.character))
 				continue;
 
 			vwriteToOutput(i, messg, args);
@@ -825,7 +825,7 @@ public final class Comm {
 	}
 
 	private static boolean SENDOK(CharData ch, int toSleeping) {
-		return ch.desc != null && (toSleeping != 0 || AWAKE(ch)) &&
+		return ch.desc != null && (toSleeping != 0 || ch.isAwake()) &&
 			(IS_NPC(ch) || !ch.isPlayerFlagged(PlayerFlag.WRITING));
 	}
 

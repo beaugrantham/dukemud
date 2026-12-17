@@ -452,9 +452,9 @@ public final class PlayerClass {
 		Limits.setTitle(ch, null);
 		rollRealAbils(ch);
 
-		Utils.GET_MAX_HIT(ch, 10);
-		Utils.GET_MAX_MANA(ch, 100);
-		Utils.GET_MAX_MOVE(ch, 82);
+		ch.setMaxHit(10);
+		ch.setMaxMana(100);
+		ch.setMaxMove(82);
 
 		switch (Utils.GET_CLASS(ch)) {
 
@@ -478,11 +478,11 @@ public final class PlayerClass {
 		}
 
 		advanceLevel(ch);
-		Utils.mudlog(Utils.BRF, Math.max(Structs.LVL_IMMORT, Utils.GET_INVIS_LEV(ch)), Utils.TRUE, "%s advanced to level %d", Utils.GET_NAME(ch), Utils.GET_LEVEL(ch));
+		Utils.mudlog(Utils.BRF, Math.max(Structs.LVL_IMMORT, ch.getInvisLevel()), Utils.TRUE, "%s advanced to level %d", Utils.GET_NAME(ch), Utils.GET_LEVEL(ch));
 
-		Utils.GET_HIT(ch, Utils.GET_MAX_HIT(ch));
-		Utils.GET_MANA(ch, Utils.GET_MAX_MANA(ch));
-		Utils.GET_MOVE(ch, Utils.GET_MAX_MOVE(ch));
+		ch.setHit(ch.getMaxHit());
+		ch.setMana(ch.getMaxMana());
+		ch.setMove(ch.getMaxMove());
 
 		Utils.GET_COND(ch, Structs.THIRST, 24);
 		Utils.GET_COND(ch, Structs.FULL, 24);

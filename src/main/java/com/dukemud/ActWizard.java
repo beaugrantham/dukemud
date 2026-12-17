@@ -601,9 +601,9 @@ public final class ActWizard {
 			CCCYN(ch, cNRM), GET_CHA(k), CCNRM(ch, cNRM));
 
 		sendToChar(ch, "Hit p.:[%s%d/%d+%d%s]  Mana p.:[%s%d/%d+%d%s]  Move p.:[%s%d/%d+%d%s]\r\n",
-			CCGRN(ch, cNRM), GET_HIT(k), GET_MAX_HIT(k), Limits.hitGain(k), CCNRM(ch, cNRM),
-			CCGRN(ch, cNRM), GET_MANA(k), GET_MAX_MANA(k), Limits.manaGain(k), CCNRM(ch, cNRM),
-			CCGRN(ch, cNRM), GET_MOVE(k), GET_MAX_MOVE(k), Limits.moveGain(k), CCNRM(ch, cNRM));
+			CCGRN(ch, cNRM), k.getHit(), k.getMaxHit(), Limits.hitGain(k), CCNRM(ch, cNRM),
+			CCGRN(ch, cNRM), k.getMana(), k.getMaxMana(), Limits.manaGain(k), CCNRM(ch, cNRM),
+			CCGRN(ch, cNRM), k.getMove(), k.getMaxMove(), Limits.moveGain(k), CCNRM(ch, cNRM));
 
 		sendToChar(ch, "Coins: [%9d], Bank: [%9d] (Total: %d)\r\n",
 			GET_GOLD(k), GET_BANK_GOLD(k), GET_GOLD(k) + GET_BANK_GOLD(k));
@@ -1032,7 +1032,7 @@ public final class ActWizard {
 				act("$n disintegrates $N.", FALSE, ch, null, vict, TO_NOTVICT);
 
 				if (!IS_NPC(vict)) {
-					mudlog(BRF, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s has purged %s.", GET_NAME(ch), GET_NAME(vict));
+					mudlog(BRF, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s has purged %s.", GET_NAME(ch), GET_NAME(vict));
 					if (vict.desc != null) {
 						STATE(vict.desc, ConnectionState.CLOSE);
 						vict.desc.character = null;
@@ -1201,9 +1201,9 @@ public final class ActWizard {
 		else if (!IS_NPC(vict) && ch != vict && GET_LEVEL(vict) >= GET_LEVEL(ch))
 			sendToChar(ch, "They don't need your help.\r\n");
 		else {
-			GET_HIT(vict, GET_MAX_HIT(vict));
-			GET_MANA(vict, GET_MAX_MANA(vict));
-			GET_MOVE(vict, GET_MAX_MOVE(vict));
+			vict.setHit(vict.getMaxHit());
+			vict.setMana(vict.getMaxMana());
+			vict.setMove(vict.getMaxMove());
 
 			if (!IS_NPC(vict) && GET_LEVEL(ch) >= LVL_GRGOD) {
 				if (GET_LEVEL(vict) >= LVL_IMMORT)
@@ -1249,12 +1249,12 @@ public final class ActWizard {
 	}
 
 	public static void performImmortVis(CharData ch) {
-		if (Utils.GET_INVIS_LEV(ch) == 0 && !ch.isAffectFlagged(AffectFlag.HIDE, AffectFlag.INVISIBLE)) {
+		if (ch.getInvisLevel() == 0 && !ch.isAffectFlagged(AffectFlag.HIDE, AffectFlag.INVISIBLE)) {
 			Comm.sendToChar(ch, "You are already fully visible.\r\n");
 			return;
 		}
 
-		Utils.GET_INVIS_LEV(ch, 0);
+		ch.setInvisLevel(0);
 		Fight.appear(ch);
 		Comm.sendToChar(ch, "You are now fully visible.\r\n");
 	}
@@ -1265,15 +1265,15 @@ public final class ActWizard {
 		for (tch = world[IN_ROOM(ch)].people; tch != null; tch = tch.nextInRoom) {
 			if (tch == ch)
 				continue;
-			if (GET_LEVEL(tch) >= GET_INVIS_LEV(ch) && GET_LEVEL(tch) < level)
+			if (GET_LEVEL(tch) >= ch.getInvisLevel() && GET_LEVEL(tch) < level)
 				act("You blink and suddenly realize that $n is gone.", FALSE, ch, null,
 					tch, TO_VICT);
-			if (GET_LEVEL(tch) < GET_INVIS_LEV(ch) && GET_LEVEL(tch) >= level)
+			if (GET_LEVEL(tch) < ch.getInvisLevel() && GET_LEVEL(tch) >= level)
 				act("You suddenly realize that $n is standing beside you.", FALSE, ch, null,
 					tch, TO_VICT);
 		}
 
-		GET_INVIS_LEV(ch, level);
+		ch.setInvisLevel(level);
 		sendToChar(ch, "Your invisibility level is %d.\r\n", level);
 	}
 
@@ -1288,7 +1288,7 @@ public final class ActWizard {
 
 		oneArgument(argument, arg);
 		if (arg.length() == 0) {
-			if (GET_INVIS_LEV(ch) > 0)
+			if (ch.getInvisLevel() > 0)
 				performImmortVis(ch);
 			else
 				performImmortInvis(ch, GET_LEVEL(ch));
@@ -1500,12 +1500,12 @@ public final class ActWizard {
 			else {
 				sendToChar(ch, "%s", OK);
 				act(buf1, TRUE, ch, null, vict, TO_VICT);
-				mudlog(NRM, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s forced %s to %s", GET_NAME(ch), GET_NAME(vict), toForce);
+				mudlog(NRM, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s forced %s to %s", GET_NAME(ch), GET_NAME(vict), toForce);
 				commandInterpreter(vict, toForce);
 			}
 		} else if (strCmp("room", arg.toString()) == 0) {
 			sendToChar(ch, "%s", OK);
-			mudlog(NRM, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s forced room %d to %s",
+			mudlog(NRM, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s forced room %d to %s",
 				GET_NAME(ch), GET_ROOM_VNUM(IN_ROOM(ch)), toForce);
 
 			for (vict = world[IN_ROOM(ch)].people; vict != null; vict = nextForce) {
@@ -1517,7 +1517,7 @@ public final class ActWizard {
 			}
 		} else { /* force all */
 			sendToChar(ch, "%s", OK);
-			mudlog(NRM, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s forced all to %s", GET_NAME(ch), toForce);
+			mudlog(NRM, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s forced all to %s", GET_NAME(ch), toForce);
 
 			for (i = descriptorList; i != null; i = nextDesc) {
 				nextDesc = i.next;
@@ -1635,7 +1635,7 @@ public final class ActWizard {
 			for (i = 0; i <= topOfZoneTable; i++)
 				resetZone(i);
 			sendToChar(ch, "Reset world.\r\n");
-			mudlog(NRM, MAX(LVL_GRGOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s reset entire world.", GET_NAME(ch));
+			mudlog(NRM, MAX(LVL_GRGOD, ch.getInvisLevel()), TRUE, "(GC) %s reset entire world.", GET_NAME(ch));
 			return;
 		} else if (arg.charAt(0) == '.')
 			i = world[IN_ROOM(ch)].zone;
@@ -1648,7 +1648,7 @@ public final class ActWizard {
 		if (i <= topOfZoneTable) {
 			resetZone(i);
 			sendToChar(ch, "Reset zone %d (#%d): %s.\r\n", i, zoneTable[i].number, zoneTable[i].name);
-			mudlog(NRM, MAX(LVL_GRGOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s reset zone %d (%s)", GET_NAME(ch), i, zoneTable[i].name);
+			mudlog(NRM, MAX(LVL_GRGOD, ch.getInvisLevel()), TRUE, "(GC) %s reset zone %d (%s)", GET_NAME(ch), i, zoneTable[i].name);
 		} else
 			sendToChar(ch, "Invalid zone number.\r\n");
 	}
@@ -1689,19 +1689,19 @@ public final class ActWizard {
 				vict.removePlayerFlag(PlayerFlag.THIEF, PlayerFlag.KILLER);
 				sendToChar(ch, "Pardoned.\r\n");
 				sendToChar(vict, "You have been pardoned by the Gods!\r\n");
-				mudlog(BRF, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s pardoned by %s", GET_NAME(vict), GET_NAME(ch));
+				mudlog(BRF, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s pardoned by %s", GET_NAME(vict), GET_NAME(ch));
 				break;
 			case SCMD_NOTITLE:
 				vict.togglePlayerFlag(PlayerFlag.NOTITLE);
 				result = vict.playerFlags().has(PlayerFlag.NOTITLE) ? 1 : 0;
-				mudlog(NRM, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) Notitle %s for %s by %s.",
+				mudlog(NRM, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) Notitle %s for %s by %s.",
 					ONOFF(result), GET_NAME(vict), GET_NAME(ch));
 				sendToChar(ch, "(GC) Notitle %s for %s by %s.\r\n", ONOFF(result), GET_NAME(vict), GET_NAME(ch));
 				break;
 			case SCMD_SQUELCH:
 				vict.togglePlayerFlag(PlayerFlag.NOSHOUT);
 				result = vict.playerFlags().has(PlayerFlag.NOSHOUT) ? 1 : 0;
-				mudlog(BRF, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) Squelch %s for %s by %s.",
+				mudlog(BRF, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) Squelch %s for %s by %s.",
 					ONOFF(result), GET_NAME(vict), GET_NAME(ch));
 				sendToChar(ch, "(GC) Squelch %s for %s by %s.\r\n", ONOFF(result), GET_NAME(vict), GET_NAME(ch));
 				break;
@@ -1719,7 +1719,7 @@ public final class ActWizard {
 				sendToChar(vict, "A bitter wind suddenly rises and drains every erg of heat from your body!\r\nYou feel frozen!\r\n");
 				sendToChar(ch, "Frozen.\r\n");
 				act("A sudden cold wind conjured from nowhere freezes $n!", FALSE, vict, null, null, TO_ROOM);
-				mudlog(BRF, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s frozen by %s.", GET_NAME(vict), GET_NAME(ch));
+				mudlog(BRF, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s frozen by %s.", GET_NAME(vict), GET_NAME(ch));
 				break;
 			case SCMD_THAW:
 				if (!vict.isPlayerFlagged(PlayerFlag.FROZEN)) {
@@ -1731,7 +1731,7 @@ public final class ActWizard {
 						GET_FREEZE_LEV(vict), GET_NAME(vict), HMHR(vict));
 					return;
 				}
-				mudlog(BRF, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s un-frozen by %s.", GET_NAME(vict), GET_NAME(ch));
+				mudlog(BRF, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s un-frozen by %s.", GET_NAME(vict), GET_NAME(ch));
 				vict.removePlayerFlag(PlayerFlag.FROZEN);
 				sendToChar(vict, "A fireball suddenly explodes in front of you, melting the ice!\r\nYou feel thawed.\r\n");
 				sendToChar(ch, "Thawed.\r\n");
@@ -2271,7 +2271,7 @@ public final class ActWizard {
 				return (0);
 			}
 			value = RANGE(0, GET_LEVEL(vict), value);
-			GET_INVIS_LEV(vict, value);
+			vict.setInvisLevel(value);
 			break;
 		case 25:
 			if (GET_LEVEL(ch) < LVL_IMPL && ch != vict) {

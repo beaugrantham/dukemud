@@ -206,7 +206,7 @@ public final class Magic {
 			dam = dice(6, 8) + 6;
 			if (IS_EVIL(ch)) {
 				victim = ch;
-				dam = GET_HIT(ch) - 1;
+				dam = ch.getHit() - 1;
 			} else if (IS_GOOD(victim)) {
 				act("The gods protect $N.", FALSE, ch, null, victim, TO_CHAR);
 				return 0;
@@ -216,7 +216,7 @@ public final class Magic {
 			dam = dice(6, 8) + 6;
 			if (IS_GOOD(ch)) {
 				victim = ch;
-				dam = GET_HIT(ch) - 1;
+				dam = ch.getHit() - 1;
 			} else if (IS_EVIL(victim)) {
 				act("The gods protect $N.", FALSE, ch, null, victim, TO_CHAR);
 				return 0;
@@ -790,8 +790,8 @@ public final class Magic {
 			sendToChar(victim, "A warm feeling floods your body.\r\n");
 			break;
 		}
-		GET_HIT(victim, Math.min(GET_MAX_HIT(victim), GET_HIT(victim) + healing));
-		GET_MOVE(victim, Math.min(GET_MAX_MOVE(victim), GET_MOVE(victim) + move));
+		victim.setHit(Math.min(victim.getMaxHit(), victim.getHit() + healing));
+		victim.setMove(Math.min(victim.getMaxMove(), victim.getMove() + move));
 		Fight.updatePos(victim);
 	}
 

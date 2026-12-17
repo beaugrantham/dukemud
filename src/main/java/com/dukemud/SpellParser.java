@@ -502,7 +502,7 @@ public final class SpellParser {
 		buf2 = Printf.format(format, buf.toString());
 
 		for (i = Db.world[IN_ROOM(ch)].people; i != null; i = i.nextInRoom) {
-			if (i == ch || i == tch || i.desc == null || !AWAKE(i))
+			if (i == ch || i == tch || i.desc == null || !i.isAwake())
 				continue;
 			if (GET_CLASS(ch) == GET_CLASS(i))
 				Comm.performAct(buf1, ch, tobj, tch, i);
@@ -951,7 +951,7 @@ public final class SpellParser {
 			return;
 		}
 		mana = magManacost(ch, spellnum);
-		if ((mana > 0) && (GET_MANA(ch) < mana) && (GET_LEVEL(ch) < LVL_IMMORT)) {
+		if ((mana > 0) && (ch.getMana() < mana) && (GET_LEVEL(ch) < LVL_IMMORT)) {
 			Comm.sendToChar(ch, "You haven't the energy to cast that spell!\r\n");
 			return;
 		}
@@ -962,14 +962,14 @@ public final class SpellParser {
 			if (tch == null || Fight.skillMessage(0, ch, tch, spellnum) == 0)
 				Comm.sendToChar(ch, "You lost your concentration!\r\n");
 			if (mana > 0)
-				GET_MANA(ch, Math.max(0, Math.min(GET_MAX_MANA(ch), GET_MANA(ch) - (mana / 2))));
+				ch.setMana(Math.max(0, Math.min(ch.getMaxMana(), ch.getMana() - (mana / 2))));
 			if (SINFO.violent != 0 && tch != null && IS_NPC(tch))
 				Fight.hit(tch, ch, TYPE_UNDEFINED);
 		} else { /* cast spell returns 1 on success; subtract mana & set waitstate */
 			if (castSpell(ch, tch, tobj, spellnum) != 0) {
 				WAIT_STATE(ch, PULSE_VIOLENCE);
 				if (mana > 0)
-					GET_MANA(ch, Math.max(0, Math.min(GET_MAX_MANA(ch), GET_MANA(ch) - mana)));
+					ch.setMana(Math.max(0, Math.min(ch.getMaxMana(), ch.getMana() - mana)));
 			}
 		}
 	}

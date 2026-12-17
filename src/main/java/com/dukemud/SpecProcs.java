@@ -307,7 +307,7 @@ public final class SpecProcs {
 		if (!CAN_SEE(ch, victim))
 			return;
 
-		if (AWAKE(victim) && (randNumber(0, GET_LEVEL(ch)) == 0)) {
+		if (victim.isAwake() && (randNumber(0, GET_LEVEL(ch)) == 0)) {
 			act("You discover that $n has $s hands in your wallet.", FALSE, ch, null, victim, TO_VICT);
 			act("$n tries to steal gold from $N.", TRUE, ch, null, victim, TO_NOTVICT);
 		} else {
@@ -478,7 +478,7 @@ public final class SpecProcs {
 	public static final Special fido = (ch, me, cmd, argument) -> {
 		ObjData i, temp, nextObj;
 
-		if (cmd != 0 || !AWAKE(ch))
+		if (cmd != 0 || !ch.isAwake())
 			return (FALSE);
 
 		for (i = Db.world[IN_ROOM(ch)].contents; i != null; i = i.nextContent) {
@@ -501,7 +501,7 @@ public final class SpecProcs {
 	public static final Special janitor = (ch, me, cmd, argument) -> {
 		ObjData i;
 
-		if (cmd != 0 || !AWAKE(ch))
+		if (cmd != 0 || !ch.isAwake())
 			return (FALSE);
 
 		for (i = Db.world[IN_ROOM(ch)].contents; i != null; i = i.nextContent) {
@@ -524,7 +524,7 @@ public final class SpecProcs {
 		CharData tch, evil, spittle;
 		int maxEvil, minCha;
 
-		if (cmd != 0 || !AWAKE(ch) || FIGHTING(ch) != null)
+		if (cmd != 0 || !ch.isAwake() || FIGHTING(ch) != null)
 			return (FALSE);
 
 		maxEvil = 1000;

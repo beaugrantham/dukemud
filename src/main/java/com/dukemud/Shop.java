@@ -1017,7 +1017,7 @@ public final class Shop {
 		if (okShopRoom(shopNr, GET_ROOM_VNUM(IN_ROOM(ch))) == 0)
 			return (0);
 
-		if (!AWAKE(keeper))
+		if (!keeper.isAwake())
 			return (FALSE);
 
 		if (CMD_IS("steal", cmd)) {

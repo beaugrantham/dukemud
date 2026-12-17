@@ -381,11 +381,11 @@ public final class ActComm {
 			return;
 		}
 		if (subcmd == Interpreter.SCMD_HOLLER) {
-			if (GET_MOVE(ch) < Config.hollerMoveCost) {
+			if (ch.getMove() < Config.hollerMoveCost) {
 				Comm.sendToChar(ch, "You're too exhausted to holler.\r\n");
 				return;
 			} else
-				GET_MOVE(ch, GET_MOVE(ch) - Config.hollerMoveCost);
+				ch.setMove(ch.getMove() - Config.hollerMoveCost);
 		}
 		/* set up the color on code */
 		colorOn = comMsgs[subcmd][3];
@@ -407,7 +407,7 @@ public final class ActComm {
 
 				if (subcmd == Interpreter.SCMD_SHOUT &&
 						((Db.world[IN_ROOM(ch)].zone != Db.world[IN_ROOM(i.character)].zone) ||
-						!AWAKE(i.character)))
+						!i.character.isAwake()))
 					continue;
 
 				if (COLOR_LEV(i.character) >= cNRM)

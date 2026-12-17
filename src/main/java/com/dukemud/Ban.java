@@ -199,7 +199,7 @@ public final class Ban {
 		banNode.next = banList;
 		banList = banNode;
 
-		mudlog(NRM, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "%s has banned %s for %s players.",
+		mudlog(NRM, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "%s has banned %s for %s players.",
 			GET_NAME(ch), ssite, banTypes[banNode.type]);
 		Comm.sendToChar(ch, "Site banned.\r\n");
 		writeBanList();
@@ -238,7 +238,7 @@ public final class Ban {
 				temp.next = banNode.next;
 		}
 		Comm.sendToChar(ch, "Site unbanned.\r\n");
-		mudlog(NRM, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "%s removed the %s-player ban on %s.",
+		mudlog(NRM, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "%s removed the %s-player ban on %s.",
 			GET_NAME(ch), banTypes[banNode.type], banNode.site);
 
 		writeBanList();
