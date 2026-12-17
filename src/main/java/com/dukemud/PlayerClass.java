@@ -16,6 +16,7 @@
 package com.dukemud;
 
 import com.dukemud.type.CharClass;
+import com.dukemud.type.ObjExtraFlag;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Spells.*;
@@ -50,16 +51,16 @@ public final class PlayerClass {
 	 * usable by a particular class, based on the ITEM_ANTI_{class} bitvectors.
 	 */
 	public static int invalidClass(Structs.CharData ch, Structs.ObjData obj) {
-		if (Utils.OBJ_FLAGGED(obj, Structs.ITEM_ANTI_MAGIC_USER) && Utils.IS_MAGIC_USER(ch))
+		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_MAGIC_USER) && Utils.IS_MAGIC_USER(ch))
 			return Utils.TRUE;
 
-		if (Utils.OBJ_FLAGGED(obj, Structs.ITEM_ANTI_CLERIC) && Utils.IS_CLERIC(ch))
+		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_CLERIC) && Utils.IS_CLERIC(ch))
 			return Utils.TRUE;
 
-		if (Utils.OBJ_FLAGGED(obj, Structs.ITEM_ANTI_WARRIOR) && Utils.IS_WARRIOR(ch))
+		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_WARRIOR) && Utils.IS_WARRIOR(ch))
 			return Utils.TRUE;
 
-		if (Utils.OBJ_FLAGGED(obj, Structs.ITEM_ANTI_THIEF) && Utils.IS_THIEF(ch))
+		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_THIEF) && Utils.IS_THIEF(ch))
 			return Utils.TRUE;
 
 		return Utils.FALSE;

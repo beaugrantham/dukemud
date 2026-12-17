@@ -15,6 +15,8 @@
 
 package com.dukemud;
 
+import com.dukemud.type.ObjExtraFlag;
+import com.dukemud.type.ObjWearFlag;
 import com.dukemud.type.RoomFlag;
 
 import com.dukemud.Structs.*;
@@ -150,46 +152,6 @@ public final class Constants {
 	};
 
 
-
-	public static final String[] wearBits = {
-		"TAKE",
-		"FINGER",
-		"NECK",
-		"BODY",
-		"HEAD",
-		"LEGS",
-		"FEET",
-		"HANDS",
-		"ARMS",
-		"SHIELD",
-		"ABOUT",
-		"WAIST",
-		"WRIST",
-		"WIELD",
-		"HOLD",
-		"\n"
-	};
-
-	public static final String[] extraBits = {
-		"GLOW",
-		"HUM",
-		"NO_RENT",
-		"NO_DONATE",
-		"NO_INVIS",
-		"INVISIBLE",
-		"MAGIC",
-		"NO_DROP",
-		"BLESS",
-		"ANTI_GOOD",
-		"ANTI_EVIL",
-		"ANTI_NEUTRAL",
-		"ANTI_MAGE",
-		"ANTI_CLERIC",
-		"ANTI_THIEF",
-		"ANTI_WARRIOR",
-		"NO_SELL",
-		"\n"
-	};
 
 
 	public static final String[] drinks = {
@@ -504,6 +466,6 @@ public final class Constants {
 	public static final int roomBitsCount = RoomFlag.NAMES.length - 1,
 		actionBitsCount = actionBits.length - 1,
 		affectedBitsCount = affectedBits.length - 1,
-		extraBitsCount = extraBits.length - 1,
-		wearBitsCount = wearBits.length - 1;
+		extraBitsCount = ObjExtraFlag.NAMES.length - 1,
+		wearBitsCount = ObjWearFlag.NAMES.length - 1;
 }

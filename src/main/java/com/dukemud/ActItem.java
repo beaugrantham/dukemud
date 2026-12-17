@@ -18,6 +18,8 @@ package com.dukemud;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.ContainerFlag;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.ObjExtraFlag;
+import com.dukemud.type.ObjWearFlag;
 import com.dukemud.type.WearPosition;
 
 import static com.dukemud.Structs.*;
@@ -45,7 +47,7 @@ public final class ActItem {
 	public static void performPut(CharData ch, ObjData obj, ObjData cont) {
 		if (GET_OBJ_WEIGHT(cont) + GET_OBJ_WEIGHT(obj) > GET_OBJ_VAL(cont, 0))
 			Comm.act("$p won't fit in $P.", FALSE, ch, obj, cont, Comm.TO_CHAR);
-		else if (OBJ_FLAGGED(obj, ITEM_NODROP) && cont.inRoom != NOWHERE)
+		else if (obj.isExtraFlagged(ObjExtraFlag.NODROP) && cont.inRoom != NOWHERE)
 			Comm.act("You can't get $p out of your hand.", FALSE, ch, obj, null, Comm.TO_CHAR);
 		else {
 			objFromChar(obj);
@@ -54,8 +56,8 @@ public final class ActItem {
 			Comm.act("$n puts $p in $P.", TRUE, ch, obj, cont, Comm.TO_ROOM);
 
 			/* Yes, I realize this is strange until we have auto-equip on rent. -gg */
-			if (OBJ_FLAGGED(obj, ITEM_NODROP) && !OBJ_FLAGGED(cont, ITEM_NODROP)) {
-				GET_OBJ_EXTRA(cont, (int) SET_BIT((long) GET_OBJ_EXTRA(cont), (long) ITEM_NODROP));
+			if (obj.isExtraFlagged(ObjExtraFlag.NODROP) && !cont.isExtraFlagged(ObjExtraFlag.NODROP)) {
+				cont.setExtraFlag(ObjExtraFlag.NODROP);
 				Comm.act("You get a strange feeling as you put $p in $P.", FALSE,
 						ch, obj, cont, Comm.TO_CHAR);
 			} else
@@ -151,7 +153,7 @@ public final class ActItem {
 		} else if ((IS_CARRYING_W(ch) + GET_OBJ_WEIGHT(obj)) > CAN_CARRY_W(ch)) {
 			Comm.act("$p: you can't carry that much weight.", FALSE, ch, obj, null, Comm.TO_CHAR);
 			return (0);
-		} else if (!(CAN_WEAR(obj, ITEM_WEAR_TAKE))) {
+		} else if (!(obj.canWear(ObjWearFlag.TAKE))) {
 			Comm.act("$p: you can't take that!", FALSE, ch, obj, null, Comm.TO_CHAR);
 			return (0);
 		}
@@ -415,7 +417,7 @@ public final class ActItem {
 		String buf;
 		int value;
 
-		if (OBJ_FLAGGED(obj, ITEM_NODROP)) {
+		if (obj.isExtraFlagged(ObjExtraFlag.NODROP)) {
 			buf = "You can't " + sname + " $p, it must be CURSED!";
 			Comm.act(buf, FALSE, ch, obj, null, Comm.TO_CHAR);
 			return (0);
@@ -429,7 +431,7 @@ public final class ActItem {
 
 		objFromChar(obj);
 
-		if ((mode == Interpreter.SCMD_DONATE) && OBJ_FLAGGED(obj, ITEM_NODONATE))
+		if ((mode == Interpreter.SCMD_DONATE) && obj.isExtraFlagged(ObjExtraFlag.NODONATE))
 			mode = Interpreter.SCMD_JUNK;
 
 		switch (mode) {
@@ -564,7 +566,7 @@ public final class ActItem {
 	}
 
 	public static void performGive(CharData ch, CharData vict, ObjData obj) {
-		if (OBJ_FLAGGED(obj, ITEM_NODROP)) {
+		if (obj.isExtraFlagged(ObjExtraFlag.NODROP)) {
 			Comm.act("You can't let go of $p!!  Yeech!", FALSE, ch, obj, null, Comm.TO_CHAR);
 			return;
 		}
@@ -1134,12 +1136,12 @@ public final class ActItem {
 		 * an object with a HOLD bit.)
 		 */
 
-		final long[] wearBitvectors = {
-			ITEM_WEAR_TAKE, ITEM_WEAR_FINGER, ITEM_WEAR_FINGER, ITEM_WEAR_NECK,
-			ITEM_WEAR_NECK, ITEM_WEAR_BODY, ITEM_WEAR_HEAD, ITEM_WEAR_LEGS,
-			ITEM_WEAR_FEET, ITEM_WEAR_HANDS, ITEM_WEAR_ARMS, ITEM_WEAR_SHIELD,
-			ITEM_WEAR_ABOUT, ITEM_WEAR_WAIST, ITEM_WEAR_WRIST, ITEM_WEAR_WRIST,
-			ITEM_WEAR_WIELD, ITEM_WEAR_TAKE
+		final ObjWearFlag[] wearBitvectors = {
+			ObjWearFlag.TAKE, ObjWearFlag.FINGER, ObjWearFlag.FINGER, ObjWearFlag.NECK,
+			ObjWearFlag.NECK, ObjWearFlag.BODY, ObjWearFlag.HEAD, ObjWearFlag.LEGS,
+			ObjWearFlag.FEET, ObjWearFlag.HANDS, ObjWearFlag.ARMS, ObjWearFlag.SHIELD,
+			ObjWearFlag.ABOUT, ObjWearFlag.WAIST, ObjWearFlag.WRIST, ObjWearFlag.WRIST,
+			ObjWearFlag.WIELD, ObjWearFlag.TAKE
 		};
 
 		final String[] alreadyWearing = {
@@ -1164,7 +1166,7 @@ public final class ActItem {
 		};
 
 		/* first, make sure that the wear position is valid. */
-		if (!CAN_WEAR(obj, wearBitvectors[where.value()])) {
+		if (!obj.canWear(wearBitvectors[where.value()])) {
 			Comm.act("You can't wear $p there.", FALSE, ch, obj, null, Comm.TO_CHAR);
 			return;
 		}
@@ -1209,18 +1211,18 @@ public final class ActItem {
 		};
 
 		if (arg == null || arg.isEmpty()) {
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_FINGER))      where = WearPosition.FINGER_R;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_NECK))        where = WearPosition.NECK_1;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_BODY))        where = WearPosition.BODY;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_HEAD))        where = WearPosition.HEAD;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_LEGS))        where = WearPosition.LEGS;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_FEET))        where = WearPosition.FEET;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_HANDS))       where = WearPosition.HANDS;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_ARMS))        where = WearPosition.ARMS;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_SHIELD))      where = WearPosition.SHIELD;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_ABOUT))       where = WearPosition.ABOUT;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_WAIST))       where = WearPosition.WAIST;
-			if (Utils.CAN_WEAR(obj, Structs.ITEM_WEAR_WRIST))       where = WearPosition.WRIST_R;
+			if (obj.canWear(ObjWearFlag.FINGER))      where = WearPosition.FINGER_R;
+			if (obj.canWear(ObjWearFlag.NECK))        where = WearPosition.NECK_1;
+			if (obj.canWear(ObjWearFlag.BODY))        where = WearPosition.BODY;
+			if (obj.canWear(ObjWearFlag.HEAD))        where = WearPosition.HEAD;
+			if (obj.canWear(ObjWearFlag.LEGS))        where = WearPosition.LEGS;
+			if (obj.canWear(ObjWearFlag.FEET))        where = WearPosition.FEET;
+			if (obj.canWear(ObjWearFlag.HANDS))       where = WearPosition.HANDS;
+			if (obj.canWear(ObjWearFlag.ARMS))        where = WearPosition.ARMS;
+			if (obj.canWear(ObjWearFlag.SHIELD))      where = WearPosition.SHIELD;
+			if (obj.canWear(ObjWearFlag.ABOUT))       where = WearPosition.ABOUT;
+			if (obj.canWear(ObjWearFlag.WAIST))       where = WearPosition.WAIST;
+			if (obj.canWear(ObjWearFlag.WRIST))       where = WearPosition.WRIST_R;
 		} else if ((keywordIndex = Interpreter.searchBlock(arg, keywords, Utils.FALSE)) < 0)
 			Comm.sendToChar(ch, "'%s'?  What part of your body is THAT?\r\n", arg);
 		else
@@ -1302,7 +1304,7 @@ public final class ActItem {
 		else if ((obj = getObjInListVis(ch, arg, null, ch.carrying)) == null)
 			Comm.sendToChar(ch, "You don't seem to have %s %s.\r\n", AN(arg), arg);
 		else {
-			if (!CAN_WEAR(obj, ITEM_WEAR_WIELD))
+			if (!obj.canWear(ObjWearFlag.WIELD))
 				Comm.sendToChar(ch, "You can't wield that.\r\n");
 			else if (GET_OBJ_WEIGHT(obj) > Constants.strApp[STRENGTH_APPLY_INDEX(ch)].wieldW)
 				Comm.sendToChar(ch, "It's too heavy for you to use.\r\n");
@@ -1326,7 +1328,7 @@ public final class ActItem {
 			if (GET_OBJ_TYPE(obj) == ItemType.LIGHT)
 				performWear(ch, obj, WearPosition.LIGHT);
 			else {
-				if (!CAN_WEAR(obj, ITEM_WEAR_HOLD) && GET_OBJ_TYPE(obj) != ItemType.WAND &&
+				if (!obj.canWear(ObjWearFlag.HOLD) && GET_OBJ_TYPE(obj) != ItemType.WAND &&
 						GET_OBJ_TYPE(obj) != ItemType.STAFF && GET_OBJ_TYPE(obj) != ItemType.SCROLL &&
 						GET_OBJ_TYPE(obj) != ItemType.POTION)
 					Comm.sendToChar(ch, "You can't hold that.\r\n");
@@ -1341,7 +1343,7 @@ public final class ActItem {
 
 		if ((obj = GET_EQ(ch, pos)) == null)
 			log("SYSERR: perform_remove: bad pos %d passed.", pos.value());
-		else if (OBJ_FLAGGED(obj, ITEM_NODROP))
+		else if (obj.isExtraFlagged(ObjExtraFlag.NODROP))
 			Comm.act("You can't remove $p, it must be CURSED!", FALSE, ch, obj, null, Comm.TO_CHAR);
 		else if (IS_CARRYING_N(ch) >= CAN_CARRY_N(ch))
 			Comm.act("$p: you can't carry that many items!", FALSE, ch, obj, null, Comm.TO_CHAR);

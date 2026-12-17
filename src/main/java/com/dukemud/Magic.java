@@ -18,6 +18,7 @@ package com.dukemud;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.Position;
 
 import static com.dukemud.Structs.*;
@@ -850,23 +851,23 @@ public final class Magic {
 
 		switch (spellnum) {
 		case SPELL_BLESS:
-			if (!OBJ_FLAGGED(obj, ITEM_BLESS) &&
+			if (!obj.isExtraFlagged(ObjExtraFlag.BLESS) &&
 					(GET_OBJ_WEIGHT(obj) <= 5 * GET_LEVEL(ch))) {
-				GET_OBJ_EXTRA(obj, SET_BIT(GET_OBJ_EXTRA(obj), ITEM_BLESS));
+				obj.setExtraFlag(ObjExtraFlag.BLESS);
 				toChar = "$p glows briefly.";
 			}
 			break;
 		case SPELL_CURSE:
-			if (!OBJ_FLAGGED(obj, ITEM_NODROP)) {
-				GET_OBJ_EXTRA(obj, SET_BIT(GET_OBJ_EXTRA(obj), ITEM_NODROP));
+			if (!obj.isExtraFlagged(ObjExtraFlag.NODROP)) {
+				obj.setExtraFlag(ObjExtraFlag.NODROP);
 				if (GET_OBJ_TYPE(obj) == ItemType.WEAPON)
 					GET_OBJ_VAL(obj, 2, GET_OBJ_VAL(obj, 2) - 1);
 				toChar = "$p briefly glows red.";
 			}
 			break;
 		case SPELL_INVISIBLE:
-			if (!OBJ_FLAGGED(obj, ITEM_NOINVIS | ITEM_INVISIBLE)) {
-				GET_OBJ_EXTRA(obj, SET_BIT(GET_OBJ_EXTRA(obj), ITEM_INVISIBLE));
+			if (!obj.isExtraFlagged(ObjExtraFlag.NOINVIS, ObjExtraFlag.INVISIBLE)) {
+				obj.setExtraFlag(ObjExtraFlag.INVISIBLE);
 				toChar = "$p vanishes.";
 			}
 			break;
@@ -879,8 +880,8 @@ public final class Magic {
 			}
 			break;
 		case SPELL_REMOVE_CURSE:
-			if (OBJ_FLAGGED(obj, ITEM_NODROP)) {
-				GET_OBJ_EXTRA(obj, REMOVE_BIT(GET_OBJ_EXTRA(obj), ITEM_NODROP));
+			if (obj.isExtraFlagged(ObjExtraFlag.NODROP)) {
+				obj.removeExtraFlag(ObjExtraFlag.NODROP);
 				if (GET_OBJ_TYPE(obj) == ItemType.WEAPON)
 					GET_OBJ_VAL(obj, 2, GET_OBJ_VAL(obj, 2) + 1);
 				toChar = "$p briefly glows blue.";

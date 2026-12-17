@@ -17,6 +17,7 @@ package com.dukemud;
 
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.Sex;
 
@@ -247,7 +248,7 @@ public final class SpellFns {
 				sendToChar(ch, "Item will give you following abilities:  %s\r\n", bitbuf.toString());
 			}
 
-			sprintbit(GET_OBJ_EXTRA(obj), Constants.extraBits, bitbuf, MAX_STRING_LENGTH);
+			sprintbit(obj.extraFlags().bits(), ObjExtraFlag.NAMES, bitbuf, MAX_STRING_LENGTH);
 			sendToChar(ch, "Item is: %s\r\n", bitbuf.toString());
 
 			sendToChar(ch, "Weight: %d, Value: %d, Rent: %d\r\n", GET_OBJ_WEIGHT(obj), GET_OBJ_COST(obj), GET_OBJ_RENT(obj));
@@ -342,7 +343,7 @@ public final class SpellFns {
 			return;
 
 		/* Either already enchanted or not a weapon. */
-		if (GET_OBJ_TYPE(obj) != ItemType.WEAPON || OBJ_FLAGGED(obj, ITEM_MAGIC))
+		if (GET_OBJ_TYPE(obj) != ItemType.WEAPON || obj.isExtraFlagged(ObjExtraFlag.MAGIC))
 			return;
 
 		/* Make sure no other affections. */
@@ -350,7 +351,7 @@ public final class SpellFns {
 			if (obj.affected[i].location != ApplyType.NONE)
 				return;
 
-		GET_OBJ_EXTRA(obj, SET_BIT(GET_OBJ_EXTRA(obj), ITEM_MAGIC));
+		obj.setExtraFlag(ObjExtraFlag.MAGIC);
 
 		obj.affected[0].location = ApplyType.HITROLL;
 		obj.affected[0].modifier = 1 + (level >= 18 ? 1 : 0);
@@ -359,10 +360,10 @@ public final class SpellFns {
 		obj.affected[1].modifier = 1 + (level >= 20 ? 1 : 0);
 
 		if (IS_GOOD(ch)) {
-			GET_OBJ_EXTRA(obj, SET_BIT(GET_OBJ_EXTRA(obj), ITEM_ANTI_EVIL));
+			obj.setExtraFlag(ObjExtraFlag.ANTI_EVIL);
 			act("$p glows blue.", FALSE, ch, obj, null, TO_CHAR);
 		} else if (IS_EVIL(ch)) {
-			GET_OBJ_EXTRA(obj, SET_BIT(GET_OBJ_EXTRA(obj), ITEM_ANTI_GOOD));
+			obj.setExtraFlag(ObjExtraFlag.ANTI_GOOD);
 			act("$p glows red.", FALSE, ch, obj, null, TO_CHAR);
 		} else
 			act("$p glows yellow.", FALSE, ch, obj, null, TO_CHAR);

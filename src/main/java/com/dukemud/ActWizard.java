@@ -22,6 +22,8 @@ import com.dukemud.type.ContainerFlag;
 import com.dukemud.type.Direction;
 import com.dukemud.type.ExitFlag;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.ObjExtraFlag;
+import com.dukemud.type.ObjWearFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.SectorType;
@@ -426,13 +428,13 @@ public final class ActWizard {
 			sendToChar(ch, "%s\r\n", CCNRM(ch, cNRM));
 		}
 
-		sprintbit(GET_OBJ_WEAR(j), wearBits, buf, MAX_STRING_LENGTH);
+		sprintbit(j.wearFlags().bits(), ObjWearFlag.NAMES, buf, MAX_STRING_LENGTH);
 		sendToChar(ch, "Can be worn on: %s\r\n", buf);
 
 		sprintbit(GET_OBJ_AFFECT(j), affectedBits, buf, MAX_STRING_LENGTH);
 		sendToChar(ch, "Set char bits : %s\r\n", buf);
 
-		sprintbit(GET_OBJ_EXTRA(j), extraBits, buf, MAX_STRING_LENGTH);
+		sprintbit(j.extraFlags().bits(), ObjExtraFlag.NAMES, buf, MAX_STRING_LENGTH);
 		sendToChar(ch, "Extra flags   : %s\r\n", buf);
 
 		sendToChar(ch, "Weight: %d, Value: %d, Cost/day: %d, Timer: %d\r\n",

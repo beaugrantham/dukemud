@@ -16,7 +16,10 @@
 package com.dukemud;
 
 import com.dukemud.type.ConnectionState;
+import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.ObjExtraFlag;
+import com.dukemud.type.ObjWearFlag;
 import com.dukemud.type.WearPosition;
 
 import java.nio.ByteBuffer;
@@ -74,7 +77,7 @@ public final class ObjSave {
 		GET_OBJ_VAL(obj, 1, object.value[1]);
 		GET_OBJ_VAL(obj, 2, object.value[2]);
 		GET_OBJ_VAL(obj, 3, object.value[3]);
-		GET_OBJ_EXTRA(obj, object.extraFlags);
+		obj.extraFlags(Flags.fromBits(object.extraFlags));
 		GET_OBJ_WEIGHT(obj, object.weight);
 		GET_OBJ_TIMER(obj, object.timer);
 		GET_OBJ_AFFECT(obj, object.bitvector);
@@ -96,7 +99,7 @@ public final class ObjSave {
 		object.value[1] = GET_OBJ_VAL(obj, 1);
 		object.value[2] = GET_OBJ_VAL(obj, 2);
 		object.value[3] = GET_OBJ_VAL(obj, 3);
-		object.extraFlags = (int) GET_OBJ_EXTRA(obj);
+		object.extraFlags = (int) obj.extraFlags().bits();
 		object.weight = GET_OBJ_WEIGHT(obj);
 		object.timer = GET_OBJ_TIMER(obj);
 		object.bitvector = GET_OBJ_AFFECT(obj);
@@ -130,63 +133,63 @@ public final class ObjSave {
 				break;
 			case FINGER_R:
 			case FINGER_L:
-				if (!CAN_WEAR(obj, ITEM_WEAR_FINGER)) /* not fitting :( */
+				if (!obj.canWear(ObjWearFlag.FINGER)) /* not fitting :( */
 					location = LOC_INVENTORY;
 				break;
 			case NECK_1:
 			case NECK_2:
-				if (!CAN_WEAR(obj, ITEM_WEAR_NECK))
+				if (!obj.canWear(ObjWearFlag.NECK))
 					location = LOC_INVENTORY;
 				break;
 			case BODY:
-				if (!CAN_WEAR(obj, ITEM_WEAR_BODY))
+				if (!obj.canWear(ObjWearFlag.BODY))
 					location = LOC_INVENTORY;
 				break;
 			case HEAD:
-				if (!CAN_WEAR(obj, ITEM_WEAR_HEAD))
+				if (!obj.canWear(ObjWearFlag.HEAD))
 					location = LOC_INVENTORY;
 				break;
 			case LEGS:
-				if (!CAN_WEAR(obj, ITEM_WEAR_LEGS))
+				if (!obj.canWear(ObjWearFlag.LEGS))
 					location = LOC_INVENTORY;
 				break;
 			case FEET:
-				if (!CAN_WEAR(obj, ITEM_WEAR_FEET))
+				if (!obj.canWear(ObjWearFlag.FEET))
 					location = LOC_INVENTORY;
 				break;
 			case HANDS:
-				if (!CAN_WEAR(obj, ITEM_WEAR_HANDS))
+				if (!obj.canWear(ObjWearFlag.HANDS))
 					location = LOC_INVENTORY;
 				break;
 			case ARMS:
-				if (!CAN_WEAR(obj, ITEM_WEAR_ARMS))
+				if (!obj.canWear(ObjWearFlag.ARMS))
 					location = LOC_INVENTORY;
 				break;
 			case SHIELD:
-				if (!CAN_WEAR(obj, ITEM_WEAR_SHIELD))
+				if (!obj.canWear(ObjWearFlag.SHIELD))
 					location = LOC_INVENTORY;
 				break;
 			case ABOUT:
-				if (!CAN_WEAR(obj, ITEM_WEAR_ABOUT))
+				if (!obj.canWear(ObjWearFlag.ABOUT))
 					location = LOC_INVENTORY;
 				break;
 			case WAIST:
-				if (!CAN_WEAR(obj, ITEM_WEAR_WAIST))
+				if (!obj.canWear(ObjWearFlag.WAIST))
 					location = LOC_INVENTORY;
 				break;
 			case WRIST_R:
 			case WRIST_L:
-				if (!CAN_WEAR(obj, ITEM_WEAR_WRIST))
+				if (!obj.canWear(ObjWearFlag.WRIST))
 					location = LOC_INVENTORY;
 				break;
 			case WIELD:
-				if (!CAN_WEAR(obj, ITEM_WEAR_WIELD))
+				if (!obj.canWear(ObjWearFlag.WIELD))
 					location = LOC_INVENTORY;
 				break;
 			case HOLD:
-				if (CAN_WEAR(obj, ITEM_WEAR_HOLD))
+				if (obj.canWear(ObjWearFlag.HOLD))
 					break;
-				if (IS_WARRIOR(ch) && CAN_WEAR(obj, ITEM_WEAR_WIELD) && GET_OBJ_TYPE(obj) == ItemType.WEAPON)
+				if (IS_WARRIOR(ch) && obj.canWear(ObjWearFlag.WIELD) && GET_OBJ_TYPE(obj) == ItemType.WEAPON)
 					break;
 				location = LOC_INVENTORY;
 				break;
@@ -649,7 +652,7 @@ public final class ObjSave {
 		if (obj == null)
 			return (0);
 
-		if (OBJ_FLAGGED(obj, ITEM_NORENT) || GET_OBJ_RENT(obj) < 0 ||
+		if (obj.isExtraFlagged(ObjExtraFlag.NORENT) || GET_OBJ_RENT(obj) < 0 ||
 				GET_OBJ_RNUM(obj) == NOTHING || GET_OBJ_TYPE(obj) == ItemType.KEY)
 			return (1);
 

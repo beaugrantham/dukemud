@@ -1404,8 +1404,8 @@ public final class Db {
 
 		/* Object flags checked in check_object(). */
 		GET_OBJ_TYPE(op, ItemType.fromValue(t[0]));
-		GET_OBJ_EXTRA(op, (int) asciiflagConv(f1));
-		GET_OBJ_WEAR(op, (int) asciiflagConv(f2));
+		op.extraFlags(Flags.fromBits((int) asciiflagConv(f1)));
+		op.wearFlags(Flags.fromBits((int) asciiflagConv(f2)));
 
 		if (getLine(objF, line) == 0) {
 			log("SYSERR: Expecting second numeric line of %s, but file ended!", buf2);
@@ -1888,8 +1888,8 @@ public final class Db {
 				GET_OBJ_VNUM(obj), obj.shortDescription, GET_OBJ_RENT(obj));
 
 		objname = Printf.format("Object #%d (%s)", GET_OBJ_VNUM(obj), obj.shortDescription);
-		error |= checkBitvectorNames(GET_OBJ_WEAR(obj), wearBitsCount, objname, "object wear") != 0;
-		error |= checkBitvectorNames(GET_OBJ_EXTRA(obj), extraBitsCount, objname, "object extra") != 0;
+		error |= checkBitvectorNames(obj.wearFlags().bits(), wearBitsCount, objname, "object wear") != 0;
+		error |= checkBitvectorNames(obj.extraFlags().bits(), extraBitsCount, objname, "object extra") != 0;
 		error |= checkBitvectorNames(GET_OBJ_AFFECT(obj), affectedBitsCount, objname, "object affect") != 0;
 
 		switch (GET_OBJ_TYPE(obj)) {

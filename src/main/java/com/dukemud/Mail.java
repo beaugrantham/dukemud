@@ -25,7 +25,9 @@
 
 package com.dukemud;
 
+import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.ObjWearFlag;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
@@ -689,7 +691,7 @@ public final class Mail {
 			obj.description = "Someone has left a piece of mail here.";
 
 			GET_OBJ_TYPE(obj, ItemType.NOTE);
-			GET_OBJ_WEAR(obj, ITEM_WEAR_TAKE | ITEM_WEAR_HOLD);
+			obj.wearFlags(Flags.of(ObjWearFlag.TAKE, ObjWearFlag.HOLD));
 			GET_OBJ_WEIGHT(obj, 1);
 			GET_OBJ_COST(obj, 30);
 			GET_OBJ_RENT(obj, 10);

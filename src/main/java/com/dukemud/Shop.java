@@ -26,6 +26,7 @@
 package com.dukemud;
 
 import com.dukemud.type.ItemType;
+import com.dukemud.type.ObjExtraFlag;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
@@ -349,12 +350,12 @@ public final class Shop {
 					while (at(expr, ptr) != '\0' && !isspace(at(expr, ptr)) && findOperNum(at(expr, ptr)) == NOTHING)
 						ptr++;
 					name = expr.substring(end, ptr);
-					for (eindex = 0; extraBits[eindex].charAt(0) != '\n'; eindex++)
-						if (strCmp(name, extraBits[eindex]) == 0) {
-							push(vals, OBJ_FLAGGED(obj, 1L << eindex) ? 1 : 0);
+					for (eindex = 0; ObjExtraFlag.NAMES[eindex].charAt(0) != '\n'; eindex++)
+						if (strCmp(name, ObjExtraFlag.NAMES[eindex]) == 0) {
+							push(vals, obj.extraFlags().has(ObjExtraFlag.values()[eindex]) ? 1 : 0);
 							break;
 						}
-					if (extraBits[eindex].charAt(0) == '\n')
+					if (ObjExtraFlag.NAMES[eindex].charAt(0) == '\n')
 						push(vals, isname(name, obj.name));
 				} else {
 					if (temp != OPER_OPEN_PAREN)
@@ -388,7 +389,7 @@ public final class Shop {
 		if (GET_OBJ_COST(item) < 1)
 			return (OBJECT_NOVAL);
 
-		if (OBJ_FLAGGED(item, ITEM_NOSELL))
+		if (item.isExtraFlagged(ObjExtraFlag.NOSELL))
 			return (OBJECT_NOTOK);
 
 		for (counter = 0; SHOP_BUYTYPE(shopNr, counter) != NOTHING; counter++)
@@ -415,7 +416,7 @@ public final class Shop {
 		if (GET_OBJ_COST(obj1) != GET_OBJ_COST(obj2))
 			return (FALSE);
 
-		if (GET_OBJ_EXTRA(obj1) != GET_OBJ_EXTRA(obj2))
+		if (obj1.extraFlags().bits() != obj2.extraFlags().bits())
 			return (FALSE);
 
 		for (aindex = 0; aindex < MAX_OBJ_AFFECT; aindex++)

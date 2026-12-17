@@ -20,6 +20,7 @@ import com.dukemud.type.ContainerFlag;
 import com.dukemud.type.Direction;
 import com.dukemud.type.ExitFlag;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.RoomFlag;
 
@@ -88,19 +89,19 @@ public final class ActInformative {
 	}
 
 	public static void showObjModifiers(ObjData obj, CharData ch) {
-		if (OBJ_FLAGGED(obj, ITEM_INVISIBLE))
+		if (obj.isExtraFlagged(ObjExtraFlag.INVISIBLE))
 			Comm.sendToChar(ch, " (invisible)");
 
-		if (OBJ_FLAGGED(obj, ITEM_BLESS) && AFF_FLAGGED(ch, AFF_DETECT_ALIGN))
+		if (obj.isExtraFlagged(ObjExtraFlag.BLESS) && AFF_FLAGGED(ch, AFF_DETECT_ALIGN))
 			Comm.sendToChar(ch, " ..It glows blue!");
 
-		if (OBJ_FLAGGED(obj, ITEM_MAGIC) && AFF_FLAGGED(ch, AFF_DETECT_MAGIC))
+		if (obj.isExtraFlagged(ObjExtraFlag.MAGIC) && AFF_FLAGGED(ch, AFF_DETECT_MAGIC))
 			Comm.sendToChar(ch, " ..It glows yellow!");
 
-		if (OBJ_FLAGGED(obj, ITEM_GLOW))
+		if (obj.isExtraFlagged(ObjExtraFlag.GLOW))
 			Comm.sendToChar(ch, " ..It has a soft glowing aura!");
 
-		if (OBJ_FLAGGED(obj, ITEM_HUM))
+		if (obj.isExtraFlagged(ObjExtraFlag.HUM))
 			Comm.sendToChar(ch, " ..It emits a faint humming sound!");
 	}
 

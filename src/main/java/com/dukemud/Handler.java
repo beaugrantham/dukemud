@@ -27,7 +27,10 @@ package com.dukemud;
 
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.ConnectionState;
+import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.ObjExtraFlag;
+import com.dukemud.type.ObjWearFlag;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.WearPosition;
 
@@ -496,11 +499,11 @@ public final class Handler {
 	}
 
 	public static int invalidAlign(CharData ch, ObjData obj) {
-		if (OBJ_FLAGGED(obj, ITEM_ANTI_EVIL) && IS_EVIL(ch))
+		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_EVIL) && IS_EVIL(ch))
 			return TRUE;
-		if (OBJ_FLAGGED(obj, ITEM_ANTI_GOOD) && IS_GOOD(ch))
+		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_GOOD) && IS_GOOD(ch))
 			return TRUE;
-		if (OBJ_FLAGGED(obj, ITEM_ANTI_NEUTRAL) && IS_NEUTRAL(ch))
+		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_NEUTRAL) && IS_NEUTRAL(ch))
 			return TRUE;
 		return FALSE;
 	}
@@ -1281,7 +1284,7 @@ public final class Handler {
 		obj.exDescription = newDescr;
 
 		GET_OBJ_TYPE(obj, ItemType.MONEY);
-		GET_OBJ_WEAR(obj, ITEM_WEAR_TAKE);
+		obj.wearFlags(Flags.of(ObjWearFlag.TAKE));
 		GET_OBJ_VAL(obj, 0, amount);
 		GET_OBJ_COST(obj, amount);
 		obj.itemNumber = NOTHING;

@@ -23,6 +23,8 @@ import com.dukemud.type.Direction;
 import com.dukemud.type.ExitFlag;
 import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.ObjExtraFlag;
+import com.dukemud.type.ObjWearFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.SectorType;
@@ -193,40 +195,8 @@ public final class Structs {
 /* object-related defines ********************************************/
 
 /* Take/Wear flags: used by obj_data.obj_flags.wear_flags */
-	public static final int ITEM_WEAR_TAKE = (1 << 0);	/* Item can be takes		*/
-	public static final int ITEM_WEAR_FINGER = (1 << 1);	/* Can be worn on finger	*/
-	public static final int ITEM_WEAR_NECK = (1 << 2);	/* Can be worn around neck 	*/
-	public static final int ITEM_WEAR_BODY = (1 << 3);	/* Can be worn on body 	*/
-	public static final int ITEM_WEAR_HEAD = (1 << 4);	/* Can be worn on head 	*/
-	public static final int ITEM_WEAR_LEGS = (1 << 5);	/* Can be worn on legs	*/
-	public static final int ITEM_WEAR_FEET = (1 << 6);	/* Can be worn on feet	*/
-	public static final int ITEM_WEAR_HANDS = (1 << 7);	/* Can be worn on hands	*/
-	public static final int ITEM_WEAR_ARMS = (1 << 8);	/* Can be worn on arms	*/
-	public static final int ITEM_WEAR_SHIELD = (1 << 9);	/* Can be used as a shield	*/
-	public static final int ITEM_WEAR_ABOUT = (1 << 10);	/* Can be worn about body 	*/
-	public static final int ITEM_WEAR_WAIST = (1 << 11);	/* Can be worn around waist 	*/
-	public static final int ITEM_WEAR_WRIST = (1 << 12);	/* Can be worn on wrist 	*/
-	public static final int ITEM_WEAR_WIELD = (1 << 13);	/* Can be wielded		*/
-	public static final int ITEM_WEAR_HOLD = (1 << 14);	/* Can be held		*/
 
 /* Extra object flags: used by obj_data.obj_flags.extra_flags */
-	public static final int ITEM_GLOW = (1 << 0);	/* Item is glowing		*/
-	public static final int ITEM_HUM = (1 << 1);	/* Item is humming		*/
-	public static final int ITEM_NORENT = (1 << 2);	/* Item cannot be rented	*/
-	public static final int ITEM_NODONATE = (1 << 3);	/* Item cannot be donated	*/
-	public static final int ITEM_NOINVIS = (1 << 4);	/* Item cannot be made invis	*/
-	public static final int ITEM_INVISIBLE = (1 << 5);	/* Item is invisible		*/
-	public static final int ITEM_MAGIC = (1 << 6);	/* Item is magical		*/
-	public static final int ITEM_NODROP = (1 << 7);	/* Item is cursed: can't drop	*/
-	public static final int ITEM_BLESS = (1 << 8);	/* Item is blessed		*/
-	public static final int ITEM_ANTI_GOOD = (1 << 9);	/* Not usable by good people	*/
-	public static final int ITEM_ANTI_EVIL = (1 << 10);	/* Not usable by evil people	*/
-	public static final int ITEM_ANTI_NEUTRAL = (1 << 11);	/* Not usable by neutral people	*/
-	public static final int ITEM_ANTI_MAGIC_USER = (1 << 12);	/* Not usable by mages		*/
-	public static final int ITEM_ANTI_CLERIC = (1 << 13);	/* Not usable by clerics	*/
-	public static final int ITEM_ANTI_THIEF = (1 << 14);	/* Not usable by thieves	*/
-	public static final int ITEM_ANTI_WARRIOR = (1 << 15);	/* Not usable by warriors	*/
-	public static final int ITEM_NOSELL = (1 << 16);	/* Shopkeepers won't touch it	*/
 
 /* Container flags - value[1] */
 
@@ -499,6 +469,24 @@ public final class Structs {
 		public void setContainerFlag(ContainerFlag... f) { containerFlags(containerFlags().with(f)); }
 		public void removeContainerFlag(ContainerFlag... f) { containerFlags(containerFlags().without(f)); }
 		public void toggleContainerFlag(ContainerFlag f) { containerFlags(containerFlags().toggled(f)); }
+
+		/* extra flags: obj_flags.extra_flags (ITEM_GLOW ...) */
+		public Flags<ObjExtraFlag> extraFlags() { return Flags.fromBits(objFlags.extraFlags); }
+		public void extraFlags(Flags<ObjExtraFlag> f) { objFlags.extraFlags = (int) f.bits(); }
+		/** True if any of the flags is set. */
+		public boolean isExtraFlagged(ObjExtraFlag... f) { return extraFlags().hasAny(f); }
+		public void setExtraFlag(ObjExtraFlag... f) { extraFlags(extraFlags().with(f)); }
+		public void removeExtraFlag(ObjExtraFlag... f) { extraFlags(extraFlags().without(f)); }
+		public void toggleExtraFlag(ObjExtraFlag f) { extraFlags(extraFlags().toggled(f)); }
+
+		/* wear flags: obj_flags.wear_flags (ITEM_WEAR_TAKE ...) */
+		public Flags<ObjWearFlag> wearFlags() { return Flags.fromBits(objFlags.wearFlags); }
+		public void wearFlags(Flags<ObjWearFlag> f) { objFlags.wearFlags = (int) f.bits(); }
+		/** True if the object can be worn in any of the given ways (C CAN_WEAR). */
+		public boolean canWear(ObjWearFlag... f) { return wearFlags().hasAny(f); }
+		public void setWearFlag(ObjWearFlag... f) { wearFlags(wearFlags().with(f)); }
+		public void removeWearFlag(ObjWearFlag... f) { wearFlags(wearFlags().without(f)); }
+		public void toggleWearFlag(ObjWearFlag f) { wearFlags(wearFlags().toggled(f)); }
 	}
 /* ======================================================================= */
 

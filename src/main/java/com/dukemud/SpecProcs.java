@@ -17,6 +17,7 @@ package com.dukemud;
 
 import com.dukemud.type.Direction;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.ObjWearFlag;
 import com.dukemud.type.Position;
 
 import static com.dukemud.Structs.*;
@@ -502,7 +503,7 @@ public final class SpecProcs {
 			return (FALSE);
 
 		for (i = Db.world[IN_ROOM(ch)].contents; i != null; i = i.nextContent) {
-			if (!CAN_WEAR(i, ITEM_WEAR_TAKE))
+			if (!i.canWear(ObjWearFlag.TAKE))
 				continue;
 			if (GET_OBJ_TYPE(i) != ItemType.DRINKCON && GET_OBJ_COST(i) >= 15)
 				continue;

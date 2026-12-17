@@ -16,7 +16,10 @@
 package com.dukemud;
 
 import com.dukemud.type.Direction;
+import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.ObjExtraFlag;
+import com.dukemud.type.ObjWearFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.WearPosition;
@@ -261,8 +264,8 @@ public final class Fight {
 		corpse.shortDescription = buf2;
 
 		GET_OBJ_TYPE(corpse, ItemType.CONTAINER);
-		GET_OBJ_WEAR(corpse, ITEM_WEAR_TAKE);
-		GET_OBJ_EXTRA(corpse, ITEM_NODONATE);
+		corpse.wearFlags(Flags.of(ObjWearFlag.TAKE));
+		corpse.extraFlags(Flags.of(ObjExtraFlag.NODONATE));
 		GET_OBJ_VAL(corpse, 0, 0);	/* You can't store stuff in a corpse */
 		GET_OBJ_VAL(corpse, 3, 1);	/* corpse identifier */
 		GET_OBJ_WEIGHT(corpse, GET_WEIGHT(ch) + IS_CARRYING_W(ch));

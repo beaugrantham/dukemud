@@ -30,6 +30,8 @@ import com.dukemud.type.ConnectionState;
 import com.dukemud.type.Direction;
 import com.dukemud.type.ExitFlag;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.ObjExtraFlag;
+import com.dukemud.type.ObjWearFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.SectorType;
@@ -728,8 +730,6 @@ public final class Utils {
 	public static boolean AFF_FLAGGED(CharData ch, long flag) { return IS_SET(AFF_FLAGS(ch), flag); }
 	public static boolean PRF_FLAGGED(CharData ch, long flag) { return IS_SET(PRF_FLAGS(ch), flag); }
 	public static boolean OBJAFF_FLAGGED(ObjData obj, long flag) { return IS_SET(GET_OBJ_AFFECT(obj), flag); }
-	public static boolean OBJWEAR_FLAGGED(ObjData obj, long flag) { return IS_SET(GET_OBJ_WEAR(obj), flag); }
-	public static boolean OBJ_FLAGGED(ObjData obj, long flag) { return IS_SET(GET_OBJ_EXTRA(obj), flag); }
 	/* HAS_SPELL_ROUTINE(spl, flag) is added with spell_parser.c */
 
 	/* IS_AFFECTED for backwards compatibility */
@@ -984,10 +984,6 @@ public final class Utils {
 	public static void GET_OBJ_RENT(ObjData obj, int value) { obj.objFlags.costPerDay = value; }
 	public static long GET_OBJ_AFFECT(ObjData obj) { return obj.objFlags.bitvector; }
 	public static void GET_OBJ_AFFECT(ObjData obj, long value) { obj.objFlags.bitvector = value; }
-	public static int GET_OBJ_EXTRA(ObjData obj) { return obj.objFlags.extraFlags; }
-	public static void GET_OBJ_EXTRA(ObjData obj, int value) { obj.objFlags.extraFlags = value; }
-	public static int GET_OBJ_WEAR(ObjData obj) { return obj.objFlags.wearFlags; }
-	public static void GET_OBJ_WEAR(ObjData obj, int value) { obj.objFlags.wearFlags = value; }
 	public static int GET_OBJ_VAL(ObjData obj, int val) { return obj.objFlags.value[val]; }
 	public static void GET_OBJ_VAL(ObjData obj, int val, int value) { obj.objFlags.value[val] = value; }
 	public static int GET_OBJ_WEIGHT(ObjData obj) { return obj.objFlags.weight; }
@@ -1001,7 +997,6 @@ public final class Utils {
 
 	public static boolean IS_CORPSE(ObjData obj) { return GET_OBJ_TYPE(obj) == ItemType.CONTAINER && GET_OBJ_VAL(obj, 3) == 1; }
 
-	public static boolean CAN_WEAR(ObjData obj, long part) { return OBJWEAR_FLAGGED(obj, part); }
 
 /* compound utilities and other macros **********************************/
 
@@ -1051,7 +1046,7 @@ public final class Utils {
 /* End of CAN_SEE */
 
 	public static boolean INVIS_OK_OBJ(CharData sub, ObjData obj) {
-		return !OBJ_FLAGGED(obj, ITEM_INVISIBLE) || AFF_FLAGGED(sub, AFF_DETECT_INVIS);
+		return !obj.isExtraFlagged(ObjExtraFlag.INVISIBLE) || AFF_FLAGGED(sub, AFF_DETECT_INVIS);
 	}
 
 	/* Is anyone carrying this object and if so, are they visible? */
@@ -1074,7 +1069,7 @@ public final class Utils {
 	}
 
 	public static boolean CAN_GET_OBJ(CharData ch, ObjData obj) {
-		return CAN_WEAR(obj, ITEM_WEAR_TAKE) && CAN_CARRY_OBJ(ch, obj) && CAN_SEE_OBJ(ch, obj);
+		return obj.canWear(ObjWearFlag.TAKE) && CAN_CARRY_OBJ(ch, obj) && CAN_SEE_OBJ(ch, obj);
 	}
 
 	public static String PERS(CharData ch, CharData vict) { return CAN_SEE(vict, ch) ? GET_NAME(ch) : "someone"; }

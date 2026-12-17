@@ -18,6 +18,7 @@ package com.dukemud;
 
 import com.dukemud.type.Direction;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.ObjWearFlag;
 import com.dukemud.type.Position;
 
 import static com.dukemud.Structs.*;
@@ -340,7 +341,7 @@ public final class Castle {
 	 * Used by James the Butler and the Cleaning Lady.
 	 */
 	public static int isTrash(ObjData i) {
-		if (!OBJWEAR_FLAGGED(i, ITEM_WEAR_TAKE))
+		if (!i.canWear(ObjWearFlag.TAKE))
 			return (FALSE);
 
 		if (GET_OBJ_TYPE(i) == ItemType.DRINKCON || GET_OBJ_COST(i) <= 10)
