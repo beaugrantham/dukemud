@@ -100,9 +100,9 @@ public final class MobAct {
 						continue;
 
 					if (ch.isMobFlagged(MobFlag.AGGRESSIVE) ||
-							(ch.isMobFlagged(MobFlag.AGGR_EVIL) && IS_EVIL(vict)) ||
-							(ch.isMobFlagged(MobFlag.AGGR_NEUTRAL) && IS_NEUTRAL(vict)) ||
-							(ch.isMobFlagged(MobFlag.AGGR_GOOD) && IS_GOOD(vict))) {
+							(ch.isMobFlagged(MobFlag.AGGR_EVIL) && vict.isEvil()) ||
+							(ch.isMobFlagged(MobFlag.AGGR_NEUTRAL) && vict.isNeutral()) ||
+							(ch.isMobFlagged(MobFlag.AGGR_GOOD) && vict.isGood())) {
 
 						/* Can a master successfully control the charmed monster? */
 						if (aggressiveMobOnALeash(ch, ch.master, vict))
@@ -145,7 +145,7 @@ public final class MobAct {
 			 *
 			 * 1-4 = 0, 5-7 = 1, 8-10 = 2, 11-13 = 3, 14-16 = 4, 17-19 = 5, etc.
 			 */
-			if (ch.isAffectFlagged(AffectFlag.CHARM) && ch.master != null && numFollowersCharmed(ch.master) > (GET_CHA(ch.master) - 2) / 3) {
+			if (ch.isAffectFlagged(AffectFlag.CHARM) && ch.master != null && numFollowersCharmed(ch.master) > (ch.master.getCha() - 2) / 3) {
 				if (!aggressiveMobOnALeash(ch, ch.master, ch.master)) {
 					if (CAN_SEE(ch, ch.master) && !ch.master.isPrefFlagged(PrefFlag.NOHASSLE))
 						Fight.hit(ch, ch.master, Spells.TYPE_UNDEFINED);
@@ -240,7 +240,7 @@ public final class MobAct {
 
 		/* Sit. Down boy! HEEEEeeeel! */
 		dieroll = randNumber(1, 20);
-		if (dieroll != 1 && (dieroll == 20 || dieroll > 10 - GET_CHA(master) + GET_INT(slave))) {
+		if (dieroll != 1 && (dieroll == 20 || dieroll > 10 - master.getCha() + slave.getInt())) {
 			if (snarlCmd > 0 && attack != null && randNumber(0, 3) == 0) {
 				String victbuf = GET_NAME(attack);
 				if (victbuf.length() > MAX_NAME_LENGTH)

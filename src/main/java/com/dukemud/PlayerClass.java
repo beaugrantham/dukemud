@@ -447,7 +447,7 @@ public final class PlayerClass {
 	/* Some initializations for characters, including initial skills */
 	public static void doStart(CharData ch) {
 		Utils.GET_LEVEL(ch, 1);
-		Utils.GET_EXP(ch, 1);
+		ch.setExp(1);
 
 		Limits.setTitle(ch, null);
 		rollRealAbils(ch);
@@ -859,7 +859,7 @@ public final class PlayerClass {
 	public static void advanceLevel(CharData ch) {
 		int addHp, addMana = 0, addMove = 0, i;
 
-		addHp = Constants.conApp[Utils.GET_CON(ch)].hitp;
+		addHp = Constants.conApp[ch.getCon()].hitp;
 
 		switch (Utils.GET_CLASS(ch)) {
 
@@ -897,9 +897,9 @@ public final class PlayerClass {
 			ch.points.maxMana += addMana;
 
 		if (Utils.IS_MAGIC_USER(ch) || Utils.IS_CLERIC(ch))
-			Utils.GET_PRACTICES(ch, Utils.GET_PRACTICES(ch) + Utils.MAX(2, Constants.wisApp[Utils.GET_WIS(ch)].bonus));
+			Utils.GET_PRACTICES(ch, Utils.GET_PRACTICES(ch) + Utils.MAX(2, Constants.wisApp[ch.getWis()].bonus));
 		else
-			Utils.GET_PRACTICES(ch, Utils.GET_PRACTICES(ch) + Utils.MIN(2, Utils.MAX(1, Constants.wisApp[Utils.GET_WIS(ch)].bonus)));
+			Utils.GET_PRACTICES(ch, Utils.GET_PRACTICES(ch) + Utils.MIN(2, Utils.MAX(1, Constants.wisApp[ch.getWis()].bonus)));
 
 		if (Utils.GET_LEVEL(ch) >= Structs.LVL_IMMORT) {
 			for (i = 0; i < 3; i++)

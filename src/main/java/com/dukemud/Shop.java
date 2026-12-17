@@ -239,9 +239,9 @@ public final class Shop {
 		if (IS_GOD(ch))
 			return (TRUE);
 
-		if ((IS_GOOD(ch) && NOTRADE_GOOD(shopNr)) ||
-		    (IS_EVIL(ch) && NOTRADE_EVIL(shopNr)) ||
-		    (IS_NEUTRAL(ch) && NOTRADE_NEUTRAL(shopNr))) {
+		if ((ch.isGood() && NOTRADE_GOOD(shopNr)) ||
+		    (ch.isEvil() && NOTRADE_EVIL(shopNr)) ||
+		    (ch.isNeutral() && NOTRADE_NEUTRAL(shopNr))) {
 			buf = sn(Printf.format("%s %s", GET_NAME(ch), MSG_NO_SELL_ALIGN), MAX_INPUT_LENGTH);
 			ActComm.doTell(keeper, buf, cmdTell, 0);
 			return (FALSE);
@@ -558,7 +558,7 @@ public final class Shop {
 	 */
 	public static int buyPrice(ObjData obj, int shopNr, CharData keeper, CharData buyer) {
 		return (int) (GET_OBJ_COST(obj) * SHOP_BUYPROFIT(shopNr)
-			* (1 + (GET_CHA(keeper) - GET_CHA(buyer)) / (float) 70));
+			* (1 + (keeper.getCha() - buyer.getCha()) / (float) 70));
 	}
 
 	/*
@@ -566,8 +566,8 @@ public final class Shop {
 	 * we don't buy for more than we sell for, to prevent infinite money-making.
 	 */
 	public static int sellPrice(ObjData obj, int shopNr, CharData keeper, CharData seller) {
-		float sellCostModifier = SHOP_SELLPROFIT(shopNr) * (1 - (GET_CHA(keeper) - GET_CHA(seller)) / (float) 70);
-		float buyCostModifier = SHOP_BUYPROFIT(shopNr) * (1 + (GET_CHA(keeper) - GET_CHA(seller)) / (float) 70);
+		float sellCostModifier = SHOP_SELLPROFIT(shopNr) * (1 - (keeper.getCha() - seller.getCha()) / (float) 70);
+		float buyCostModifier = SHOP_BUYPROFIT(shopNr) * (1 + (keeper.getCha() - seller.getCha()) / (float) 70);
 
 		if (sellCostModifier > buyCostModifier)
 			sellCostModifier = buyCostModifier;
@@ -604,7 +604,7 @@ public final class Shop {
 		if ((obj = getPurchaseObj(ch, arg.get(), keeper, shopNr, TRUE)) == null)
 			return;
 
-		if (buyPrice(obj, shopNr, keeper, ch) > GET_GOLD(ch) && !IS_GOD(ch)) {
+		if (buyPrice(obj, shopNr, keeper, ch) > ch.getGold() && !IS_GOD(ch)) {
 			String actbuf;
 
 			actbuf = sn(Printf.format(shopIndex[shopNr].missingCash2, GET_NAME(ch)), MAX_INPUT_LENGTH);
@@ -629,7 +629,7 @@ public final class Shop {
 			sendToChar(ch, "%s: You can't carry that much weight.\r\n", fname(obj.name));
 			return;
 		}
-		while (obj != null && (GET_GOLD(ch) >= buyPrice(obj, shopNr, keeper, ch) || IS_GOD(ch))
+		while (obj != null && (ch.getGold() >= buyPrice(obj, shopNr, keeper, ch) || IS_GOD(ch))
 		       && IS_CARRYING_N(ch) < CAN_CARRY_N(ch) && bought < buynum
 		       && IS_CARRYING_W(ch) + GET_OBJ_WEIGHT(obj) <= CAN_CARRY_W(ch)) {
 			int charged;
@@ -647,7 +647,7 @@ public final class Shop {
 			charged = buyPrice(obj, shopNr, keeper, ch);
 			goldamt += charged;
 			if (!IS_GOD(ch))
-				GET_GOLD(ch, GET_GOLD(ch) - charged);
+				ch.setGold(ch.getGold() - charged);
 
 			lastObj = obj;
 			obj = getPurchaseObj(ch, arg.get(), keeper, shopNr, FALSE);
@@ -660,7 +660,7 @@ public final class Shop {
 
 			if (obj == null || sameObj(lastObj, obj) == 0)
 				buf = sn(Printf.format("%s I only have %d to sell you.", GET_NAME(ch), bought), MAX_INPUT_LENGTH);
-			else if (GET_GOLD(ch) < buyPrice(obj, shopNr, keeper, ch))
+			else if (ch.getGold() < buyPrice(obj, shopNr, keeper, ch))
 				buf = sn(Printf.format("%s You can only afford %d.", GET_NAME(ch), bought), MAX_INPUT_LENGTH);
 			else if (IS_CARRYING_N(ch) >= CAN_CARRY_N(ch))
 				buf = sn(Printf.format("%s You can only hold %d.", GET_NAME(ch), bought), MAX_INPUT_LENGTH);
@@ -671,7 +671,7 @@ public final class Shop {
 			ActComm.doTell(keeper, buf, cmdTell, 0);
 		}
 		if (!IS_GOD(ch))
-			GET_GOLD(keeper, GET_GOLD(keeper) + goldamt);
+			keeper.setGold(keeper.getGold() + goldamt);
 
 		tempstr = sn(timesMessage(ch.carrying, null, bought), MAX_INPUT_LENGTH);
 
@@ -684,9 +684,9 @@ public final class Shop {
 		sendToChar(ch, "You now have %s.\r\n", tempstr);
 
 		if (SHOP_USES_BANK(shopNr))
-			if (GET_GOLD(keeper) > MAX_OUTSIDE_BANK) {
-				SHOP_BANK(shopNr, SHOP_BANK(shopNr) + (GET_GOLD(keeper) - MAX_OUTSIDE_BANK));
-				GET_GOLD(keeper, MAX_OUTSIDE_BANK);
+			if (keeper.getGold() > MAX_OUTSIDE_BANK) {
+				SHOP_BANK(shopNr, SHOP_BANK(shopNr) + (keeper.getGold() - MAX_OUTSIDE_BANK));
+				keeper.setGold(MAX_OUTSIDE_BANK);
 			}
 	}
 
@@ -817,18 +817,18 @@ public final class Shop {
 		if ((obj = getSellingObj(ch, name, keeper, shopNr, TRUE)) == null)
 			return;
 
-		if (GET_GOLD(keeper) + SHOP_BANK(shopNr) < sellPrice(obj, shopNr, keeper, ch)) {
+		if (keeper.getGold() + SHOP_BANK(shopNr) < sellPrice(obj, shopNr, keeper, ch)) {
 			String buf;
 
 			buf = sn(Printf.format(shopIndex[shopNr].missingCash1, GET_NAME(ch)), MAX_INPUT_LENGTH);
 			ActComm.doTell(keeper, buf, cmdTell, 0);
 			return;
 		}
-		while (obj != null && GET_GOLD(keeper) + SHOP_BANK(shopNr) >= sellPrice(obj, shopNr, keeper, ch) && sold < sellnum) {
+		while (obj != null && keeper.getGold() + SHOP_BANK(shopNr) >= sellPrice(obj, shopNr, keeper, ch) && sold < sellnum) {
 			int charged = sellPrice(obj, shopNr, keeper, ch);
 
 			goldamt += charged;
-			GET_GOLD(keeper, GET_GOLD(keeper) - charged);
+			keeper.setGold(keeper.getGold() - charged);
 
 			sold++;
 			objFromChar(obj);
@@ -841,14 +841,14 @@ public final class Shop {
 
 			if (obj == null)
 				buf = sn(Printf.format("%s You only have %d of those.", GET_NAME(ch), sold), MAX_INPUT_LENGTH);
-			else if (GET_GOLD(keeper) + SHOP_BANK(shopNr) < sellPrice(obj, shopNr, keeper, ch))
+			else if (keeper.getGold() + SHOP_BANK(shopNr) < sellPrice(obj, shopNr, keeper, ch))
 				buf = sn(Printf.format("%s I can only afford to buy %d of those.", GET_NAME(ch), sold), MAX_INPUT_LENGTH);
 			else
 				buf = sn(Printf.format("%s Something really screwy made me buy %d.", GET_NAME(ch), sold), MAX_INPUT_LENGTH);
 
 			ActComm.doTell(keeper, buf, cmdTell, 0);
 		}
-		GET_GOLD(ch, GET_GOLD(ch) + goldamt);
+		ch.setGold(ch.getGold() + goldamt);
 
 		tempstr = sn(timesMessage(null, name, sold), MAX_INPUT_LENGTH);
 		tempbuf = sn(Printf.format("$n sells %s.", tempstr), MAX_INPUT_LENGTH);
@@ -859,10 +859,10 @@ public final class Shop {
 
 		sendToChar(ch, "The shopkeeper now has %s.\r\n", tempstr);
 
-		if (GET_GOLD(keeper) < MIN_OUTSIDE_BANK) {
-			goldamt = MIN(MAX_OUTSIDE_BANK - GET_GOLD(keeper), SHOP_BANK(shopNr));
+		if (keeper.getGold() < MIN_OUTSIDE_BANK) {
+			goldamt = MIN(MAX_OUTSIDE_BANK - keeper.getGold(), SHOP_BANK(shopNr));
 			SHOP_BANK(shopNr, SHOP_BANK(shopNr) - goldamt);
-			GET_GOLD(keeper, GET_GOLD(keeper) + goldamt);
+			keeper.setGold(keeper.getGold() + goldamt);
 		}
 	}
 
@@ -1449,7 +1449,7 @@ public final class Shop {
 
 			if ((k = getCharNum(SHOP_KEEPER(shopNr))) != null)
 				sendToChar(ch, "Coins:      [%9d], Bank: [%9d] (Total: %d)\r\n",
-					GET_GOLD(k), SHOP_BANK(shopNr), GET_GOLD(k) + SHOP_BANK(shopNr));
+					k.getGold(), SHOP_BANK(shopNr), k.getGold() + SHOP_BANK(shopNr));
 		} else
 			sendToChar(ch, "<NONE>\r\n");
 

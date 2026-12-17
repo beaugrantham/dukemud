@@ -642,7 +642,7 @@ public final class Mail {
 				FALSE, mailman, null, ch, TO_VICT);
 			return;
 		}
-		if (GET_GOLD(ch) < STAMP_PRICE) {
+		if (ch.getGold() < STAMP_PRICE) {
 			msg = Printf.format("$n tells you, 'A stamp costs %d coin%s.'\r\n"
 				+ "$n tells you, '...which I see you can't afford.'", STAMP_PRICE,
 				STAMP_PRICE == 1 ? "" : "s");
@@ -660,7 +660,7 @@ public final class Mail {
 			STAMP_PRICE);
 
 		act(msg, FALSE, mailman, null, ch, TO_VICT);
-		GET_GOLD(ch, GET_GOLD(ch) - STAMP_PRICE);
+		ch.setGold(ch.getGold() - STAMP_PRICE);
 		ch.setPlayerFlag(PlayerFlag.MAILING);	/* string_write() sets writing. */
 
 		/* Start writing! */

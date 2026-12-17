@@ -162,7 +162,7 @@ public final class SpecProcs {
 		GET_PRACTICES(ch, GET_PRACTICES(ch) - 1);
 
 		percent = GET_SKILL(ch, skillNum);
-		percent += MIN(MAXGAIN(ch), MAX(MINGAIN(ch), intApp[GET_INT(ch)].learn));
+		percent += MIN(MAXGAIN(ch), MAX(MINGAIN(ch), intApp[ch.getInt()].learn));
 
 		SET_SKILL(ch, skillNum, MIN(LEARNED(ch), percent));
 
@@ -199,7 +199,7 @@ public final class SpecProcs {
 			if (GET_LEVEL(ch) < 3)
 				Limits.gainExp(ch, value);
 			else
-				GET_GOLD(ch, GET_GOLD(ch) + value);
+				ch.setGold(ch.getGold() + value);
 		}
 		return (TRUE);
 	};
@@ -312,10 +312,10 @@ public final class SpecProcs {
 			act("$n tries to steal gold from $N.", TRUE, ch, null, victim, TO_NOTVICT);
 		} else {
 			/* Steal some gold coins */
-			gold = (GET_GOLD(victim) * randNumber(1, 10)) / 100;
+			gold = (victim.getGold() * randNumber(1, 10)) / 100;
 			if (gold > 0) {
-				GET_GOLD(ch, GET_GOLD(ch) + gold);
-				GET_GOLD(victim, GET_GOLD(victim) - gold);
+				ch.setGold(ch.getGold() + gold);
+				victim.setGold(victim.getGold() - gold);
 			}
 		}
 	}
@@ -377,9 +377,9 @@ public final class SpecProcs {
 			SpellParser.castSpell(ch, vict, null, SPELL_BLINDNESS);
 
 		if (GET_LEVEL(ch) > 12 && randNumber(0, 12) == 0) {
-			if (IS_EVIL(ch))
+			if (ch.isEvil())
 				SpellParser.castSpell(ch, vict, null, SPELL_ENERGY_DRAIN);
-			else if (IS_GOOD(ch))
+			else if (ch.isGood())
 				SpellParser.castSpell(ch, vict, null, SPELL_DISPEL_EVIL);
 		}
 
@@ -547,18 +547,18 @@ public final class SpecProcs {
 				return (TRUE);
 			}
 
-			if (FIGHTING(tch) != null && GET_ALIGNMENT(tch) < maxEvil && (IS_NPC(tch) || IS_NPC(FIGHTING(tch)))) {
-				maxEvil = GET_ALIGNMENT(tch);
+			if (FIGHTING(tch) != null && tch.getAlignment() < maxEvil && (IS_NPC(tch) || IS_NPC(FIGHTING(tch)))) {
+				maxEvil = tch.getAlignment();
 				evil = tch;
 			}
 
-			if (GET_CHA(tch) < minCha) {
+			if (tch.getCha() < minCha) {
 				spittle = tch;
-				minCha = GET_CHA(tch);
+				minCha = tch.getCha();
 			}
 		}
 
-		if (evil != null && GET_ALIGNMENT(FIGHTING(evil)) >= 0) {
+		if (evil != null && (FIGHTING(evil)).getAlignment() >= 0) {
 			act("$n screams 'PROTECT THE INNOCENT!  BANZAI!  CHARGE!  ARARARAGGGHH!'", FALSE, ch, null, null, TO_ROOM);
 			Fight.hit(ch, evil, TYPE_UNDEFINED);
 			return (TRUE);
@@ -607,14 +607,14 @@ public final class SpecProcs {
 				sendToChar(ch, "There is no such pet!\r\n");
 				return (TRUE);
 			}
-			if (GET_GOLD(ch) < PET_PRICE(pet)) {
+			if (ch.getGold() < PET_PRICE(pet)) {
 				sendToChar(ch, "You don't have enough gold!\r\n");
 				return (TRUE);
 			}
-			GET_GOLD(ch, GET_GOLD(ch) - PET_PRICE(pet));
+			ch.setGold(ch.getGold() - PET_PRICE(pet));
 
 			pet = Db.readMobile(GET_MOB_RNUM(pet), Db.REAL);
-			GET_EXP(pet, 0);
+			pet.setExp(0);
 			pet.setAffectFlag(AffectFlag.CHARM);
 
 			if (petName.length() != 0) {
@@ -652,8 +652,8 @@ public final class SpecProcs {
 		int amount;
 
 		if (CMD_IS("balance", cmd)) {
-			if (GET_BANK_GOLD(ch) > 0)
-				sendToChar(ch, "Your current balance is %d coins.\r\n", GET_BANK_GOLD(ch));
+			if (ch.getBankGold() > 0)
+				sendToChar(ch, "Your current balance is %d coins.\r\n", ch.getBankGold());
 			else
 				sendToChar(ch, "You currently have no money deposited.\r\n");
 			return (TRUE);
@@ -662,12 +662,12 @@ public final class SpecProcs {
 				sendToChar(ch, "How much do you want to deposit?\r\n");
 				return (TRUE);
 			}
-			if (GET_GOLD(ch) < amount) {
+			if (ch.getGold() < amount) {
 				sendToChar(ch, "You don't have that many coins!\r\n");
 				return (TRUE);
 			}
-			GET_GOLD(ch, GET_GOLD(ch) - amount);
-			GET_BANK_GOLD(ch, GET_BANK_GOLD(ch) + amount);
+			ch.setGold(ch.getGold() - amount);
+			ch.setBankGold(ch.getBankGold() + amount);
 			sendToChar(ch, "You deposit %d coins.\r\n", amount);
 			act("$n makes a bank transaction.", TRUE, ch, null, null, TO_ROOM);
 			return (TRUE);
@@ -676,12 +676,12 @@ public final class SpecProcs {
 				sendToChar(ch, "How much do you want to withdraw?\r\n");
 				return (TRUE);
 			}
-			if (GET_BANK_GOLD(ch) < amount) {
+			if (ch.getBankGold() < amount) {
 				sendToChar(ch, "You don't have that many coins deposited!\r\n");
 				return (TRUE);
 			}
-			GET_GOLD(ch, GET_GOLD(ch) + amount);
-			GET_BANK_GOLD(ch, GET_BANK_GOLD(ch) - amount);
+			ch.setGold(ch.getGold() + amount);
+			ch.setBankGold(ch.getBankGold() - amount);
 			sendToChar(ch, "You withdraw %d coins.\r\n", amount);
 			act("$n makes a bank transaction.", TRUE, ch, null, null, TO_ROOM);
 			return (TRUE);

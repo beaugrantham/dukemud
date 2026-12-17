@@ -1090,8 +1090,8 @@ public final class Db {
 		for (j = 0; j < 9; j++) t[j] = r.i(j);
 
 		GET_LEVEL(mp, t[0]);
-		GET_HITROLL(mp, 20 - t[1]);
-		GET_AC(mp, 10 * t[2]);
+		mp.setHitroll(20 - t[1]);
+		mp.setAc(10 * t[2]);
 
 		/* max hit = 0 is a flag that H, M, V is xdy+z */
 		mp.setMaxHit(0);
@@ -1104,7 +1104,7 @@ public final class Db {
 
 		mp.mobSpecials.damnodice = t[6];
 		mp.mobSpecials.damsizedice = t[7];
-		GET_DAMROLL(mp, t[8]);
+		mp.setDamroll(t[8]);
 
 		if (getLine(mobF, line) == 0) {
 			log("SYSERR: Format error in mob #%d, second line after S flag\n"
@@ -1120,8 +1120,8 @@ public final class Db {
 		}
 		t[0] = r.i(0); t[1] = r.i(1);
 
-		GET_GOLD(mp, t[0]);
-		GET_EXP(mp, t[1]);
+		mp.setGold(t[0]);
+		mp.setExp(t[1]);
 
 		if (getLine(mobF, line) == 0) {
 			log("SYSERR: Format error in last line of mob #%d\n"
@@ -1318,7 +1318,7 @@ public final class Db {
 		mp.affectFlags(Flags.fromBits(asciiflagConv(f2)));
 		checkBitvectorNames(mp.affectFlags().bits(), affectedBitsCount, buf2, "mobile affect");
 
-		GET_ALIGNMENT(mp, t[2]);
+		mp.setAlignment(t[2]);
 
 		/* AGGR_TO_ALIGN is ignored if the mob is AGGRESSIVE. */
 		if (mp.isMobFlagged(MobFlag.AGGRESSIVE) && mp.isMobFlagged(MobFlag.AGGR_GOOD, MobFlag.AGGR_EVIL, MobFlag.AGGR_NEUTRAL))
@@ -1764,7 +1764,7 @@ public final class Db {
 		GET_POS(ch, Position.STANDING);
 		ch.mobSpecials.defaultPos = Position.STANDING;
 
-		GET_AC(ch, 100);		/* Basic Armor */
+		ch.setAc(100);		/* Basic Armor */
 		if (ch.points.maxMana < 100)
 			ch.points.maxMana = 100;
 	}
@@ -2790,7 +2790,7 @@ public final class Db {
 		/* *** if this is our first player --- he be God *** */
 		if (topOfPTable == 0) {
 			GET_LEVEL(ch, LVL_IMPL);
-			GET_EXP(ch, 7000000);
+			ch.setExp(7000000);
 
 			/* The implementor never goes through do_start(). */
 			ch.setMaxHit(500);
@@ -2811,7 +2811,7 @@ public final class Db {
 		ch.player.time.played = 0;
 
 		GET_HOME(ch, 1);
-		GET_AC(ch, 100);
+		ch.setAc(100);
 
 		for (i = 0; i < MAX_TONGUE; i++)
 			GET_TALK(ch, i, false);

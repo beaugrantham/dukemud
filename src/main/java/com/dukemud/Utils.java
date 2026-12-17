@@ -803,33 +803,7 @@ public final class Utils {
 	public static Sex GET_SEX(CharData ch) { return ch.player.sex; }
 	public static void GET_SEX(CharData ch, Sex value) { ch.player.sex = value; }
 
-	public static int GET_STR(CharData ch) { return ch.affAbils.str; }
-	public static void GET_STR(CharData ch, int value) { ch.affAbils.str = value; }
-	public static int GET_ADD(CharData ch) { return ch.affAbils.strAdd; }
-	public static void GET_ADD(CharData ch, int value) { ch.affAbils.strAdd = value; }
-	public static int GET_DEX(CharData ch) { return ch.affAbils.dex; }
-	public static void GET_DEX(CharData ch, int value) { ch.affAbils.dex = value; }
-	public static int GET_INT(CharData ch) { return ch.affAbils.intel; }
-	public static void GET_INT(CharData ch, int value) { ch.affAbils.intel = value; }
-	public static int GET_WIS(CharData ch) { return ch.affAbils.wis; }
-	public static void GET_WIS(CharData ch, int value) { ch.affAbils.wis = value; }
-	public static int GET_CON(CharData ch) { return ch.affAbils.con; }
-	public static void GET_CON(CharData ch, int value) { ch.affAbils.con = value; }
-	public static int GET_CHA(CharData ch) { return ch.affAbils.cha; }
-	public static void GET_CHA(CharData ch, int value) { ch.affAbils.cha = value; }
 
-	public static int GET_EXP(CharData ch) { return ch.points.exp; }
-	public static void GET_EXP(CharData ch, int value) { ch.points.exp = value; }
-	public static int GET_AC(CharData ch) { return ch.points.armor; }
-	public static void GET_AC(CharData ch, int value) { ch.points.armor = value; }
-	public static int GET_GOLD(CharData ch) { return ch.points.gold; }
-	public static void GET_GOLD(CharData ch, int value) { ch.points.gold = value; }
-	public static int GET_BANK_GOLD(CharData ch) { return ch.points.bankGold; }
-	public static void GET_BANK_GOLD(CharData ch, int value) { ch.points.bankGold = value; }
-	public static int GET_HITROLL(CharData ch) { return ch.points.hitroll; }
-	public static void GET_HITROLL(CharData ch, int value) { ch.points.hitroll = value; }
-	public static int GET_DAMROLL(CharData ch) { return ch.points.damroll; }
-	public static void GET_DAMROLL(CharData ch, int value) { ch.points.damroll = value; }
 
 	public static Position GET_POS(CharData ch) { return ch.charSpecials.position; }
 	public static void GET_POS(CharData ch, Position value) { ch.charSpecials.position = value; }
@@ -845,8 +819,6 @@ public final class Utils {
 	public static void HUNTING(CharData ch, CharData value) { ch.charSpecials.hunting = value; }
 	public static int GET_SAVE(CharData ch, int i) { return ch.charSpecials.saved.applySavingThrow[i]; }
 	public static void GET_SAVE(CharData ch, int i, int value) { ch.charSpecials.saved.applySavingThrow[i] = value; }
-	public static int GET_ALIGNMENT(CharData ch) { return ch.charSpecials.saved.alignment; }
-	public static void GET_ALIGNMENT(CharData ch, int value) { ch.charSpecials.saved.alignment = value; }
 
 	public static int GET_COND(CharData ch, int i) { return CHECK_PLAYER_SPECIAL(ch, "saved.conditions[i]").saved.conditions[i]; }
 	public static void GET_COND(CharData ch, int i, int value) { CHECK_PLAYER_SPECIAL(ch, "saved.conditions[i]").saved.conditions[i] = value; }
@@ -904,22 +876,19 @@ public final class Utils {
 	public static void MEMORY(CharData ch, MemoryRec value) { ch.mobSpecials.memory = value; }
 
 	public static int STRENGTH_APPLY_INDEX(CharData ch) {
-		return ((GET_ADD(ch) == 0) || (GET_STR(ch) != 18)) ? GET_STR(ch) :
-			(GET_ADD(ch) <= 50) ? 26 :
-			(GET_ADD(ch) <= 75) ? 27 :
-			(GET_ADD(ch) <= 90) ? 28 :
-			(GET_ADD(ch) <= 99) ? 29 : 30;
+		return ((ch.getAdd() == 0) || (ch.getStr() != 18)) ? ch.getStr() :
+			(ch.getAdd() <= 50) ? 26 :
+			(ch.getAdd() <= 75) ? 27 :
+			(ch.getAdd() <= 90) ? 28 :
+			(ch.getAdd() <= 99) ? 29 : 30;
 	}
 
 	public static int CAN_CARRY_W(CharData ch) { return Constants.strApp[STRENGTH_APPLY_INDEX(ch)].carryW; }
-	public static int CAN_CARRY_N(CharData ch) { return 5 + (GET_DEX(ch) >> 1) + (GET_LEVEL(ch) >> 1); }
+	public static int CAN_CARRY_N(CharData ch) { return 5 + (ch.getDex() >> 1) + (GET_LEVEL(ch) >> 1); }
 	public static boolean CAN_SEE_IN_DARK(CharData ch) {
 		return ch.isAffectFlagged(AffectFlag.INFRAVISION) || (!IS_NPC(ch) && ch.isPrefFlagged(PrefFlag.HOLYLIGHT));
 	}
 
-	public static boolean IS_GOOD(CharData ch) { return GET_ALIGNMENT(ch) >= 350; }
-	public static boolean IS_EVIL(CharData ch) { return GET_ALIGNMENT(ch) <= -350; }
-	public static boolean IS_NEUTRAL(CharData ch) { return !IS_GOOD(ch) && !IS_EVIL(ch); }
 
 /* These three deprecated. */
 	public static void WAIT_STATE(CharData ch, int cycle) { GET_WAIT_STATE(ch, cycle); }

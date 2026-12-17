@@ -572,7 +572,7 @@ public final class ActWizard {
 		sprinttype(k.player.chclass.value(), IS_NPC(k) ? npcClassTypes : PlayerClass.pcClassTypes, buf, MAX_STRING_LENGTH);
 		sendToChar(ch, "%sClass: %s, Lev: [%s%2d%s], XP: [%s%7d%s], Align: [%4d]\r\n",
 			IS_NPC(k) ? "Monster " : "", buf, CCYEL(ch, cNRM), GET_LEVEL(k), CCNRM(ch, cNRM),
-			CCYEL(ch, cNRM), GET_EXP(k), CCNRM(ch, cNRM), GET_ALIGNMENT(k));
+			CCYEL(ch, cNRM), k.getExp(), CCNRM(ch, cNRM), k.getAlignment());
 
 		if (!IS_NPC(k)) {
 			String buf1, buf2;
@@ -588,17 +588,17 @@ public final class ActWizard {
 
 			sendToChar(ch, "Hometown: [%d], Speaks: [%d/%d/%d], (STL[%d]/per[%d]/NSTL[%d])\r\n",
 				k.player.hometown, GET_TALK(k, 0) ? 1 : 0, GET_TALK(k, 1) ? 1 : 0, GET_TALK(k, 2) ? 1 : 0,
-				GET_PRACTICES(k), intApp[GET_INT(k)].learn,
-				wisApp[GET_WIS(k)].bonus);
+				GET_PRACTICES(k), intApp[k.getInt()].learn,
+				wisApp[k.getWis()].bonus);
 		}
 		sendToChar(ch, "Str: [%s%d/%d%s]  Int: [%s%d%s]  Wis: [%s%d%s]  "
 			+ "Dex: [%s%d%s]  Con: [%s%d%s]  Cha: [%s%d%s]\r\n",
-			CCCYN(ch, cNRM), GET_STR(k), GET_ADD(k), CCNRM(ch, cNRM),
-			CCCYN(ch, cNRM), GET_INT(k), CCNRM(ch, cNRM),
-			CCCYN(ch, cNRM), GET_WIS(k), CCNRM(ch, cNRM),
-			CCCYN(ch, cNRM), GET_DEX(k), CCNRM(ch, cNRM),
-			CCCYN(ch, cNRM), GET_CON(k), CCNRM(ch, cNRM),
-			CCCYN(ch, cNRM), GET_CHA(k), CCNRM(ch, cNRM));
+			CCCYN(ch, cNRM), k.getStr(), k.getAdd(), CCNRM(ch, cNRM),
+			CCCYN(ch, cNRM), k.getInt(), CCNRM(ch, cNRM),
+			CCCYN(ch, cNRM), k.getWis(), CCNRM(ch, cNRM),
+			CCCYN(ch, cNRM), k.getDex(), CCNRM(ch, cNRM),
+			CCCYN(ch, cNRM), k.getCon(), CCNRM(ch, cNRM),
+			CCCYN(ch, cNRM), k.getCha(), CCNRM(ch, cNRM));
 
 		sendToChar(ch, "Hit p.:[%s%d/%d+%d%s]  Mana p.:[%s%d/%d+%d%s]  Move p.:[%s%d/%d+%d%s]\r\n",
 			CCGRN(ch, cNRM), k.getHit(), k.getMaxHit(), Limits.hitGain(k), CCNRM(ch, cNRM),
@@ -606,10 +606,10 @@ public final class ActWizard {
 			CCGRN(ch, cNRM), k.getMove(), k.getMaxMove(), Limits.moveGain(k), CCNRM(ch, cNRM));
 
 		sendToChar(ch, "Coins: [%9d], Bank: [%9d] (Total: %d)\r\n",
-			GET_GOLD(k), GET_BANK_GOLD(k), GET_GOLD(k) + GET_BANK_GOLD(k));
+			k.getGold(), k.getBankGold(), k.getGold() + k.getBankGold());
 
 		sendToChar(ch, "AC: [%d%+d/10], Hitroll: [%2d], Damroll: [%2d], Saving throws: [%d/%d/%d/%d/%d]\r\n",
-			GET_AC(k), dexApp[GET_DEX(k)].defensive, k.points.hitroll,
+			k.getAc(), dexApp[k.getDex()].defensive, k.points.hitroll,
 			k.points.damroll, GET_SAVE(k, 0), GET_SAVE(k, 1), GET_SAVE(k, 2),
 			GET_SAVE(k, 3), GET_SAVE(k, 4));
 
@@ -1184,7 +1184,7 @@ public final class ActWizard {
 		}
 
 		Limits.gainExpRegardless(victim,
-			PlayerClass.levelExp(GET_CLASS(victim), newlevel) - GET_EXP(victim));
+			PlayerClass.levelExp(GET_CLASS(victim), newlevel) - victim.getExp());
 		saveChar(victim);
 	}
 
@@ -1678,8 +1678,8 @@ public final class ActWizard {
 				PlayerClass.rollRealAbils(vict);
 				log("(GC) %s has rerolled %s.", GET_NAME(ch), GET_NAME(vict));
 				sendToChar(ch, "New stats: Str %d/%d, Int %d, Wis %d, Dex %d, Con %d, Cha %d\r\n",
-					GET_STR(vict), GET_ADD(vict), GET_INT(vict), GET_WIS(vict),
-					GET_DEX(vict), GET_CON(vict), GET_CHA(vict));
+					vict.getStr(), vict.getAdd(), vict.getInt(), vict.getWis(),
+					vict.getDex(), vict.getCon(), vict.getCha());
 				break;
 			case SCMD_PARDON:
 				if (!vict.isPlayerFlagged(PlayerFlag.THIEF, PlayerFlag.KILLER)) {
@@ -2179,7 +2179,7 @@ public final class ActWizard {
 			break;
 		case 10:
 			value = RANGE(-1000, 1000, value);
-			GET_ALIGNMENT(vict, value);
+			vict.setAlignment(value);
 			affectTotal(vict);
 			break;
 		case 11:
@@ -2245,11 +2245,11 @@ public final class ActWizard {
 			break;
 		case 19:
 			value = RANGE(0, 100000000, value);
-			GET_GOLD(vict, value);
+			vict.setGold(value);
 			break;
 		case 20:
 			value = RANGE(0, 100000000, value);
-			GET_BANK_GOLD(vict, value);
+			vict.setBankGold(value);
 			break;
 		case 21:
 			value = RANGE(0, 50000000, value);

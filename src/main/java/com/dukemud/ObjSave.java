@@ -441,14 +441,14 @@ public final class ObjSave {
 		if (rent.rentcode == RENT_RENTED || rent.rentcode == RENT_TIMEDOUT) {
 			numOfDays = (float) (time(0) - rent.time) / SECS_PER_REAL_DAY;
 			cost = (int) (rent.netCostPerDiem * numOfDays);
-			if (cost > GET_GOLD(ch) + GET_BANK_GOLD(ch)) {
+			if (cost > ch.getGold() + ch.getBankGold()) {
 				fl.fclose();
 				mudlog(BRF, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s entering game, rented equipment lost (no $).", GET_NAME(ch));
 				crashCrashsave(ch);
 				return (2);
 			} else {
-				GET_BANK_GOLD(ch, GET_BANK_GOLD(ch) - MAX(cost - GET_GOLD(ch), 0));
-				GET_GOLD(ch, MAX(GET_GOLD(ch) - cost, 0));
+				ch.setBankGold(ch.getBankGold() - MAX(cost - ch.getGold(), 0));
+				ch.setGold(MAX(ch.getGold() - cost, 0));
 				Db.saveChar(ch);
 			}
 		}
@@ -755,12 +755,12 @@ public final class ObjSave {
 		cost.value += costEq.value;
 		cost.value *= 2;			/* forcerent cost is 2x normal rent */
 
-		if (cost.value > GET_GOLD(ch) + GET_BANK_GOLD(ch)) {
+		if (cost.value > ch.getGold() + ch.getBankGold()) {
 			for (j = 0; j < NUM_WEARS; j++)	/* Unequip players with low gold. */
 				if (GET_EQ(ch, j) != null)
 					objToChar(unequipChar(ch, WearPosition.fromValue(j)), ch);
 
-			while ((cost.value > GET_GOLD(ch) + GET_BANK_GOLD(ch)) && ch.carrying != null) {
+			while ((cost.value > ch.getGold() + ch.getBankGold()) && ch.carrying != null) {
 				crashExtractExpensive(ch.carrying);
 				cost.value = 0;
 				crashCalculateRent(ch.carrying, cost);
@@ -780,8 +780,8 @@ public final class ObjSave {
 
 		rent.rentcode = RENT_TIMEDOUT;
 		rent.time = (int) time(0);
-		rent.gold = GET_GOLD(ch);
-		rent.account = GET_BANK_GOLD(ch);
+		rent.gold = ch.getGold();
+		rent.account = ch.getBankGold();
 		if (crashWriteRentcode(ch, fp, rent) == 0) {
 			fp.fclose();
 			return;
@@ -825,8 +825,8 @@ public final class ObjSave {
 		rent.netCostPerDiem = cost;
 		rent.rentcode = RENT_RENTED;
 		rent.time = (int) time(0);
-		rent.gold = GET_GOLD(ch);
-		rent.account = GET_BANK_GOLD(ch);
+		rent.gold = ch.getGold();
+		rent.account = ch.getBankGold();
 		if (crashWriteRentcode(ch, fp, rent) == 0) {
 			fp.fclose();
 			return;
@@ -866,12 +866,12 @@ public final class ObjSave {
 		crashExtractNorentEq(ch);
 		crashExtractNorents(ch.carrying);
 
-		GET_GOLD(ch, MAX(0, GET_GOLD(ch) - cost));
+		ch.setGold(MAX(0, ch.getGold() - cost));
 
 		rent.rentcode = RENT_CRYO;
 		rent.time = (int) time(0);
-		rent.gold = GET_GOLD(ch);
-		rent.account = GET_BANK_GOLD(ch);
+		rent.gold = ch.getGold();
+		rent.account = ch.getBankGold();
 		rent.netCostPerDiem = 0;
 		if (crashWriteRentcode(ch, fp, rent) == 0) {
 			fp.fclose();
@@ -907,7 +907,7 @@ public final class ObjSave {
 		if (cost == 0)
 			return;
 
-		rentDeadline = ((GET_GOLD(ch) + GET_BANK_GOLD(ch)) / cost);
+		rentDeadline = ((ch.getGold() + ch.getBankGold()) / cost);
 		buf = Printf.format("$n tells you, 'You can rent for %ld day%s with the gold you have\r\n"
 				+ "on hand and in the bank.'\r\n", rentDeadline, rentDeadline != 1 ? "s" : "");
 		Comm.act(buf, FALSE, recep, null, ch, Comm.TO_VICT);
@@ -989,7 +989,7 @@ public final class ObjSave {
 			buf = Printf.format("$n tells you, 'For a total of %ld coins%s.'", totalcost[0], factor == RENT_FACTOR ? " per day" : "");
 			Comm.act(buf, FALSE, recep, null, ch, Comm.TO_VICT);
 
-			if (totalcost[0] > GET_GOLD(ch) + GET_BANK_GOLD(ch)) {
+			if (totalcost[0] > ch.getGold() + ch.getBankGold()) {
 				Comm.act("$n tells you, '...which I see you can't afford.'", FALSE, recep, null, ch, Comm.TO_VICT);
 				return (0);
 			} else if (factor == RENT_FACTOR)
@@ -1041,7 +1041,7 @@ public final class ObjSave {
 				buf = Printf.format("$n tells you, 'It will cost you %d gold coins to be frozen.'", cost);
 			Comm.act(buf, FALSE, recep, null, ch, Comm.TO_VICT);
 
-			if (cost > GET_GOLD(ch) + GET_BANK_GOLD(ch)) {
+			if (cost > ch.getGold() + ch.getBankGold()) {
 				Comm.act("$n tells you, '...which I see you can't afford.'",
 						FALSE, recep, null, ch, Comm.TO_VICT);
 				return (TRUE);
@@ -1053,7 +1053,7 @@ public final class ObjSave {
 				Comm.act("$n stores your belongings and helps you into your private chamber.", FALSE, recep, null, ch, Comm.TO_VICT);
 				crashRentsave(ch, cost);
 				mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s has rented (%d/day, %d tot.)",
-						GET_NAME(ch), cost, GET_GOLD(ch) + GET_BANK_GOLD(ch));
+						GET_NAME(ch), cost, ch.getGold() + ch.getBankGold());
 			} else {			/* cryo */
 				Comm.act("$n stores your belongings and helps you into your private chamber.\r\n"
 						+ "A white mist appears in the room, chilling you to the bone...\r\n"

@@ -67,14 +67,14 @@ public final class Limits {
 			return;
 
 		if (IS_NPC(ch)) {
-			GET_EXP(ch, GET_EXP(ch) + gain);
+			ch.setExp(ch.getExp() + gain);
 			return;
 		}
 		if (gain > 0) {
 			gain = MIN(Config.maxExpGain, gain);	/* put a cap on the max gain per kill */
-			GET_EXP(ch, GET_EXP(ch) + gain);
+			ch.setExp(ch.getExp() + gain);
 			while (GET_LEVEL(ch) < LVL_IMMORT - Config.immortLevelOk &&
-					GET_EXP(ch) >= PlayerClass.levelExp(GET_CLASS(ch), GET_LEVEL(ch) + 1)) {
+					ch.getExp() >= PlayerClass.levelExp(GET_CLASS(ch), GET_LEVEL(ch) + 1)) {
 				GET_LEVEL(ch, GET_LEVEL(ch) + 1);
 				numLevels++;
 				PlayerClass.advanceLevel(ch);
@@ -94,9 +94,9 @@ public final class Limits {
 			}
 		} else if (gain < 0) {
 			gain = MAX(-Config.maxExpLoss, gain);	/* Cap max exp lost per death */
-			GET_EXP(ch, GET_EXP(ch) + gain);
-			if (GET_EXP(ch) < 0)
-				GET_EXP(ch, 0);
+			ch.setExp(ch.getExp() + gain);
+			if (ch.getExp() < 0)
+				ch.setExp(0);
 		}
 	}
 
@@ -104,13 +104,13 @@ public final class Limits {
 		boolean isAltered = false;
 		int numLevels = 0;
 
-		GET_EXP(ch, GET_EXP(ch) + gain);
-		if (GET_EXP(ch) < 0)
-			GET_EXP(ch, 0);
+		ch.setExp(ch.getExp() + gain);
+		if (ch.getExp() < 0)
+			ch.setExp(0);
 
 		if (!IS_NPC(ch)) {
 			while (GET_LEVEL(ch) < LVL_IMPL &&
-					GET_EXP(ch) >= PlayerClass.levelExp(GET_CLASS(ch), GET_LEVEL(ch) + 1)) {
+					ch.getExp() >= PlayerClass.levelExp(GET_CLASS(ch), GET_LEVEL(ch) + 1)) {
 				GET_LEVEL(ch, GET_LEVEL(ch) + 1);
 				numLevels++;
 				PlayerClass.advanceLevel(ch);

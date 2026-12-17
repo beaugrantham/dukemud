@@ -170,7 +170,7 @@ public final class ActItem {
 
 		extractObj(obj);
 
-		GET_GOLD(ch, GET_GOLD(ch) + value);
+		ch.setGold(ch.getGold() + value);
 
 		if (value == 1)
 			Comm.sendToChar(ch, "There was 1 coin.\r\n");
@@ -381,7 +381,7 @@ public final class ActItem {
 
 		if (amount <= 0)
 			Comm.sendToChar(ch, "Heh heh heh.. we are jolly funny today, eh?\r\n");
-		else if (GET_GOLD(ch) < amount)
+		else if (ch.getGold() < amount)
 			Comm.sendToChar(ch, "You don't have that many coins!\r\n");
 		else {
 			if (mode != Interpreter.SCMD_JUNK) {
@@ -406,7 +406,7 @@ public final class ActItem {
 
 				Comm.sendToChar(ch, "You drop some gold which disappears in a puff of smoke!\r\n");
 			}
-			GET_GOLD(ch, GET_GOLD(ch) - amount);
+			ch.setGold(ch.getGold() - amount);
 		}
 	}
 
@@ -563,7 +563,7 @@ public final class ActItem {
 		if (amount != 0 && (subcmd == Interpreter.SCMD_JUNK)) {
 			Comm.sendToChar(ch, "You have been rewarded by the gods!\r\n");
 			Comm.act("$n has been rewarded by the gods!", TRUE, ch, null, null, Comm.TO_ROOM);
-			GET_GOLD(ch, GET_GOLD(ch) + amount);
+			ch.setGold(ch.getGold() + amount);
 		}
 	}
 
@@ -611,7 +611,7 @@ public final class ActItem {
 			Comm.sendToChar(ch, "Heh heh heh ... we are jolly funny today, eh?\r\n");
 			return;
 		}
-		if ((GET_GOLD(ch) < amount) && (IS_NPC(ch) || (GET_LEVEL(ch) < LVL_GOD))) {
+		if ((ch.getGold() < amount) && (IS_NPC(ch) || (GET_LEVEL(ch) < LVL_GOD))) {
 			Comm.sendToChar(ch, "You don't have that many coins!\r\n");
 			return;
 		}
@@ -624,8 +624,8 @@ public final class ActItem {
 		Comm.act(buf, TRUE, ch, null, vict, Comm.TO_NOTVICT);
 
 		if (IS_NPC(ch) || (GET_LEVEL(ch) < LVL_GOD))
-			GET_GOLD(ch, GET_GOLD(ch) - amount);
-		GET_GOLD(vict, GET_GOLD(vict) + amount);
+			ch.setGold(ch.getGold() - amount);
+		vict.setGold(vict.getGold() + amount);
 	}
 
 	public static void doGive(CharData ch, String argument, int cmd, int subcmd) {

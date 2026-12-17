@@ -204,20 +204,20 @@ public final class Magic {
 		/* Mostly clerics */
 		case SPELL_DISPEL_EVIL:
 			dam = dice(6, 8) + 6;
-			if (IS_EVIL(ch)) {
+			if (ch.isEvil()) {
 				victim = ch;
 				dam = ch.getHit() - 1;
-			} else if (IS_GOOD(victim)) {
+			} else if (victim.isGood()) {
 				act("The gods protect $N.", FALSE, ch, null, victim, TO_CHAR);
 				return 0;
 			}
 			break;
 		case SPELL_DISPEL_GOOD:
 			dam = dice(6, 8) + 6;
-			if (IS_GOOD(ch)) {
+			if (ch.isGood()) {
 				victim = ch;
 				dam = ch.getHit() - 1;
-			} else if (IS_EVIL(victim)) {
+			} else if (victim.isEvil()) {
 				act("The gods protect $N.", FALSE, ch, null, victim, TO_CHAR);
 				return 0;
 			}
@@ -448,7 +448,7 @@ public final class Magic {
 			break;
 
 		case SPELL_STRENGTH:
-			if (GET_ADD(victim) == 100)
+			if (victim.getAdd() == 100)
 				return;
 
 			af[0].location = ApplyType.STR;

@@ -132,4 +132,68 @@ public class CharData {
 	public int getInvisLevel() { return invisSaved().invisLevel; }
 	/** C: GET_INVIS_LEV (assigned) */
 	public void setInvisLevel(int value) { invisSaved().invisLevel = value; }
+
+	/** C: GET_STR */
+	public int getStr() { return affAbils.str; }
+	/** C: GET_STR (assigned) */
+	public void setStr(int value) { affAbils.str = value; }
+	/** C: GET_ADD */
+	public int getAdd() { return affAbils.strAdd; }
+	/** C: GET_ADD (assigned) */
+	public void setAdd(int value) { affAbils.strAdd = value; }
+	/** C: GET_DEX */
+	public int getDex() { return affAbils.dex; }
+	/** C: GET_DEX (assigned) */
+	public void setDex(int value) { affAbils.dex = value; }
+	/** C: GET_INT */
+	public int getInt() { return affAbils.intel; }
+	/** C: GET_INT (assigned) */
+	public void setInt(int value) { affAbils.intel = value; }
+	/** C: GET_WIS */
+	public int getWis() { return affAbils.wis; }
+	/** C: GET_WIS (assigned) */
+	public void setWis(int value) { affAbils.wis = value; }
+	/** C: GET_CON */
+	public int getCon() { return affAbils.con; }
+	/** C: GET_CON (assigned) */
+	public void setCon(int value) { affAbils.con = value; }
+	/** C: GET_CHA */
+	public int getCha() { return affAbils.cha; }
+	/** C: GET_CHA (assigned) */
+	public void setCha(int value) { affAbils.cha = value; }
+	/** C: GET_EXP */
+	public int getExp() { return points.exp; }
+	/** C: GET_EXP (assigned) */
+	public void setExp(int value) { points.exp = value; }
+	/** C: GET_AC */
+	public int getAc() { return points.armor; }
+	/** C: GET_AC (assigned) */
+	public void setAc(int value) { points.armor = value; }
+	/** C: GET_GOLD */
+	public int getGold() { return points.gold; }
+	/** C: GET_GOLD (assigned) */
+	public void setGold(int value) { points.gold = value; }
+	/** C: GET_BANK_GOLD */
+	public int getBankGold() { return points.bankGold; }
+	/** C: GET_BANK_GOLD (assigned) */
+	public void setBankGold(int value) { points.bankGold = value; }
+	/** C: GET_HITROLL */
+	public int getHitroll() { return points.hitroll; }
+	/** C: GET_HITROLL (assigned) */
+	public void setHitroll(int value) { points.hitroll = value; }
+	/** C: GET_DAMROLL */
+	public int getDamroll() { return points.damroll; }
+	/** C: GET_DAMROLL (assigned) */
+	public void setDamroll(int value) { points.damroll = value; }
+	/** C: GET_ALIGNMENT */
+	public int getAlignment() { return charSpecials.saved.alignment; }
+	/** C: GET_ALIGNMENT (assigned) */
+	public void setAlignment(int value) { charSpecials.saved.alignment = value; }
+
+	/** C: IS_GOOD */
+	public boolean isGood() { return getAlignment() >= 350; }
+	/** C: IS_EVIL */
+	public boolean isEvil() { return getAlignment() <= -350; }
+	/** C: IS_NEUTRAL */
+	public boolean isNeutral() { return !isGood() && !isEvil(); }
 }

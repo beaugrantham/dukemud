@@ -115,7 +115,7 @@ public final class ActOther {
 
 		percent = randNumber(1, 101);	/* 101% is a complete failure */
 
-		if (percent > GET_SKILL(ch, SKILL_SNEAK) + Constants.dexAppSkill[GET_DEX(ch)].sneak)
+		if (percent > GET_SKILL(ch, SKILL_SNEAK) + Constants.dexAppSkill[ch.getDex()].sneak)
 			return;
 
 		af.type = SKILL_SNEAK;
@@ -141,7 +141,7 @@ public final class ActOther {
 
 		percent = randNumber(1, 101);	/* 101% is a complete failure */
 
-		if (percent > GET_SKILL(ch, SKILL_HIDE) + Constants.dexAppSkill[GET_DEX(ch)].hide)
+		if (percent > GET_SKILL(ch, SKILL_HIDE) + Constants.dexAppSkill[ch.getDex()].hide)
 			return;
 
 		ch.setAffectFlag(AffectFlag.HIDE);
@@ -173,7 +173,7 @@ public final class ActOther {
 		}
 
 		/* 101% is a complete failure */
-		percent = randNumber(1, 101) - Constants.dexAppSkill[GET_DEX(ch)].pPocket;
+		percent = randNumber(1, 101) - Constants.dexAppSkill[ch.getDex()].pPocket;
 
 		if (GET_POS(vict).isBelow(Position.SLEEPING))
 			percent = -1;		/* ALWAYS SUCCESS, unless heavy object. */
@@ -241,11 +241,11 @@ public final class ActOther {
 				Comm.act("$n tries to steal gold from $N.", TRUE, ch, null, vict, Comm.TO_NOTVICT);
 			} else {
 				/* Steal some gold coins */
-				gold = (GET_GOLD(vict) * randNumber(1, 10)) / 100;
+				gold = (vict.getGold() * randNumber(1, 10)) / 100;
 				gold = Math.min(1782, gold);
 				if (gold > 0) {
-					GET_GOLD(ch, GET_GOLD(ch) + gold);
-					GET_GOLD(vict, GET_GOLD(vict) - gold);
+					ch.setGold(ch.getGold() + gold);
+					vict.setGold(vict.getGold() - gold);
 					if (gold > 1)
 						Comm.sendToChar(ch, "Bingo!  You got %d gold coins.\r\n", gold);
 					else
@@ -489,7 +489,7 @@ public final class ActOther {
 				Comm.sendToChar(ch, "Sorry, you can't do that.\r\n");
 				return;
 			}
-			if (amount > GET_GOLD(ch)) {
+			if (amount > ch.getGold()) {
 				Comm.sendToChar(ch, "You don't seem to have that much gold to split.\r\n");
 				return;
 			}
@@ -514,7 +514,7 @@ public final class ActOther {
 				return;
 			}
 
-			GET_GOLD(ch, GET_GOLD(ch) - share * (num - 1));
+			ch.setGold(ch.getGold() - share * (num - 1));
 
 			buf = Printf.format("%s splits %d coins; you receive %d.\r\n",
 					GET_NAME(ch), amount, share);
@@ -524,7 +524,7 @@ public final class ActOther {
 			}
 			if (k.isAffectFlagged(AffectFlag.GROUP) && IN_ROOM(k) == IN_ROOM(ch) &&
 					!IS_NPC(k) && k != ch) {
-				GET_GOLD(k, GET_GOLD(k) + share);
+				k.setGold(k.getGold() + share);
 				Comm.sendToChar(k, "%s", buf);
 			}
 
@@ -534,7 +534,7 @@ public final class ActOther {
 						(IN_ROOM(f.follower) == IN_ROOM(ch)) &&
 						f.follower != ch) {
 
-					GET_GOLD(f.follower, GET_GOLD(f.follower) + share);
+					f.follower.setGold(f.follower.getGold() + share);
 					Comm.sendToChar(f.follower, "%s", buf);
 				}
 			}
@@ -544,7 +544,7 @@ public final class ActOther {
 			if (rest != 0) {
 				Comm.sendToChar(ch, "%d coin%s %s not splitable, so you keep the money.\r\n",
 						rest, (rest == 1) ? "" : "s", (rest == 1) ? "was" : "were");
-				GET_GOLD(ch, GET_GOLD(ch) + rest);
+				ch.setGold(ch.getGold() + rest);
 			}
 		} else {
 			Comm.sendToChar(ch, "How many coins do you wish to split with your group?\r\n");

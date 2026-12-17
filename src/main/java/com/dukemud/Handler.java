@@ -124,22 +124,22 @@ public final class Handler {
 			break;
 
 		case STR:
-			GET_STR(ch, GET_STR(ch) + mod);
+			ch.setStr(ch.getStr() + mod);
 			break;
 		case DEX:
-			GET_DEX(ch, GET_DEX(ch) + mod);
+			ch.setDex(ch.getDex() + mod);
 			break;
 		case INT:
-			GET_INT(ch, GET_INT(ch) + mod);
+			ch.setInt(ch.getInt() + mod);
 			break;
 		case WIS:
-			GET_WIS(ch, GET_WIS(ch) + mod);
+			ch.setWis(ch.getWis() + mod);
 			break;
 		case CON:
-			GET_CON(ch, GET_CON(ch) + mod);
+			ch.setCon(ch.getCon() + mod);
 			break;
 		case CHA:
-			GET_CHA(ch, GET_CHA(ch) + mod);
+			ch.setCha(ch.getCha() + mod);
 			break;
 
 		case CLASS:
@@ -181,15 +181,15 @@ public final class Handler {
 			break;
 
 		case AC:
-			GET_AC(ch, GET_AC(ch) + mod);
+			ch.setAc(ch.getAc() + mod);
 			break;
 
 		case HITROLL:
-			GET_HITROLL(ch, GET_HITROLL(ch) + mod);
+			ch.setHitroll(ch.getHitroll() + mod);
 			break;
 
 		case DAMROLL:
-			GET_DAMROLL(ch, GET_DAMROLL(ch) + mod);
+			ch.setDamroll(ch.getDamroll() + mod);
 			break;
 
 		case SAVING_PARA:
@@ -253,20 +253,20 @@ public final class Handler {
 
 		i = (IS_NPC(ch) || GET_LEVEL(ch) >= LVL_GRGOD) ? 25 : 18;
 
-		GET_DEX(ch, MAX(0, MIN(GET_DEX(ch), i)));
-		GET_INT(ch, MAX(0, MIN(GET_INT(ch), i)));
-		GET_WIS(ch, MAX(0, MIN(GET_WIS(ch), i)));
-		GET_CON(ch, MAX(0, MIN(GET_CON(ch), i)));
-		GET_CHA(ch, MAX(0, MIN(GET_CHA(ch), i)));
-		GET_STR(ch, MAX(0, GET_STR(ch)));
+		ch.setDex(MAX(0, MIN(ch.getDex(), i)));
+		ch.setInt(MAX(0, MIN(ch.getInt(), i)));
+		ch.setWis(MAX(0, MIN(ch.getWis(), i)));
+		ch.setCon(MAX(0, MIN(ch.getCon(), i)));
+		ch.setCha(MAX(0, MIN(ch.getCha(), i)));
+		ch.setStr(MAX(0, ch.getStr()));
 
 		if (IS_NPC(ch)) {
-			GET_STR(ch, MIN(GET_STR(ch), i));
+			ch.setStr(MIN(ch.getStr(), i));
 		} else {
-			if (GET_STR(ch) > 18) {
-				i = GET_ADD(ch) + ((GET_STR(ch) - 18) * 10);
-				GET_ADD(ch, MIN(i, 100));
-				GET_STR(ch, 18);
+			if (ch.getStr() > 18) {
+				i = ch.getAdd() + ((ch.getStr() - 18) * 10);
+				ch.setAdd(MIN(i, 100));
+				ch.setStr(18);
 			}
 		}
 	}
@@ -502,11 +502,11 @@ public final class Handler {
 	}
 
 	public static int invalidAlign(CharData ch, ObjData obj) {
-		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_EVIL) && IS_EVIL(ch))
+		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_EVIL) && ch.isEvil())
 			return TRUE;
-		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_GOOD) && IS_GOOD(ch))
+		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_GOOD) && ch.isGood())
 			return TRUE;
-		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_NEUTRAL) && IS_NEUTRAL(ch))
+		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_NEUTRAL) && ch.isNeutral())
 			return TRUE;
 		return FALSE;
 	}
@@ -545,7 +545,7 @@ public final class Handler {
 		obj.wornOn = pos.value();
 
 		if (GET_OBJ_TYPE(obj) == ItemType.ARMOR)
-			GET_AC(ch, GET_AC(ch) - applyAc(ch, pos));
+			ch.setAc(ch.getAc() - applyAc(ch, pos));
 
 		if (IN_ROOM(ch) != NOWHERE) {
 			if (pos == WearPosition.LIGHT && GET_OBJ_TYPE(obj) == ItemType.LIGHT)
@@ -576,7 +576,7 @@ public final class Handler {
 		obj.wornOn = -1;
 
 		if (GET_OBJ_TYPE(obj) == ItemType.ARMOR)
-			GET_AC(ch, GET_AC(ch) + applyAc(ch, pos));
+			ch.setAc(ch.getAc() + applyAc(ch, pos));
 
 		if (IN_ROOM(ch) != NOWHERE) {
 			if (pos == WearPosition.LIGHT && GET_OBJ_TYPE(obj) == ItemType.LIGHT)

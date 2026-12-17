@@ -212,9 +212,9 @@ public final class ActInformative {
 				Comm.sendToChar(ch, "*");
 
 			if (ch.isAffectFlagged(AffectFlag.DETECT_ALIGN)) {
-				if (IS_EVIL(i))
+				if (i.isEvil())
 					Comm.sendToChar(ch, "(Red Aura) ");
-				else if (IS_GOOD(i))
+				else if (i.isGood())
 					Comm.sendToChar(ch, "(Blue Aura) ");
 			}
 			Comm.sendToChar(ch, "%s", i.player.longDescr);
@@ -259,9 +259,9 @@ public final class ActInformative {
 		}
 
 		if (ch.isAffectFlagged(AffectFlag.DETECT_ALIGN)) {
-			if (IS_EVIL(i))
+			if (i.isEvil())
 				Comm.sendToChar(ch, " (Red Aura)");
-			else if (IS_GOOD(i))
+			else if (i.isGood())
 				Comm.sendToChar(ch, " (Blue Aura)");
 		}
 		Comm.sendToChar(ch, "\r\n");
@@ -602,12 +602,12 @@ public final class ActInformative {
 	}
 
 	public static void doGold(CharData ch, String argument, int cmd, int subcmd) {
-		if (GET_GOLD(ch) == 0)
+		if (ch.getGold() == 0)
 			Comm.sendToChar(ch, "You're broke!\r\n");
-		else if (GET_GOLD(ch) == 1)
+		else if (ch.getGold() == 1)
 			Comm.sendToChar(ch, "You have one miserable little gold coin.\r\n");
 		else
-			Comm.sendToChar(ch, "You have %d gold coins.\r\n", GET_GOLD(ch));
+			Comm.sendToChar(ch, "You have %d gold coins.\r\n", ch.getGold());
 	}
 
 	public static void doInventory(CharData ch, String argument, int cmd, int subcmd) {
@@ -655,14 +655,14 @@ public final class ActInformative {
 				ch.getMove(), ch.getMaxMove());
 
 		Comm.sendToChar(ch, "Your armor class is %d/10, and your alignment is %d.\r\n",
-				Fight.computeArmorClass(ch), GET_ALIGNMENT(ch));
+				Fight.computeArmorClass(ch), ch.getAlignment());
 
 		Comm.sendToChar(ch, "You have scored %d exp, and have %d gold coins.\r\n",
-				GET_EXP(ch), GET_GOLD(ch));
+				ch.getExp(), ch.getGold());
 
 		if (GET_LEVEL(ch) < LVL_IMMORT)
 			Comm.sendToChar(ch, "You need %d exp to reach your next level.\r\n",
-					PlayerClass.levelExp(GET_CLASS(ch), GET_LEVEL(ch) + 1) - GET_EXP(ch));
+					PlayerClass.levelExp(GET_CLASS(ch), GET_LEVEL(ch) + 1) - ch.getExp());
 
 		playingTime = realTimePassed((time(0) - ch.player.time.logon) +
 				ch.player.time.played, 0);

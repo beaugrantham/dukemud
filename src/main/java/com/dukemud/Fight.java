@@ -79,10 +79,10 @@ public final class Fight {
 	}
 
 	public static int computeArmorClass(CharData ch) {
-		int armorclass = GET_AC(ch);
+		int armorclass = ch.getAc();
 
 		if (ch.isAwake())
-			armorclass += dexApp[GET_DEX(ch)].defensive * 10;
+			armorclass += dexApp[ch.getDex()].defensive * 10;
 
 		return MAX(-100, armorclass);      /* -100 is lowest */
 	}
@@ -290,7 +290,7 @@ public final class Fight {
 				objToObj(unequipChar(ch, WearPosition.fromValue(i)), corpse);
 
 		/* transfer gold */
-		if (GET_GOLD(ch) > 0) {
+		if (ch.getGold() > 0) {
 			/*
 			 * following 'if' clause added to fix gold duplication loophole
 			 * The above line apparently refers to the old "partially log in,
@@ -299,10 +299,10 @@ public final class Fight {
 			 * test below shall live on, for a while. -gg 3/3/2002
 			 */
 			if (IS_NPC(ch) || ch.desc != null) {
-				money = createMoney(GET_GOLD(ch));
+				money = createMoney(ch.getGold());
 				objToObj(money, corpse);
 			}
-			GET_GOLD(ch, 0);
+			ch.setGold(0);
 		}
 		ch.carrying = null;
 		IS_CARRYING_N(ch, 0);
@@ -317,7 +317,7 @@ public final class Fight {
 		 * new alignment change algorithm: if you kill a monster with alignment A,
 		 * you move 1/16th of the way to having alignment -A.  Simple and fast.
 		 */
-		GET_ALIGNMENT(ch, GET_ALIGNMENT(ch) + (-GET_ALIGNMENT(victim) - GET_ALIGNMENT(ch)) / 16);
+		ch.setAlignment(ch.getAlignment() + (-victim.getAlignment() - ch.getAlignment()) / 16);
 	}
 
 	public static void deathCry(CharData ch) {
@@ -342,7 +342,7 @@ public final class Fight {
 	}
 
 	public static void die(CharData ch) {
-		Limits.gainExp(ch, -(GET_EXP(ch) / 2));
+		Limits.gainExp(ch, -(ch.getExp() / 2));
 		if (!IS_NPC(ch))
 			ch.removePlayerFlag(PlayerFlag.KILLER, PlayerFlag.THIEF);
 		rawKill(ch);
@@ -380,7 +380,7 @@ public final class Fight {
 				totMembers++;
 
 		/* round up to the next highest tot_members */
-		totGain = (GET_EXP(victim) / 3) + totMembers - 1;
+		totGain = (victim.getExp() / 3) + totMembers - 1;
 
 		/* prevent illegal xp creation when killing players */
 		if (!IS_NPC(victim))
@@ -402,7 +402,7 @@ public final class Fight {
 	public static void soloGain(CharData ch, CharData victim) {
 		int exp;
 
-		exp = MIN(Config.maxExpGain, GET_EXP(victim) / 3);
+		exp = MIN(Config.maxExpGain, victim.getExp() / 3);
 
 		/* Calculate level-difference bonus */
 		if (IS_NPC(ch))
@@ -786,9 +786,9 @@ public final class Fight {
 		else		/* THAC0 for monsters is set in the HitRoll */
 			calcThaco = 20;
 		calcThaco -= strApp[STRENGTH_APPLY_INDEX(ch)].tohit;
-		calcThaco -= GET_HITROLL(ch);
-		calcThaco -= (int) ((GET_INT(ch) - 13) / 1.5);	/* Intelligence helps! */
-		calcThaco -= (int) ((GET_WIS(ch) - 13) / 1.5);	/* So does wisdom */
+		calcThaco -= ch.getHitroll();
+		calcThaco -= (int) ((ch.getInt() - 13) / 1.5);	/* Intelligence helps! */
+		calcThaco -= (int) ((ch.getWis() - 13) / 1.5);	/* So does wisdom */
 
 		return calcThaco;
 	}
@@ -847,7 +847,7 @@ public final class Fight {
 
 			/* Start with the damage bonuses: the damroll and strength apply */
 			dam = strApp[STRENGTH_APPLY_INDEX(ch)].todam;
-			dam += GET_DAMROLL(ch);
+			dam += ch.getDamroll();
 
 			/* Maybe holding arrow? */
 			if (wielded != null && GET_OBJ_TYPE(wielded) == ItemType.WEAPON) {

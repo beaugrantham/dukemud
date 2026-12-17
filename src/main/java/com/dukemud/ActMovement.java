@@ -378,7 +378,7 @@ public final class ActMovement {
 			return 1;
 
 		percent = randNumber(1, 101);
-		skillLvl = GET_SKILL(ch, Spells.SKILL_PICK_LOCK) + dexAppSkill[GET_DEX(ch)].pLocks;
+		skillLvl = GET_SKILL(ch, Spells.SKILL_PICK_LOCK) + dexAppSkill[ch.getDex()].pLocks;
 
 		if (keynum == NOTHING)
 			Comm.sendToChar(ch, "Odd - you can't seem to find a keyhole.\r\n");

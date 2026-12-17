@@ -222,10 +222,10 @@ public final class SpellFns {
 
 			af.type = SPELL_CHARM;
 			af.duration = 24 * 2;
-			if (GET_CHA(ch) != 0)
-				af.duration *= GET_CHA(ch);
-			if (GET_INT(victim) != 0)
-				af.duration /= GET_INT(victim);
+			if (ch.getCha() != 0)
+				af.duration *= ch.getCha();
+			if (victim.getInt() != 0)
+				af.duration /= victim.getInt();
 			af.modifier = 0;
 			af.location = ApplyType.NONE;
 			af.flags(Flags.of(AffectFlag.CHARM));
@@ -330,10 +330,10 @@ public final class SpellFns {
 			}
 			sendToChar(ch, "Height %d cm, Weight %d pounds\r\n", GET_HEIGHT(victim), GET_WEIGHT(victim));
 			sendToChar(ch, "Level: %d, Hits: %d, Mana: %d\r\n", GET_LEVEL(victim), victim.getHit(), victim.getMana());
-			sendToChar(ch, "AC: %d, Hitroll: %d, Damroll: %d\r\n", Fight.computeArmorClass(victim), GET_HITROLL(victim), GET_DAMROLL(victim));
+			sendToChar(ch, "AC: %d, Hitroll: %d, Damroll: %d\r\n", Fight.computeArmorClass(victim), victim.getHitroll(), victim.getDamroll());
 			sendToChar(ch, "Str: %d/%d, Int: %d, Wis: %d, Dex: %d, Con: %d, Cha: %d\r\n",
-					GET_STR(victim), GET_ADD(victim), GET_INT(victim),
-					GET_WIS(victim), GET_DEX(victim), GET_CON(victim), GET_CHA(victim));
+					victim.getStr(), victim.getAdd(), victim.getInt(),
+					victim.getWis(), victim.getDex(), victim.getCon(), victim.getCha());
 		}
 	}
 
@@ -364,10 +364,10 @@ public final class SpellFns {
 		obj.affected[1].location = ApplyType.DAMROLL;
 		obj.affected[1].modifier = 1 + (level >= 20 ? 1 : 0);
 
-		if (IS_GOOD(ch)) {
+		if (ch.isGood()) {
 			obj.setExtraFlag(ObjExtraFlag.ANTI_EVIL);
 			act("$p glows blue.", FALSE, ch, obj, null, TO_CHAR);
-		} else if (IS_EVIL(ch)) {
+		} else if (ch.isEvil()) {
 			obj.setExtraFlag(ObjExtraFlag.ANTI_GOOD);
 			act("$p glows red.", FALSE, ch, obj, null, TO_CHAR);
 		} else
