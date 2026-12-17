@@ -20,6 +20,7 @@ import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.ObjWearFlag;
+import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.WearPosition;
 
 import java.nio.ByteBuffer;
@@ -723,7 +724,7 @@ public final class ObjSave {
 		crashRestoreWeight(ch.carrying);
 
 		fp.fclose();
-		PLR_FLAGS(ch, REMOVE_BIT(PLR_FLAGS(ch), PLR_CRASH));
+		ch.removePlayerFlag(PlayerFlag.CRASH);
 	}
 
 	public static void crashIdlesave(CharData ch) {
@@ -892,7 +893,7 @@ public final class ObjSave {
 		fp.fclose();
 
 		crashExtractObjs(ch.carrying);
-		PLR_FLAGS(ch, SET_BIT(PLR_FLAGS(ch), PLR_CRYO));
+		ch.setPlayerFlag(PlayerFlag.CRYO);
 	}
 
 	/* ************************************************************************
@@ -1060,7 +1061,7 @@ public final class ObjSave {
 						FALSE, recep, null, ch, Comm.TO_VICT);
 				crashCryosave(ch, cost);
 				mudlog(NRM, MAX(LVL_IMMORT, GET_INVIS_LEV(ch)), TRUE, "%s has cryo-rented.", GET_NAME(ch));
-				PLR_FLAGS(ch, SET_BIT(PLR_FLAGS(ch), PLR_CRYO));
+				ch.setPlayerFlag(PlayerFlag.CRYO);
 			}
 
 			Comm.act("$n helps $N into $S private chamber.", FALSE, ch, null, recep, Comm.TO_NOTVICT);
@@ -1091,10 +1092,10 @@ public final class ObjSave {
 		DescriptorData d;
 		for (d = Db.descriptorList; d != null; d = d.next) {
 			if ((STATE(d) == ConnectionState.PLAYING) && !IS_NPC(d.character)) {
-				if (PLR_FLAGGED(d.character, PLR_CRASH)) {
+				if (d.character.isPlayerFlagged(PlayerFlag.CRASH)) {
 					crashCrashsave(d.character);
 					Db.saveChar(d.character);
-					PLR_FLAGS(d.character, REMOVE_BIT(PLR_FLAGS(d.character), PLR_CRASH));
+					d.character.removePlayerFlag(PlayerFlag.CRASH);
 				}
 			}
 		}

@@ -31,6 +31,7 @@ import com.dukemud.type.ConnectionState;
 import com.dukemud.type.ExitFlag;
 import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.MobFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.SectorType;
 import com.dukemud.type.Sex;
@@ -1304,14 +1305,14 @@ public final class Db {
 		}
 		f1 = r.s(0); f2 = r.s(1); t[2] = r.i(2); letter = r.c(3);
 
-		MOB_FLAGS(mp, asciiflagConv(f1));
-		MOB_FLAGS(mp, SET_BIT(MOB_FLAGS(mp), MOB_ISNPC));
-		if (MOB_FLAGGED(mp, MOB_NOTDEADYET)) {
+		mp.mobFlags(Flags.fromBits(asciiflagConv(f1)));
+		mp.setMobFlag(MobFlag.ISNPC);
+		if (mp.isMobFlagged(MobFlag.NOTDEADYET)) {
 			/* Rather bad to load mobiles with this bit already set. */
 			log("SYSERR: Mob #%d has reserved bit MOB_NOTDEADYET set.", nr);
-			MOB_FLAGS(mp, REMOVE_BIT(MOB_FLAGS(mp), MOB_NOTDEADYET));
+			mp.removeMobFlag(MobFlag.NOTDEADYET);
 		}
-		checkBitvectorNames(MOB_FLAGS(mp), actionBitsCount, buf2, "mobile");
+		checkBitvectorNames(mp.mobFlags().bits(), actionBitsCount, buf2, "mobile");
 
 		AFF_FLAGS(mp, asciiflagConv(f2));
 		checkBitvectorNames(AFF_FLAGS(mp), affectedBitsCount, buf2, "mobile affect");
@@ -1319,7 +1320,7 @@ public final class Db {
 		GET_ALIGNMENT(mp, t[2]);
 
 		/* AGGR_TO_ALIGN is ignored if the mob is AGGRESSIVE. */
-		if (MOB_FLAGGED(mp, MOB_AGGRESSIVE) && MOB_FLAGGED(mp, MOB_AGGR_GOOD | MOB_AGGR_EVIL | MOB_AGGR_NEUTRAL))
+		if (mp.isMobFlagged(MobFlag.AGGRESSIVE) && mp.isMobFlagged(MobFlag.AGGR_GOOD, MobFlag.AGGR_EVIL, MobFlag.AGGR_NEUTRAL))
 			log("SYSERR: Mob #%d both Aggressive and Aggressive_to_Alignment.", nr);
 
 		switch (UPPER(letter)) {

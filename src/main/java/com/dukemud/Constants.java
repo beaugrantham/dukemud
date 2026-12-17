@@ -15,6 +15,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.MobFlag;
 import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.ObjWearFlag;
 import com.dukemud.type.RoomFlag;
@@ -32,50 +33,6 @@ public final class Constants {
 
 	/* strings corresponding to ordinals/bitvectors in structs.h ***********/
 
-
-	public static final String[] playerBits = {
-		"KILLER",
-		"THIEF",
-		"FROZEN",
-		"DONTSET",
-		"WRITING",
-		"MAILING",
-		"CSH",
-		"SITEOK",
-		"NOSHOUT",
-		"NOTITLE",
-		"DELETED",
-		"LOADRM",
-		"NO_WIZL",
-		"NO_DEL",
-		"INVST",
-		"CRYO",
-		"DEAD",
-		"\n"
-	};
-
-	public static final String[] actionBits = {
-		"SPEC",
-		"SENTINEL",
-		"SCAVENGER",
-		"ISNPC",
-		"AWARE",
-		"AGGR",
-		"STAY-ZONE",
-		"WIMPY",
-		"AGGR_EVIL",
-		"AGGR_GOOD",
-		"AGGR_NEUTRAL",
-		"MEMORY",
-		"HELPER",
-		"NO_CHARM",
-		"NO_SUMMN",
-		"NO_SLEEP",
-		"NO_BASH",
-		"NO_BLIND",
-		"DEAD",
-		"\n"
-	};
 
 	public static final String[] preferenceBits = {
 		"BRIEF",
@@ -464,7 +421,7 @@ public final class Constants {
 	 * (C: sizeof(x)/sizeof(x[0]) - 1, i.e. excluding the "\n" terminator.)
 	 */
 	public static final int roomBitsCount = RoomFlag.NAMES.length - 1,
-		actionBitsCount = actionBits.length - 1,
+		actionBitsCount = MobFlag.NAMES.length - 1,
 		affectedBitsCount = affectedBits.length - 1,
 		extraBitsCount = ObjExtraFlag.NAMES.length - 1,
 		wearBitsCount = ObjWearFlag.NAMES.length - 1;

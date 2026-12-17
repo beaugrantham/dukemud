@@ -16,6 +16,7 @@
 package com.dukemud;
 
 import com.dukemud.type.ConnectionState;
+import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.Sex;
 
@@ -142,7 +143,7 @@ public final class Limits {
 		GET_COND(ch, condition, Math.max(0, GET_COND(ch, condition)));
 		GET_COND(ch, condition, Math.min(24, GET_COND(ch, condition)));
 
-		if (GET_COND(ch, condition) != 0 || PLR_FLAGGED(ch, PLR_WRITING))
+		if (GET_COND(ch, condition) != 0 || ch.isPlayerFlagged(PlayerFlag.WRITING))
 			return;
 
 		switch (condition) {

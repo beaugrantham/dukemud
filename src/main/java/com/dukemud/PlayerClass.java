@@ -17,6 +17,7 @@ package com.dukemud;
 
 import com.dukemud.type.CharClass;
 import com.dukemud.type.ObjExtraFlag;
+import com.dukemud.type.PlayerFlag;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Spells.*;
@@ -487,7 +488,7 @@ public final class PlayerClass {
 		Utils.GET_COND(ch, Structs.DRUNK, 0);
 
 		if (Config.siteokEveryone != 0)
-			Utils.PLR_FLAGS(ch, Utils.SET_BIT(Utils.PLR_FLAGS(ch), Structs.PLR_SITEOK));
+			ch.setPlayerFlag(PlayerFlag.SITEOK);
 	}
 
 	public static long findClassBitvector(String arg) {

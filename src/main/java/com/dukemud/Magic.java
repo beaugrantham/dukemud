@@ -18,6 +18,7 @@ package com.dukemud;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.MobFlag;
 import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.Position;
 
@@ -313,7 +314,7 @@ public final class Magic {
 			break;
 
 		case SPELL_BLINDNESS:
-			if (MOB_FLAGGED(victim, MOB_NOBLIND) || magSavingthrow(victim, savetype, 0) != 0) {
+			if (victim.isMobFlagged(MobFlag.NOBLIND) || magSavingthrow(victim, savetype, 0) != 0) {
 				sendToChar(ch, "You fail.\r\n");
 				return;
 			}
@@ -429,7 +430,7 @@ public final class Magic {
 		case SPELL_SLEEP:
 			if (Config.pkAllowed == 0 && !IS_NPC(ch) && !IS_NPC(victim))
 				return;
-			if (MOB_FLAGGED(victim, MOB_NOSLEEP))
+			if (victim.isMobFlagged(MobFlag.NOSLEEP))
 				return;
 			if (magSavingthrow(victim, savetype, 0) != 0)
 				return;

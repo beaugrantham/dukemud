@@ -22,8 +22,10 @@ import com.dukemud.type.ContainerFlag;
 import com.dukemud.type.Direction;
 import com.dukemud.type.ExitFlag;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.MobFlag;
 import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.ObjWearFlag;
+import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.SectorType;
@@ -623,12 +625,12 @@ public final class ActWizard {
 		if (IS_NPC(k)) {
 			sprinttype(k.mobSpecials.defaultPos.value(), Position.NAMES, buf, MAX_STRING_LENGTH);
 			sendToChar(ch, ", Default position: %s\r\n", buf);
-			sprintbit(MOB_FLAGS(k), actionBits, buf, MAX_STRING_LENGTH);
+			sprintbit(k.mobFlags().bits(), MobFlag.NAMES, buf, MAX_STRING_LENGTH);
 			sendToChar(ch, "NPC flags: %s%s%s\r\n", CCCYN(ch, cNRM), buf, CCNRM(ch, cNRM));
 		} else {
 			sendToChar(ch, ", Idle Timer (in tics) [%d]\r\n", k.charSpecials.timer);
 
-			sprintbit(PLR_FLAGS(k), playerBits, buf, MAX_STRING_LENGTH);
+			sprintbit(k.playerFlags().bits(), PlayerFlag.NAMES, buf, MAX_STRING_LENGTH);
 			sendToChar(ch, "PLR: %s%s%s\r\n", CCCYN(ch, cNRM), buf, CCNRM(ch, cNRM));
 
 			sprintbit(PRF_FLAGS(k), preferenceBits, buf, MAX_STRING_LENGTH);
@@ -1567,8 +1569,8 @@ public final class ActWizard {
 					continue;
 
 				sendToChar(ch, "  %-" + MAX_NAME_LENGTH + "s%s%s%s\r\n", GET_NAME(d.character),
-					PLR_FLAGGED(d.character, PLR_WRITING) ? " (Writing)" : "",
-					PLR_FLAGGED(d.character, PLR_MAILING) ? " (Writing mail)" : "",
+					d.character.isPlayerFlagged(PlayerFlag.WRITING) ? " (Writing)" : "",
+					d.character.isPlayerFlagged(PlayerFlag.MAILING) ? " (Writing mail)" : "",
 					PRF_FLAGGED(d.character, PRF_NOWIZ) ? " (Offline)" : "");
 			}
 			return;
@@ -1601,7 +1603,7 @@ public final class ActWizard {
 		for (d = descriptorList; d != null; d = d.next) {
 			if ((STATE(d) == ConnectionState.PLAYING) && (GET_LEVEL(d.character) >= level) &&
 			    (!PRF_FLAGGED(d.character, PRF_NOWIZ)) &&
-			    (!PLR_FLAGGED(d.character, PLR_WRITING | PLR_MAILING))
+			    (!d.character.isPlayerFlagged(PlayerFlag.WRITING, PlayerFlag.MAILING))
 			    && (d != ch.desc || !(PRF_FLAGGED(d.character, PRF_NOREPEAT)))) {
 				sendToChar(d.character, "%s", CCCYN(d.character, cNRM));
 				if (CAN_SEE(d.character, ch))
@@ -1677,23 +1679,25 @@ public final class ActWizard {
 					GET_DEX(vict), GET_CON(vict), GET_CHA(vict));
 				break;
 			case SCMD_PARDON:
-				if (!PLR_FLAGGED(vict, PLR_THIEF | PLR_KILLER)) {
+				if (!vict.isPlayerFlagged(PlayerFlag.THIEF, PlayerFlag.KILLER)) {
 					sendToChar(ch, "Your victim is not flagged.\r\n");
 					return;
 				}
-				PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_THIEF | PLR_KILLER));
+				vict.removePlayerFlag(PlayerFlag.THIEF, PlayerFlag.KILLER);
 				sendToChar(ch, "Pardoned.\r\n");
 				sendToChar(vict, "You have been pardoned by the Gods!\r\n");
 				mudlog(BRF, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s pardoned by %s", GET_NAME(vict), GET_NAME(ch));
 				break;
 			case SCMD_NOTITLE:
-				result = PLR_TOG_CHK(vict, PLR_NOTITLE);
+				vict.togglePlayerFlag(PlayerFlag.NOTITLE);
+				result = vict.playerFlags().has(PlayerFlag.NOTITLE) ? 1 : 0;
 				mudlog(NRM, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) Notitle %s for %s by %s.",
 					ONOFF(result), GET_NAME(vict), GET_NAME(ch));
 				sendToChar(ch, "(GC) Notitle %s for %s by %s.\r\n", ONOFF(result), GET_NAME(vict), GET_NAME(ch));
 				break;
 			case SCMD_SQUELCH:
-				result = PLR_TOG_CHK(vict, PLR_NOSHOUT);
+				vict.togglePlayerFlag(PlayerFlag.NOSHOUT);
+				result = vict.playerFlags().has(PlayerFlag.NOSHOUT) ? 1 : 0;
 				mudlog(BRF, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) Squelch %s for %s by %s.",
 					ONOFF(result), GET_NAME(vict), GET_NAME(ch));
 				sendToChar(ch, "(GC) Squelch %s for %s by %s.\r\n", ONOFF(result), GET_NAME(vict), GET_NAME(ch));
@@ -1703,11 +1707,11 @@ public final class ActWizard {
 					sendToChar(ch, "Oh, yeah, THAT'S real smart...\r\n");
 					return;
 				}
-				if (PLR_FLAGGED(vict, PLR_FROZEN)) {
+				if (vict.isPlayerFlagged(PlayerFlag.FROZEN)) {
 					sendToChar(ch, "Your victim is already pretty cold.\r\n");
 					return;
 				}
-				PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_FROZEN));
+				vict.setPlayerFlag(PlayerFlag.FROZEN);
 				GET_FREEZE_LEV(vict, GET_LEVEL(ch));
 				sendToChar(vict, "A bitter wind suddenly rises and drains every erg of heat from your body!\r\nYou feel frozen!\r\n");
 				sendToChar(ch, "Frozen.\r\n");
@@ -1715,7 +1719,7 @@ public final class ActWizard {
 				mudlog(BRF, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s frozen by %s.", GET_NAME(vict), GET_NAME(ch));
 				break;
 			case SCMD_THAW:
-				if (!PLR_FLAGGED(vict, PLR_FROZEN)) {
+				if (!vict.isPlayerFlagged(PlayerFlag.FROZEN)) {
 					sendToChar(ch, "Sorry, your victim is not morbidly encased in ice at the moment.\r\n");
 					return;
 				}
@@ -1725,7 +1729,7 @@ public final class ActWizard {
 					return;
 				}
 				mudlog(BRF, MAX(LVL_GOD, GET_INVIS_LEV(ch)), TRUE, "(GC) %s un-frozen by %s.", GET_NAME(vict), GET_NAME(ch));
-				PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_FROZEN));
+				vict.removePlayerFlag(PlayerFlag.FROZEN);
 				sendToChar(vict, "A fireball suddenly explodes in front of you, melting the ice!\r\nYou feel thawed.\r\n");
 				sendToChar(ch, "Thawed.\r\n");
 				act("A sudden fireball conjured from nowhere thaws $n!", FALSE, vict, null, null, TO_ROOM);
@@ -2128,8 +2132,8 @@ public final class ActWizard {
 			else if (off) PRF_FLAGS(vict, REMOVE_BIT(PRF_FLAGS(vict), PRF_BRIEF));
 			break;
 		case 1:
-			if (on) PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_INVSTART));
-			else if (off) PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_INVSTART));
+			if (on) vict.setPlayerFlag(PlayerFlag.INVSTART);
+			else if (off) vict.removePlayerFlag(PlayerFlag.INVSTART);
 			break;
 		case 2:
 			Limits.setTitle(vict, valArg);
@@ -2279,8 +2283,8 @@ public final class ActWizard {
 				sendToChar(ch, "Better not -- could be a long winter!\r\n");
 				return (0);
 			}
-			if (on) PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_FROZEN));
-			else if (off) PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_FROZEN));
+			if (on) vict.setPlayerFlag(PlayerFlag.FROZEN);
+			else if (off) vict.removePlayerFlag(PlayerFlag.FROZEN);
 			break;
 		case 27:
 		case 28:
@@ -2304,12 +2308,12 @@ public final class ActWizard {
 			}
 			break;
 		case 32:
-			if (on) PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_KILLER));
-			else if (off) PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_KILLER));
+			if (on) vict.setPlayerFlag(PlayerFlag.KILLER);
+			else if (off) vict.removePlayerFlag(PlayerFlag.KILLER);
 			break;
 		case 33:
-			if (on) PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_THIEF));
-			else if (off) PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_THIEF));
+			if (on) vict.setPlayerFlag(PlayerFlag.THIEF);
+			else if (off) vict.removePlayerFlag(PlayerFlag.THIEF);
 			break;
 		case 34:
 			if (value > GET_LEVEL(ch) || value > LVL_IMPL) {
@@ -2333,12 +2337,12 @@ public final class ActWizard {
 			else if (off) PRF_FLAGS(vict, REMOVE_BIT(PRF_FLAGS(vict), PRF_ROOMFLAGS));
 			break;
 		case 37:
-			if (on) PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_SITEOK));
-			else if (off) PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_SITEOK));
+			if (on) vict.setPlayerFlag(PlayerFlag.SITEOK);
+			else if (off) vict.removePlayerFlag(PlayerFlag.SITEOK);
 			break;
 		case 38:
-			if (on) PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_DELETED));
-			else if (off) PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_DELETED));
+			if (on) vict.setPlayerFlag(PlayerFlag.DELETED);
+			else if (off) vict.removePlayerFlag(PlayerFlag.DELETED);
 			break;
 		case 39:
 			CharClass newClass = PlayerClass.parseClass(valArg.isEmpty() ? (char) 0 : valArg.charAt(0));
@@ -2350,8 +2354,8 @@ public final class ActWizard {
 			GET_CLASS(vict, newClass);
 			break;
 		case 40:
-			if (on) PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_NOWIZLIST));
-			else if (off) PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_NOWIZLIST));
+			if (on) vict.setPlayerFlag(PlayerFlag.NOWIZLIST);
+			else if (off) vict.removePlayerFlag(PlayerFlag.NOWIZLIST);
 			break;
 		case 41:
 			if (on) PRF_FLAGS(vict, SET_BIT(PRF_FLAGS(vict), PRF_QUEST));
@@ -2359,11 +2363,11 @@ public final class ActWizard {
 			break;
 		case 42:
 			if (strCmp(valArg, "off") == 0) {
-				PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_LOADROOM));
+				vict.removePlayerFlag(PlayerFlag.LOADROOM);
 			} else if (isNumber(valArg) != 0) {
 				rvnum = atoi(valArg);
 				if (realRoom(rvnum) != NOWHERE) {
-					PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_LOADROOM));
+					vict.setPlayerFlag(PlayerFlag.LOADROOM);
 					GET_LOADROOM(vict, rvnum);
 					sendToChar(ch, "%s will enter at room #%d.", GET_NAME(vict), GET_LOADROOM(vict));
 				} else {
@@ -2397,8 +2401,8 @@ public final class ActWizard {
 			sendToChar(ch, "Password changed to '%s'.\r\n", valArg);
 			break;
 		case 46:
-			if (on) PLR_FLAGS(vict, SET_BIT(PLR_FLAGS(vict), PLR_NODELETE));
-			else if (off) PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_NODELETE));
+			if (on) vict.setPlayerFlag(PlayerFlag.NODELETE);
+			else if (off) vict.removePlayerFlag(PlayerFlag.NODELETE);
 			break;
 		case 47:
 			if ((i = searchBlock(valArg, Sex.NAMES, FALSE)) < 0) {

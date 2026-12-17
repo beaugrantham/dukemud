@@ -18,6 +18,7 @@ package com.dukemud;
 import com.dukemud.type.Direction;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.ObjWearFlag;
+import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
 
 import static com.dukemud.Structs.*;
@@ -533,13 +534,13 @@ public final class SpecProcs {
 			if (!CAN_SEE(ch, tch))
 				continue;
 
-			if (!IS_NPC(tch) && PLR_FLAGGED(tch, PLR_KILLER)) {
+			if (!IS_NPC(tch) && tch.isPlayerFlagged(PlayerFlag.KILLER)) {
 				act("$n screams 'HEY!!!  You're one of those PLAYER KILLERS!!!!!!'", FALSE, ch, null, null, TO_ROOM);
 				Fight.hit(ch, tch, TYPE_UNDEFINED);
 				return (TRUE);
 			}
 
-			if (!IS_NPC(tch) && PLR_FLAGGED(tch, PLR_THIEF)) {
+			if (!IS_NPC(tch) && tch.isPlayerFlagged(PlayerFlag.THIEF)) {
 				act("$n screams 'HEY!!!  You're one of those PLAYER THIEVES!!!!!!'", FALSE, ch, null, null, TO_ROOM);
 				Fight.hit(ch, tch, TYPE_UNDEFINED);
 				return (TRUE);

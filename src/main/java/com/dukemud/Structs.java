@@ -23,8 +23,10 @@ import com.dukemud.type.Direction;
 import com.dukemud.type.ExitFlag;
 import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.MobFlag;
 import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.ObjWearFlag;
+import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.SectorType;
@@ -100,44 +102,8 @@ public final class Structs {
 	public static final int CLASS_GIANT = 5;	
 
 /* Player flags: used by char_data.char_specials.act */
-	public static final int PLR_KILLER = (1 << 0);	/* Player is a player-killer		*/
-	public static final int PLR_THIEF = (1 << 1);	/* Player is a player-thief		*/
-	public static final int PLR_FROZEN = (1 << 2);	/* Player is frozen			*/
-	public static final int PLR_DONTSET = (1 << 3);	/* Don't EVER set (ISNPC bit)	*/
-	public static final int PLR_WRITING = (1 << 4);	/* Player writing (board/mail/olc)	*/
-	public static final int PLR_MAILING = (1 << 5);	/* Player is writing mail		*/
-	public static final int PLR_CRASH = (1 << 6);	/* Player needs to be crash-saved	*/
-	public static final int PLR_SITEOK = (1 << 7);	/* Player has been site-cleared	*/
-	public static final int PLR_NOSHOUT = (1 << 8);	/* Player not allowed to shout/goss	*/
-	public static final int PLR_NOTITLE = (1 << 9);	/* Player not allowed to set title	*/
-	public static final int PLR_DELETED = (1 << 10);	/* Player deleted - space reusable	*/
-	public static final int PLR_LOADROOM = (1 << 11);	/* Player uses nonstandard loadroom	*/
-	public static final int PLR_NOWIZLIST = (1 << 12);	/* Player shouldn't be on wizlist	*/
-	public static final int PLR_NODELETE = (1 << 13);	/* Player shouldn't be deleted	*/
-	public static final int PLR_INVSTART = (1 << 14);	/* Player should enter game wizinvis	*/
-	public static final int PLR_CRYO = (1 << 15);	/* Player is cryo-saved (purge prog)	*/
-	public static final int PLR_NOTDEADYET = (1 << 16);	/* (R) Player being extracted.	*/
 
 /* Mobile flags: used by char_data.char_specials.act */
-	public static final int MOB_SPEC = (1 << 0);	/* Mob has a callable spec-proc	*/
-	public static final int MOB_SENTINEL = (1 << 1);	/* Mob should not move		*/
-	public static final int MOB_SCAVENGER = (1 << 2);	/* Mob picks up stuff on the ground	*/
-	public static final int MOB_ISNPC = (1 << 3);	/* (R) Automatically set on all Mobs	*/
-	public static final int MOB_AWARE = (1 << 4);	/* Mob can't be backstabbed		*/
-	public static final int MOB_AGGRESSIVE = (1 << 5);	/* Mob auto-attacks everybody nearby	*/
-	public static final int MOB_STAY_ZONE = (1 << 6);	/* Mob shouldn't wander out of zone	*/
-	public static final int MOB_WIMPY = (1 << 7);	/* Mob flees if severely injured	*/
-	public static final int MOB_AGGR_EVIL = (1 << 8);	/* Auto-attack any evil PC's		*/
-	public static final int MOB_AGGR_GOOD = (1 << 9);	/* Auto-attack any good PC's		*/
-	public static final int MOB_AGGR_NEUTRAL = (1 << 10);	/* Auto-attack any neutral PC's	*/
-	public static final int MOB_MEMORY = (1 << 11);	/* remember attackers if attacked	*/
-	public static final int MOB_HELPER = (1 << 12);	/* attack PCs fighting other NPCs	*/
-	public static final int MOB_NOCHARM = (1 << 13);	/* Mob can't be charmed		*/
-	public static final int MOB_NOSUMMON = (1 << 14);	/* Mob can't be summoned		*/
-	public static final int MOB_NOSLEEP = (1 << 15);	/* Mob can't be slept		*/
-	public static final int MOB_NOBASH = (1 << 16);	/* Mob can't be bashed (e.g. trees)	*/
-	public static final int MOB_NOBLIND = (1 << 17);	/* Mob can't be blinded		*/
-	public static final int MOB_NOTDEADYET = (1 << 18);	/* (R) Mob being extracted.		*/
 
 /* Preference flags: used by char_data.player_specials.pref */
 	public static final int PRF_BRIEF = (1 << 0);	/* Room descs won't normally be shown	*/
@@ -1064,6 +1030,27 @@ public final class Structs {
 
 		public FollowType followers;		/* List of chars followers       */
 		public CharData master;			/* Who is char following?        */
+
+		/* The one 64-bit "act" word holds the mob flags for an NPC and the player flags for a PC. */
+		/** True if this character is a mob (C IS_NPC: the ISNPC bit of the act word). */
+		public boolean isNpc() { return (charSpecials.saved.act & MobFlag.ISNPC.mask()) != 0; }
+
+		public Flags<MobFlag> mobFlags() { return Flags.fromBits(charSpecials.saved.act); }
+		public void mobFlags(Flags<MobFlag> f) { charSpecials.saved.act = f.bits(); }
+		/** True for a mob with any of the flags set (C MOB_FLAGGED: false for a player). */
+		public boolean isMobFlagged(MobFlag... f) { return isNpc() && mobFlags().hasAny(f); }
+		/** Like the C macros, the setters do not check isNpc(). */
+		public void setMobFlag(MobFlag... f) { mobFlags(mobFlags().with(f)); }
+		public void removeMobFlag(MobFlag... f) { mobFlags(mobFlags().without(f)); }
+		public void toggleMobFlag(MobFlag f) { mobFlags(mobFlags().toggled(f)); }
+
+		public Flags<PlayerFlag> playerFlags() { return Flags.fromBits(charSpecials.saved.act); }
+		public void playerFlags(Flags<PlayerFlag> f) { charSpecials.saved.act = f.bits(); }
+		/** True for a player with any of the flags set (C PLR_FLAGGED: false for a mob). */
+		public boolean isPlayerFlagged(PlayerFlag... f) { return !isNpc() && playerFlags().hasAny(f); }
+		public void setPlayerFlag(PlayerFlag... f) { playerFlags(playerFlags().with(f)); }
+		public void removePlayerFlag(PlayerFlag... f) { playerFlags(playerFlags().without(f)); }
+		public void togglePlayerFlag(PlayerFlag f) { playerFlags(playerFlags().toggled(f)); }
 	}
 /* ====================================================================== */
 

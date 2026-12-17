@@ -26,6 +26,7 @@
 package com.dukemud;
 
 import com.dukemud.type.ConnectionState;
+import com.dukemud.type.PlayerFlag;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
@@ -824,7 +825,7 @@ public final class Comm {
 
 	private static boolean SENDOK(CharData ch, int toSleeping) {
 		return ch.desc != null && (toSleeping != 0 || AWAKE(ch)) &&
-			(IS_NPC(ch) || !PLR_FLAGGED(ch, PLR_WRITING));
+			(IS_NPC(ch) || !ch.isPlayerFlagged(PlayerFlag.WRITING));
 	}
 
 	public static void act(String str, int hideInvisible, CharData ch,

@@ -27,6 +27,8 @@ package com.dukemud;
 
 import com.dukemud.type.CharClass;
 import com.dukemud.type.ConnectionState;
+import com.dukemud.type.MobFlag;
+import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.Sex;
 
@@ -455,7 +457,7 @@ public final class Interpreter {
 
 		if (cmdInfo[cmd].command.charAt(0) == '\n')
 			Comm.sendToChar(ch, "Huh?!?\r\n");
-		else if (!IS_NPC(ch) && PLR_FLAGGED(ch, Structs.PLR_FROZEN) && GET_LEVEL(ch) < Structs.LVL_IMPL)
+		else if (!IS_NPC(ch) && ch.isPlayerFlagged(PlayerFlag.FROZEN) && GET_LEVEL(ch) < Structs.LVL_IMPL)
 			Comm.sendToChar(ch, "You try, but the mind-numbing cold prevents you...\r\n");
 		else if (cmdInfo[cmd].commandPointer == null)
 			Comm.sendToChar(ch, "Sorry, that command hasn't been implemented yet.\r\n");
@@ -713,7 +715,7 @@ public final class Interpreter {
 
 		/* special in mobile present? */
 		for (k = Db.world[IN_ROOM(ch)].people; k != null; k = k.nextInRoom)
-			if (!MOB_FLAGGED(k, Structs.MOB_NOTDEADYET))
+			if (!k.isMobFlagged(MobFlag.NOTDEADYET))
 				if (GET_MOB_SPEC(k) != null && GET_MOB_SPEC(k).call(ch, k, cmd, arg) != 0)
 					return (1);
 
@@ -853,7 +855,7 @@ public final class Interpreter {
 		d.character.desc = d;
 		d.original = null;
 		d.character.charSpecials.timer = 0;
-		PLR_FLAGS(d.character, REMOVE_BIT(PLR_FLAGS(d.character), Structs.PLR_MAILING | Structs.PLR_WRITING));
+		d.character.removePlayerFlag(PlayerFlag.MAILING, PlayerFlag.WRITING);
 		AFF_FLAGS(d.character, REMOVE_BIT(AFF_FLAGS(d.character), Structs.AFF_GROUP));
 		STATE(d, ConnectionState.PLAYING);
 
@@ -913,7 +915,7 @@ public final class Interpreter {
 					Db.storeToChar(tmpStore, d.character);
 					GET_PFILEPOS(d.character, playerI);
 
-					if (PLR_FLAGGED(d.character, Structs.PLR_DELETED)) {
+					if (d.character.isPlayerFlagged(PlayerFlag.DELETED)) {
 						/* We get a false positive from the original deleted character. */
 						Db.freeChar(d.character);
 						/* Check for multiple creations... */
@@ -932,8 +934,7 @@ public final class Interpreter {
 						STATE(d, ConnectionState.NAME_CNFRM);
 					} else {
 						/* undo it just in case they are set */
-						PLR_FLAGS(d.character, REMOVE_BIT(PLR_FLAGS(d.character),
-								Structs.PLR_WRITING | Structs.PLR_MAILING | Structs.PLR_CRYO));
+						d.character.removePlayerFlag(PlayerFlag.WRITING, PlayerFlag.MAILING, PlayerFlag.CRYO);
 						AFF_FLAGS(d.character, REMOVE_BIT(AFF_FLAGS(d.character), Structs.AFF_GROUP));
 						Comm.writeToOutput(d, "Password: ");
 						Comm.echoOff(d);
@@ -1021,7 +1022,7 @@ public final class Interpreter {
 				d.badPws = 0;
 
 				if (Ban.isbanned(d) == Db.BAN_SELECT &&
-						!PLR_FLAGGED(d.character, Structs.PLR_SITEOK)) {
+						!d.character.isPlayerFlagged(PlayerFlag.SITEOK)) {
 					Comm.writeToOutput(d, "Sorry, this char has not been cleared for login from your site!\r\n");
 					STATE(d, ConnectionState.CLOSE);
 					mudlog(NRM, Structs.LVL_GOD, TRUE, "Connection attempt for %s denied from %s", GET_NAME(d.character), d.host);
@@ -1155,7 +1156,7 @@ public final class Interpreter {
 				Db.resetChar(d.character);
 				Alias.readAliases(d.character);
 
-				if (PLR_FLAGGED(d.character, Structs.PLR_INVSTART))
+				if (d.character.isPlayerFlagged(PlayerFlag.INVSTART))
 					GET_INVIS_LEV(d.character, GET_LEVEL(d.character));
 
 				/*
@@ -1173,7 +1174,7 @@ public final class Interpreter {
 						loadRoom = Db.rMortalStartRoom;
 				}
 
-				if (PLR_FLAGGED(d.character, Structs.PLR_FROZEN))
+				if (d.character.isPlayerFlagged(PlayerFlag.FROZEN))
 					loadRoom = Db.rFrozenStartRoom;
 
 				Comm.sendToChar(d.character, "%s", Config.WELC_MESSG);
@@ -1183,7 +1184,7 @@ public final class Interpreter {
 				loadResult = ObjSave.crashLoad(d.character);
 
 				/* Clear their load room if it's not persistant. */
-				if (!PLR_FLAGGED(d.character, Structs.PLR_LOADROOM))
+				if (!d.character.isPlayerFlagged(PlayerFlag.LOADROOM))
 					GET_LOADROOM(d.character, Structs.NOWHERE);
 				Db.saveChar(d.character);
 
@@ -1267,14 +1268,14 @@ public final class Interpreter {
 
 		case DELCNF2:
 			if (arg.equals("yes") || arg.equals("YES")) {
-				if (PLR_FLAGGED(d.character, Structs.PLR_FROZEN)) {
+				if (d.character.isPlayerFlagged(PlayerFlag.FROZEN)) {
 					Comm.writeToOutput(d, "You try to kill yourself, but the ice stops you.\r\n"
 							+ "Character not deleted.\r\n\r\n");
 					STATE(d, ConnectionState.CLOSE);
 					return;
 				}
 				if (GET_LEVEL(d.character) < Structs.LVL_GRGOD)
-					PLR_FLAGS(d.character, SET_BIT(PLR_FLAGS(d.character), Structs.PLR_DELETED));
+					d.character.setPlayerFlag(PlayerFlag.DELETED);
 				Db.saveChar(d.character);
 				ObjSave.crashDeleteFile(GET_NAME(d.character));
 				Alias.deleteAliases(GET_NAME(d.character));

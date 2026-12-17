@@ -17,6 +17,7 @@ package com.dukemud;
 
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.WearPosition;
 
@@ -108,7 +109,7 @@ public final class ActComm {
 			Comm.sendToChar(ch, "The walls seem to absorb your words.\r\n");
 		else if (!IS_NPC(vict) && vict.desc == null)	/* linkless */
 			Comm.act("$E's linkless at the moment.", FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
-		else if (PLR_FLAGGED(vict, PLR_WRITING))
+		else if (vict.isPlayerFlagged(PlayerFlag.WRITING))
 			Comm.act("$E's writing a message right now; try again later.", FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
 		else if ((!IS_NPC(vict) && PRF_FLAGGED(vict, PRF_NOTELL)) || Db.world[IN_ROOM(vict)].isFlagged(RoomFlag.SOUNDPROOF))
 			Comm.act("$E can't hear you.", FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
@@ -351,7 +352,7 @@ public final class ActComm {
 		if (ch.desc == null)
 			return;
 
-		if (PLR_FLAGGED(ch, PLR_NOSHOUT)) {
+		if (ch.isPlayerFlagged(PlayerFlag.NOSHOUT)) {
 			Comm.sendToChar(ch, "%s", comMsgs[subcmd][0]);
 			return;
 		}
@@ -399,7 +400,7 @@ public final class ActComm {
 		for (i = Db.descriptorList; i != null; i = i.next) {
 			if (STATE(i) == ConnectionState.PLAYING && i != ch.desc && i.character != null &&
 					!PRF_FLAGGED(i.character, channels[subcmd]) &&
-					!PLR_FLAGGED(i.character, PLR_WRITING) &&
+					!i.character.isPlayerFlagged(PlayerFlag.WRITING) &&
 					!Db.world[IN_ROOM(i.character)].isFlagged(RoomFlag.SOUNDPROOF)) {
 
 				if (subcmd == Interpreter.SCMD_SHOUT &&

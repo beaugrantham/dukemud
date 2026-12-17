@@ -18,8 +18,10 @@ package com.dukemud;
 import com.dukemud.type.Direction;
 import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.MobFlag;
 import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.ObjWearFlag;
+import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.WearPosition;
@@ -188,12 +190,12 @@ public final class Fight {
 	}
 
 	public static void checkKiller(CharData ch, CharData vict) {
-		if (PLR_FLAGGED(vict, PLR_KILLER) || PLR_FLAGGED(vict, PLR_THIEF))
+		if (vict.isPlayerFlagged(PlayerFlag.KILLER) || vict.isPlayerFlagged(PlayerFlag.THIEF))
 			return;
-		if (PLR_FLAGGED(ch, PLR_KILLER) || IS_NPC(ch) || IS_NPC(vict) || ch == vict)
+		if (ch.isPlayerFlagged(PlayerFlag.KILLER) || IS_NPC(ch) || IS_NPC(vict) || ch == vict)
 			return;
 
-		PLR_FLAGS(ch, SET_BIT(PLR_FLAGS(ch), PLR_KILLER));
+		ch.setPlayerFlag(PlayerFlag.KILLER);
 		Comm.sendToChar(ch, "If you want to be a PLAYER KILLER, so be it...\r\n");
 		mudlog(BRF, LVL_IMMORT, TRUE, "PC Killer bit set on %s for initiating attack on %s at %s.",
 				GET_NAME(ch), GET_NAME(vict), Db.world[IN_ROOM(vict)].name);
@@ -341,7 +343,7 @@ public final class Fight {
 	public static void die(CharData ch) {
 		Limits.gainExp(ch, -(GET_EXP(ch) / 2));
 		if (!IS_NPC(ch))
-			PLR_FLAGS(ch, REMOVE_BIT(PLR_FLAGS(ch), PLR_KILLER | PLR_THIEF));
+			ch.removePlayerFlag(PlayerFlag.KILLER, PlayerFlag.THIEF);
 		rawKill(ch);
 	}
 
@@ -609,7 +611,7 @@ public final class Fight {
 	public static int damage(CharData ch, CharData victim, int dam, int attacktype) {
 		if (GET_POS(victim).isAtMost(Position.DEAD)) {
 			/* This is "normal"-ish now with delayed extraction. -gg 3/15/2001 */
-			if (PLR_FLAGGED(victim, PLR_NOTDEADYET) || MOB_FLAGGED(victim, MOB_NOTDEADYET))
+			if (victim.isPlayerFlagged(PlayerFlag.NOTDEADYET) || victim.isMobFlagged(MobFlag.NOTDEADYET))
 				return -1;
 
 			log("SYSERR: Attempt to damage corpse '%s' in room #%d by '%s'.",
@@ -640,7 +642,7 @@ public final class Fight {
 			/* Start the victim fighting the attacker */
 			if (GET_POS(victim).isAbove(Position.STUNNED) && (FIGHTING(victim) == null)) {
 				setFighting(victim, ch);
-				if (MOB_FLAGGED(victim, MOB_MEMORY) && !IS_NPC(ch))
+				if (victim.isMobFlagged(MobFlag.MEMORY) && !IS_NPC(ch))
 					MobAct.remember(victim, ch);
 			}
 		}
@@ -660,7 +662,7 @@ public final class Fight {
 		/* Check for PK if this is not a PK MUD */
 		if (Config.pkAllowed == 0) {
 			checkKiller(ch, victim);
-			if (PLR_FLAGGED(ch, PLR_KILLER) && (ch != victim))
+			if (ch.isPlayerFlagged(PlayerFlag.KILLER) && (ch != victim))
 				dam = 0;
 		}
 
@@ -722,7 +724,7 @@ public final class Fight {
 			if (GET_HIT(victim) < (GET_MAX_HIT(victim) / 4)) {
 				Comm.sendToChar(victim, "%sYou wish that your wounds would stop BLEEDING so much!%s\r\n",
 						CCRED(victim, cSPR), CCNRM(victim, cSPR));
-				if (ch != victim && MOB_FLAGGED(victim, MOB_WIMPY))
+				if (ch != victim && victim.isMobFlagged(MobFlag.WIMPY))
 					ActOffensive.doFlee(victim, null, 0, 0);
 			}
 			if (!IS_NPC(victim) && GET_WIMP_LEV(victim) != 0 && (victim != ch) &&
@@ -759,7 +761,7 @@ public final class Fight {
 
 			if (!IS_NPC(victim)) {
 				mudlog(BRF, LVL_IMMORT, TRUE, "%s killed by %s at %s", GET_NAME(victim), GET_NAME(ch), Db.world[IN_ROOM(victim)].name);
-				if (MOB_FLAGGED(ch, MOB_MEMORY))
+				if (ch.isMobFlagged(MobFlag.MEMORY))
 					MobAct.forget(ch, victim);
 			}
 			die(victim);
@@ -914,7 +916,7 @@ public final class Fight {
 			}
 
 			hit(ch, FIGHTING(ch), TYPE_UNDEFINED);
-			if (MOB_FLAGGED(ch, MOB_SPEC) && GET_MOB_SPEC(ch) != null && !MOB_FLAGGED(ch, MOB_NOTDEADYET)) {
+			if (ch.isMobFlagged(MobFlag.SPEC) && GET_MOB_SPEC(ch) != null && !ch.isMobFlagged(MobFlag.NOTDEADYET)) {
 				String actbuf = "";
 				GET_MOB_SPEC(ch).call(ch, ch, 0, actbuf);
 			}

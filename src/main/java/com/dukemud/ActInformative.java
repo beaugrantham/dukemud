@@ -21,6 +21,7 @@ import com.dukemud.type.Direction;
 import com.dukemud.type.ExitFlag;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.ObjExtraFlag;
+import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.RoomFlag;
 
@@ -235,7 +236,7 @@ public final class ActInformative {
 			Comm.sendToChar(ch, " (hidden)");
 		if (!IS_NPC(i) && i.desc == null)
 			Comm.sendToChar(ch, " (linkless)");
-		if (!IS_NPC(i) && PLR_FLAGGED(i, PLR_WRITING))
+		if (!IS_NPC(i) && i.isPlayerFlagged(PlayerFlag.WRITING))
 			Comm.sendToChar(ch, " (writing)");
 
 		if (GET_POS(i) != Position.FIGHTING)
@@ -946,8 +947,8 @@ public final class ActInformative {
 				continue;
 			if (!CAN_SEE(ch, tch) || GET_LEVEL(tch) < low || GET_LEVEL(tch) > high)
 				continue;
-			if (outlaws != 0 && !PLR_FLAGGED(tch, PLR_KILLER) &&
-					!PLR_FLAGGED(tch, PLR_THIEF))
+			if (outlaws != 0 && !tch.isPlayerFlagged(PlayerFlag.KILLER) &&
+					!tch.isPlayerFlagged(PlayerFlag.THIEF))
 				continue;
 			if (questwho != 0 && !PRF_FLAGGED(tch, PRF_QUEST))
 				continue;
@@ -975,9 +976,9 @@ public final class ActInformative {
 				else if (AFF_FLAGGED(tch, AFF_INVISIBLE))
 					Comm.sendToChar(ch, " (invis)");
 
-				if (PLR_FLAGGED(tch, PLR_MAILING))
+				if (tch.isPlayerFlagged(PlayerFlag.MAILING))
 					Comm.sendToChar(ch, " (mailing)");
-				else if (PLR_FLAGGED(tch, PLR_WRITING))
+				else if (tch.isPlayerFlagged(PlayerFlag.WRITING))
 					Comm.sendToChar(ch, " (writing)");
 
 				if (PRF_FLAGGED(tch, PRF_DEAF))
@@ -986,9 +987,9 @@ public final class ActInformative {
 					Comm.sendToChar(ch, " (notell)");
 				if (PRF_FLAGGED(tch, PRF_QUEST))
 					Comm.sendToChar(ch, " (quest)");
-				if (PLR_FLAGGED(tch, PLR_THIEF))
+				if (tch.isPlayerFlagged(PlayerFlag.THIEF))
 					Comm.sendToChar(ch, " (THIEF)");
-				if (PLR_FLAGGED(tch, PLR_KILLER))
+				if (tch.isPlayerFlagged(PlayerFlag.KILLER))
 					Comm.sendToChar(ch, " (KILLER)");
 				if (GET_LEVEL(tch) >= LVL_IMMORT)
 					Comm.sendToChar(ch, "%s", CCNRM(ch, cSPR));	/* C passes this as the format string */
@@ -1098,8 +1099,8 @@ public final class ActInformative {
 					continue;
 				if (!CAN_SEE(ch, tch) || GET_LEVEL(tch) < low || GET_LEVEL(tch) > high)
 					continue;
-				if (outlaws != 0 && !PLR_FLAGGED(tch, PLR_KILLER) &&
-						!PLR_FLAGGED(tch, PLR_THIEF))
+				if (outlaws != 0 && !tch.isPlayerFlagged(PlayerFlag.KILLER) &&
+						!tch.isPlayerFlagged(PlayerFlag.THIEF))
 					continue;
 				if (showclass != 0 && (showclass & (1L << GET_CLASS(tch).value())) == 0)
 					continue;

@@ -29,8 +29,10 @@ import com.dukemud.type.ApplyType;
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.MobFlag;
 import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.ObjWearFlag;
+import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.WearPosition;
 
@@ -432,7 +434,7 @@ public final class Handler {
 
 			/* set flag for crash-save system, but not on mobs! */
 			if (!IS_NPC(ch))
-				PLR_FLAGS(ch, SET_BIT(PLR_FLAGS(ch), PLR_CRASH));
+				ch.setPlayerFlag(PlayerFlag.CRASH);
 		} else
 			log("SYSERR: NULL obj (%p) or char (%p) passed to obj_to_char.", object, ch);
 	}
@@ -459,7 +461,7 @@ public final class Handler {
 
 		/* set flag for crash-save system, but not on mobs! */
 		if (!IS_NPC(object.carriedBy))
-			PLR_FLAGS(object.carriedBy, SET_BIT(PLR_FLAGS(object.carriedBy), PLR_CRASH));
+			object.carriedBy.setPlayerFlag(PlayerFlag.CRASH);
 
 		IS_CARRYING_W(object.carriedBy, IS_CARRYING_W(object.carriedBy) - GET_OBJ_WEIGHT(object));
 		IS_CARRYING_N(object.carriedBy, IS_CARRYING_N(object.carriedBy) - 1);
@@ -968,9 +970,9 @@ public final class Handler {
 	 */
 	public static void extractChar(CharData ch) {
 		if (IS_NPC(ch))
-			MOB_FLAGS(ch, SET_BIT(MOB_FLAGS(ch), MOB_NOTDEADYET));
+			ch.setMobFlag(MobFlag.NOTDEADYET);
 		else
-			PLR_FLAGS(ch, SET_BIT(PLR_FLAGS(ch), PLR_NOTDEADYET));
+			ch.setPlayerFlag(PlayerFlag.NOTDEADYET);
 
 		extractionsPending++;
 	}
@@ -994,10 +996,10 @@ public final class Handler {
 		for (vict = characterList, prevVict = null; vict != null && extractionsPending != 0; vict = nextVict) {
 			nextVict = vict.next;
 
-			if (MOB_FLAGGED(vict, MOB_NOTDEADYET))
-				MOB_FLAGS(vict, REMOVE_BIT(MOB_FLAGS(vict), MOB_NOTDEADYET));
-			else if (PLR_FLAGGED(vict, PLR_NOTDEADYET))
-				PLR_FLAGS(vict, REMOVE_BIT(PLR_FLAGS(vict), PLR_NOTDEADYET));
+			if (vict.isMobFlagged(MobFlag.NOTDEADYET))
+				vict.removeMobFlag(MobFlag.NOTDEADYET);
+			else if (vict.isPlayerFlagged(PlayerFlag.NOTDEADYET))
+				vict.removePlayerFlag(PlayerFlag.NOTDEADYET);
 			else {
 				/* Last non-free'd character to continue chain from. */
 				prevVict = vict;

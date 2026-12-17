@@ -28,6 +28,7 @@ package com.dukemud;
 import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.ObjWearFlag;
+import com.dukemud.type.PlayerFlag;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
@@ -180,7 +181,7 @@ public final class Mail {
 		if (loadChar(name, tmpStore) >= 0) {
 			storeToChar(tmpStore, victim);
 			charToRoom(victim, 0);
-			if (!PLR_FLAGGED(victim, PLR_DELETED))
+			if (!victim.isPlayerFlagged(PlayerFlag.DELETED))
 				ret = TRUE;
 			extractCharFinal(victim);
 		}
@@ -660,7 +661,7 @@ public final class Mail {
 
 		act(msg, FALSE, mailman, null, ch, TO_VICT);
 		GET_GOLD(ch, GET_GOLD(ch) - STAMP_PRICE);
-		PLR_FLAGS(ch, SET_BIT(PLR_FLAGS(ch), PLR_MAILING));	/* string_write() sets writing. */
+		ch.setPlayerFlag(PlayerFlag.MAILING);	/* string_write() sets writing. */
 
 		/* Start writing! */
 		mailwrite = new String[1];

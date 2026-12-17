@@ -17,7 +17,9 @@ package com.dukemud;
 
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.MobFlag;
 import com.dukemud.type.ObjExtraFlag;
+import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.Sex;
 
@@ -108,7 +110,7 @@ public final class SpellFns {
 		}
 
 		if (Config.pkAllowed == 0) {
-			if (MOB_FLAGGED(victim, MOB_AGGRESSIVE)) {
+			if (victim.isMobFlagged(MobFlag.AGGRESSIVE)) {
 				act("As the words escape your lips and $N travels\r\n" +
 						"through time and space towards you, you realize that $E is\r\n" +
 						"aggressive and might harm you, so you wisely send $M back.",
@@ -116,7 +118,7 @@ public final class SpellFns {
 				return;
 			}
 			if (!IS_NPC(victim) && !PRF_FLAGGED(victim, PRF_SUMMONABLE) &&
-					!PLR_FLAGGED(victim, PLR_KILLER)) {
+					!victim.isPlayerFlagged(PlayerFlag.KILLER)) {
 				sendToChar(victim, "%s just tried to summon you to: %s.\r\n" +
 						"%s failed because you have summon protection on.\r\n" +
 						"Type NOSUMMON to allow other players to summon you.\r\n",
@@ -129,7 +131,7 @@ public final class SpellFns {
 			}
 		}
 
-		if (MOB_FLAGGED(victim, MOB_NOSUMMON) ||
+		if (victim.isMobFlagged(MobFlag.NOSUMMON) ||
 				(IS_NPC(victim) && Magic.magSavingthrow(victim, SAVING_SPELL, 0) != 0)) {
 			sendToChar(ch, "%s", SUMMON_FAIL);
 			return;
@@ -196,7 +198,7 @@ public final class SpellFns {
 			sendToChar(ch, "You fail because SUMMON protection is on!\r\n");
 		else if (AFF_FLAGGED(victim, AFF_SANCTUARY))
 			sendToChar(ch, "Your victim is protected by sanctuary!\r\n");
-		else if (MOB_FLAGGED(victim, MOB_NOCHARM))
+		else if (victim.isMobFlagged(MobFlag.NOCHARM))
 			sendToChar(ch, "Your victim resists!\r\n");
 		else if (AFF_FLAGGED(ch, AFF_CHARM))
 			sendToChar(ch, "You can't have any followers of your own!\r\n");
@@ -228,7 +230,7 @@ public final class SpellFns {
 
 			act("Isn't $n just such a nice fellow?", FALSE, ch, null, victim, TO_VICT);
 			if (IS_NPC(victim))
-				MOB_FLAGS(victim, REMOVE_BIT(MOB_FLAGS(victim), MOB_SPEC));
+				victim.removeMobFlag(MobFlag.SPEC);
 		}
 	}
 

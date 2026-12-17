@@ -17,6 +17,7 @@ package com.dukemud;
 
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.WearPosition;
@@ -56,7 +57,7 @@ public final class ActOther {
 				ObjSave.crashRentsave(ch, 0);
 
 			/* If someone is quitting in their house, let them load back here. */
-			if (!PLR_FLAGGED(ch, PLR_LOADROOM) && Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.HOUSE))
+			if (!ch.isPlayerFlagged(PlayerFlag.LOADROOM) && Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.HOUSE))
 				GET_LOADROOM(ch, GET_ROOM_VNUM(IN_ROOM(ch)));
 
 			extractChar(ch);		/* Char is saved before extracting. */
@@ -289,7 +290,7 @@ public final class ActOther {
 
 		if (IS_NPC(ch))
 			Comm.sendToChar(ch, "Your title is fine... go away.\r\n");
-		else if (PLR_FLAGGED(ch, PLR_NOTITLE))
+		else if (ch.isPlayerFlagged(PlayerFlag.NOTITLE))
 			Comm.sendToChar(ch, "You can't title yourself -- you shouldn't have abused it!\r\n");
 		else if (argument.contains("(") || argument.contains(")"))
 			Comm.sendToChar(ch, "Titles can't contain the ( or ) characters.\r\n");

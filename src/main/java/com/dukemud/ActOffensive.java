@@ -16,6 +16,7 @@
 package com.dukemud;
 
 import com.dukemud.type.Direction;
+import com.dukemud.type.MobFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.WearPosition;
@@ -168,7 +169,7 @@ public final class ActOffensive {
 			return;
 		}
 
-		if (MOB_FLAGGED(vict, MOB_AWARE) && AWAKE(vict)) {
+		if (vict.isMobFlagged(MobFlag.AWARE) && AWAKE(vict)) {
 			Comm.act("You notice $N lunging at you!", FALSE, vict, null, ch, Comm.TO_CHAR);
 			Comm.act("$e notices you lunging at $m!", FALSE, vict, null, ch, Comm.TO_VICT);
 			Comm.act("$n notices $N lunging at $m!", FALSE, vict, null, ch, Comm.TO_NOTVICT);
@@ -302,7 +303,7 @@ public final class ActOffensive {
 		percent = randNumber(1, 101);	/* 101% is a complete failure */
 		prob = GET_SKILL(ch, SKILL_BASH);
 
-		if (MOB_FLAGGED(vict, MOB_NOBASH))
+		if (vict.isMobFlagged(MobFlag.NOBASH))
 			percent = 101;
 
 		if (percent > prob) {

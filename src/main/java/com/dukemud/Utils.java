@@ -32,6 +32,7 @@ import com.dukemud.type.ExitFlag;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.ObjWearFlag;
+import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.SectorType;
@@ -51,7 +52,7 @@ import static com.dukemud.Structs.*;
  * Macro conventions:
  *   - A C macro that is only read becomes a static method with the same name.
  *   - A C macro that is also assigned to (GET_LEVEL(ch) = 5, GET_HIT(ch) -= x,
- *     SET_BIT(PLR_FLAGS(ch), f)) becomes a getter  FOO(ch)  plus a setter
+ *     SET_BIT(ch.playerFlags().bits(), f)) becomes a getter  FOO(ch)  plus a setter
  *     overload  FOO(ch, value):   GET_LEVEL(ch, 5);  GET_HIT(ch, GET_HIT(ch) - x);
  *     PLR_FLAGS(ch, SET_BIT(PLR_FLAGS(ch), f));
  *   - Macros used as conditions return boolean.
@@ -269,7 +270,7 @@ public final class Utils {
 				continue;
 			if (GET_LEVEL(i.character) < level)
 				continue;
-			if (PLR_FLAGGED(i.character, PLR_WRITING))
+			if (i.character.isPlayerFlagged(PlayerFlag.WRITING))
 				continue;
 			if (type > (PRF_FLAGGED(i.character, PRF_LOG1) ? 1 : 0) + (PRF_FLAGGED(i.character, PRF_LOG2) ? 2 : 0))
 				continue;
@@ -706,10 +707,6 @@ public final class Utils {
 		return ch.playerSpecials;
 	}
 
-	public static long MOB_FLAGS(CharData ch) { return ch.charSpecials.saved.act; }
-	public static void MOB_FLAGS(CharData ch, long value) { ch.charSpecials.saved.act = value; }
-	public static long PLR_FLAGS(CharData ch) { return ch.charSpecials.saved.act; }
-	public static void PLR_FLAGS(CharData ch, long value) { ch.charSpecials.saved.act = value; }
 	public static long PRF_FLAGS(CharData ch) { return CHECK_PLAYER_SPECIAL(ch, "ch.player_specials.saved.pref").saved.pref; }
 	public static void PRF_FLAGS(CharData ch, long value) { CHECK_PLAYER_SPECIAL(ch, "ch.player_specials.saved.pref").saved.pref = value; }
 	public static long AFF_FLAGS(CharData ch) { return ch.charSpecials.saved.affectedBy; }
@@ -720,13 +717,11 @@ public final class Utils {
  * See http://www.circlemud.org/~greerga/todo/todo.009 to eliminate MOB_ISNPC.
  * IS_MOB() acts as a VALID_MOB_RNUM()-like function.
  */
-	public static boolean IS_NPC(CharData ch) { return IS_SET(MOB_FLAGS(ch), MOB_ISNPC); }
+	public static boolean IS_NPC(CharData ch) { return ch.isNpc(); }
 	public static boolean IS_MOB(CharData ch) {
 		return IS_NPC(ch) && GET_MOB_RNUM(ch) <= Db.topOfMobt && GET_MOB_RNUM(ch) != NOBODY;
 	}
 
-	public static boolean MOB_FLAGGED(CharData ch, long flag) { return IS_NPC(ch) && IS_SET(MOB_FLAGS(ch), flag); }
-	public static boolean PLR_FLAGGED(CharData ch, long flag) { return !IS_NPC(ch) && IS_SET(PLR_FLAGS(ch), flag); }
 	public static boolean AFF_FLAGGED(CharData ch, long flag) { return IS_SET(AFF_FLAGS(ch), flag); }
 	public static boolean PRF_FLAGGED(CharData ch, long flag) { return IS_SET(PRF_FLAGS(ch), flag); }
 	public static boolean OBJAFF_FLAGGED(ObjData obj, long flag) { return IS_SET(GET_OBJ_AFFECT(obj), flag); }
@@ -735,11 +730,7 @@ public final class Utils {
 	/* IS_AFFECTED for backwards compatibility */
 	public static boolean IS_AFFECTED(CharData ch, long skill) { return AFF_FLAGGED(ch, skill); }
 
-	/* PLR_TOG_CHK/PRF_TOG_CHK: toggle the flag and return (new flags & flag) */
-	public static long PLR_TOG_CHK(CharData ch, long flag) {
-		PLR_FLAGS(ch, TOGGLE_BIT(PLR_FLAGS(ch), flag));
-		return PLR_FLAGS(ch) & flag;
-	}
+	/* PRF_TOG_CHK: toggle the flag and return (new flags & flag) */
 	public static long PRF_TOG_CHK(CharData ch, long flag) {
 		PRF_FLAGS(ch, TOGGLE_BIT(PRF_FLAGS(ch), flag));
 		return PRF_FLAGS(ch) & flag;

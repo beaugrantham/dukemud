@@ -16,6 +16,7 @@
 package com.dukemud;
 
 import com.dukemud.type.ConnectionState;
+import com.dukemud.type.PlayerFlag;
 
 import com.dukemud.Structs.*;
 
@@ -26,7 +27,7 @@ public final class Modify {
 	/* Put the player in "writing" mode: d.str points at the string being edited. */
 	public static void stringWrite(DescriptorData d, StrRef writeto, long len, long mailto, Object data) {
 		if (d.character != null && !Utils.IS_NPC(d.character))
-			Utils.PLR_FLAGS(d.character, Utils.SET_BIT(Utils.PLR_FLAGS(d.character), Structs.PLR_WRITING));
+			d.character.setPlayerFlag(PlayerFlag.WRITING);
 
 		if (data != null)
 			Utils.mudlog(Utils.BRF, Structs.LVL_IMMORT, Utils.TRUE, "SYSERR: string_write: I don't understand special data.");
@@ -69,12 +70,12 @@ public final class Modify {
 		}
 
 		if (terminator) {
-			if (Utils.STATE(d) == ConnectionState.PLAYING && (Utils.PLR_FLAGGED(d.character, Structs.PLR_MAILING))) {
+			if (Utils.STATE(d) == ConnectionState.PLAYING && (d.character.isPlayerFlagged(PlayerFlag.MAILING))) {
 				Mail.storeMail(d.mailTo, Utils.GET_IDNUM(d.character), d.str.get());
 				d.mailTo = 0;
 				Comm.writeToOutput(d, "Message sent!\r\n");
 				if (!Utils.IS_NPC(d.character))
-					Utils.PLR_FLAGS(d.character, Utils.REMOVE_BIT(Utils.PLR_FLAGS(d.character), Structs.PLR_MAILING | Structs.PLR_WRITING));
+					d.character.removePlayerFlag(PlayerFlag.MAILING, PlayerFlag.WRITING);
 			}
 			d.str = null;
 
@@ -87,7 +88,7 @@ public final class Modify {
 				Utils.STATE(d, ConnectionState.MENU);
 			}
 			if (Utils.STATE(d) == ConnectionState.PLAYING && d.character != null && !Utils.IS_NPC(d.character))
-				Utils.PLR_FLAGS(d.character, Utils.REMOVE_BIT(Utils.PLR_FLAGS(d.character), Structs.PLR_WRITING));
+				d.character.removePlayerFlag(PlayerFlag.WRITING);
 		} else
 			d.str.set(d.str.get() + "\r\n");
 	}

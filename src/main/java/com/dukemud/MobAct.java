@@ -16,6 +16,7 @@
 package com.dukemud;
 
 import com.dukemud.type.Direction;
+import com.dukemud.type.MobFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.RoomFlag;
 
@@ -27,7 +28,7 @@ import static com.dukemud.Handler.*;
 public final class MobAct {
 	private MobAct() {}
 
-	public static final long MOB_AGGR_TO_ALIGN = (MOB_AGGR_EVIL | MOB_AGGR_NEUTRAL | MOB_AGGR_GOOD);
+	public static final MobFlag[] MOB_AGGR_TO_ALIGN = { MobFlag.AGGR_EVIL, MobFlag.AGGR_NEUTRAL, MobFlag.AGGR_GOOD };
 
 	public static void mobileActivity() {
 		CharData ch, nextCh, vict;
@@ -44,11 +45,11 @@ public final class MobAct {
 				continue;
 
 			/* Examine call for special procedure */
-			if (MOB_FLAGGED(ch, MOB_SPEC) && Comm.noSpecials == 0) {
+			if (ch.isMobFlagged(MobFlag.SPEC) && Comm.noSpecials == 0) {
 				if (Db.mobIndex[GET_MOB_RNUM(ch)].func == null) {
 					log("SYSERR: %s (#%d): Attempting to call non-existing mob function.",
 							GET_NAME(ch), GET_MOB_VNUM(ch));
-					MOB_FLAGS(ch, REMOVE_BIT(MOB_FLAGS(ch), MOB_SPEC));
+					ch.removeMobFlag(MobFlag.SPEC);
 				} else {
 					String actbuf = "";
 					if (Db.mobIndex[GET_MOB_RNUM(ch)].func.call(ch, ch, 0, actbuf) != 0)
@@ -61,7 +62,7 @@ public final class MobAct {
 				continue;
 
 			/* Scavenger (picking up objects) */
-			if (MOB_FLAGGED(ch, MOB_SCAVENGER))
+			if (ch.isMobFlagged(MobFlag.SCAVENGER))
 				if (Db.world[IN_ROOM(ch)].contents != null && randNumber(0, 10) == 0) {
 					max = 1;
 					bestObj = null;
@@ -78,28 +79,28 @@ public final class MobAct {
 				}
 
 			/* Mob Movement */
-			if (!MOB_FLAGGED(ch, MOB_SENTINEL) && (GET_POS(ch) == Position.STANDING) &&
+			if (!ch.isMobFlagged(MobFlag.SENTINEL) && (GET_POS(ch) == Position.STANDING) &&
 					((door = Direction.fromValue(randNumber(0, 18))) != null) && CAN_GO(ch, door) &&
 					!Db.world[EXIT(ch, door).toRoom].isFlagged(RoomFlag.NOMOB, RoomFlag.DEATH) &&
-					(!MOB_FLAGGED(ch, MOB_STAY_ZONE) ||
+					(!ch.isMobFlagged(MobFlag.STAY_ZONE) ||
 					(Db.world[EXIT(ch, door).toRoom].zone == Db.world[IN_ROOM(ch)].zone))) {
 				ActMovement.performMove(ch, door, 1);
 			}
 
 			/* Aggressive Mobs */
-			if (MOB_FLAGGED(ch, MOB_AGGRESSIVE | MOB_AGGR_TO_ALIGN)) {
+			if (ch.isMobFlagged(MobFlag.AGGRESSIVE) || ch.isMobFlagged(MOB_AGGR_TO_ALIGN)) {
 				found = false;
 				for (vict = Db.world[IN_ROOM(ch)].people; vict != null && !found; vict = vict.nextInRoom) {
 					if (IS_NPC(vict) || !CAN_SEE(ch, vict) || PRF_FLAGGED(vict, PRF_NOHASSLE))
 						continue;
 
-					if (MOB_FLAGGED(ch, MOB_WIMPY) && AWAKE(vict))
+					if (ch.isMobFlagged(MobFlag.WIMPY) && AWAKE(vict))
 						continue;
 
-					if (MOB_FLAGGED(ch, MOB_AGGRESSIVE) ||
-							(MOB_FLAGGED(ch, MOB_AGGR_EVIL) && IS_EVIL(vict)) ||
-							(MOB_FLAGGED(ch, MOB_AGGR_NEUTRAL) && IS_NEUTRAL(vict)) ||
-							(MOB_FLAGGED(ch, MOB_AGGR_GOOD) && IS_GOOD(vict))) {
+					if (ch.isMobFlagged(MobFlag.AGGRESSIVE) ||
+							(ch.isMobFlagged(MobFlag.AGGR_EVIL) && IS_EVIL(vict)) ||
+							(ch.isMobFlagged(MobFlag.AGGR_NEUTRAL) && IS_NEUTRAL(vict)) ||
+							(ch.isMobFlagged(MobFlag.AGGR_GOOD) && IS_GOOD(vict))) {
 
 						/* Can a master successfully control the charmed monster? */
 						if (aggressiveMobOnALeash(ch, ch.master, vict))
@@ -112,7 +113,7 @@ public final class MobAct {
 			}
 
 			/* Mob Memory */
-			if (MOB_FLAGGED(ch, MOB_MEMORY) && MEMORY(ch) != null) {
+			if (ch.isMobFlagged(MobFlag.MEMORY) && MEMORY(ch) != null) {
 				found = false;
 				for (vict = Db.world[IN_ROOM(ch)].people; vict != null && !found; vict = vict.nextInRoom) {
 					if (IS_NPC(vict) || !CAN_SEE(ch, vict) || PRF_FLAGGED(vict, PRF_NOHASSLE))
@@ -151,7 +152,7 @@ public final class MobAct {
 			}
 
 			/* Helper Mobs */
-			if (MOB_FLAGGED(ch, MOB_HELPER) && !AFF_FLAGGED(ch, AFF_BLIND | AFF_CHARM)) {
+			if (ch.isMobFlagged(MobFlag.HELPER) && !AFF_FLAGGED(ch, AFF_BLIND | AFF_CHARM)) {
 				found = false;
 				for (vict = Db.world[IN_ROOM(ch)].people; vict != null && !found; vict = vict.nextInRoom) {
 					if (ch == vict || !IS_NPC(vict) || FIGHTING(vict) == null)
