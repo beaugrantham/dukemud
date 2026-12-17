@@ -23,7 +23,6 @@ import java.nio.ByteOrder;
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Db.*;
-import static com.dukemud.Constants.*;
 import static com.dukemud.Comm.sendToChar;
 import static com.dukemud.Interpreter.*;
 import static com.dukemud.Game.game;

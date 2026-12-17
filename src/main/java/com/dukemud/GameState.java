@@ -26,20 +26,8 @@
 package com.dukemud;
 
 import static com.dukemud.Db.*;
-import static com.dukemud.Boards.*;
-import static com.dukemud.Castle.*;
-import static com.dukemud.MobAct.*;
-import static com.dukemud.SpecProcs.*;
-import static com.dukemud.Graph.*;
-import static com.dukemud.Comm.*;
-import static com.dukemud.Fight.*;
-import static com.dukemud.Handler.*;
-import static com.dukemud.Shop.*;
-import static com.dukemud.Mail.*;
 import static com.dukemud.House.*;
 import static com.dukemud.Ban.*;
-import static com.dukemud.ActSocial.*;
-import static com.dukemud.Olc.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Structs.*;
 

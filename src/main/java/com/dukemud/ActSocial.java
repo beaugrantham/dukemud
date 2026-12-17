@@ -18,7 +18,6 @@ package com.dukemud;
 import com.dukemud.type.Position;
 import com.dukemud.type.Sex;
 
-import com.dukemud.Structs.*;
 
 import static com.dukemud.Game.game;
 

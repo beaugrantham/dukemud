@@ -26,22 +26,12 @@
 package com.dukemud;
 
 import com.dukemud.type.AffectFlag;
-import com.dukemud.type.CharClass;
 import com.dukemud.type.ConnectionState;
-import com.dukemud.type.Direction;
-import com.dukemud.type.ExitFlag;
-import com.dukemud.type.ItemType;
-import com.dukemud.type.ObjExtraFlag;
-import com.dukemud.type.ObjWearFlag;
 import com.dukemud.type.PlayerFlag;
-import com.dukemud.type.Position;
 import com.dukemud.type.PrefFlag;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.SectorType;
-import com.dukemud.type.Sex;
-import com.dukemud.type.WearPosition;
 
-import java.io.PrintStream;
 import java.time.ZonedDateTime;
 
 import static com.dukemud.Structs.*;

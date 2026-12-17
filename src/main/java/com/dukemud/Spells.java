@@ -15,7 +15,6 @@
 
 package com.dukemud;
 
-import com.dukemud.Structs.*;
 
 /**
  * Port of CircleMUD 3.1 spells.h (constants, spell_info_type, prototypes).
