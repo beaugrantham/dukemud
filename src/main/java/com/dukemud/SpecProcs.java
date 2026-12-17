@@ -15,6 +15,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.Direction;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.ObjWearFlag;
@@ -429,7 +430,7 @@ public final class SpecProcs {
 		final String buf = "The guard humiliates you, and blocks your way.\r\n";
 		final String buf2 = "The guard humiliates $n, and blocks $s way.";
 
-		if (!IS_MOVE(cmd) || AFF_FLAGGED(guard, AFF_BLIND))
+		if (!IS_MOVE(cmd) || guard.isAffectFlagged(AffectFlag.BLIND))
 			return (FALSE);
 
 		if (GET_LEVEL(ch) >= LVL_IMMORT)
@@ -614,7 +615,7 @@ public final class SpecProcs {
 
 			pet = Db.readMobile(GET_MOB_RNUM(pet), Db.REAL);
 			GET_EXP(pet, 0);
-			AFF_FLAGS(pet, SET_BIT(AFF_FLAGS(pet), AFF_CHARM));
+			pet.setAffectFlag(AffectFlag.CHARM);
 
 			if (petName.length() != 0) {
 				String nb = Printf.format("%s %s", pet.player.name, petName);

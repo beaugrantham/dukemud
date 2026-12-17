@@ -15,6 +15,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.Direction;
 import com.dukemud.type.ExitFlag;
 import com.dukemud.type.RoomFlag;
@@ -155,7 +156,7 @@ public final class Graph {
 			return;
 		}
 		/* We can't track the victim. */
-		if (AFF_FLAGGED(vict, AFF_NOTRACK)) {
+		if (vict.isAffectFlagged(AffectFlag.NOTRACK)) {
 			Comm.sendToChar(ch, "You sense no trail.\r\n");
 			return;
 		}

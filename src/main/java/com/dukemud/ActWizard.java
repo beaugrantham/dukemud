@@ -15,6 +15,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.ConnectionState;
@@ -434,7 +435,7 @@ public final class ActWizard {
 		sprintbit(j.wearFlags().bits(), ObjWearFlag.NAMES, buf, MAX_STRING_LENGTH);
 		sendToChar(ch, "Can be worn on: %s\r\n", buf);
 
-		sprintbit(GET_OBJ_AFFECT(j), affectedBits, buf, MAX_STRING_LENGTH);
+		sprintbit(j.affectFlags().bits(), AffectFlag.NAMES, buf, MAX_STRING_LENGTH);
 		sendToChar(ch, "Set char bits : %s\r\n", buf);
 
 		sprintbit(j.extraFlags().bits(), ObjExtraFlag.NAMES, buf, MAX_STRING_LENGTH);
@@ -672,7 +673,7 @@ public final class ActWizard {
 		}
 
 		/* Showing the bitvector */
-		sprintbit(AFF_FLAGS(k), affectedBits, buf, MAX_STRING_LENGTH);
+		sprintbit(k.affectFlags().bits(), AffectFlag.NAMES, buf, MAX_STRING_LENGTH);
 		sendToChar(ch, "AFF: %s%s%s\r\n", CCYEL(ch, cNRM), buf, CCNRM(ch, cNRM));
 
 		/* Routine to show what spells a char is affected by */
@@ -683,11 +684,11 @@ public final class ActWizard {
 				if (aff.modifier != 0)
 					sendToChar(ch, "%+d to %s", aff.modifier, ApplyType.NAMES[aff.location.value()]);
 
-				if (aff.bitvector != 0) {
+				if (!aff.flags().isEmpty()) {
 					if (aff.modifier != 0)
 						sendToChar(ch, ", ");
 
-					sprintbit(aff.bitvector, affectedBits, buf, MAX_STRING_LENGTH);
+					sprintbit(aff.flags().bits(), AffectFlag.NAMES, buf, MAX_STRING_LENGTH);
 					sendToChar(ch, "sets %s", buf);
 				}
 				sendToChar(ch, "\r\n");
@@ -1248,7 +1249,7 @@ public final class ActWizard {
 	}
 
 	public static void performImmortVis(CharData ch) {
-		if (Utils.GET_INVIS_LEV(ch) == 0 && !Utils.AFF_FLAGGED(ch, Structs.AFF_HIDE | Structs.AFF_INVISIBLE)) {
+		if (Utils.GET_INVIS_LEV(ch) == 0 && !ch.isAffectFlagged(AffectFlag.HIDE, AffectFlag.INVISIBLE)) {
 			Comm.sendToChar(ch, "You are already fully visible.\r\n");
 			return;
 		}

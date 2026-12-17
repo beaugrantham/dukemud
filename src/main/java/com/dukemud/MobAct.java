@@ -15,6 +15,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.Direction;
 import com.dukemud.type.MobFlag;
 import com.dukemud.type.Position;
@@ -144,7 +145,7 @@ public final class MobAct {
 			 *
 			 * 1-4 = 0, 5-7 = 1, 8-10 = 2, 11-13 = 3, 14-16 = 4, 17-19 = 5, etc.
 			 */
-			if (AFF_FLAGGED(ch, AFF_CHARM) && ch.master != null && numFollowersCharmed(ch.master) > (GET_CHA(ch.master) - 2) / 3) {
+			if (ch.isAffectFlagged(AffectFlag.CHARM) && ch.master != null && numFollowersCharmed(ch.master) > (GET_CHA(ch.master) - 2) / 3) {
 				if (!aggressiveMobOnALeash(ch, ch.master, ch.master)) {
 					if (CAN_SEE(ch, ch.master) && !ch.master.isPrefFlagged(PrefFlag.NOHASSLE))
 						Fight.hit(ch, ch.master, Spells.TYPE_UNDEFINED);
@@ -153,7 +154,7 @@ public final class MobAct {
 			}
 
 			/* Helper Mobs */
-			if (ch.isMobFlagged(MobFlag.HELPER) && !AFF_FLAGGED(ch, AFF_BLIND | AFF_CHARM)) {
+			if (ch.isMobFlagged(MobFlag.HELPER) && !ch.isAffectFlagged(AffectFlag.BLIND, AffectFlag.CHARM)) {
 				found = false;
 				for (vict = Db.world[IN_ROOM(ch)].people; vict != null && !found; vict = vict.nextInRoom) {
 					if (ch == vict || !IS_NPC(vict) || FIGHTING(vict) == null)
@@ -231,7 +232,7 @@ public final class MobAct {
 	public static boolean aggressiveMobOnALeash(CharData slave, CharData master, CharData attack) {
 		int dieroll;
 
-		if (master == null || !AFF_FLAGGED(slave, AFF_CHARM))
+		if (master == null || !slave.isAffectFlagged(AffectFlag.CHARM))
 			return false;
 
 		if (snarlCmd == 0)

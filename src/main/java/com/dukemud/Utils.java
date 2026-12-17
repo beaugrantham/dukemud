@@ -25,6 +25,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.Direction;
@@ -430,7 +431,7 @@ public final class Utils {
 			return;
 		}
 
-		if (AFF_FLAGGED(ch, AFF_CHARM)) {
+		if (ch.isAffectFlagged(AffectFlag.CHARM)) {
 			Comm.act("You realize that $N is a jerk!", FALSE, ch, null, ch.master, Comm.TO_CHAR);
 			Comm.act("$n realizes that $N is a jerk!", FALSE, ch, null, ch.master, Comm.TO_NOTVICT);
 			Comm.act("$n hates your guts!", FALSE, ch, null, ch.master, Comm.TO_VICT);
@@ -455,7 +456,7 @@ public final class Utils {
 		}
 
 		ch.master = null;
-		AFF_FLAGS(ch, REMOVE_BIT(AFF_FLAGS(ch), AFF_CHARM | AFF_GROUP));
+		ch.removeAffectFlag(AffectFlag.CHARM, AffectFlag.GROUP);
 	}
 
 	public static int numFollowersCharmed(CharData ch) {
@@ -463,7 +464,7 @@ public final class Utils {
 		int total = 0;
 
 		for (lackey = ch.followers; lackey != null; lackey = lackey.next)
-			if (AFF_FLAGGED(lackey.follower, AFF_CHARM) && lackey.follower.master == ch)
+			if (lackey.follower.isAffectFlagged(AffectFlag.CHARM) && lackey.follower.master == ch)
 				total++;
 
 		return total;
@@ -716,8 +717,6 @@ public final class Utils {
 		return ch.playerSpecials;
 	}
 
-	public static long AFF_FLAGS(CharData ch) { return ch.charSpecials.saved.affectedBy; }
-	public static void AFF_FLAGS(CharData ch, long value) { ch.charSpecials.saved.affectedBy = value; }
 	/* SPELL_ROUTINES(spl) -- (spell_info[spl].routines) is added with spell_parser.c */
 
 /*
@@ -729,12 +728,7 @@ public final class Utils {
 		return IS_NPC(ch) && GET_MOB_RNUM(ch) <= Db.topOfMobt && GET_MOB_RNUM(ch) != NOBODY;
 	}
 
-	public static boolean AFF_FLAGGED(CharData ch, long flag) { return IS_SET(AFF_FLAGS(ch), flag); }
-	public static boolean OBJAFF_FLAGGED(ObjData obj, long flag) { return IS_SET(GET_OBJ_AFFECT(obj), flag); }
 	/* HAS_SPELL_ROUTINE(spl, flag) is added with spell_parser.c */
-
-	/* IS_AFFECTED for backwards compatibility */
-	public static boolean IS_AFFECTED(CharData ch, long skill) { return AFF_FLAGGED(ch, skill); }
 
 
 /* room utils ************************************************************/
@@ -935,7 +929,7 @@ public final class Utils {
 	public static int CAN_CARRY_N(CharData ch) { return 5 + (GET_DEX(ch) >> 1) + (GET_LEVEL(ch) >> 1); }
 	public static boolean AWAKE(CharData ch) { return GET_POS(ch).isAbove(Position.SLEEPING); }
 	public static boolean CAN_SEE_IN_DARK(CharData ch) {
-		return AFF_FLAGGED(ch, AFF_INFRAVISION) || (!IS_NPC(ch) && ch.isPrefFlagged(PrefFlag.HOLYLIGHT));
+		return ch.isAffectFlagged(AffectFlag.INFRAVISION) || (!IS_NPC(ch) && ch.isPrefFlagged(PrefFlag.HOLYLIGHT));
 	}
 
 	public static boolean IS_GOOD(CharData ch) { return GET_ALIGNMENT(ch) >= 350; }
@@ -974,8 +968,6 @@ public final class Utils {
 	public static void GET_OBJ_COST(ObjData obj, int value) { obj.objFlags.cost = value; }
 	public static int GET_OBJ_RENT(ObjData obj) { return obj.objFlags.costPerDay; }
 	public static void GET_OBJ_RENT(ObjData obj, int value) { obj.objFlags.costPerDay = value; }
-	public static long GET_OBJ_AFFECT(ObjData obj) { return obj.objFlags.bitvector; }
-	public static void GET_OBJ_AFFECT(ObjData obj, long value) { obj.objFlags.bitvector = value; }
 	public static int GET_OBJ_VAL(ObjData obj, int val) { return obj.objFlags.value[val]; }
 	public static void GET_OBJ_VAL(ObjData obj, int val, int value) { obj.objFlags.value[val] = value; }
 	public static int GET_OBJ_WEIGHT(ObjData obj) { return obj.objFlags.weight; }
@@ -1013,12 +1005,12 @@ public final class Utils {
 /* Various macros building up to CAN_SEE */
 
 	public static boolean LIGHT_OK(CharData sub) {
-		return !AFF_FLAGGED(sub, AFF_BLIND) && (IS_LIGHT(IN_ROOM(sub)) || AFF_FLAGGED(sub, AFF_INFRAVISION));
+		return !sub.isAffectFlagged(AffectFlag.BLIND) && (IS_LIGHT(IN_ROOM(sub)) || sub.isAffectFlagged(AffectFlag.INFRAVISION));
 	}
 
 	public static boolean INVIS_OK(CharData sub, CharData obj) {
-		return (!AFF_FLAGGED(obj, AFF_INVISIBLE) || AFF_FLAGGED(sub, AFF_DETECT_INVIS)) &&
-			(!AFF_FLAGGED(obj, AFF_HIDE) || AFF_FLAGGED(sub, AFF_SENSE_LIFE));
+		return (!obj.isAffectFlagged(AffectFlag.INVISIBLE) || sub.isAffectFlagged(AffectFlag.DETECT_INVIS)) &&
+			(!obj.isAffectFlagged(AffectFlag.HIDE) || sub.isAffectFlagged(AffectFlag.SENSE_LIFE));
 	}
 
 	public static boolean MORT_CAN_SEE(CharData sub, CharData obj) { return LIGHT_OK(sub) && INVIS_OK(sub, obj); }
@@ -1038,7 +1030,7 @@ public final class Utils {
 /* End of CAN_SEE */
 
 	public static boolean INVIS_OK_OBJ(CharData sub, ObjData obj) {
-		return !obj.isExtraFlagged(ObjExtraFlag.INVISIBLE) || AFF_FLAGGED(sub, AFF_DETECT_INVIS);
+		return !obj.isExtraFlagged(ObjExtraFlag.INVISIBLE) || sub.isAffectFlagged(AffectFlag.DETECT_INVIS);
 	}
 
 	/* Is anyone carrying this object and if so, are they visible? */

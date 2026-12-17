@@ -33,6 +33,17 @@ public final class Flags<F extends Enum<F> & Flag> {
 	@SafeVarargs
 	public final Flags<F> without(F... flags) { return new Flags<>(bits & ~maskOf(flags)); }
 
+	/** The union of both sets. */
+	public Flags<F> with(Flags<F> other) { return new Flags<>(bits | other.bits); }
+
+	/** This set minus the flags of the other. */
+	public Flags<F> without(Flags<F> other) { return new Flags<>(bits & ~other.bits); }
+
+	/** True if the two sets have any flag in common. */
+	public boolean intersects(Flags<F> other) { return (bits & other.bits) != 0; }
+
+	public boolean isEmpty() { return bits == 0; }
+
 	public Flags<F> toggled(F flag) { return new Flags<>(bits ^ flag.mask()); }
 
 	/** The raw bitvector. */

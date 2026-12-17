@@ -15,6 +15,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.Direction;
 import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
@@ -68,7 +69,7 @@ public final class Fight {
 		if (affectedBySpell(ch, SPELL_INVISIBLE))
 			affectFromChar(ch, SPELL_INVISIBLE);
 
-		AFF_FLAGS(ch, REMOVE_BIT(AFF_FLAGS(ch), AFF_INVISIBLE | AFF_HIDE));
+		ch.removeAffectFlag(AffectFlag.INVISIBLE, AffectFlag.HIDE);
 
 		if (GET_LEVEL(ch) < LVL_IMMORT)
 			Comm.act("$n slowly fades into existence.", FALSE, ch, null, null, Comm.TO_ROOM);
@@ -214,7 +215,7 @@ public final class Fight {
 		ch.nextFighting = combatList;
 		combatList = ch;
 
-		if (AFF_FLAGGED(ch, AFF_SLEEP))
+		if (ch.isAffectFlagged(AffectFlag.SLEEP))
 			affectFromChar(ch, SPELL_SLEEP);
 
 		FIGHTING(ch, vict);
@@ -369,13 +370,13 @@ public final class Fight {
 		if ((k = ch.master) == null)
 			k = ch;
 
-		if (AFF_FLAGGED(k, AFF_GROUP) && (IN_ROOM(k) == IN_ROOM(ch)))
+		if (k.isAffectFlagged(AffectFlag.GROUP) && (IN_ROOM(k) == IN_ROOM(ch)))
 			totMembers = 1;
 		else
 			totMembers = 0;
 
 		for (f = k.followers; f != null; f = f.next)
-			if (AFF_FLAGGED(f.follower, AFF_GROUP) && IN_ROOM(f.follower) == IN_ROOM(ch))
+			if (f.follower.isAffectFlagged(AffectFlag.GROUP) && IN_ROOM(f.follower) == IN_ROOM(ch))
 				totMembers++;
 
 		/* round up to the next highest tot_members */
@@ -390,11 +391,11 @@ public final class Fight {
 		else
 			base = 0;
 
-		if (AFF_FLAGGED(k, AFF_GROUP) && IN_ROOM(k) == IN_ROOM(ch))
+		if (k.isAffectFlagged(AffectFlag.GROUP) && IN_ROOM(k) == IN_ROOM(ch))
 			performGroupGain(k, base, victim);
 
 		for (f = k.followers; f != null; f = f.next)
-			if (AFF_FLAGGED(f.follower, AFF_GROUP) && IN_ROOM(f.follower) == IN_ROOM(ch))
+			if (f.follower.isAffectFlagged(AffectFlag.GROUP) && IN_ROOM(f.follower) == IN_ROOM(ch))
 				performGroupGain(f.follower, base, victim);
 	}
 
@@ -652,11 +653,11 @@ public final class Fight {
 			stopFollower(victim);
 
 		/* If the attacker is invisible, he becomes visible */
-		if (AFF_FLAGGED(ch, AFF_INVISIBLE | AFF_HIDE))
+		if (ch.isAffectFlagged(AffectFlag.INVISIBLE, AffectFlag.HIDE))
 			appear(ch);
 
 		/* Cut damage in half if victim has sanct, to a minimum 1 */
-		if (AFF_FLAGGED(victim, AFF_SANCTUARY) && dam >= 2)
+		if (victim.isAffectFlagged(AffectFlag.SANCTUARY) && dam >= 2)
 			dam /= 2;
 
 		/* Check for PK if this is not a PK MUD */
@@ -753,7 +754,7 @@ public final class Fight {
 		/* Uh oh.  Victim died. */
 		if (GET_POS(victim) == Position.DEAD) {
 			if (ch != victim && (IS_NPC(victim) || victim.desc != null)) {
-				if (AFF_FLAGGED(ch, AFF_GROUP))
+				if (ch.isAffectFlagged(AffectFlag.GROUP))
 					groupGain(ch, victim);
 				else
 					soloGain(ch, victim);

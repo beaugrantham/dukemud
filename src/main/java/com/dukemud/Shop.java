@@ -25,6 +25,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.ObjExtraFlag;
 
@@ -1052,7 +1053,7 @@ public final class Shop {
 			return (true);
 
 		/* Prevent "invincible" shopkeepers if they're charmed. */
-		if (AFF_FLAGGED(victim, AFF_CHARM))
+		if (victim.isAffectFlagged(AffectFlag.CHARM))
 			return (true);
 
 		for (sindex = 0; sindex <= topShop; sindex++)

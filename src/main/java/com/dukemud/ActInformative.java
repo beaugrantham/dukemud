@@ -15,6 +15,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.ContainerFlag;
 import com.dukemud.type.Direction;
@@ -94,10 +95,10 @@ public final class ActInformative {
 		if (obj.isExtraFlagged(ObjExtraFlag.INVISIBLE))
 			Comm.sendToChar(ch, " (invisible)");
 
-		if (obj.isExtraFlagged(ObjExtraFlag.BLESS) && AFF_FLAGGED(ch, AFF_DETECT_ALIGN))
+		if (obj.isExtraFlagged(ObjExtraFlag.BLESS) && ch.isAffectFlagged(AffectFlag.DETECT_ALIGN))
 			Comm.sendToChar(ch, " ..It glows blue!");
 
-		if (obj.isExtraFlagged(ObjExtraFlag.MAGIC) && AFF_FLAGGED(ch, AFF_DETECT_MAGIC))
+		if (obj.isExtraFlagged(ObjExtraFlag.MAGIC) && ch.isAffectFlagged(AffectFlag.DETECT_MAGIC))
 			Comm.sendToChar(ch, " ..It glows yellow!");
 
 		if (obj.isExtraFlagged(ObjExtraFlag.GLOW))
@@ -207,10 +208,10 @@ public final class ActInformative {
 
 	public static void listOneChar(CharData i, CharData ch) {
 		if (IS_NPC(i) && i.player.longDescr != null && GET_POS(i) == GET_DEFAULT_POS(i)) {
-			if (AFF_FLAGGED(i, AFF_INVISIBLE))
+			if (i.isAffectFlagged(AffectFlag.INVISIBLE))
 				Comm.sendToChar(ch, "*");
 
-			if (AFF_FLAGGED(ch, AFF_DETECT_ALIGN)) {
+			if (ch.isAffectFlagged(AffectFlag.DETECT_ALIGN)) {
 				if (IS_EVIL(i))
 					Comm.sendToChar(ch, "(Red Aura) ");
 				else if (IS_GOOD(i))
@@ -218,9 +219,9 @@ public final class ActInformative {
 			}
 			Comm.sendToChar(ch, "%s", i.player.longDescr);
 
-			if (AFF_FLAGGED(i, AFF_SANCTUARY))
+			if (i.isAffectFlagged(AffectFlag.SANCTUARY))
 				Comm.act("...$e glows with a bright light!", FALSE, i, null, ch, Comm.TO_VICT);
-			if (AFF_FLAGGED(i, AFF_BLIND))
+			if (i.isAffectFlagged(AffectFlag.BLIND))
 				Comm.act("...$e is groping around blindly!", FALSE, i, null, ch, Comm.TO_VICT);
 
 			return;
@@ -231,9 +232,9 @@ public final class ActInformative {
 		else
 			Comm.sendToChar(ch, "%s %s", i.player.name, GET_TITLE(i));
 
-		if (AFF_FLAGGED(i, AFF_INVISIBLE))
+		if (i.isAffectFlagged(AffectFlag.INVISIBLE))
 			Comm.sendToChar(ch, " (invisible)");
-		if (AFF_FLAGGED(i, AFF_HIDE))
+		if (i.isAffectFlagged(AffectFlag.HIDE))
 			Comm.sendToChar(ch, " (hidden)");
 		if (!IS_NPC(i) && i.desc == null)
 			Comm.sendToChar(ch, " (linkless)");
@@ -257,7 +258,7 @@ public final class ActInformative {
 				Comm.sendToChar(ch, " is here struggling with thin air.");
 		}
 
-		if (AFF_FLAGGED(ch, AFF_DETECT_ALIGN)) {
+		if (ch.isAffectFlagged(AffectFlag.DETECT_ALIGN)) {
 			if (IS_EVIL(i))
 				Comm.sendToChar(ch, " (Red Aura)");
 			else if (IS_GOOD(i))
@@ -265,7 +266,7 @@ public final class ActInformative {
 		}
 		Comm.sendToChar(ch, "\r\n");
 
-		if (AFF_FLAGGED(i, AFF_SANCTUARY))
+		if (i.isAffectFlagged(AffectFlag.SANCTUARY))
 			Comm.act("...$e glows with a bright light!", FALSE, i, null, ch, Comm.TO_VICT);
 	}
 
@@ -277,7 +278,7 @@ public final class ActInformative {
 				if (CAN_SEE(ch, i))
 					listOneChar(i, ch);
 				else if (IS_DARK(IN_ROOM(ch)) && !CAN_SEE_IN_DARK(ch) &&
-						AFF_FLAGGED(i, AFF_INFRAVISION))
+						i.isAffectFlagged(AffectFlag.INFRAVISION))
 					Comm.sendToChar(ch, "You see a pair of glowing red eyes looking your way.\r\n");
 			}
 	}
@@ -303,7 +304,7 @@ public final class ActInformative {
 	public static void doExits(CharData ch, String argument, int cmd, int subcmd) {
 		int len = 0;
 
-		if (AFF_FLAGGED(ch, AFF_BLIND)) {
+		if (ch.isAffectFlagged(AffectFlag.BLIND)) {
 			Comm.sendToChar(ch, "You can't see a damned thing, you're blind!\r\n");
 			return;
 		}
@@ -337,7 +338,7 @@ public final class ActInformative {
 		if (IS_DARK(IN_ROOM(ch)) && !CAN_SEE_IN_DARK(ch)) {
 			Comm.sendToChar(ch, "It is pitch black...\r\n");
 			return;
-		} else if (AFF_FLAGGED(ch, AFF_BLIND)) {
+		} else if (ch.isAffectFlagged(AffectFlag.BLIND)) {
 			Comm.sendToChar(ch, "You see nothing but infinite darkness...\r\n");
 			return;
 		}
@@ -541,7 +542,7 @@ public final class ActInformative {
 
 		if (GET_POS(ch).isBelow(Position.SLEEPING))
 			Comm.sendToChar(ch, "You can't see anything but stars!\r\n");
-		else if (AFF_FLAGGED(ch, AFF_BLIND))
+		else if (ch.isAffectFlagged(AffectFlag.BLIND))
 			Comm.sendToChar(ch, "You can't see a damned thing, you're blind!\r\n");
 		else if (IS_DARK(IN_ROOM(ch)) && !CAN_SEE_IN_DARK(ch)) {
 			Comm.sendToChar(ch, "It is pitch black...\r\n");
@@ -714,28 +715,28 @@ public final class ActInformative {
 		if (GET_COND(ch, THIRST) == 0)
 			Comm.sendToChar(ch, "You are thirsty.\r\n");
 
-		if (AFF_FLAGGED(ch, AFF_BLIND))
+		if (ch.isAffectFlagged(AffectFlag.BLIND))
 			Comm.sendToChar(ch, "You have been blinded!\r\n");
 
-		if (AFF_FLAGGED(ch, AFF_INVISIBLE))
+		if (ch.isAffectFlagged(AffectFlag.INVISIBLE))
 			Comm.sendToChar(ch, "You are invisible.\r\n");
 
-		if (AFF_FLAGGED(ch, AFF_DETECT_INVIS))
+		if (ch.isAffectFlagged(AffectFlag.DETECT_INVIS))
 			Comm.sendToChar(ch, "You are sensitive to the presence of invisible things.\r\n");
 
-		if (AFF_FLAGGED(ch, AFF_SANCTUARY))
+		if (ch.isAffectFlagged(AffectFlag.SANCTUARY))
 			Comm.sendToChar(ch, "You are protected by Sanctuary.\r\n");
 
-		if (AFF_FLAGGED(ch, AFF_POISON))
+		if (ch.isAffectFlagged(AffectFlag.POISON))
 			Comm.sendToChar(ch, "You are poisoned!\r\n");
 
-		if (AFF_FLAGGED(ch, AFF_CHARM))
+		if (ch.isAffectFlagged(AffectFlag.CHARM))
 			Comm.sendToChar(ch, "You have been charmed!\r\n");
 
 		if (affectedBySpell(ch, Spells.SPELL_ARMOR))
 			Comm.sendToChar(ch, "You feel protected.\r\n");
 
-		if (AFF_FLAGGED(ch, AFF_INFRAVISION))
+		if (ch.isAffectFlagged(AffectFlag.INFRAVISION))
 			Comm.sendToChar(ch, "Your eyes are glowing red.\r\n");
 
 		if (ch.isPrefFlagged(PrefFlag.SUMMONABLE))
@@ -974,7 +975,7 @@ public final class ActInformative {
 
 				if (GET_INVIS_LEV(tch) != 0)
 					Comm.sendToChar(ch, " (i%d)", GET_INVIS_LEV(tch));
-				else if (AFF_FLAGGED(tch, AFF_INVISIBLE))
+				else if (tch.isAffectFlagged(AffectFlag.INVISIBLE))
 					Comm.sendToChar(ch, " (invis)");
 
 				if (tch.isPlayerFlagged(PlayerFlag.MAILING))

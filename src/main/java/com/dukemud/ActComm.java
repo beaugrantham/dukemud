@@ -15,6 +15,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.PlayerFlag;
@@ -55,7 +56,7 @@ public final class ActComm {
 
 		argument = Interpreter.skipSpaces(argument);
 
-		if (!AFF_FLAGGED(ch, AFF_GROUP)) {
+		if (!ch.isAffectFlagged(AffectFlag.GROUP)) {
 			Comm.sendToChar(ch, "But you are not the member of a group!\r\n");
 			return;
 		}
@@ -69,10 +70,10 @@ public final class ActComm {
 
 			String buf = "$n tells the group, '" + argument + "'";
 
-			if (AFF_FLAGGED(k, AFF_GROUP) && (k != ch))
+			if (k.isAffectFlagged(AffectFlag.GROUP) && (k != ch))
 				Comm.act(buf, FALSE, ch, null, k, Comm.TO_VICT | Comm.TO_SLEEP);
 			for (f = k.followers; f != null; f = f.next)
-				if (AFF_FLAGGED(f.follower, AFF_GROUP) && (f.follower != ch))
+				if (f.follower.isAffectFlagged(AffectFlag.GROUP) && (f.follower != ch))
 					Comm.act(buf, FALSE, ch, null, f.follower, Comm.TO_VICT | Comm.TO_SLEEP);
 
 			if (ch.isPrefFlagged(PrefFlag.NOREPEAT))

@@ -15,6 +15,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.Position;
 import com.dukemud.type.RoomFlag;
@@ -799,7 +800,7 @@ public final class SpellParser {
 			}
 			return 0;
 		}
-		if (AFF_FLAGGED(ch, AFF_CHARM) && (ch.master == tch)) {
+		if (ch.isAffectFlagged(AffectFlag.CHARM) && (ch.master == tch)) {
 			Comm.sendToChar(ch, "You are afraid you might hurt your master!\r\n");
 			return 0;
 		}
@@ -811,7 +812,7 @@ public final class SpellParser {
 			Comm.sendToChar(ch, "You cannot cast this spell upon yourself!\r\n");
 			return 0;
 		}
-		if (IS_SET(SINFO.routines, MAG_GROUPS) && !AFF_FLAGGED(ch, AFF_GROUP)) {
+		if (IS_SET(SINFO.routines, MAG_GROUPS) && !ch.isAffectFlagged(AffectFlag.GROUP)) {
 			Comm.sendToChar(ch, "You can't cast this spell if you're not in a group!\r\n");
 			return 0;
 		}

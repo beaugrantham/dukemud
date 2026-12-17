@@ -15,7 +15,9 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ApplyType;
+import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
@@ -108,7 +110,7 @@ public final class ActOther {
 			return;
 		}
 		Comm.sendToChar(ch, "Okay, you'll try to move silently for a while.\r\n");
-		if (AFF_FLAGGED(ch, AFF_SNEAK))
+		if (ch.isAffectFlagged(AffectFlag.SNEAK))
 			affectFromChar(ch, SKILL_SNEAK);
 
 		percent = randNumber(1, 101);	/* 101% is a complete failure */
@@ -120,7 +122,7 @@ public final class ActOther {
 		af.duration = GET_LEVEL(ch);
 		af.modifier = 0;
 		af.location = ApplyType.NONE;
-		af.bitvector = AFF_SNEAK;
+		af.flags(Flags.of(AffectFlag.SNEAK));
 		affectToChar(ch, af);
 	}
 
@@ -134,15 +136,15 @@ public final class ActOther {
 
 		Comm.sendToChar(ch, "You attempt to hide yourself.\r\n");
 
-		if (AFF_FLAGGED(ch, AFF_HIDE))
-			AFF_FLAGS(ch, REMOVE_BIT(AFF_FLAGS(ch), AFF_HIDE));
+		if (ch.isAffectFlagged(AffectFlag.HIDE))
+			ch.removeAffectFlag(AffectFlag.HIDE);
 
 		percent = randNumber(1, 101);	/* 101% is a complete failure */
 
 		if (percent > GET_SKILL(ch, SKILL_HIDE) + Constants.dexAppSkill[GET_DEX(ch)].hide)
 			return;
 
-		AFF_FLAGS(ch, SET_BIT(AFF_FLAGS(ch), AFF_HIDE));
+		ch.setAffectFlag(AffectFlag.HIDE);
 	}
 
 	public static void doSteal(CharData ch, String argument, int cmd, int subcmd) {
@@ -278,7 +280,7 @@ public final class ActOther {
 			return;
 		}
 
-		if (AFF_FLAGGED(ch, AFF_INVISIBLE)) {
+		if (ch.isAffectFlagged(AffectFlag.INVISIBLE)) {
 			Fight.appear(ch);
 			Comm.sendToChar(ch, "You break the spell of invisibility.\r\n");
 		} else
@@ -304,10 +306,10 @@ public final class ActOther {
 	}
 
 	public static int performGroup(CharData ch, CharData vict) {
-		if (AFF_FLAGGED(vict, AFF_GROUP) || !CAN_SEE(ch, vict))
+		if (vict.isAffectFlagged(AffectFlag.GROUP) || !CAN_SEE(ch, vict))
 			return (0);
 
-		AFF_FLAGS(vict, SET_BIT(AFF_FLAGS(vict), AFF_GROUP));
+		vict.setAffectFlag(AffectFlag.GROUP);
 		if (ch != vict)
 			Comm.act("$N is now a member of your group.", FALSE, ch, null, vict, Comm.TO_CHAR);
 		Comm.act("You are now a member of $n's group.", FALSE, ch, null, vict, Comm.TO_VICT);
@@ -319,7 +321,7 @@ public final class ActOther {
 		CharData k;
 		FollowType f;
 
-		if (!AFF_FLAGGED(ch, AFF_GROUP))
+		if (!ch.isAffectFlagged(AffectFlag.GROUP))
 			Comm.sendToChar(ch, "But you are not the member of a group!\r\n");
 		else {
 			String buf;
@@ -328,14 +330,14 @@ public final class ActOther {
 
 			k = (ch.master != null ? ch.master : ch);
 
-			if (AFF_FLAGGED(k, AFF_GROUP)) {
+			if (k.isAffectFlagged(AffectFlag.GROUP)) {
 				buf = Printf.format("     [%3dH %3dM %3dV] [%2d %s] $N (Head of group)",
 						GET_HIT(k), GET_MANA(k), GET_MOVE(k), GET_LEVEL(k), CLASS_ABBR(k));
 				Comm.act(buf, FALSE, ch, null, k, Comm.TO_CHAR);
 			}
 
 			for (f = k.followers; f != null; f = f.next) {
-				if (!AFF_FLAGGED(f.follower, AFF_GROUP))
+				if (!f.follower.isAffectFlagged(AffectFlag.GROUP))
 					continue;
 
 				buf = Printf.format("     [%3dH %3dM %3dV] [%2d %s] $N", GET_HIT(f.follower),
@@ -379,14 +381,14 @@ public final class ActOther {
 		else if ((vict.master != ch) && (vict != ch))
 			Comm.act("$N must follow you to enter your group.", FALSE, ch, null, vict, Comm.TO_CHAR);
 		else {
-			if (!AFF_FLAGGED(vict, AFF_GROUP))
+			if (!vict.isAffectFlagged(AffectFlag.GROUP))
 				performGroup(ch, vict);
 			else {
 				if (ch != vict)
 					Comm.act("$N is no longer a member of your group.", FALSE, ch, null, vict, Comm.TO_CHAR);
 				Comm.act("You have been kicked out of $n's group!", FALSE, ch, null, vict, Comm.TO_VICT);
 				Comm.act("$N has been kicked out of $n's group!", FALSE, ch, null, vict, Comm.TO_NOTVICT);
-				AFF_FLAGS(vict, REMOVE_BIT(AFF_FLAGS(vict), AFF_GROUP));
+				vict.removeAffectFlag(AffectFlag.GROUP);
 			}
 		}
 	}
@@ -399,22 +401,22 @@ public final class ActOther {
 		Interpreter.oneArgument(argument, buf);
 
 		if (buf.length() == 0) {
-			if (ch.master != null || !(AFF_FLAGGED(ch, AFF_GROUP))) {
+			if (ch.master != null || !(ch.isAffectFlagged(AffectFlag.GROUP))) {
 				Comm.sendToChar(ch, "But you lead no group!\r\n");
 				return;
 			}
 
 			for (f = ch.followers; f != null; f = nextFol) {
 				nextFol = f.next;
-				if (AFF_FLAGGED(f.follower, AFF_GROUP)) {
-					AFF_FLAGS(f.follower, REMOVE_BIT(AFF_FLAGS(f.follower), AFF_GROUP));
+				if (f.follower.isAffectFlagged(AffectFlag.GROUP)) {
+					f.follower.removeAffectFlag(AffectFlag.GROUP);
 					Comm.act("$N has disbanded the group.", TRUE, f.follower, null, ch, Comm.TO_CHAR);
-					if (!AFF_FLAGGED(f.follower, AFF_CHARM))
+					if (!f.follower.isAffectFlagged(AffectFlag.CHARM))
 						stopFollower(f.follower);
 				}
 			}
 
-			AFF_FLAGS(ch, REMOVE_BIT(AFF_FLAGS(ch), AFF_GROUP));
+			ch.removeAffectFlag(AffectFlag.GROUP);
 			Comm.sendToChar(ch, "You disband the group.\r\n");
 			return;
 		}
@@ -427,18 +429,18 @@ public final class ActOther {
 			return;
 		}
 
-		if (!AFF_FLAGGED(tch, AFF_GROUP)) {
+		if (!tch.isAffectFlagged(AffectFlag.GROUP)) {
 			Comm.sendToChar(ch, "That person isn't in your group.\r\n");
 			return;
 		}
 
-		AFF_FLAGS(tch, REMOVE_BIT(AFF_FLAGS(tch), AFF_GROUP));
+		tch.removeAffectFlag(AffectFlag.GROUP);
 
 		Comm.act("$N is no longer a member of your group.", FALSE, ch, null, tch, Comm.TO_CHAR);
 		Comm.act("You have been kicked out of $n's group!", FALSE, ch, null, tch, Comm.TO_VICT);
 		Comm.act("$N has been kicked out of $n's group!", FALSE, ch, null, tch, Comm.TO_NOTVICT);
 
-		if (!AFF_FLAGGED(tch, AFF_CHARM))
+		if (!tch.isAffectFlagged(AffectFlag.CHARM))
 			stopFollower(tch);
 	}
 
@@ -447,7 +449,7 @@ public final class ActOther {
 		CharData k;
 		FollowType f;
 
-		if (!AFF_FLAGGED(ch, AFF_GROUP)) {
+		if (!ch.isAffectFlagged(AffectFlag.GROUP)) {
 			Comm.sendToChar(ch, "But you are not a member of any group!\r\n");
 			return;
 		}
@@ -460,7 +462,7 @@ public final class ActOther {
 		k = (ch.master != null ? ch.master : ch);
 
 		for (f = k.followers; f != null; f = f.next)
-			if (AFF_FLAGGED(f.follower, AFF_GROUP) && f.follower != ch)
+			if (f.follower.isAffectFlagged(AffectFlag.GROUP) && f.follower != ch)
 				Comm.act(buf, TRUE, ch, null, f.follower, Comm.TO_VICT);
 
 		if (k != ch)
@@ -493,18 +495,18 @@ public final class ActOther {
 			}
 			k = (ch.master != null ? ch.master : ch);
 
-			if (AFF_FLAGGED(k, AFF_GROUP) && (IN_ROOM(k) == IN_ROOM(ch)))
+			if (k.isAffectFlagged(AffectFlag.GROUP) && (IN_ROOM(k) == IN_ROOM(ch)))
 				num = 1;
 			else
 				num = 0;
 
 			for (f = k.followers; f != null; f = f.next)
-				if (AFF_FLAGGED(f.follower, AFF_GROUP) &&
+				if (f.follower.isAffectFlagged(AffectFlag.GROUP) &&
 						(!IS_NPC(f.follower)) &&
 						(IN_ROOM(f.follower) == IN_ROOM(ch)))
 					num++;
 
-			if (num != 0 && AFF_FLAGGED(ch, AFF_GROUP)) {
+			if (num != 0 && ch.isAffectFlagged(AffectFlag.GROUP)) {
 				share = amount / num;
 				rest = amount % num;
 			} else {
@@ -520,14 +522,14 @@ public final class ActOther {
 				buf += Printf.format("%d coin%s %s not splitable, so %s keeps the money.\r\n", rest,
 						(rest == 1) ? "" : "s", (rest == 1) ? "was" : "were", GET_NAME(ch));
 			}
-			if (AFF_FLAGGED(k, AFF_GROUP) && IN_ROOM(k) == IN_ROOM(ch) &&
+			if (k.isAffectFlagged(AffectFlag.GROUP) && IN_ROOM(k) == IN_ROOM(ch) &&
 					!IS_NPC(k) && k != ch) {
 				GET_GOLD(k, GET_GOLD(k) + share);
 				Comm.sendToChar(k, "%s", buf);
 			}
 
 			for (f = k.followers; f != null; f = f.next) {
-				if (AFF_FLAGGED(f.follower, AFF_GROUP) &&
+				if (f.follower.isAffectFlagged(AffectFlag.GROUP) &&
 						(!IS_NPC(f.follower)) &&
 						(IN_ROOM(f.follower) == IN_ROOM(ch)) &&
 						f.follower != ch) {

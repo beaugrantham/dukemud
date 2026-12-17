@@ -25,6 +25,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.MobFlag;
@@ -430,7 +431,7 @@ public final class Interpreter {
 		String line;
 		StringBuilder arg = new StringBuilder();
 
-		AFF_FLAGS(ch, REMOVE_BIT(AFF_FLAGS(ch), Structs.AFF_HIDE));
+		ch.removeAffectFlag(AffectFlag.HIDE);
 
 		/* just drop to next line for hitting CR */
 		argument = skipSpaces(argument);
@@ -856,7 +857,7 @@ public final class Interpreter {
 		d.original = null;
 		d.character.charSpecials.timer = 0;
 		d.character.removePlayerFlag(PlayerFlag.MAILING, PlayerFlag.WRITING);
-		AFF_FLAGS(d.character, REMOVE_BIT(AFF_FLAGS(d.character), Structs.AFF_GROUP));
+		d.character.removeAffectFlag(AffectFlag.GROUP);
 		STATE(d, ConnectionState.PLAYING);
 
 		switch (mode) {
@@ -935,7 +936,7 @@ public final class Interpreter {
 					} else {
 						/* undo it just in case they are set */
 						d.character.removePlayerFlag(PlayerFlag.WRITING, PlayerFlag.MAILING, PlayerFlag.CRYO);
-						AFF_FLAGS(d.character, REMOVE_BIT(AFF_FLAGS(d.character), Structs.AFF_GROUP));
+						d.character.removeAffectFlag(AffectFlag.GROUP);
 						Comm.writeToOutput(d, "Password: ");
 						Comm.echoOff(d);
 						d.idleTics = 0;

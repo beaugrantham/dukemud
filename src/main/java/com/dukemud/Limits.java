@@ -15,6 +15,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
@@ -213,7 +214,7 @@ public final class Limits {
 				gain /= 4;
 		}
 
-		if (AFF_FLAGGED(ch, AFF_POISON))
+		if (ch.isAffectFlagged(AffectFlag.POISON))
 			gain /= 4;
 
 		return (gain);
@@ -249,7 +250,7 @@ public final class Limits {
 				gain /= 4;
 		}
 
-		if (AFF_FLAGGED(ch, AFF_POISON))
+		if (ch.isAffectFlagged(AffectFlag.POISON))
 			gain /= 4;
 
 		return (gain);
@@ -282,7 +283,7 @@ public final class Limits {
 				gain /= 4;
 		}
 
-		if (AFF_FLAGGED(ch, AFF_POISON))
+		if (ch.isAffectFlagged(AffectFlag.POISON))
 			gain /= 4;
 
 		return (gain);
@@ -342,7 +343,7 @@ public final class Limits {
 				GET_HIT(i, Math.min(GET_HIT(i) + hitGain(i), GET_MAX_HIT(i)));
 				GET_MANA(i, Math.min(GET_MANA(i) + manaGain(i), GET_MAX_MANA(i)));
 				GET_MOVE(i, Math.min(GET_MOVE(i) + moveGain(i), GET_MAX_MOVE(i)));
-				if (AFF_FLAGGED(i, AFF_POISON))
+				if (i.isAffectFlagged(AffectFlag.POISON))
 					if (Fight.damage(i, i, 2, Spells.SPELL_POISON) == -1)
 						continue;	/* Oops, they died. -gg 6/24/98 */
 				if (GET_POS(i).isAtMost(Position.STUNNED))

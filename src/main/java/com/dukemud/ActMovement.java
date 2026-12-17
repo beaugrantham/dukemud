@@ -15,6 +15,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ContainerFlag;
 import com.dukemud.type.Direction;
 import com.dukemud.type.ExitFlag;
@@ -41,7 +42,7 @@ public final class ActMovement {
 		if (GET_LEVEL(ch) > LVL_IMMORT)
 			return 1;
 
-		if (AFF_FLAGGED(ch, AFF_WATERWALK))
+		if (ch.isAffectFlagged(AffectFlag.WATERWALK))
 			return 1;
 
 		/* non-wearable boats in inventory will do it */
@@ -77,7 +78,7 @@ public final class ActMovement {
 			return 0;
 
 		/* charmed? */
-		if (AFF_FLAGGED(ch, AFF_CHARM) && ch.master != null && IN_ROOM(ch) == IN_ROOM(ch.master)) {
+		if (ch.isAffectFlagged(AffectFlag.CHARM) && ch.master != null && IN_ROOM(ch) == IN_ROOM(ch.master)) {
 			Comm.sendToChar(ch, "The thought of leaving your master makes you weep.\r\n");
 			Comm.act("$n bursts into tears.", FALSE, ch, null, null, Comm.TO_ROOM);
 			return 0;
@@ -129,7 +130,7 @@ public final class ActMovement {
 		if (GET_LEVEL(ch) < LVL_IMMORT && !IS_NPC(ch))
 			GET_MOVE(ch, GET_MOVE(ch) - needMovement);
 
-		if (!AFF_FLAGGED(ch, AFF_SNEAK)) {
+		if (!ch.isAffectFlagged(AffectFlag.SNEAK)) {
 			String buf2 = Printf.format("$n leaves %s.", dir.displayName());
 			Comm.act(buf2, TRUE, ch, null, null, Comm.TO_ROOM);
 		}
@@ -137,7 +138,7 @@ public final class ActMovement {
 		charFromRoom(ch);
 		charToRoom(ch, Db.world[wasIn].exit(dir).toRoom);
 
-		if (!AFF_FLAGGED(ch, AFF_SNEAK))
+		if (!ch.isAffectFlagged(AffectFlag.SNEAK))
 			Comm.act("$n has arrived.", TRUE, ch, null, null, Comm.TO_ROOM);
 
 		if (ch.desc != null)
@@ -635,7 +636,7 @@ public final class ActMovement {
 				self = 1;
 			else if (AWAKE(vict))
 				Comm.act("$E is already awake.", FALSE, ch, null, vict, Comm.TO_CHAR);
-			else if (AFF_FLAGGED(vict, AFF_SLEEP))
+			else if (vict.isAffectFlagged(AffectFlag.SLEEP))
 				Comm.act("You can't wake $M up!", FALSE, ch, null, vict, Comm.TO_CHAR);
 			else if (GET_POS(vict).isBelow(Position.SLEEPING))
 				Comm.act("$E's in pretty bad shape!", FALSE, ch, null, vict, Comm.TO_CHAR);
@@ -647,7 +648,7 @@ public final class ActMovement {
 			if (self == 0)
 				return;
 		}
-		if (AFF_FLAGGED(ch, AFF_SLEEP))
+		if (ch.isAffectFlagged(AffectFlag.SLEEP))
 			Comm.sendToChar(ch, "You can't wake up!\r\n");
 		else if (GET_POS(ch).isAbove(Position.SLEEPING))
 			Comm.sendToChar(ch, "You are already awake...\r\n");
@@ -678,7 +679,7 @@ public final class ActMovement {
 			Comm.act("You are already following $M.", FALSE, ch, null, leader, Comm.TO_CHAR);
 			return;
 		}
-		if (AFF_FLAGGED(ch, AFF_CHARM) && (ch.master != null)) {
+		if (ch.isAffectFlagged(AffectFlag.CHARM) && (ch.master != null)) {
 			Comm.act("But you only feel like following $N!", FALSE, ch, null, ch.master, Comm.TO_CHAR);
 		} else {			/* Not Charmed follow person */
 			if (leader == ch) {
@@ -694,7 +695,7 @@ public final class ActMovement {
 				}
 				if (ch.master != null)
 					stopFollower(ch);
-				AFF_FLAGS(ch, REMOVE_BIT(AFF_FLAGS(ch), AFF_GROUP));
+				ch.removeAffectFlag(AffectFlag.GROUP);
 				addFollower(ch, leader);
 			}
 		}

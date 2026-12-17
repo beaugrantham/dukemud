@@ -15,8 +15,10 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.CharClass;
+import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.MobFlag;
 import com.dukemud.type.ObjExtraFlag;
@@ -274,7 +276,7 @@ public final class Magic {
 		for (i = 0; i < MAX_SPELL_AFFECTS; i++) {
 			af[i] = new AffectedType();
 			af[i].type = spellnum;
-			af[i].bitvector = 0;
+			af[i].flags(Flags.none());
 			af[i].modifier = 0;
 			af[i].location = ApplyType.NONE;
 		}
@@ -322,12 +324,12 @@ public final class Magic {
 			af[0].location = ApplyType.HITROLL;
 			af[0].modifier = -4;
 			af[0].duration = 2;
-			af[0].bitvector = AFF_BLIND;
+			af[0].flags(Flags.of(AffectFlag.BLIND));
 
 			af[1].location = ApplyType.AC;
 			af[1].modifier = 40;
 			af[1].duration = 2;
-			af[1].bitvector = AFF_BLIND;
+			af[1].flags(Flags.of(AffectFlag.BLIND));
 
 			toRoom = "$n seems to be blinded!";
 			toVict = "You have been blinded!";
@@ -342,12 +344,12 @@ public final class Magic {
 			af[0].location = ApplyType.HITROLL;
 			af[0].duration = 1 + (GET_LEVEL(ch) / 2);
 			af[0].modifier = -1;
-			af[0].bitvector = AFF_CURSE;
+			af[0].flags(Flags.of(AffectFlag.CURSE));
 
 			af[1].location = ApplyType.DAMROLL;
 			af[1].duration = 1 + (GET_LEVEL(ch) / 2);
 			af[1].modifier = -1;
-			af[1].bitvector = AFF_CURSE;
+			af[1].flags(Flags.of(AffectFlag.CURSE));
 
 			accumDuration = true;
 			accumAffect = true;
@@ -357,28 +359,28 @@ public final class Magic {
 
 		case SPELL_DETECT_ALIGN:
 			af[0].duration = 12 + level;
-			af[0].bitvector = AFF_DETECT_ALIGN;
+			af[0].flags(Flags.of(AffectFlag.DETECT_ALIGN));
 			accumDuration = true;
 			toVict = "Your eyes tingle.";
 			break;
 
 		case SPELL_DETECT_INVIS:
 			af[0].duration = 12 + level;
-			af[0].bitvector = AFF_DETECT_INVIS;
+			af[0].flags(Flags.of(AffectFlag.DETECT_INVIS));
 			accumDuration = true;
 			toVict = "Your eyes tingle.";
 			break;
 
 		case SPELL_DETECT_MAGIC:
 			af[0].duration = 12 + level;
-			af[0].bitvector = AFF_DETECT_MAGIC;
+			af[0].flags(Flags.of(AffectFlag.DETECT_MAGIC));
 			accumDuration = true;
 			toVict = "Your eyes tingle.";
 			break;
 
 		case SPELL_INFRAVISION:
 			af[0].duration = 12 + level;
-			af[0].bitvector = AFF_INFRAVISION;
+			af[0].flags(Flags.of(AffectFlag.INFRAVISION));
 			accumDuration = true;
 			toVict = "Your eyes glow red.";
 			toRoom = "$n's eyes glow red.";
@@ -391,7 +393,7 @@ public final class Magic {
 			af[0].duration = 12 + (GET_LEVEL(ch) / 4);
 			af[0].modifier = -40;
 			af[0].location = ApplyType.AC;
-			af[0].bitvector = AFF_INVISIBLE;
+			af[0].flags(Flags.of(AffectFlag.INVISIBLE));
 			accumDuration = true;
 			toVict = "You vanish.";
 			toRoom = "$n slowly fades out of existence.";
@@ -406,21 +408,21 @@ public final class Magic {
 			af[0].location = ApplyType.STR;
 			af[0].duration = GET_LEVEL(ch);
 			af[0].modifier = -2;
-			af[0].bitvector = AFF_POISON;
+			af[0].flags(Flags.of(AffectFlag.POISON));
 			toVict = "You feel very sick.";
 			toRoom = "$n gets violently ill!";
 			break;
 
 		case SPELL_PROT_FROM_EVIL:
 			af[0].duration = 24;
-			af[0].bitvector = AFF_PROTECT_EVIL;
+			af[0].flags(Flags.of(AffectFlag.PROTECT_EVIL));
 			accumDuration = true;
 			toVict = "You feel invulnerable!";
 			break;
 
 		case SPELL_SANCTUARY:
 			af[0].duration = 4;
-			af[0].bitvector = AFF_SANCTUARY;
+			af[0].flags(Flags.of(AffectFlag.SANCTUARY));
 
 			accumDuration = true;
 			toVict = "A white aura momentarily surrounds you.";
@@ -436,7 +438,7 @@ public final class Magic {
 				return;
 
 			af[0].duration = 4 + (GET_LEVEL(ch) / 4);
-			af[0].bitvector = AFF_SLEEP;
+			af[0].flags(Flags.of(AffectFlag.SLEEP));
 
 			if (GET_POS(victim).isAbove(Position.SLEEPING)) {
 				sendToChar(victim, "You feel very sleepy...  Zzzz......\r\n");
@@ -460,13 +462,13 @@ public final class Magic {
 		case SPELL_SENSE_LIFE:
 			toVict = "Your feel your awareness improve.";
 			af[0].duration = GET_LEVEL(ch);
-			af[0].bitvector = AFF_SENSE_LIFE;
+			af[0].flags(Flags.of(AffectFlag.SENSE_LIFE));
 			accumDuration = true;
 			break;
 
 		case SPELL_WATERWALK:
 			af[0].duration = 24;
-			af[0].bitvector = AFF_WATERWALK;
+			af[0].flags(Flags.of(AffectFlag.WATERWALK));
 			accumDuration = true;
 			toVict = "You feel webbing between your toes.";
 			break;
@@ -479,7 +481,7 @@ public final class Magic {
 		 */
 		if (IS_NPC(victim) && !Handler.affectedBySpell(victim, spellnum))
 			for (i = 0; i < MAX_SPELL_AFFECTS; i++)
-				if (AFF_FLAGGED(victim, af[i].bitvector)) {
+				if (victim.affectFlags().intersects(af[i].flags())) {
 					sendToChar(ch, "%s", Config.NOEFFECT);
 					return;
 				}
@@ -494,7 +496,7 @@ public final class Magic {
 		}
 
 		for (i = 0; i < MAX_SPELL_AFFECTS; i++)
-			if (af[i].bitvector != 0 || (af[i].location != ApplyType.NONE))
+			if (!af[i].flags().isEmpty() || (af[i].location != ApplyType.NONE))
 				Handler.affectJoin(victim, af[i], accumDuration, false, accumAffect, false);
 
 		if (toVict != null)
@@ -540,7 +542,7 @@ public final class Magic {
 		if (ch == null)
 			return;
 
-		if (!AFF_FLAGGED(ch, AFF_GROUP))
+		if (!ch.isAffectFlagged(AffectFlag.GROUP))
 			return;
 		if (ch.master != null)
 			k = ch.master;
@@ -551,14 +553,14 @@ public final class Magic {
 			tch = f.follower;
 			if (IN_ROOM(tch) != IN_ROOM(ch))
 				continue;
-			if (!AFF_FLAGGED(tch, AFF_GROUP))
+			if (!tch.isAffectFlagged(AffectFlag.GROUP))
 				continue;
 			if (ch == tch)
 				continue;
 			performMagGroups(level, ch, tch, spellnum, savetype);
 		}
 
-		if ((k != ch) && AFF_FLAGGED(k, AFF_GROUP))
+		if ((k != ch) && k.isAffectFlagged(AffectFlag.GROUP))
 			performMagGroups(level, ch, k, spellnum, savetype);
 		performMagGroups(level, ch, ch, spellnum, savetype);
 	}
@@ -628,7 +630,7 @@ public final class Magic {
 				continue;
 			if (Config.pkAllowed == 0 && !IS_NPC(ch) && !IS_NPC(tch))
 				continue;
-			if (!IS_NPC(ch) && IS_NPC(tch) && AFF_FLAGGED(tch, AFF_CHARM))
+			if (!IS_NPC(ch) && IS_NPC(tch) && tch.isAffectFlagged(AffectFlag.CHARM))
 				continue;
 
 			/* Doesn't matter if they die here so we don't check. -gg 6/24/98 */
@@ -732,7 +734,7 @@ public final class Magic {
 			return;
 		}
 
-		if (AFF_FLAGGED(ch, AFF_CHARM)) {
+		if (ch.isAffectFlagged(AffectFlag.CHARM)) {
 			sendToChar(ch, "You are too giddy to have any followers!\r\n");
 			return;
 		}
@@ -748,7 +750,7 @@ public final class Magic {
 			Handler.charToRoom(mob, IN_ROOM(ch));
 			IS_CARRYING_W(mob, 0);
 			IS_CARRYING_N(mob, 0);
-			AFF_FLAGS(mob, SET_BIT(AFF_FLAGS(mob), AFF_CHARM));
+			mob.setAffectFlag(AffectFlag.CHARM);
 			if (spellnum == SPELL_CLONE) {
 				/* Don't mess up the prototype; use new string copies. */
 				mob.player.name = GET_NAME(ch);

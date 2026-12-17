@@ -81,7 +81,7 @@ public final class ObjSave {
 		obj.extraFlags(Flags.fromBits(object.extraFlags));
 		GET_OBJ_WEIGHT(obj, object.weight);
 		GET_OBJ_TIMER(obj, object.timer);
-		GET_OBJ_AFFECT(obj, object.bitvector);
+		obj.affectFlags(Flags.fromBits(object.bitvector));
 
 		for (j = 0; j < MAX_OBJ_AFFECT; j++) {
 			obj.affected[j].location = object.affected[j].location;
@@ -103,7 +103,7 @@ public final class ObjSave {
 		object.extraFlags = (int) obj.extraFlags().bits();
 		object.weight = GET_OBJ_WEIGHT(obj);
 		object.timer = GET_OBJ_TIMER(obj);
-		object.bitvector = GET_OBJ_AFFECT(obj);
+		object.bitvector = obj.affectFlags().bits();
 		for (j = 0; j < MAX_OBJ_AFFECT; j++) {
 			object.affected[j].location = obj.affected[j].location;
 			object.affected[j].modifier = obj.affected[j].modifier;

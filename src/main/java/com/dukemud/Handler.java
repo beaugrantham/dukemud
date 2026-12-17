@@ -25,6 +25,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.Flags;
@@ -108,13 +109,13 @@ public final class Handler {
 		}
 	}
 
-	public static void affectModify(CharData ch, ApplyType loc, int mod, long bitv, boolean add) {
+	public static void affectModify(CharData ch, ApplyType loc, int mod, Flags<AffectFlag> bitv, boolean add) {
 		/* byte loc, sbyte mod: callers pass values that fit */
 		mod = (byte) mod;
 		if (add)
-			AFF_FLAGS(ch, SET_BIT(AFF_FLAGS(ch), bitv));
+			ch.affectFlags(ch.affectFlags().with(bitv));
 		else {
-			AFF_FLAGS(ch, REMOVE_BIT(AFF_FLAGS(ch), bitv));
+			ch.affectFlags(ch.affectFlags().without(bitv));
 			mod = -mod;
 		}
 
@@ -229,11 +230,11 @@ public final class Handler {
 				for (j = 0; j < MAX_OBJ_AFFECT; j++)
 					affectModify(ch, GET_EQ(ch, i).affected[j].location,
 						GET_EQ(ch, i).affected[j].modifier,
-						GET_OBJ_AFFECT(GET_EQ(ch, i)), false);
+						GET_EQ(ch, i).affectFlags(), false);
 		}
 
 		for (af = ch.affected; af != null; af = af.next)
-			affectModify(ch, af.location, af.modifier, af.bitvector, false);
+			affectModify(ch, af.location, af.modifier, af.flags(), false);
 
 		ch.affAbils = Db.copyAbils(ch.realAbils);
 
@@ -242,11 +243,11 @@ public final class Handler {
 				for (j = 0; j < MAX_OBJ_AFFECT; j++)
 					affectModify(ch, GET_EQ(ch, i).affected[j].location,
 						GET_EQ(ch, i).affected[j].modifier,
-						GET_OBJ_AFFECT(GET_EQ(ch, i)), true);
+						GET_EQ(ch, i).affectFlags(), true);
 		}
 
 		for (af = ch.affected; af != null; af = af.next)
-			affectModify(ch, af.location, af.modifier, af.bitvector, true);
+			affectModify(ch, af.location, af.modifier, af.flags(), true);
 
 		/* Make certain values are between 0..25, not < 0 and not > 25! */
 
@@ -283,7 +284,7 @@ public final class Handler {
 		affectedAlloc.next = ch.affected;
 		ch.affected = affectedAlloc;
 
-		affectModify(ch, af.location, af.modifier, af.bitvector, true);
+		affectModify(ch, af.location, af.modifier, af.flags(), true);
 		affectTotal(ch);
 	}
 
@@ -300,7 +301,7 @@ public final class Handler {
 			return;
 		}
 
-		affectModify(ch, af.location, af.modifier, af.bitvector, false);
+		affectModify(ch, af.location, af.modifier, af.flags(), false);
 		/* REMOVE_FROM_LIST(af, ch->affected, next); */
 		if (af == ch.affected)
 			ch.affected = af.next;
@@ -556,7 +557,7 @@ public final class Handler {
 		for (j = 0; j < MAX_OBJ_AFFECT; j++)
 			affectModify(ch, obj.affected[j].location,
 				obj.affected[j].modifier,
-				GET_OBJ_AFFECT(obj), true);
+				obj.affectFlags(), true);
 
 		affectTotal(ch);
 	}
@@ -589,7 +590,7 @@ public final class Handler {
 		for (j = 0; j < MAX_OBJ_AFFECT; j++)
 			affectModify(ch, obj.affected[j].location,
 				obj.affected[j].modifier,
-				GET_OBJ_AFFECT(obj), false);
+				obj.affectFlags(), false);
 
 		affectTotal(ch);
 

@@ -15,6 +15,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.Direction;
 import com.dukemud.type.MobFlag;
 import com.dukemud.type.Position;
@@ -87,7 +88,7 @@ public final class ActOffensive {
 		else if (vict == ch) {
 			Comm.sendToChar(ch, "You hit yourself...OUCH!.\r\n");
 			Comm.act("$n hits $mself, and says OUCH!", FALSE, ch, null, vict, Comm.TO_ROOM);
-		} else if (AFF_FLAGGED(ch, AFF_CHARM) && (ch.master == vict))
+		} else if (ch.isAffectFlagged(AffectFlag.CHARM) && (ch.master == vict))
 			Comm.act("$N is just such a good friend, you simply can't hit $M.", FALSE, ch, null, vict, Comm.TO_CHAR);
 		else {
 			if (Config.pkAllowed == 0) {
@@ -99,7 +100,7 @@ public final class ActOffensive {
 						Fight.checkKiller(ch, vict);
 					}
 				}
-				if (AFF_FLAGGED(ch, AFF_CHARM) && !IS_NPC(ch.master) && !IS_NPC(vict))
+				if (ch.isAffectFlagged(AffectFlag.CHARM) && !IS_NPC(ch.master) && !IS_NPC(vict))
 					return;			/* you can't order a charmed pet to attack a player */
 			}
 			if ((GET_POS(ch) == Position.STANDING) && (vict != FIGHTING(ch))) {
@@ -203,7 +204,7 @@ public final class ActOffensive {
 		else if (ch == vict)
 			Comm.sendToChar(ch, "You obviously suffer from skitzofrenia.\r\n");
 		else {
-			if (AFF_FLAGGED(ch, AFF_CHARM)) {
+			if (ch.isAffectFlagged(AffectFlag.CHARM)) {
 				Comm.sendToChar(ch, "Your superior would not aprove of you giving orders.\r\n");
 				return;
 			}
@@ -212,7 +213,7 @@ public final class ActOffensive {
 				Comm.act(buf, FALSE, vict, null, ch, Comm.TO_CHAR);
 				Comm.act("$n gives $N an order.", FALSE, ch, null, vict, Comm.TO_ROOM);
 
-				if ((vict.master != ch) || !AFF_FLAGGED(vict, AFF_CHARM))
+				if ((vict.master != ch) || !vict.isAffectFlagged(AffectFlag.CHARM))
 					Comm.act("$n has an indifferent look.", FALSE, vict, null, null, Comm.TO_ROOM);
 				else {
 					Comm.sendToChar(ch, "%s", Config.OK);
@@ -224,7 +225,7 @@ public final class ActOffensive {
 
 				for (k = ch.followers; k != null; k = k.next) {
 					if (IN_ROOM(ch) == IN_ROOM(k.follower))
-						if (AFF_FLAGGED(k.follower, AFF_CHARM)) {
+						if (k.follower.isAffectFlagged(AffectFlag.CHARM)) {
 							found = true;
 							Interpreter.commandInterpreter(k.follower, message.toString());
 						}

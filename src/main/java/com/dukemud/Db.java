@@ -25,6 +25,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.ConnectionState;
@@ -1314,8 +1315,8 @@ public final class Db {
 		}
 		checkBitvectorNames(mp.mobFlags().bits(), actionBitsCount, buf2, "mobile");
 
-		AFF_FLAGS(mp, asciiflagConv(f2));
-		checkBitvectorNames(AFF_FLAGS(mp), affectedBitsCount, buf2, "mobile affect");
+		mp.affectFlags(Flags.fromBits(asciiflagConv(f2)));
+		checkBitvectorNames(mp.affectFlags().bits(), affectedBitsCount, buf2, "mobile affect");
 
 		GET_ALIGNMENT(mp, t[2]);
 
@@ -1891,7 +1892,7 @@ public final class Db {
 		objname = Printf.format("Object #%d (%s)", GET_OBJ_VNUM(obj), obj.shortDescription);
 		error |= checkBitvectorNames(obj.wearFlags().bits(), wearBitsCount, objname, "object wear") != 0;
 		error |= checkBitvectorNames(obj.extraFlags().bits(), extraBitsCount, objname, "object extra") != 0;
-		error |= checkBitvectorNames(GET_OBJ_AFFECT(obj), affectedBitsCount, objname, "object affect") != 0;
+		error |= checkBitvectorNames(obj.affectFlags().bits(), affectedBitsCount, objname, "object affect") != 0;
 
 		switch (GET_OBJ_TYPE(obj)) {
 		case DRINKCON:
@@ -2642,7 +2643,7 @@ public final class Db {
 		 * real time, we'll set your HMV back to full
 		 */
 
-		if (!AFF_FLAGGED(ch, AFF_POISON) &&
+		if (!ch.isAffectFlagged(AffectFlag.POISON) &&
 			time(0) - st.lastLogon >= SECS_PER_REAL_HOUR) {
 			GET_HIT(ch, GET_MAX_HIT(ch));
 			GET_MOVE(ch, GET_MAX_MOVE(ch));
@@ -2844,7 +2845,7 @@ public final class Db {
 				SET_SKILL(ch, i, 100);
 		}
 
-		AFF_FLAGS(ch, 0);
+		ch.affectFlags(Flags.fromBits(0));
 
 		for (i = 0; i < 5; i++)
 			GET_SAVE(ch, i, 0);

@@ -15,6 +15,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.MobFlag;
 import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.ObjWearFlag;
@@ -33,32 +34,6 @@ public final class Constants {
 
 	/* strings corresponding to ordinals/bitvectors in structs.h ***********/
 
-
-	public static final String[] affectedBits = {
-		"BLIND",
-		"INVIS",
-		"DET-ALIGN",
-		"DET-INVIS",
-		"DET-MAGIC",
-		"SENSE-LIFE",
-		"WATWALK",
-		"SANCT",
-		"GROUP",
-		"CURSE",
-		"INFRA",
-		"POISON",
-		"PROT-EVIL",
-		"PROT-GOOD",
-		"SLEEP",
-		"NO_TRACK",
-		"UNUSED",
-		"UNUSED",
-		"SNEAK",
-		"HIDE",
-		"UNUSED",
-		"CHARM",
-		"\n"
-	};
 
 
 	public static final String[] wearWhere = {
@@ -396,7 +371,7 @@ public final class Constants {
 	 */
 	public static final int roomBitsCount = RoomFlag.NAMES.length - 1,
 		actionBitsCount = MobFlag.NAMES.length - 1,
-		affectedBitsCount = affectedBits.length - 1,
+		affectedBitsCount = AffectFlag.NAMES.length - 1,
 		extraBitsCount = ObjExtraFlag.NAMES.length - 1,
 		wearBitsCount = ObjWearFlag.NAMES.length - 1;
 }

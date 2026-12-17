@@ -15,7 +15,9 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ApplyType;
+import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.MobFlag;
 import com.dukemud.type.ObjExtraFlag;
@@ -197,13 +199,13 @@ public final class SpellFns {
 			sendToChar(ch, "You like yourself even better!\r\n");
 		else if (!IS_NPC(victim) && !victim.isPrefFlagged(PrefFlag.SUMMONABLE))
 			sendToChar(ch, "You fail because SUMMON protection is on!\r\n");
-		else if (AFF_FLAGGED(victim, AFF_SANCTUARY))
+		else if (victim.isAffectFlagged(AffectFlag.SANCTUARY))
 			sendToChar(ch, "Your victim is protected by sanctuary!\r\n");
 		else if (victim.isMobFlagged(MobFlag.NOCHARM))
 			sendToChar(ch, "Your victim resists!\r\n");
-		else if (AFF_FLAGGED(ch, AFF_CHARM))
+		else if (ch.isAffectFlagged(AffectFlag.CHARM))
 			sendToChar(ch, "You can't have any followers of your own!\r\n");
-		else if (AFF_FLAGGED(victim, AFF_CHARM) || level < GET_LEVEL(victim))
+		else if (victim.isAffectFlagged(AffectFlag.CHARM) || level < GET_LEVEL(victim))
 			sendToChar(ch, "You fail.\r\n");
 		/* player charming another player - no legal reason for this */
 		else if (Config.pkAllowed == 0 && !IS_NPC(victim))
@@ -226,7 +228,7 @@ public final class SpellFns {
 				af.duration /= GET_INT(victim);
 			af.modifier = 0;
 			af.location = ApplyType.NONE;
-			af.bitvector = AFF_CHARM;
+			af.flags(Flags.of(AffectFlag.CHARM));
 			Handler.affectToChar(victim, af);
 
 			act("Isn't $n just such a nice fellow?", FALSE, ch, null, victim, TO_VICT);
@@ -246,8 +248,8 @@ public final class SpellFns {
 			sprinttype(GET_OBJ_TYPE(obj).value(), ItemType.NAMES, bitbuf, MAX_STRING_LENGTH);
 			sendToChar(ch, "You feel informed:\r\nObject '%s', Item type: %s\r\n", obj.shortDescription, bitbuf.toString());
 
-			if (GET_OBJ_AFFECT(obj) != 0) {
-				sprintbit(GET_OBJ_AFFECT(obj), Constants.affectedBits, bitbuf, MAX_STRING_LENGTH);
+			if (obj.affectFlags().bits() != 0) {
+				sprintbit(obj.affectFlags().bits(), AffectFlag.NAMES, bitbuf, MAX_STRING_LENGTH);
 				sendToChar(ch, "Item will give you following abilities:  %s\r\n", bitbuf.toString());
 			}
 
@@ -375,12 +377,12 @@ public final class SpellFns {
 	public static void spellDetectPoison(int level, CharData ch, CharData victim, ObjData obj) {
 		if (victim != null) {
 			if (victim == ch) {
-				if (AFF_FLAGGED(victim, AFF_POISON))
+				if (victim.isAffectFlagged(AffectFlag.POISON))
 					sendToChar(ch, "You can sense poison in your blood.\r\n");
 				else
 					sendToChar(ch, "You feel healthy.\r\n");
 			} else {
-				if (AFF_FLAGGED(victim, AFF_POISON))
+				if (victim.isAffectFlagged(AffectFlag.POISON))
 					act("You sense that $E is poisoned.", FALSE, ch, null, victim, TO_CHAR);
 				else
 					act("You sense that $E is healthy.", FALSE, ch, null, victim, TO_CHAR);

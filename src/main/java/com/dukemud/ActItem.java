@@ -15,8 +15,10 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.ContainerFlag;
+import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.ObjWearFlag;
@@ -852,7 +854,7 @@ public final class ActItem {
 			af.duration = amount * 3;
 			af.modifier = 0;
 			af.location = ApplyType.NONE;
-			af.bitvector = AFF_POISON;
+			af.flags(Flags.of(AffectFlag.POISON));
 			affectJoin(ch, af, false, false, false, false);
 		}
 		/* empty the container, and no longer poison. */
@@ -922,7 +924,7 @@ public final class ActItem {
 			af.duration = amount * 2;
 			af.modifier = 0;
 			af.location = ApplyType.NONE;
-			af.bitvector = AFF_POISON;
+			af.flags(Flags.of(AffectFlag.POISON));
 			affectJoin(ch, af, false, false, false, false);
 		}
 		if (subcmd == Interpreter.SCMD_EAT)

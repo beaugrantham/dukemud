@@ -15,6 +15,7 @@
 
 package com.dukemud;
 
+import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.ConnectionState;
@@ -110,28 +111,6 @@ public final class Structs {
 
 /* Affect bits: used in char_data.char_specials.saved.affected_by */
 /* WARNING: In the world files, NEVER set the bits marked "R" ("Reserved") */
-	public static final int AFF_BLIND = (1 << 0);	/* (R) Char is blind		*/
-	public static final int AFF_INVISIBLE = (1 << 1);	/* Char is invisible		*/
-	public static final int AFF_DETECT_ALIGN = (1 << 2);	/* Char is sensitive to align*/
-	public static final int AFF_DETECT_INVIS = (1 << 3);	/* Char can see invis chars  */
-	public static final int AFF_DETECT_MAGIC = (1 << 4);	/* Char is sensitive to magic*/
-	public static final int AFF_SENSE_LIFE = (1 << 5);	/* Char can sense hidden life*/
-	public static final int AFF_WATERWALK = (1 << 6);	/* Char can walk on water	*/
-	public static final int AFF_SANCTUARY = (1 << 7);	/* Char protected by sanct.	*/
-	public static final int AFF_GROUP = (1 << 8);	/* (R) Char is grouped	*/
-	public static final int AFF_CURSE = (1 << 9);	/* Char is cursed		*/
-	public static final int AFF_INFRAVISION = (1 << 10);	/* Char can see in dark	*/
-	public static final int AFF_POISON = (1 << 11);	/* (R) Char is poisoned	*/
-	public static final int AFF_PROTECT_EVIL = (1 << 12);	/* Char protected from evil  */
-	public static final int AFF_PROTECT_GOOD = (1 << 13);	/* Char protected from good  */
-	public static final int AFF_SLEEP = (1 << 14);	/* (R) Char magically asleep	*/
-	public static final int AFF_NOTRACK = (1 << 15);	/* Char can't be tracked	*/
-	public static final int AFF_UNUSED16 = (1 << 16);	/* Room for future expansion	*/
-	public static final int AFF_UNUSED17 = (1 << 17);	/* Room for future expansion	*/
-	public static final int AFF_SNEAK = (1 << 18);	/* Char can move quietly	*/
-	public static final int AFF_HIDE = (1 << 19);	/* Char is hidden		*/
-	public static final int AFF_UNUSED20 = (1 << 20);	/* Room for future expansion	*/
-	public static final int AFF_CHARM = (1 << 21);	/* Char is charmed		*/
 
 /* Character equipment positions: used as index for char_data.equipment[] */
 	public static final int NUM_WEARS = 18;	/* This must be the # of eq positions!! */
@@ -431,6 +410,11 @@ public final class Structs {
 		public void setWearFlag(ObjWearFlag... f) { wearFlags(wearFlags().with(f)); }
 		public void removeWearFlag(ObjWearFlag... f) { wearFlags(wearFlags().without(f)); }
 		public void toggleWearFlag(ObjWearFlag f) { wearFlags(wearFlags().toggled(f)); }
+
+		/* affect flags: obj_flags.bitvector (AFF_*), applied to the wearer */
+		public Flags<AffectFlag> affectFlags() { return Flags.fromBits(objFlags.bitvector); }
+		public void affectFlags(Flags<AffectFlag> f) { objFlags.bitvector = f.bits(); }
+		public boolean isAffectFlagged(AffectFlag... f) { return affectFlags().hasAny(f); }
 	}
 /* ======================================================================= */
 
@@ -953,6 +937,9 @@ public final class Structs {
 		public ApplyType location = ApplyType.NONE;	/* Tells which ability to change(APPLY_XXX)*/
 		public long bitvector;		/* Tells which bits to set (AFF_XXX) */
 
+		public Flags<AffectFlag> flags() { return Flags.fromBits(bitvector); }
+		public void flags(Flags<AffectFlag> f) { bitvector = f.bits(); }
+
 		public AffectedType next;
 
 		static AffectedType read(ByteBuffer b, int o) {
@@ -1042,6 +1029,15 @@ public final class Structs {
 		public void setPrefFlag(PrefFlag... f) { PlayerSpecialDataSaved s = prefSaved(); s.pref = Flags.<PrefFlag>fromBits(s.pref).with(f).bits(); }
 		public void removePrefFlag(PrefFlag... f) { PlayerSpecialDataSaved s = prefSaved(); s.pref = Flags.<PrefFlag>fromBits(s.pref).without(f).bits(); }
 		public void togglePrefFlag(PrefFlag f) { PlayerSpecialDataSaved s = prefSaved(); s.pref = Flags.<PrefFlag>fromBits(s.pref).toggled(f).bits(); }
+
+		/* Affect flags: charSpecials.saved.affectedBy */
+		public Flags<AffectFlag> affectFlags() { return Flags.fromBits(charSpecials.saved.affectedBy); }
+		public void affectFlags(Flags<AffectFlag> f) { charSpecials.saved.affectedBy = f.bits(); }
+		/** True if any of the flags is set (C AFF_FLAGGED / IS_AFFECTED). */
+		public boolean isAffectFlagged(AffectFlag... f) { return affectFlags().hasAny(f); }
+		public void setAffectFlag(AffectFlag... f) { affectFlags(affectFlags().with(f)); }
+		public void removeAffectFlag(AffectFlag... f) { affectFlags(affectFlags().without(f)); }
+		public void toggleAffectFlag(AffectFlag f) { affectFlags(affectFlags().toggled(f)); }
 	}
 /* ====================================================================== */
 
