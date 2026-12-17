@@ -792,22 +792,22 @@ public final class ActWizard {
 		if (arg.length() == 0) {
 			log("(GC) Shutdown by %s.", ch.getName());
 			Comm.sendToAll("Shutting down.\r\n");
-			Comm.circleShutdown = 1;
+			game.circleShutdown = 1;
 		} else if (strCmp(arg.toString(), "reboot") == 0) {
 			log("(GC) Reboot by %s.", ch.getName());
 			Comm.sendToAll("Rebooting.. come back in a minute or two.\r\n");
 			touch(FASTBOOT_FILE);
-			Comm.circleShutdown = Comm.circleReboot = 1;
+			game.circleShutdown = game.circleReboot = 1;
 		} else if (strCmp(arg.toString(), "die") == 0) {
 			log("(GC) Shutdown by %s.", ch.getName());
 			Comm.sendToAll("Shutting down for maintenance.\r\n");
 			touch(KILLSCRIPT_FILE);
-			Comm.circleShutdown = 1;
+			game.circleShutdown = 1;
 		} else if (strCmp(arg.toString(), "pause") == 0) {
 			log("(GC) Shutdown by %s.", ch.getName());
 			Comm.sendToAll("Shutting down for maintenance.\r\n");
 			touch(PAUSE_FILE);
-			Comm.circleShutdown = 1;
+			game.circleShutdown = 1;
 		} else
 			sendToChar(ch, "Unknown shutdown option.\r\n");
 	}
@@ -1926,8 +1926,8 @@ public final class ActWizard {
 				j, game.topOfMobt + 1,
 				k, game.topOfObjt + 1,
 				game.topOfWorld + 1, game.topOfZoneTable + 1,
-				Comm.bufLargecount,
-				Comm.bufSwitches, Comm.bufOverflows
+				game.bufLargecount,
+				game.bufSwitches, game.bufOverflows
 				);
 			break;
 

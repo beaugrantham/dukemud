@@ -468,7 +468,7 @@ public final class Interpreter {
 			case FIGHTING:
 				Comm.sendToChar(ch, "No way!  You're fighting for your life!\r\n");
 				break;
-		} else if (Comm.noSpecials != 0 || special(ch, cmd, line) == 0)
+		} else if (game.noSpecials != 0 || special(ch, cmd, line) == 0)
 			cmd.handler().call(ch, line, cmd, cmd.subcmd());
 	}
 

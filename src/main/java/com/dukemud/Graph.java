@@ -30,13 +30,12 @@ public final class Graph {
 	private Graph() {}
 
 	/** struct bfs_queue_struct */
-	private static final class BfsQueueStruct {
+	static final class BfsQueueStruct {
 		int room;	/* room_rnum */
 		int dir;	/* char dir */
 		BfsQueueStruct next;
 	}
 
-	private static BfsQueueStruct queueHead = null, queueTail = null;
 
 	/* Utility macros */
 	private static void MARK(int room) { game.world[room].setFlag(RoomFlag.BFS_MARK); }
@@ -62,22 +61,22 @@ public final class Graph {
 		curr.dir = (byte) dir;	/* char dir */
 		curr.next = null;
 
-		if (queueTail != null) {
-			queueTail.next = curr;
-			queueTail = curr;
+		if (game.queueTail != null) {
+			game.queueTail.next = curr;
+			game.queueTail = curr;
 		} else
-			queueHead = queueTail = curr;
+			game.queueHead = game.queueTail = curr;
 	}
 
 	public static void bfsDequeue() {
-		BfsQueueStruct curr = queueHead;
+		BfsQueueStruct curr = game.queueHead;
 
-		if ((queueHead = queueHead.next) == null)
-			queueTail = null;
+		if ((game.queueHead = game.queueHead.next) == null)
+			game.queueTail = null;
 	}
 
 	public static void bfsClearQueue() {
-		while (queueHead != null)
+		while (game.queueHead != null)
 			bfsDequeue();
 	}
 
@@ -113,16 +112,16 @@ public final class Graph {
 			}
 
 		/* now, do the classic BFS. */
-		while (queueHead != null) {
-			if (queueHead.room == target) {
-				currDir = queueHead.dir;
+		while (game.queueHead != null) {
+			if (game.queueHead.room == target) {
+				currDir = game.queueHead.dir;
 				bfsClearQueue();
 				return (currDir);
 			} else {
 				for (Direction d : Direction.values())
-					if (VALID_EDGE(queueHead.room, d) != 0) {
-						MARK(TOROOM(queueHead.room, d));
-						bfsEnqueue(TOROOM(queueHead.room, d), queueHead.dir);
+					if (VALID_EDGE(game.queueHead.room, d) != 0) {
+						MARK(TOROOM(game.queueHead.room, d));
+						bfsEnqueue(TOROOM(game.queueHead.room, d), game.queueHead.dir);
 					}
 				bfsDequeue();
 			}

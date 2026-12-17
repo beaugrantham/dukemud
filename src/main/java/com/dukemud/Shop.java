@@ -129,26 +129,26 @@ public final class Shop {
 	public static final int OPER_NOT		= 4;
 	public static final int MAX_OPER		= 4;
 
-	public static int SHOP_NUM(int i)		{ return shopIndex[i].vnum; }
-	public static int SHOP_KEEPER(int i)		{ return shopIndex[i].keeper; }
-	public static int SHOP_OPEN1(int i)		{ return shopIndex[i].open1; }
-	public static int SHOP_CLOSE1(int i)		{ return shopIndex[i].close1; }
-	public static int SHOP_OPEN2(int i)		{ return shopIndex[i].open2; }
-	public static int SHOP_CLOSE2(int i)		{ return shopIndex[i].close2; }
-	public static int SHOP_ROOM(int i, int num)	{ return shopIndex[i].inRoom[num]; }
-	public static int SHOP_BUYTYPE(int i, int num)	{ return BUY_TYPE(shopIndex[i].type[num]); }
-	public static String SHOP_BUYWORD(int i, int num) { return BUY_WORD(shopIndex[i].type[num]); }
-	public static int SHOP_PRODUCT(int i, int num)	{ return shopIndex[i].producing[num]; }
-	public static int SHOP_BANK(int i)		{ return shopIndex[i].bankAccount; }
-	public static void SHOP_BANK(int i, int v)	{ shopIndex[i].bankAccount = v; }
-	public static int SHOP_BROKE_TEMPER(int i)	{ return shopIndex[i].temper1; }
-	public static long SHOP_BITVECTOR(int i)	{ return shopIndex[i].bitvector; }
-	public static int SHOP_TRADE_WITH(int i)	{ return shopIndex[i].withWho; }
-	public static int SHOP_SORT(int i)		{ return shopIndex[i].lastsort; }
-	public static void SHOP_SORT(int i, int v)	{ shopIndex[i].lastsort = v; }
-	public static float SHOP_BUYPROFIT(int i)	{ return shopIndex[i].profitBuy; }
-	public static float SHOP_SELLPROFIT(int i)	{ return shopIndex[i].profitSell; }
-	public static Special SHOP_FUNC(int i)		{ return shopIndex[i].func; }
+	public static int SHOP_NUM(int i)		{ return game.shopIndex[i].vnum; }
+	public static int SHOP_KEEPER(int i)		{ return game.shopIndex[i].keeper; }
+	public static int SHOP_OPEN1(int i)		{ return game.shopIndex[i].open1; }
+	public static int SHOP_CLOSE1(int i)		{ return game.shopIndex[i].close1; }
+	public static int SHOP_OPEN2(int i)		{ return game.shopIndex[i].open2; }
+	public static int SHOP_CLOSE2(int i)		{ return game.shopIndex[i].close2; }
+	public static int SHOP_ROOM(int i, int num)	{ return game.shopIndex[i].inRoom[num]; }
+	public static int SHOP_BUYTYPE(int i, int num)	{ return BUY_TYPE(game.shopIndex[i].type[num]); }
+	public static String SHOP_BUYWORD(int i, int num) { return BUY_WORD(game.shopIndex[i].type[num]); }
+	public static int SHOP_PRODUCT(int i, int num)	{ return game.shopIndex[i].producing[num]; }
+	public static int SHOP_BANK(int i)		{ return game.shopIndex[i].bankAccount; }
+	public static void SHOP_BANK(int i, int v)	{ game.shopIndex[i].bankAccount = v; }
+	public static int SHOP_BROKE_TEMPER(int i)	{ return game.shopIndex[i].temper1; }
+	public static long SHOP_BITVECTOR(int i)	{ return game.shopIndex[i].bitvector; }
+	public static int SHOP_TRADE_WITH(int i)	{ return game.shopIndex[i].withWho; }
+	public static int SHOP_SORT(int i)		{ return game.shopIndex[i].lastsort; }
+	public static void SHOP_SORT(int i, int v)	{ game.shopIndex[i].lastsort = v; }
+	public static float SHOP_BUYPROFIT(int i)	{ return game.shopIndex[i].profitBuy; }
+	public static float SHOP_SELLPROFIT(int i)	{ return game.shopIndex[i].profitSell; }
+	public static Special SHOP_FUNC(int i)		{ return game.shopIndex[i].func; }
 
 	public static boolean NOTRADE_GOOD(int i)	{ return IS_SET(SHOP_TRADE_WITH(i), TRADE_NOGOOD); }
 	public static boolean NOTRADE_EVIL(int i)	{ return IS_SET(SHOP_TRADE_WITH(i), TRADE_NOEVIL); }
@@ -180,8 +180,6 @@ public final class Shop {
 	/* ---------------------------------------------------------------- shop.c */
 
 	/* Local variables */
-	public static shopData[] shopIndex;
-	public static int topShop = -1;
 	public static Command cmdSay, cmdTell, cmdEmote, cmdSlap, cmdPuke;
 
 	/* C snprintf(buf, size, ...) leaves at most size-1 characters in buf. */
@@ -538,7 +536,7 @@ public final class Shop {
 				if (msg != 0) {
 					String buf;
 
-					buf = sn(Printf.format(shopIndex[shopNr].noSuchItem1, ch.getName()), MAX_INPUT_LENGTH);
+					buf = sn(Printf.format(game.shopIndex[shopNr].noSuchItem1, ch.getName()), MAX_INPUT_LENGTH);
 					ActComm.doTell(keeper, buf, cmdTell, 0);
 				}
 				return (null);
@@ -606,7 +604,7 @@ public final class Shop {
 		if (buyPrice(obj, shopNr, keeper, ch) > ch.getGold() && !IS_GOD(ch)) {
 			String actbuf;
 
-			actbuf = sn(Printf.format(shopIndex[shopNr].missingCash2, ch.getName()), MAX_INPUT_LENGTH);
+			actbuf = sn(Printf.format(game.shopIndex[shopNr].missingCash2, ch.getName()), MAX_INPUT_LENGTH);
 			ActComm.doTell(keeper, actbuf, cmdTell, 0);
 
 			switch (SHOP_BROKE_TEMPER(shopNr)) {
@@ -677,7 +675,7 @@ public final class Shop {
 		tempbuf = sn(Printf.format("$n buys %s.", tempstr), MAX_INPUT_LENGTH);
 		act(tempbuf, FALSE, ch, obj, null, TO_ROOM);
 
-		tempbuf = sn(Printf.format(shopIndex[shopNr].messageBuy, ch.getName(), goldamt), MAX_INPUT_LENGTH);
+		tempbuf = sn(Printf.format(game.shopIndex[shopNr].messageBuy, ch.getName(), goldamt), MAX_INPUT_LENGTH);
 		ActComm.doTell(keeper, tempbuf, cmdTell, 0);
 
 		sendToChar(ch, "You now have %s.\r\n", tempstr);
@@ -698,7 +696,7 @@ public final class Shop {
 			if (msg != 0) {
 				String tbuf;
 
-				tbuf = sn(Printf.format(shopIndex[shopNr].noSuchItem2, ch.getName()), MAX_INPUT_LENGTH);
+				tbuf = sn(Printf.format(game.shopIndex[shopNr].noSuchItem2, ch.getName()), MAX_INPUT_LENGTH);
 				ActComm.doTell(keeper, tbuf, cmdTell, 0);
 			}
 			return (null);
@@ -714,7 +712,7 @@ public final class Shop {
 			buf = sn(Printf.format("%s You've got to be kidding, that thing is worthless!", ch.getName()), MAX_INPUT_LENGTH);
 			break;
 		case OBJECT_NOTOK:
-			buf = sn(Printf.format(shopIndex[shopNr].doNotBuy, ch.getName()), MAX_INPUT_LENGTH);
+			buf = sn(Printf.format(game.shopIndex[shopNr].doNotBuy, ch.getName()), MAX_INPUT_LENGTH);
 			break;
 		case OBJECT_DEAD:
 			buf = sn(Printf.format("%s %s", ch.getName(), MSG_NO_USED_WANDSTAFF), MAX_INPUT_LENGTH);
@@ -819,7 +817,7 @@ public final class Shop {
 		if (keeper.getGold() + SHOP_BANK(shopNr) < sellPrice(obj, shopNr, keeper, ch)) {
 			String buf;
 
-			buf = sn(Printf.format(shopIndex[shopNr].missingCash1, ch.getName()), MAX_INPUT_LENGTH);
+			buf = sn(Printf.format(game.shopIndex[shopNr].missingCash1, ch.getName()), MAX_INPUT_LENGTH);
 			ActComm.doTell(keeper, buf, cmdTell, 0);
 			return;
 		}
@@ -853,7 +851,7 @@ public final class Shop {
 		tempbuf = sn(Printf.format("$n sells %s.", tempstr), MAX_INPUT_LENGTH);
 		act(tempbuf, FALSE, ch, obj, null, TO_ROOM);
 
-		tempbuf = sn(Printf.format(shopIndex[shopNr].messageSell, ch.getName(), goldamt), MAX_INPUT_LENGTH);
+		tempbuf = sn(Printf.format(game.shopIndex[shopNr].messageSell, ch.getName(), goldamt), MAX_INPUT_LENGTH);
 		ActComm.doTell(keeper, tempbuf, cmdTell, 0);
 
 		sendToChar(ch, "The shopkeeper now has %s.\r\n", tempstr);
@@ -997,11 +995,11 @@ public final class Shop {
 		CharData keeper = (CharData) me;
 		int shopNr;
 
-		for (shopNr = 0; shopNr <= topShop; shopNr++)
+		for (shopNr = 0; shopNr <= game.topShop; shopNr++)
 			if (SHOP_KEEPER(shopNr) == keeper.nr)
 				break;
 
-		if (shopNr > topShop)
+		if (shopNr > game.topShop)
 			return (FALSE);
 
 		if (SHOP_FUNC(shopNr) != null)	/* Check secondary function */
@@ -1055,7 +1053,7 @@ public final class Shop {
 		if (victim.isAffectFlagged(AffectFlag.CHARM))
 			return (true);
 
-		for (sindex = 0; sindex <= topShop; sindex++)
+		for (sindex = 0; sindex <= game.topShop; sindex++)
 			if (victim.getMobRnum() == SHOP_KEEPER(sindex) && !SHOP_KILL_CHARS(sindex)) {
 				String buf;
 
@@ -1101,7 +1099,7 @@ public final class Shop {
 		Scanf.Result r = null;
 
 		if (getLine(shopF, buf) == 0 || (r = Scanf.sscanf(buf.toString(), string)).count == 0) {
-			log("SYSERR: Error in shop #%d, near '%s' with '%s'", SHOP_NUM(topShop), buf.toString(), string);
+			log("SYSERR: Error in shop #%d, near '%s' with '%s'", SHOP_NUM(game.topShop), buf.toString(), string);
 			Utils.exit(1);
 		}
 		return r;
@@ -1246,56 +1244,56 @@ public final class Shop {
 			if (at(buf, 0) == '#') {	/* New shop */
 				temp = Scanf.sscanf(buf, "#%d\n").i(0);
 				buf2 = sn(Printf.format("shop #%d in shop file %s", temp, filename), 256);
-				topShop++;
-				if (topShop == 0) {
-					shopIndex = new shopData[recCount];
+				game.topShop++;
+				if (game.topShop == 0) {
+					game.shopIndex = new shopData[recCount];
 					for (int k = 0; k < recCount; k++)
-						shopIndex[k] = new shopData();
+						game.shopIndex[k] = new shopData();
 				}
-				shopIndex[topShop].vnum = temp;
+				game.shopIndex[game.topShop].vnum = temp;
 				temp = readList(shopF, list, newFormat, MAX_PROD, LIST_PRODUCE);
-				shopIndex[topShop].producing = new int[temp];
+				game.shopIndex[game.topShop].producing = new int[temp];
 				for (count = 0; count < temp; count++)
-					shopIndex[topShop].producing[count] = BUY_TYPE(list[count]);
+					game.shopIndex[game.topShop].producing[count] = BUY_TYPE(list[count]);
 
-				shopIndex[topShop].profitBuy = (float) readLine(shopF, "%f").f(0);
-				shopIndex[topShop].profitSell = (float) readLine(shopF, "%f").f(0);
+				game.shopIndex[game.topShop].profitBuy = (float) readLine(shopF, "%f").f(0);
+				game.shopIndex[game.topShop].profitSell = (float) readLine(shopF, "%f").f(0);
 
 				temp = readTypeList(shopF, list, newFormat, MAX_TRADE);
-				shopIndex[topShop].type = new shopBuyData[temp];
+				game.shopIndex[game.topShop].type = new shopBuyData[temp];
 				for (count = 0; count < temp; count++) {
-					shopIndex[topShop].type[count] = new shopBuyData();
-					shopIndex[topShop].type[count].type = BUY_TYPE(list[count]);
-					shopIndex[topShop].type[count].keywords = BUY_WORD(list[count]);
+					game.shopIndex[game.topShop].type[count] = new shopBuyData();
+					game.shopIndex[game.topShop].type[count].type = BUY_TYPE(list[count]);
+					game.shopIndex[game.topShop].type[count].keywords = BUY_WORD(list[count]);
 				}
 
-				shopIndex[topShop].noSuchItem1 = readShopMessage(0, SHOP_NUM(topShop), shopF, buf2);
-				shopIndex[topShop].noSuchItem2 = readShopMessage(1, SHOP_NUM(topShop), shopF, buf2);
-				shopIndex[topShop].doNotBuy = readShopMessage(2, SHOP_NUM(topShop), shopF, buf2);
-				shopIndex[topShop].missingCash1 = readShopMessage(3, SHOP_NUM(topShop), shopF, buf2);
-				shopIndex[topShop].missingCash2 = readShopMessage(4, SHOP_NUM(topShop), shopF, buf2);
-				shopIndex[topShop].messageBuy = readShopMessage(5, SHOP_NUM(topShop), shopF, buf2);
-				shopIndex[topShop].messageSell = readShopMessage(6, SHOP_NUM(topShop), shopF, buf2);
-				shopIndex[topShop].temper1 = readLine(shopF, "%d").i(0);
-				shopIndex[topShop].bitvector = readLine(shopF, "%d").i(0) & 0xffffffffL;	/* %d into a 64-bit bitvector_t fills the low half */
-				shopIndex[topShop].keeper = (short) readLine(shopF, "%hd").i(0);
+				game.shopIndex[game.topShop].noSuchItem1 = readShopMessage(0, SHOP_NUM(game.topShop), shopF, buf2);
+				game.shopIndex[game.topShop].noSuchItem2 = readShopMessage(1, SHOP_NUM(game.topShop), shopF, buf2);
+				game.shopIndex[game.topShop].doNotBuy = readShopMessage(2, SHOP_NUM(game.topShop), shopF, buf2);
+				game.shopIndex[game.topShop].missingCash1 = readShopMessage(3, SHOP_NUM(game.topShop), shopF, buf2);
+				game.shopIndex[game.topShop].missingCash2 = readShopMessage(4, SHOP_NUM(game.topShop), shopF, buf2);
+				game.shopIndex[game.topShop].messageBuy = readShopMessage(5, SHOP_NUM(game.topShop), shopF, buf2);
+				game.shopIndex[game.topShop].messageSell = readShopMessage(6, SHOP_NUM(game.topShop), shopF, buf2);
+				game.shopIndex[game.topShop].temper1 = readLine(shopF, "%d").i(0);
+				game.shopIndex[game.topShop].bitvector = readLine(shopF, "%d").i(0) & 0xffffffffL;	/* %d into a 64-bit bitvector_t fills the low half */
+				game.shopIndex[game.topShop].keeper = (short) readLine(shopF, "%hd").i(0);
 
-				shopIndex[topShop].keeper = realMobile(shopIndex[topShop].keeper);
-				shopIndex[topShop].withWho = readLine(shopF, "%d").i(0);
+				game.shopIndex[game.topShop].keeper = realMobile(game.shopIndex[game.topShop].keeper);
+				game.shopIndex[game.topShop].withWho = readLine(shopF, "%d").i(0);
 
 				temp = readList(shopF, list, newFormat, 1, LIST_ROOM);
-				shopIndex[topShop].inRoom = new int[temp];
+				game.shopIndex[game.topShop].inRoom = new int[temp];
 				for (count = 0; count < temp; count++)
-					shopIndex[topShop].inRoom[count] = BUY_TYPE(list[count]);
+					game.shopIndex[game.topShop].inRoom[count] = BUY_TYPE(list[count]);
 
-				shopIndex[topShop].open1 = readLine(shopF, "%d").i(0);
-				shopIndex[topShop].close1 = readLine(shopF, "%d").i(0);
-				shopIndex[topShop].open2 = readLine(shopF, "%d").i(0);
-				shopIndex[topShop].close2 = readLine(shopF, "%d").i(0);
+				game.shopIndex[game.topShop].open1 = readLine(shopF, "%d").i(0);
+				game.shopIndex[game.topShop].close1 = readLine(shopF, "%d").i(0);
+				game.shopIndex[game.topShop].open2 = readLine(shopF, "%d").i(0);
+				game.shopIndex[game.topShop].close2 = readLine(shopF, "%d").i(0);
 
-				shopIndex[topShop].bankAccount = 0;
-				shopIndex[topShop].lastsort = 0;
-				shopIndex[topShop].func = null;
+				game.shopIndex[game.topShop].bankAccount = 0;
+				game.shopIndex[game.topShop].lastsort = 0;
+				game.shopIndex[game.topShop].func = null;
 			} else {
 				if (at(buf, 0) == '$')	/* EOF */
 					done = TRUE;
@@ -1314,13 +1312,13 @@ public final class Shop {
 		cmdSlap = CommandRegistry.find("slap");
 		cmdPuke = CommandRegistry.find("puke");
 
-		for (cindex = 0; cindex <= topShop; cindex++) {
+		for (cindex = 0; cindex <= game.topShop; cindex++) {
 			if (SHOP_KEEPER(cindex) == NOBODY)
 				continue;
 
 			/* Having SHOP_FUNC() as 'shop_keeper' will cause infinite recursion. */
 			if (game.mobIndex[SHOP_KEEPER(cindex)].func != null && game.mobIndex[SHOP_KEEPER(cindex)].func != shopKeeper)
-				shopIndex[cindex].func = game.mobIndex[SHOP_KEEPER(cindex)].func;
+				game.shopIndex[cindex].func = game.mobIndex[SHOP_KEEPER(cindex)].func;
 
 			game.mobIndex[SHOP_KEEPER(cindex)].func = shopKeeper;
 		}
@@ -1368,7 +1366,7 @@ public final class Shop {
 		StringBuilder buf = new StringBuilder();
 		String buf1;
 
-		for (shopNr = 0; shopNr <= topShop && len < MAX_STRING_LENGTH; shopNr++) {
+		for (shopNr = 0; shopNr <= game.topShop && len < MAX_STRING_LENGTH; shopNr++) {
 			/* New page in page_string() mechanism, print the header again. */
 			if ((shopNr % (Comm.PAGE_LENGTH - 2)) == 0) {
 				/*
@@ -1535,11 +1533,11 @@ public final class Shop {
 			listAllShops(ch);
 		else {
 			if (strCmp(arg, ".") == 0) {
-				for (shopNr = 0; shopNr <= topShop; shopNr++)
+				for (shopNr = 0; shopNr <= game.topShop; shopNr++)
 					if (okShopRoom(shopNr, GET_ROOM_VNUM(ch.getInRoom())) != 0)
 						break;
 
-				if (shopNr > topShop) {
+				if (shopNr > game.topShop) {
 					sendToChar(ch, "This isn't a shop!\r\n");
 					return;
 				}
@@ -1548,7 +1546,7 @@ public final class Shop {
 			else
 				shopNr = -1;
 
-			if (shopNr < 0 || shopNr > topShop) {
+			if (shopNr < 0 || shopNr > game.topShop) {
 				sendToChar(ch, "Illegal shop number.\r\n");
 				return;
 			}
@@ -1557,11 +1555,11 @@ public final class Shop {
 	}
 
 	public static void destroyShops() {
-		if (shopIndex == null)
+		if (game.shopIndex == null)
 			return;
 
 		/* the strings, lists and the table itself are garbage collected */
-		shopIndex = null;
-		topShop = -1;
+		game.shopIndex = null;
+		game.topShop = -1;
 	}
 }

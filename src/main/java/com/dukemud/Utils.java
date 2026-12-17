@@ -66,7 +66,6 @@ public final class Utils {
 
 /* external declarations and prototypes **********************************/
 
-	public static PrintStream logfile = System.err;
 
 	public static final int READ_SIZE = 256;
 
@@ -77,7 +76,7 @@ public final class Utils {
 
 	/* utils.c: basic_mud_vlog() / basic_mud_log() */
 	public static void basicMudVlog(String format, Object... args) {
-		if (logfile == null) {
+		if (game.logfile == null) {
 			System.out.println("SYSERR: Using log() before stream was initialized!");
 			return;
 		}
@@ -90,10 +89,10 @@ public final class Utils {
 				now.getMonth().getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.US),
 				now.getDayOfMonth(), now.getHour(), now.getMinute(), now.getSecond());
 
-		logfile.print(Printf.format("%-15.15s :: ", timeS));
-		logfile.print(Printf.format(format, args));
-		logfile.print('\n');
-		logfile.flush();
+		game.logfile.print(Printf.format("%-15.15s :: ", timeS));
+		game.logfile.print(Printf.format(format, args));
+		game.logfile.print('\n');
+		game.logfile.flush();
 	}
 
 	/* So mudlog() can use the same function. */
@@ -294,7 +293,7 @@ public final class Utils {
 	public static char toupper(int c) { return UPPER((char) c); }
 
 	/* C exit(): the MUD never returns from these. */
-	public static void exit(int status) { logfile.flush(); System.exit(status); }
+	public static void exit(int status) { game.logfile.flush(); System.exit(status); }
 
 	/* char of a C string at index i, treating the end as the NUL terminator */
 	private static char first(String s) { return s.isEmpty() ? 0 : s.charAt(0); }

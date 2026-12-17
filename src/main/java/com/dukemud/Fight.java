@@ -40,8 +40,6 @@ public final class Fight {
 	private Fight() {}
 
 	/* Structures */
-	public static CharData combatList = null;	/* head of l-list of fighting chars */
-	public static CharData nextCombatList = null;
 
 	/* Weapon attack texts */
 	public static final AttackHitType[] attackHitText = {
@@ -213,8 +211,8 @@ public final class Fight {
 			return;
 		}
 
-		ch.nextFighting = combatList;
-		combatList = ch;
+		ch.nextFighting = game.combatList;
+		game.combatList = ch;
 
 		if (ch.isAffectFlagged(AffectFlag.SLEEP))
 			affectFromChar(ch, SPELL_SLEEP);
@@ -230,14 +228,14 @@ public final class Fight {
 	public static void stopFighting(CharData ch) {
 		CharData temp;
 
-		if (ch == nextCombatList)
-			nextCombatList = ch.nextFighting;
+		if (ch == game.nextCombatList)
+			game.nextCombatList = ch.nextFighting;
 
 		/* REMOVE_FROM_LIST(ch, combat_list, next_fighting) */
-		if (ch == combatList)
-			combatList = combatList.nextFighting;
+		if (ch == game.combatList)
+			game.combatList = game.combatList.nextFighting;
 		else {
-			temp = combatList;
+			temp = game.combatList;
 			while (temp != null && temp.nextFighting != ch)
 				temp = temp.nextFighting;
 			if (temp != null)
@@ -892,8 +890,8 @@ public final class Fight {
 	public static void performViolence() {
 		CharData ch;
 
-		for (ch = combatList; ch != null; ch = nextCombatList) {
-			nextCombatList = ch.nextFighting;
+		for (ch = game.combatList; ch != null; ch = game.nextCombatList) {
+			game.nextCombatList = ch.nextFighting;
 
 			if (ch.getFighting() == null || ch.getInRoom() != (ch.getFighting()).getInRoom()) {
 				stopFighting(ch);

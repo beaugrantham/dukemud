@@ -78,7 +78,6 @@ public final class Handler {
 	}
 
 	/* extractions_pending lives in handler.c / db.c's extern list */
-	public static int extractionsPending = 0;
 
 	public static int isname(String str, String namelist) {
 		int curname = 0, curstr;
@@ -931,7 +930,7 @@ public final class Handler {
 		if (ch.getFighting() != null)
 			Fight.stopFighting(ch);
 
-		for (k = Fight.combatList; k != null; k = temp) {
+		for (k = game.combatList; k != null; k = temp) {
 			temp = k.nextFighting;
 			if (k.getFighting() == ch)
 				Fight.stopFighting(k);
@@ -976,7 +975,7 @@ public final class Handler {
 		else
 			ch.setPlayerFlag(PlayerFlag.NOTDEADYET);
 
-		extractionsPending++;
+		game.extractionsPending++;
 	}
 
 	/*
@@ -992,10 +991,10 @@ public final class Handler {
 	public static void extractPendingChars() {
 		CharData vict, nextVict, prevVict;
 
-		if (extractionsPending < 0)
-			log("SYSERR: Negative (%d) extractions pending.", extractionsPending);
+		if (game.extractionsPending < 0)
+			log("SYSERR: Negative (%d) extractions pending.", game.extractionsPending);
 
-		for (vict = game.characterList, prevVict = null; vict != null && extractionsPending != 0; vict = nextVict) {
+		for (vict = game.characterList, prevVict = null; vict != null && game.extractionsPending != 0; vict = nextVict) {
 			nextVict = vict.next;
 
 			if (vict.isMobFlagged(MobFlag.NOTDEADYET))
@@ -1009,7 +1008,7 @@ public final class Handler {
 			}
 
 			extractCharFinal(vict);
-			extractionsPending--;
+			game.extractionsPending--;
 
 			if (prevVict != null)
 				prevVict.next = nextVict;
@@ -1017,10 +1016,10 @@ public final class Handler {
 				game.characterList = nextVict;
 		}
 
-		if (extractionsPending > 0)
-			log("SYSERR: Couldn't find %d extractions as counted.", extractionsPending);
+		if (game.extractionsPending > 0)
+			log("SYSERR: Couldn't find %d extractions as counted.", game.extractionsPending);
 
-		extractionsPending = 0;
+		game.extractionsPending = 0;
 	}
 
 	/* ***********************************************************************

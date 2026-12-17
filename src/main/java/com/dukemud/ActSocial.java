@@ -20,12 +20,13 @@ import com.dukemud.type.Sex;
 
 import com.dukemud.Structs.*;
 
+import static com.dukemud.Game.game;
+
 /** Port of act.social.c: functions to handle socials. */
 public final class ActSocial {
 	private ActSocial() {}
 
 	/* local globals */
-	private static int listTop = -1;
 
 	public static class socialMessg {
 		public int actNr;
@@ -48,14 +49,13 @@ public final class ActSocial {
 		public String charAuto;
 		public String othersAuto;
 	}
-	public static socialMessg[] socMessList;
 
 	public static int findAction(Command command) {
 		int cmd = command == null ? 0 : command.index();	/* C: the row number; 0 (RESERVED) when not run for a command */
 		int bot, top, mid;
 
 		bot = 0;
-		top = listTop;
+		top = game.listTop;
 
 		if (top < 0)
 			return (-1);
@@ -63,12 +63,12 @@ public final class ActSocial {
 		for (;;) {
 			mid = (bot + top) / 2;
 
-			if (socMessList[mid].actNr == cmd)
+			if (game.socMessList[mid].actNr == cmd)
 				return (mid);
 			if (bot >= top)
 				return (-1);
 
-			if (socMessList[mid].actNr > cmd)
+			if (game.socMessList[mid].actNr > cmd)
 				top = --mid;
 			else
 				bot = ++mid;
@@ -85,7 +85,7 @@ public final class ActSocial {
 			Comm.sendToChar(ch, "That action is not supported.\r\n");
 			return;
 		}
-		action = socMessList[actNr];
+		action = game.socMessList[actNr];
 
 		if (action.charFound != null && argument != null)
 			Interpreter.oneArgument(argument, buf);
@@ -175,7 +175,7 @@ public final class ActSocial {
 	}
 
 	public static void freeSocialMessages() {
-		socMessList = null;	/* garbage collected */
+		game.socMessList = null;	/* garbage collected */
 	}
 
 	public static void bootSocialMessages() {
@@ -193,11 +193,11 @@ public final class ActSocial {
 		/* count socials & allocate space */
 		for (Command c : CommandRegistry.ALL)
 			if (c.handler() == ACMD_do_action)
-				listTop++;
+				game.listTop++;
 
-		socMessList = new socialMessg[listTop + 1];
-		for (i = 0; i <= listTop; i++)
-			socMessList[i] = new socialMessg();
+		game.socMessList = new socialMessg[game.listTop + 1];
+		for (i = 0; i <= game.listTop; i++)
+			game.socMessList[i] = new socialMessg();
 
 		/* now read 'em */
 		for (;;) {
@@ -215,59 +215,59 @@ public final class ActSocial {
 			}
 			hide = r.i(0);
 			minPos = r.i(1);
-			if (++currSoc > listTop) {
-				Utils.log("SYSERR: Ran out of slots in social array. (%d > %d)", currSoc, listTop);
+			if (++currSoc > game.listTop) {
+				Utils.log("SYSERR: Ran out of slots in social array. (%d > %d)", currSoc, game.listTop);
 				break;
 			}
 
 			/* read the stuff */
 			Command found = CommandRegistry.find(nextSoc);
-			socMessList[currSoc].actNr = nr = found == null ? -1 : found.index();
-			socMessList[currSoc].hide = hide;
-			socMessList[currSoc].minVictimPosition = Position.fromValue(minPos);
+			game.socMessList[currSoc].actNr = nr = found == null ? -1 : found.index();
+			game.socMessList[currSoc].hide = hide;
+			game.socMessList[currSoc].minVictimPosition = Position.fromValue(minPos);
 
-			socMessList[currSoc].charNoArg = freadAction(fl, nr);
-			socMessList[currSoc].othersNoArg = freadAction(fl, nr);
-			socMessList[currSoc].charFound = freadAction(fl, nr);
+			game.socMessList[currSoc].charNoArg = freadAction(fl, nr);
+			game.socMessList[currSoc].othersNoArg = freadAction(fl, nr);
+			game.socMessList[currSoc].charFound = freadAction(fl, nr);
 
 			/* if no char_found, the rest is to be ignored */
-			if (socMessList[currSoc].charFound == null)
+			if (game.socMessList[currSoc].charFound == null)
 				continue;
 
-			socMessList[currSoc].othersFound = freadAction(fl, nr);
-			socMessList[currSoc].victFound = freadAction(fl, nr);
-			socMessList[currSoc].notFound = freadAction(fl, nr);
-			socMessList[currSoc].charAuto = freadAction(fl, nr);
-			socMessList[currSoc].othersAuto = freadAction(fl, nr);
+			game.socMessList[currSoc].othersFound = freadAction(fl, nr);
+			game.socMessList[currSoc].victFound = freadAction(fl, nr);
+			game.socMessList[currSoc].notFound = freadAction(fl, nr);
+			game.socMessList[currSoc].charAuto = freadAction(fl, nr);
+			game.socMessList[currSoc].othersAuto = freadAction(fl, nr);
 
 			/* If social not found, re-use this slot.  'curr_soc' will be reincremented. */
 			if (nr < 0) {
 				Utils.log("SYSERR: Unknown social '%s' in social file.", nextSoc);
-				socMessList[currSoc--] = new socialMessg();	/* memset(..., 0, sizeof) */
+				game.socMessList[currSoc--] = new socialMessg();	/* memset(..., 0, sizeof) */
 				continue;
 			}
 
 			/* If the command we found isn't do_action, we didn't count it for the CREATE(). */
 			if (found.handler() != ACMD_do_action) {
 				Utils.log("SYSERR: Social '%s' already assigned to a command.", nextSoc);
-				socMessList[currSoc--] = new socialMessg();
+				game.socMessList[currSoc--] = new socialMessg();
 			}
 		}
 
 		/* close file & set top */
 		fl.fclose();
-		listTop = currSoc;
+		game.listTop = currSoc;
 
 		/* now, sort 'em */
-		for (currSoc = 0; currSoc < listTop; currSoc++) {
+		for (currSoc = 0; currSoc < game.listTop; currSoc++) {
 			minPos = currSoc;
-			for (i = currSoc + 1; i <= listTop; i++)
-				if (socMessList[i].actNr < socMessList[minPos].actNr)
+			for (i = currSoc + 1; i <= game.listTop; i++)
+				if (game.socMessList[i].actNr < game.socMessList[minPos].actNr)
 					minPos = i;
 			if (currSoc != minPos) {
-				temp = socMessList[currSoc];
-				socMessList[currSoc] = socMessList[minPos];
-				socMessList[minPos] = temp;
+				temp = game.socMessList[currSoc];
+				game.socMessList[currSoc] = game.socMessList[minPos];
+				game.socMessList[minPos] = temp;
 			}
 		}
 	}

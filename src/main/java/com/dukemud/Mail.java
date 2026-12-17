@@ -167,9 +167,6 @@ public final class Mail {
 	/* ---------------------------------------------------------------- mail.c */
 
 	/* local globals */
-	public static mailIndexType mailIndex = null;	/* list of recs in the mail file  */
-	public static positionListType freeList = null;	/* list of free positions in file */
-	public static long fileEndPos = 0;			/* length of file */
 
 	public static int mailRecipOk(String name) {
 		CharFileU tmpStore = new CharFileU();
@@ -199,8 +196,8 @@ public final class Mail {
 	public static void pushFreeList(long pos) {
 		positionListType newPos = new positionListType();
 		newPos.position = pos;
-		newPos.next = freeList;
-		freeList = newPos;
+		newPos.next = game.freeList;
+		game.freeList = newPos;
 	}
 
 	/*
@@ -217,19 +214,19 @@ public final class Mail {
 		/*
 		 * If we don't have any free blocks, we append to the file.
 		 */
-		if ((oldPos = freeList) == null)
-			return (fileEndPos);
+		if ((oldPos = game.freeList) == null)
+			return (game.fileEndPos);
 
 		/* Save the offset of the free block. */
-		returnValue = freeList.position;
+		returnValue = game.freeList.position;
 		/* Remove this block from the free list. */
-		freeList = oldPos.next;
+		game.freeList = oldPos.next;
 		/* Give back the free offset. */
 		return (returnValue);
 	}
 
 	public static void clearFreeList() {
-		while (freeList != null)
+		while (game.freeList != null)
 			popFreeList();
 	}
 
@@ -247,7 +244,7 @@ public final class Mail {
 			log("SYSERR: Mail system -- non fatal error #1 (searchee == %d).", searchee);
 			return (null);
 		}
-		for (tmp = mailIndex; (tmp != null && tmp.recipient != searchee); tmp = tmp.next)
+		for (tmp = game.mailIndex; (tmp != null && tmp.recipient != searchee); tmp = tmp.next)
 			;
 
 		return (tmp);
@@ -279,7 +276,7 @@ public final class Mail {
 
 		/* find end of file */
 		mailFile.fseek(0L, CFile.SEEK_END);
-		fileEndPos = mailFile.ftell();
+		game.fileEndPos = mailFile.ftell();
 		mailFile.fclose();
 		return;
 	}
@@ -327,8 +324,8 @@ public final class Mail {
 			newIndex.listStart = null;
 
 			/* add to front of list */
-			newIndex.next = mailIndex;
-			mailIndex = newIndex;
+			newIndex.next = game.mailIndex;
+			game.mailIndex = newIndex;
 		}
 		/* now, add this position to front of position list */
 		newPosition = new positionListType();
@@ -369,10 +366,10 @@ public final class Mail {
 			blockNum++;
 		}
 
-		fileEndPos = mailFile.ftell();
+		game.fileEndPos = mailFile.ftell();
 		mailFile.fclose();
-		log("   %d bytes read.", fileEndPos);
-		if ((fileEndPos % BLOCK_SIZE) != 0) {
+		log("   %d bytes read.", game.fileEndPos);
+		if ((game.fileEndPos % BLOCK_SIZE) != 0) {
 			log("SYSERR: Error booting mail system -- Mail file corrupt!");
 			log("SYSERR: Mail disabled!");
 			return (0);
@@ -524,11 +521,11 @@ public final class Mail {
 			mailAddress = positionPointer.position;
 
 			/* now free up the actual name entry */
-			if (mailIndex == mailPointer) {	/* name is 1st in list */
-				mailIndex = mailPointer.next;
+			if (game.mailIndex == mailPointer) {	/* name is 1st in list */
+				game.mailIndex = mailPointer.next;
 			} else {
 				/* find entry before the one we're going to del */
-				for (prevMail = mailIndex;
+				for (prevMail = game.mailIndex;
 				     prevMail.next != mailPointer;
 				     prevMail = prevMail.next)
 					;

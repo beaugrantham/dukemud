@@ -48,7 +48,7 @@ public final class MobAct {
 				continue;
 
 			/* Examine call for special procedure */
-			if (ch.isMobFlagged(MobFlag.SPEC) && Comm.noSpecials == 0) {
+			if (ch.isMobFlagged(MobFlag.SPEC) && game.noSpecials == 0) {
 				if (game.mobIndex[ch.getMobRnum()].func == null) {
 					log("SYSERR: %s (#%d): Attempting to call non-existing mob function.",
 							ch.getName(), ch.getMobVnum());
@@ -222,7 +222,6 @@ public final class MobAct {
 		ch.setMemory(null);
 	}
 
-	private static Command snarlCmd;		/* static local in aggressive_mob_on_a_leash */
 
 	/*
 	 * An aggressive mobile wants to attack something.  If
@@ -236,18 +235,18 @@ public final class MobAct {
 		if (master == null || !slave.isAffectFlagged(AffectFlag.CHARM))
 			return false;
 
-		if (snarlCmd == null)
-			snarlCmd = CommandRegistry.find("snarl");
+		if (game.snarlCmd == null)
+			game.snarlCmd = CommandRegistry.find("snarl");
 
 		/* Sit. Down boy! HEEEEeeeel! */
 		dieroll = randNumber(1, 20);
 		if (dieroll != 1 && (dieroll == 20 || dieroll > 10 - master.getCha() + slave.getInt())) {
-			if (snarlCmd != null && attack != null && randNumber(0, 3) == 0) {
+			if (game.snarlCmd != null && attack != null && randNumber(0, 3) == 0) {
 				String victbuf = attack.getName();
 				if (victbuf.length() > MAX_NAME_LENGTH)
 					victbuf = victbuf.substring(0, MAX_NAME_LENGTH);
 
-				ActSocial.doAction(slave, victbuf, snarlCmd, 0);
+				ActSocial.doAction(slave, victbuf, game.snarlCmd, 0);
 			}
 
 			/* Success! But for how long? Hehe. */

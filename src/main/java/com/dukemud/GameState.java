@@ -26,6 +26,21 @@
 package com.dukemud;
 
 import static com.dukemud.Db.*;
+import static com.dukemud.Boards.*;
+import static com.dukemud.Castle.*;
+import static com.dukemud.MobAct.*;
+import static com.dukemud.SpecProcs.*;
+import static com.dukemud.Graph.*;
+import static com.dukemud.Comm.*;
+import static com.dukemud.Fight.*;
+import static com.dukemud.Handler.*;
+import static com.dukemud.Shop.*;
+import static com.dukemud.Mail.*;
+import static com.dukemud.House.*;
+import static com.dukemud.Ban.*;
+import static com.dukemud.ActSocial.*;
+import static com.dukemud.Olc.*;
+import static com.dukemud.Utils.*;
 import static com.dukemud.Structs.*;
 
 /**
@@ -89,4 +104,56 @@ public final class GameState {
 	public ResetQType resetQ = new ResetQType();	/* queue of zones to be reset	 */
 
 	public DescriptorData descriptorList;	/* master desc list (db.h extern; defined in comm.c) */
+
+	/* ---- state of the other files (comm.c, fight.c, handler.c, shop.c, mail.c, house.c, ban.c, act.social.c, olc.c, utils.c) ---- */
+	public int noSpecials = 0;		/* Suppress ass. of special routines */
+	public int scheck = 0;			/* for syntax checking mode */
+	public int bufLargecount = 0;		/* # of large buffers which exist */
+	public int bufOverflows = 0;		/* # of overflows of output */
+	public int bufSwitches = 0;		/* # of switches from small to large buf */
+	public int circleShutdown = 0;		/* clean shutdown */
+	public int circleReboot = 0;		/* reboot the game after a shutdown */
+	public int maxPlayers = 0;		/* max descriptors available */
+	public volatile int tics = 0;			/* for extern checkpointing */
+	public int rereadWizlist = FALSE;	/* signal: SIGUSR1 */
+	public int emergencyUnban = FALSE;	/* signal: SIGUSR2 */
+	public CharData combatList = null;	/* head of l-list of fighting chars */
+	public CharData nextCombatList = null;
+	public int extractionsPending = 0;
+	public Shop.shopData[] shopIndex;
+	public int topShop = -1;
+	public Mail.mailIndexType mailIndex = null;	/* list of recs in the mail file  */
+	public Mail.positionListType freeList = null;	/* list of free positions in file */
+	public long fileEndPos = 0;			/* length of file */
+	public House.HouseControlRec[] houseControl = new HouseControlRec[MAX_HOUSES];
+	public int numOfHouses = 0;
+	public Db.BanListElement banList = null;
+	public String[] invalidList = new String[MAX_INVALID_NAMES];
+	public int numInvalid = 0;
+	public ActSocial.socialMessg[] socMessList;
+	public CharData olcCh;
+	public java.io.PrintStream logfile = System.err;
+
+	/* ---- the C "static" locals (of functions and files) that keep their value between calls ---- */
+	public int listTop = -1;
+	public int genBoardLoaded = 0;	/* static int loaded */
+	public String kingPath;
+	public int kingPathIndex;
+	public boolean kingMove = false;
+	public int lastDesc = 0;		/* static int last_desc in new_descriptor() */
+	public int minsSinceCrashsave = 0;	/* static in heartbeat() */
+	public int parseRoomRoomNr = 0;
+	public int parseRoomZone = 0;
+	public int parseMobileI = 0;
+	public int parseObjectI = 0;
+	public String parseObjectLine = "";
+	public int loadZonesZone = 0;
+	public int zoneUpdateTimer = 0;	/* static int timer */
+	public Command snarlCmd;		/* static local in aggressive_mob_on_a_leash */
+	public String mayorPath = null;
+	public int mayorPathIndex;
+	public boolean mayorMove = false;
+	public Command cityguardSpitSocial;	/* static int spit_social */
+	public Graph.BfsQueueStruct queueHead = null;
+	public Graph.BfsQueueStruct queueTail = null;
 }

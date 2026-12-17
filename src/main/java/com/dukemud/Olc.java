@@ -60,7 +60,6 @@ public final class Olc {
 	public static final String OLC_USAGE = "Usage: olc { . | set | show | obj | mob | room} [args]\r\n";
 
 	/* local globals */
-	public static CharData olcCh;
 
 	public static final String[] olcModes = {
 		"set",			/* set OLC characteristics */
@@ -176,7 +175,7 @@ public final class Olc {
 		ch.setLastOlcMode(olcMode);
 		ch.setLastOlcTarg(olcTarg);
 
-		olcCh = ch;
+		game.olcCh = ch;
 		olcInterpreter(olcTarg, olcMode, argument);
 		/* freshen? */
 	}
@@ -193,7 +192,7 @@ public final class Olc {
 		halfChop(arg, commandString, rest);
 		arg = rest.toString();
 		if ((command = searchBlock(commandString.toString(), olcCommands, FALSE)) < 0) {
-			Comm.sendToChar(olcCh, "Invalid OLC command '%s'.\r\n", commandString.toString());
+			Comm.sendToChar(game.olcCh, "Invalid OLC command '%s'.\r\n", commandString.toString());
 			return;
 		}
 		switch (mode) {
@@ -289,15 +288,15 @@ public final class Olc {
 		arg = skipSpaces(arg);
 
 		if (arg.length() == 0) {
-			Comm.sendToChar(olcCh, "Enter new string (max of %d characters); use '@' on a new line when done.\r\n", maxlen);
+			Comm.sendToChar(game.olcCh, "Enter new string (max of %d characters); use '@' on a new line when done.\r\n", maxlen);
 			string.set("");
-			Modify.stringWrite(olcCh.desc, string, maxlen, 0, null);
+			Modify.stringWrite(game.olcCh.desc, string, maxlen, 0, null);
 		} else {
 			if (arg.length() > maxlen) {
-				Comm.sendToChar(olcCh, "String too long (cannot be more than %d chars).\r\n", maxlen);
+				Comm.sendToChar(game.olcCh, "String too long (cannot be more than %d chars).\r\n", maxlen);
 			} else {
 				string.set(arg);
-				Comm.sendToChar(olcCh, "%s", Config.OK);
+				Comm.sendToChar(game.olcCh, "%s", Config.OK);
 			}
 		}
 	}
@@ -312,7 +311,7 @@ public final class Olc {
 		arg = skipSpaces(arg);
 
 		if (arg.length() == 0) {
-			Comm.sendToChar(olcCh, "Flag list or flag modifiers required.\r\n");
+			Comm.sendToChar(game.olcCh, "Flag list or flag modifiers required.\r\n");
 			return bv;
 		}
 		/* determine if this is 'absolute' or 'relative' mode */
@@ -338,7 +337,7 @@ public final class Olc {
 
 			/* figure out which one we're dealing with */
 			if ((flagnum = searchBlock(thisName, names, TRUE)) < 0)
-				Comm.sendToChar(olcCh, "Unknown flag: %s\r\n", thisName);
+				Comm.sendToChar(game.olcCh, "Unknown flag: %s\r\n", thisName);
 			else {
 				if (doremove)
 					newbv = REMOVE_BIT(newbv, (1 << flagnum));
@@ -349,7 +348,7 @@ public final class Olc {
 
 		StringBuilder out = new StringBuilder();
 		sprintbit(newbv, names, out, 1024);
-		Comm.sendToChar(olcCh, "Flags now set to: %s\r\n", out.toString());
+		Comm.sendToChar(game.olcCh, "Flags now set to: %s\r\n", out.toString());
 		return newbv;
 	}
 

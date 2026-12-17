@@ -207,32 +207,29 @@ public final class SpecProcs {
 		"W3a3003b33000c111d0d111Oe333333Oe22c222112212111a1S.";
 	private static final String mayorClosePath =
 		"W3a3003b33000c111d0d111CE333333CE22c222112212111a1S.";
-	private static String mayorPath = null;
-	private static int mayorPathIndex;
-	private static boolean mayorMove = false;
 
 	public static final Special mayor = (ch, me, cmd, argument) -> {
-		if (!mayorMove) {
+		if (!game.mayorMove) {
 			if (game.timeInfo.hours == 6) {
-				mayorMove = true;
-				mayorPath = mayorOpenPath;
-				mayorPathIndex = 0;
+				game.mayorMove = true;
+				game.mayorPath = mayorOpenPath;
+				game.mayorPathIndex = 0;
 			} else if (game.timeInfo.hours == 20) {
-				mayorMove = true;
-				mayorPath = mayorClosePath;
-				mayorPathIndex = 0;
+				game.mayorMove = true;
+				game.mayorPath = mayorClosePath;
+				game.mayorPathIndex = 0;
 			}
 		}
-		if (cmd != null || !mayorMove || (ch.getPos().isBelow(Position.SLEEPING)) ||
+		if (cmd != null || !game.mayorMove || (ch.getPos().isBelow(Position.SLEEPING)) ||
 				(ch.getPos() == Position.FIGHTING))
 			return (FALSE);
 
-		switch (mayorPath.charAt(mayorPathIndex)) {
+		switch (game.mayorPath.charAt(game.mayorPathIndex)) {
 		case '0':
 		case '1':
 		case '2':
 		case '3':
-			ActMovement.performMove(ch, Direction.fromValue(mayorPath.charAt(mayorPathIndex) - '0'), 1);
+			ActMovement.performMove(ch, Direction.fromValue(game.mayorPath.charAt(game.mayorPathIndex) - '0'), 1);
 			break;
 
 		case 'W':
@@ -283,12 +280,12 @@ public final class SpecProcs {
 			break;
 
 		case '.':
-			mayorMove = false;
+			game.mayorMove = false;
 			break;
 
 		}
 
-		mayorPathIndex++;
+		game.mayorPathIndex++;
 		return (FALSE);
 	};
 
@@ -517,7 +514,6 @@ public final class SpecProcs {
 		return (FALSE);
 	};
 
-	private static Command cityguardSpitSocial;	/* static int spit_social */
 
 	public static final Special cityguard = (ch, me, cmd, argument) -> {
 		CharData tch, evil, spittle;
@@ -565,13 +561,13 @@ public final class SpecProcs {
 
 		/* Reward the socially inept. */
 		if (spittle != null && randNumber(0, 9) == 0) {
-			if (cityguardSpitSocial == null)
-				cityguardSpitSocial = CommandRegistry.find("spit");
+			if (game.cityguardSpitSocial == null)
+				game.cityguardSpitSocial = CommandRegistry.find("spit");
 
-			if (cityguardSpitSocial != null) {
+			if (game.cityguardSpitSocial != null) {
 				String spitbuf = strlcpyCopy(spittle.getName(), MAX_NAME_LENGTH + 1);
 
-				ActSocial.doAction(ch, spitbuf, cityguardSpitSocial, 0);
+				ActSocial.doAction(ch, spitbuf, game.cityguardSpitSocial, 0);
 				return (TRUE);
 			}
 		}

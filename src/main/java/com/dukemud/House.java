@@ -101,12 +101,10 @@ public final class House {
 	}
 
 	/* local globals */
-	public static HouseControlRec[] houseControl = new HouseControlRec[MAX_HOUSES];
-	public static int numOfHouses = 0;
 
 	static {
 		for (int i = 0; i < MAX_HOUSES; i++)
-			houseControl[i] = new HouseControlRec();
+			game.houseControl[i] = new HouseControlRec();
 	}
 
 	/* First, the basics: finding the filename; loading/saving objects */
@@ -246,8 +244,8 @@ public final class House {
 	public static int findHouse(int vnum) {
 		int i;
 
-		for (i = 0; i < numOfHouses; i++)
-			if (houseControl[i].vnum == vnum)
+		for (i = 0; i < game.numOfHouses; i++)
+			if (game.houseControl[i].vnum == vnum)
 				return (i);
 
 		return (NOWHERE);
@@ -262,8 +260,8 @@ public final class House {
 			return;
 		}
 		/* write all the house control recs in one fell swoop.  Pretty nifty, eh? */
-		for (int i = 0; i < numOfHouses; i++) {
-			byte[] b = houseControl[i].write();
+		for (int i = 0; i < game.numOfHouses; i++) {
+			byte[] b = game.houseControl[i].write();
 			fl.fwrite(b, 0, b.length);
 		}
 
@@ -278,7 +276,7 @@ public final class House {
 		CFile fl;
 
 		for (int i = 0; i < MAX_HOUSES; i++)
-			houseControl[i] = new HouseControlRec();
+			game.houseControl[i] = new HouseControlRec();
 
 		if ((fl = CFile.fopen(HCONTROL_FILE, "rb")) == null) {
 			if (CFile.strerrorLast.equals("No such file or directory"))
@@ -288,7 +286,7 @@ public final class House {
 			return;
 		}
 		byte[] rec = new byte[HouseControlRec.SIZE];
-		while (!fl.feof() && numOfHouses < MAX_HOUSES) {
+		while (!fl.feof() && game.numOfHouses < MAX_HOUSES) {
 			int n = fl.fread(rec, 0, rec.length);
 
 			if (fl.feof() || n < rec.length)
@@ -313,7 +311,7 @@ public final class House {
 			if (TOROOM(realHouse, Direction.fromValue(tempHouse.exitNum)) != realAtrium)
 				continue;			/* exit num mismatch -- skip */
 
-			houseControl[numOfHouses++].copyFrom(tempHouse);
+			game.houseControl[game.numOfHouses++].copyFrom(tempHouse);
 
 			game.world[realHouse].setFlag(RoomFlag.HOUSE, RoomFlag.PRIVATE);
 			game.world[realAtrium].setFlag(RoomFlag.ATRIUM);
@@ -337,7 +335,7 @@ public final class House {
 		String timestr, temp;
 		String builtOn, lastPay, ownName;
 
-		if (numOfHouses == 0) {
+		if (game.numOfHouses == 0) {
 			sendToChar(ch, "No houses have been defined.\r\n");
 			return;
 		}
@@ -345,19 +343,19 @@ public final class House {
 			"Address  Atrium  Build Date  Guests  Owner        Last Paymt\r\n"
 			+ "-------  ------  ----------  ------  ------------ ----------\r\n");
 
-		for (i = 0; i < numOfHouses; i++) {
+		for (i = 0; i < game.numOfHouses; i++) {
 			/* Avoid seeing <UNDEF> entries from self-deleted people. -gg 6/21/98 */
-			if ((temp = getNameById(houseControl[i].owner)) == null)
+			if ((temp = getNameById(game.houseControl[i].owner)) == null)
 				continue;
 
-			if (houseControl[i].builtOn != 0) {
-				timestr = asctime(houseControl[i].builtOn);
+			if (game.houseControl[i].builtOn != 0) {
+				timestr = asctime(game.houseControl[i].builtOn);
 				builtOn = strlcpyCopy(timestr.substring(0, 10), 128);
 			} else
 				builtOn = "Unknown";
 
-			if (houseControl[i].lastPayment != 0) {
-				timestr = asctime(houseControl[i].lastPayment);
+			if (game.houseControl[i].lastPayment != 0) {
+				timestr = asctime(game.houseControl[i].lastPayment);
 				lastPay = strlcpyCopy(timestr.substring(0, 10), 128);
 			} else
 				lastPay = "None";
@@ -365,8 +363,8 @@ public final class House {
 			/* Now we need a copy of the owner's name to capitalize. -gg 6/21/98 */
 			ownName = temp;
 			sendToChar(ch, "%7d %7d  %-10s    %2d    %-12s %s\r\n",
-				houseControl[i].vnum, houseControl[i].atrium, builtOn,
-				houseControl[i].numOfGuests, CAP(ownName), lastPay);
+				game.houseControl[i].vnum, game.houseControl[i].atrium, builtOn,
+				game.houseControl[i].numOfGuests, CAP(ownName), lastPay);
 
 			houseListGuests(ch, i, TRUE);
 		}
@@ -380,7 +378,7 @@ public final class House {
 		int exitNum;
 		long owner;
 
-		if (numOfHouses >= MAX_HOUSES) {
+		if (game.numOfHouses >= MAX_HOUSES) {
 			sendToChar(ch, "Max houses already defined.\r\n");
 			return;
 		}
@@ -444,7 +442,7 @@ public final class House {
 		tempHouse.owner = owner;
 		tempHouse.numOfGuests = 0;
 
-		houseControl[numOfHouses++].copyFrom(tempHouse);
+		game.houseControl[game.numOfHouses++].copyFrom(tempHouse);
 
 		game.world[realHouse].setFlag(RoomFlag.HOUSE, RoomFlag.PRIVATE);
 		game.world[realAtrium].setFlag(RoomFlag.ATRIUM);
@@ -466,22 +464,22 @@ public final class House {
 			sendToChar(ch, "Unknown house.\r\n");
 			return;
 		}
-		if ((realAtrium = realRoom(houseControl[i].atrium)) == NOWHERE)
-			log("SYSERR: House %d had invalid atrium %d!", atoi(arg), houseControl[i].atrium);
+		if ((realAtrium = realRoom(game.houseControl[i].atrium)) == NOWHERE)
+			log("SYSERR: House %d had invalid atrium %d!", atoi(arg), game.houseControl[i].atrium);
 		else
 			game.world[realAtrium].removeFlag(RoomFlag.ATRIUM);
 
-		if ((realHouse = realRoom(houseControl[i].vnum)) == NOWHERE)
-			log("SYSERR: House %d had invalid vnum %d!", atoi(arg), houseControl[i].vnum);
+		if ((realHouse = realRoom(game.houseControl[i].vnum)) == NOWHERE)
+			log("SYSERR: House %d had invalid vnum %d!", atoi(arg), game.houseControl[i].vnum);
 		else
 			game.world[realHouse].removeFlag(RoomFlag.HOUSE, RoomFlag.PRIVATE, RoomFlag.HOUSE_CRASH);
 
-		houseDeleteFile(houseControl[i].vnum);
+		houseDeleteFile(game.houseControl[i].vnum);
 
-		for (j = i; j < numOfHouses - 1; j++)
-			houseControl[j].copyFrom(houseControl[j + 1]);
+		for (j = i; j < game.numOfHouses - 1; j++)
+			game.houseControl[j].copyFrom(game.houseControl[j + 1]);
 
-		numOfHouses--;
+		game.numOfHouses--;
 
 		sendToChar(ch, "House deleted.\r\n");
 		houseSaveControl();
@@ -491,8 +489,8 @@ public final class House {
 		 * just in case the house we just deleted shared an atrium with another
 		 * house.  --JE 9/19/94
 		 */
-		for (i = 0; i < numOfHouses; i++)
-			if ((realAtrium = realRoom(houseControl[i].atrium)) != NOWHERE)
+		for (i = 0; i < game.numOfHouses; i++)
+			if ((realAtrium = realRoom(game.houseControl[i].atrium)) != NOWHERE)
 				game.world[realAtrium].setFlag(RoomFlag.ATRIUM);
 	}
 
@@ -506,7 +504,7 @@ public final class House {
 		else {
 			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "Payment for house %s collected by %s.", arg, ch.getName());
 
-			houseControl[i].lastPayment = System.currentTimeMillis() / 1000L;
+			game.houseControl[i].lastPayment = System.currentTimeMillis() / 1000L;
 			houseSaveControl();
 			sendToChar(ch, "Payment recorded.\r\n");
 		}
@@ -542,7 +540,7 @@ public final class House {
 			sendToChar(ch, "You must be in your house to set guests.\r\n");
 		else if ((i = findHouse(GET_ROOM_VNUM(ch.getInRoom()))) == NOWHERE)
 			sendToChar(ch, "Um.. this house seems to be screwed up.\r\n");
-		else if (ch.getIdnum() != houseControl[i].owner)
+		else if (ch.getIdnum() != game.houseControl[i].owner)
 			sendToChar(ch, "Only the primary owner can set guests.\r\n");
 		else if (arg.length() == 0)
 			houseListGuests(ch, i, FALSE);
@@ -551,22 +549,22 @@ public final class House {
 		else if (id == ch.getIdnum())
 			sendToChar(ch, "It's your house!\r\n");
 		else {
-			for (j = 0; j < houseControl[i].numOfGuests; j++)
-				if (houseControl[i].guests[j] == id) {
-					for (; j < houseControl[i].numOfGuests; j++)
+			for (j = 0; j < game.houseControl[i].numOfGuests; j++)
+				if (game.houseControl[i].guests[j] == id) {
+					for (; j < game.houseControl[i].numOfGuests; j++)
 						/* C reads guests[j + 1], one past the last guest (and past the array for j == 9) */
-						houseControl[i].guests[j] = (j + 1 < MAX_GUESTS) ? houseControl[i].guests[j + 1] : houseControl[i].lastPayment;
-					houseControl[i].numOfGuests--;
+						game.houseControl[i].guests[j] = (j + 1 < MAX_GUESTS) ? game.houseControl[i].guests[j + 1] : game.houseControl[i].lastPayment;
+					game.houseControl[i].numOfGuests--;
 					houseSaveControl();
 					sendToChar(ch, "Guest deleted.\r\n");
 					return;
 				}
-			if (houseControl[i].numOfGuests == MAX_GUESTS) {
+			if (game.houseControl[i].numOfGuests == MAX_GUESTS) {
 				sendToChar(ch, "You have too many guests.\r\n");
 				return;
 			}
-			j = houseControl[i].numOfGuests++;
-			houseControl[i].guests[j] = id;
+			j = game.houseControl[i].numOfGuests++;
+			game.houseControl[i].guests[j] = id;
 			houseSaveControl();
 			sendToChar(ch, "Guest added.\r\n");
 		}
@@ -579,10 +577,10 @@ public final class House {
 		int i;
 		int realHouse;
 
-		for (i = 0; i < numOfHouses; i++)
-			if ((realHouse = realRoom(houseControl[i].vnum)) != NOWHERE)
+		for (i = 0; i < game.numOfHouses; i++)
+			if ((realHouse = realRoom(game.houseControl[i].vnum)) != NOWHERE)
 				if (game.world[realHouse].isFlagged(RoomFlag.HOUSE_CRASH))
-					houseCrashsave(houseControl[i].vnum);
+					houseCrashsave(game.houseControl[i].vnum);
 	}
 
 	/* note: arg passed must be house vnum, so there. */
@@ -592,12 +590,12 @@ public final class House {
 		if (ch.getLevel() >= LVL_GRGOD || (i = findHouse(house)) == NOWHERE)
 			return (1);
 
-		switch (houseControl[i].mode) {
+		switch (game.houseControl[i].mode) {
 		case HOUSE_PRIVATE:
-			if (ch.getIdnum() == houseControl[i].owner)
+			if (ch.getIdnum() == game.houseControl[i].owner)
 				return (1);
-			for (j = 0; j < houseControl[i].numOfGuests; j++)
-				if (ch.getIdnum() == houseControl[i].guests[j])
+			for (j = 0; j < game.houseControl[i].numOfGuests; j++)
+				if (ch.getIdnum() == game.houseControl[i].guests[j])
 					return (1);
 		}
 
@@ -608,7 +606,7 @@ public final class House {
 		int j, numPrinted;
 		String temp;
 
-		if (houseControl[i].numOfGuests == 0) {
+		if (game.houseControl[i].numOfGuests == 0) {
 			if (quiet == 0)
 				sendToChar(ch, "  Guests: None\r\n");
 			return;
@@ -616,9 +614,9 @@ public final class House {
 
 		sendToChar(ch, "  Guests: ");
 
-		for (numPrinted = j = 0; j < houseControl[i].numOfGuests; j++) {
+		for (numPrinted = j = 0; j < game.houseControl[i].numOfGuests; j++) {
 			/* Avoid <UNDEF>. -gg 6/21/98 */
-			if ((temp = getNameById(houseControl[i].guests[j])) == null)
+			if ((temp = getNameById(game.houseControl[i].guests[j])) == null)
 				continue;
 
 			numPrinted++;

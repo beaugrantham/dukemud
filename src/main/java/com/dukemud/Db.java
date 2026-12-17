@@ -210,11 +210,6 @@ public final class Db {
 	/* The global variables declared here in C are the fields of GameState (see Game.game). */
 
 	/* the C "static" locals of parse_room(), parse_mobile(), parse_object() and load_zones() */
-	private static int parseRoomRoomNr = 0, parseRoomZone = 0;
-	private static int parseMobileI = 0;
-	private static int parseObjectI = 0;
-	private static String parseObjectLine = "";
-	private static int loadZonesZone = 0;
 
 	/** Allocation helpers standing in for CREATE(x, struct y, n). */
 	private static RoomData[] newRooms(int n) { RoomData[] a = new RoomData[n]; for (int k = 0; k < n; k++) a[k] = new RoomData(); return a; }
@@ -277,7 +272,7 @@ public final class Db {
 		log("Renumbering zone table.");
 		renumZoneTable();
 
-		if (Comm.noSpecials == 0) {
+		if (game.noSpecials == 0) {
 			log("Loading shops.");
 			indexBoot(DB_BOOT_SHP);
 		}
@@ -329,7 +324,7 @@ public final class Db {
 
 		log("Assigning function pointers:");
 
-		if (Comm.noSpecials == 0) {
+		if (game.noSpecials == 0) {
 			log("   Mobiles.");
 			SpecAssign.assignMobiles();
 			log("   Shopkeepers.");
@@ -811,17 +806,17 @@ public final class Db {
 		/* This really had better fit or there are other problems. */
 		buf2 = Printf.format("room #%d", virtualNr);
 
-		if (virtualNr < game.zoneTable[parseRoomZone].bot) {
-			log("SYSERR: Room #%d is below zone %d.", virtualNr, parseRoomZone);
+		if (virtualNr < game.zoneTable[game.parseRoomZone].bot) {
+			log("SYSERR: Room #%d is below zone %d.", virtualNr, game.parseRoomZone);
 			exit(1);
 		}
-		while (virtualNr > game.zoneTable[parseRoomZone].top)
-			if (++parseRoomZone > game.topOfZoneTable) {
+		while (virtualNr > game.zoneTable[game.parseRoomZone].top)
+			if (++game.parseRoomZone > game.topOfZoneTable) {
 				log("SYSERR: Room %d is outside of any zone.", virtualNr);
 				exit(1);
 			}
-		RoomData room = game.world[parseRoomRoomNr];
-		room.zone = parseRoomZone;
+		RoomData room = game.world[game.parseRoomRoomNr];
+		room.zone = game.parseRoomZone;
 		room.number = virtualNr;
 		room.name = freadString(fl, buf2);
 		room.description = freadString(fl, buf2);
@@ -866,7 +861,7 @@ public final class Db {
 			}
 			switch (at(line.toString(), 0)) {
 			case 'D':
-				setupDir(fl, parseRoomRoomNr, atoi(line.substring(1)));
+				setupDir(fl, game.parseRoomRoomNr, atoi(line.substring(1)));
 				break;
 			case 'E':
 				newDescr = new ExtraDescrData();
@@ -876,7 +871,7 @@ public final class Db {
 				room.exDescription = newDescr;
 				break;
 			case 'S':			/* end of room */
-				game.topOfWorld = parseRoomRoomNr++;
+				game.topOfWorld = game.parseRoomRoomNr++;
 				return;
 			default:
 				log("%s", buf);
@@ -1205,7 +1200,7 @@ public final class Db {
 	}
 
 	public static void parseMobile(CFile mobF, int nr) {
-		int i = parseMobileI;
+		int i = game.parseMobileI;
 		int j;
 		StringBuilder line = new StringBuilder();
 		String tmpptr;
@@ -1294,7 +1289,7 @@ public final class Db {
 		mp.desc = null;
 
 		game.topOfMobt = i++;
-		parseMobileI = i;
+		game.parseMobileI = i;
 	}
 
 	/* struct assignment: mob_proto[i].aff_abils = mob_proto[i].real_abils; */
@@ -1306,8 +1301,8 @@ public final class Db {
 
 	/* read all objects from obj file; generate index and prototypes */
 	public static String parseObject(CFile objF, int nr) {
-		int i = parseObjectI;
-		StringBuilder line = new StringBuilder(parseObjectLine);
+		int i = game.parseObjectI;
+		StringBuilder line = new StringBuilder(game.parseObjectLine);
 		int[] t = new int[10];
 		int j, retval;
 		String tmpptr;
@@ -1440,8 +1435,8 @@ public final class Db {
 			case '#':
 				checkObject(op);
 				game.topOfObjt = i++;
-				parseObjectI = i;
-				parseObjectLine = line.toString();
+				game.parseObjectI = i;
+				game.parseObjectLine = line.toString();
 				return line.toString();
 			default:
 				log("SYSERR: Format error in (%c): %s", at(line.toString(), 0), buf2);
@@ -1452,7 +1447,7 @@ public final class Db {
 
 	/* load the zone table and command tables */
 	public static void loadZones(CFile fl, String zonename) {
-		int zone = loadZonesZone;
+		int zone = game.loadZonesZone;
 		int cmdNo, numOfCmds = 0, lineNum = 0, tmp, error;
 		StringBuilder buf = new StringBuilder();
 		String ptr, zname, buf2;
@@ -1567,7 +1562,7 @@ public final class Db {
 		}
 
 		game.topOfZoneTable = zone++;
-		loadZonesZone = zone;
+		game.loadZonesZone = zone;
 	}
 
 	public static void getOneLine(CFile fl, StringBuilder buf) {
@@ -1901,7 +1896,7 @@ public final class Db {
 			log("SYSERR: Object #%d (%s) has out of range spell #%d.",
 				obj.getVnum(), obj.shortDescription, obj.getVal(val));
 
-		if (Comm.scheck != 0)		/* Spell names don't exist in syntax check mode. */
+		if (game.scheck != 0)		/* Spell names don't exist in syntax check mode. */
 			return error ? 1 : 0;
 
 		/* Now check for unnamed spells. */
@@ -2193,7 +2188,6 @@ public final class Db {
 	}
 
 	public static final int ZO_DEAD = 999;
-	private static int zoneUpdateTimer = 0;	/* static int timer */
 
 	/* update zone ages, queue for reset if necessary, and dequeue when possible */
 	public static void zoneUpdate() {
@@ -2201,14 +2195,14 @@ public final class Db {
 		ResetQElement updateU, temp;
 
 		/* jelson 10/22/92 */
-		if (((++zoneUpdateTimer * PULSE_ZONE) / PASSES_PER_SEC) >= 60) {
+		if (((++game.zoneUpdateTimer * PULSE_ZONE) / PASSES_PER_SEC) >= 60) {
 			/* one minute has passed */
 			/*
 			 * NOT accurate unless PULSE_ZONE is a multiple of PASSES_PER_SEC or a
 			 * factor of 60
 			 */
 
-			zoneUpdateTimer = 0;
+			game.zoneUpdateTimer = 0;
 
 			/* since one minute has passed, increment zone ages */
 			for (i = 0; i <= game.topOfZoneTable; i++) {

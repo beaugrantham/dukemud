@@ -50,8 +50,6 @@ public final class Comm {
 	public static final int PAGE_WIDTH = 80;
 
 	/* comm.c globals that db.c refers to as extern */
-	public static int noSpecials = 0;		/* Suppress ass. of special routines */
-	public static int scheck = 0;			/* for syntax checking mode */
 
 	public static final String textOverflow = "**OVERFLOW**\r\n";
 
@@ -59,9 +57,6 @@ public final class Comm {
 	public static final int IAC = 255, WILL = 251, WONT = 252, TELOPT_ECHO = 1;
 
 	/* local globals */
-	public static int bufLargecount = 0;		/* # of large buffers which exist */
-	public static int bufOverflows = 0;		/* # of overflows of output */
-	public static int bufSwitches = 0;		/* # of switches from small to large buf */
 
 	/*
 	 * Turn off echoing (specific to telnet client)
@@ -195,7 +190,7 @@ public final class Comm {
 		if (size + t.bufptr + 1 > LARGE_BUFSIZE) {
 			size = LARGE_BUFSIZE - t.bufptr - 1;
 			txt = txt.substring(0, size);
-			bufOverflows++;
+			game.bufOverflows++;
 		}
 
 		/*
@@ -209,11 +204,11 @@ public final class Comm {
 			return t.bufspace;
 		}
 
-		bufSwitches++;
+		game.bufSwitches++;
 
 		/* Java: no buffer pool; a TxtBlock just marks "large buffer in use" */
 		t.largeOutbuf = new TxtBlock();
-		bufLargecount++;
+		game.bufLargecount++;
 
 		t.output.append(txt);
 
@@ -891,13 +886,6 @@ public final class Comm {
 	****************************************************************** */
 
 	/* globals defined in comm.c */
-	public static int circleShutdown = 0;		/* clean shutdown */
-	public static int circleReboot = 0;		/* reboot the game after a shutdown */
-	public static int maxPlayers = 0;		/* max descriptors available */
-	public static volatile int tics = 0;			/* for extern checkpointing */
-	public static int rereadWizlist = FALSE;	/* signal: SIGUSR1 */
-	public static int emergencyUnban = FALSE;	/* signal: SIGUSR2 */
-	private static int lastDesc = 0;		/* static int last_desc in new_descriptor() */
 
 	/* Java: the "mother" socket and a selector used only to sleep when idle */
 	private static java.nio.channels.ServerSocketChannel motherDesc;
@@ -940,7 +928,7 @@ public final class Comm {
 				System.out.println("Running in minimized mode & with no rent check.");
 				break;
 			case 'c':
-				scheck = 1;
+				game.scheck = 1;
 				System.out.println("Syntax check mode enabled.");
 				break;
 			case 'q':
@@ -952,7 +940,7 @@ public final class Comm {
 				System.out.println("Restricting game -- no new players allowed.");
 				break;
 			case 's':
-				noSpecials = 1;
+				game.noSpecials = 1;
 				System.out.println("Suppressing assignment of special routines.");
 				break;
 			case 'h':
@@ -1001,7 +989,7 @@ public final class Comm {
 		CFile.cwd = dir;
 		log("Using %s as data directory.", dir);
 
-		if (scheck != 0)
+		if (game.scheck != 0)
 			bootWorld();
 		else {
 			log("Running game on port %d.", port);
@@ -1011,7 +999,7 @@ public final class Comm {
 		log("Clearing game world.");
 		/* destroy_db(): garbage collected */
 
-		if (scheck == 0) {
+		if (game.scheck == 0) {
 			log("Clearing other memory.");
 			freePlayerIndex();	/* db.c */
 			freeTextFiles();	/* db.c */
@@ -1044,20 +1032,20 @@ public final class Comm {
 	**************************************************************** */
 
 	public static void rereadWizlists() {
-		rereadWizlist = TRUE;
+		game.rereadWizlist = TRUE;
 	}
 
 	public static void unrestrictGame() {
-		emergencyUnban = TRUE;
+		game.emergencyUnban = TRUE;
 	}
 
 	/* Dying anyway... */
 	public static void checkpointing() {
-		if (tics == 0) {
+		if (game.tics == 0) {
 			log("SYSERR: CHECKPOINT shutdown: tics not updated. (Infinite loop suspected)");
 			Runtime.getRuntime().halt(134);	/* abort() */
 		} else
-			tics = 0;
+			game.tics = 0;
 		/*
 		 * In C the SIGALRM interrupts the blocking select() of the no-connections
 		 * sleep, the loop runs once and tics is updated.  Do the same here.
@@ -1117,7 +1105,7 @@ public final class Comm {
 		CircleRandom.circleSrandom(time(0));
 
 		log("Finding player limit.");
-		maxPlayers = getMaxPlayers();
+		game.maxPlayers = getMaxPlayers();
 
 		log("Opening mother connection.");
 		initSocket(port);
@@ -1150,7 +1138,7 @@ public final class Comm {
 		log("Saving current MUD time.");
 		saveMudTime(game.timeInfo);
 
-		if (circleReboot != 0) {
+		if (game.circleReboot != 0) {
 			log("Rebooting.");
 			exit(52);			/* what's so great about HHGTTG, anyhow? */
 		}
@@ -1214,12 +1202,12 @@ public final class Comm {
 		lastTime = System.nanoTime();
 
 		/* The Main Loop.  The Big Cheese.  The Top Dog.  The Head Honcho.  The.. */
-		while (circleShutdown == 0) {
+		while (game.circleShutdown == 0) {
 
 			/* Sleep if we don't have any connections */
 			if (game.descriptorList == null) {
 				log("No connections.  Going to sleep.");
-				tics++;	/* not in C: sleeping is not a stall (C's idle-from-boot watchdog would abort) */
+				game.tics++;	/* not in C: sleeping is not a stall (C's idle-from-boot watchdog would abort) */
 				try {
 					motherSelector.select();
 					if (motherSelector.selectedKeys().isEmpty())
@@ -1377,15 +1365,15 @@ public final class Comm {
 				heartbeat(++pulse);
 
 			/* Check for any signals we may have received. */
-			if (rereadWizlist != 0) {
-				rereadWizlist = FALSE;
+			if (game.rereadWizlist != 0) {
+				game.rereadWizlist = FALSE;
 				mudlog(CMP, LVL_IMMORT, TRUE, "Signal received - rereading wizlists.");
 				rebootWizlists();
 			}
-			if (emergencyUnban != 0) {
-				emergencyUnban = FALSE;
+			if (game.emergencyUnban != 0) {
+				game.emergencyUnban = FALSE;
 				mudlog(BRF, LVL_IMMORT, TRUE, "Received SIGUSR2 - completely unrestricting game (emergent)");
-				Ban.banList = null; Ban.numInvalid = 0;
+				game.banList = null; game.numInvalid = 0;
 				game.circleRestrict = 0;
 			}
 
@@ -1394,11 +1382,10 @@ public final class Comm {
 				pulse = 0;
 
 			/* Update tics for deadlock protection (UNIX only) */
-			tics++;
+			game.tics++;
 		}
 	}
 
-	private static int minsSinceCrashsave = 0;	/* static in heartbeat() */
 
 	public static void heartbeat(int pulse) {
 		if ((pulse % PULSE_ZONE) == 0)
@@ -1420,8 +1407,8 @@ public final class Comm {
 		}
 
 		if (Config.autoSave != 0 && (pulse % PULSE_AUTOSAVE) == 0) {	/* 1 minute */
-			if (++minsSinceCrashsave >= Config.autosaveTime) {
-				minsSinceCrashsave = 0;
+			if (++game.minsSinceCrashsave >= Config.autosaveTime) {
+				game.minsSinceCrashsave = 0;
 				ObjSave.crashSaveAll();
 				House.houseSaveAll();
 			}
@@ -1477,7 +1464,7 @@ public final class Comm {
 		newd = new DescriptorData();
 		newd.channel = desc;
 
-		if (socketsConnected >= maxPlayers) {
+		if (socketsConnected >= game.maxPlayers) {
 			writeToDescriptor(newd, "Sorry, CircleMUD is full right now... please try again later!\r\n");
 			try { desc.close(); } catch (java.io.IOException e) { /* CLOSE_SOCKET */ }
 			return 0;
@@ -1516,9 +1503,9 @@ public final class Comm {
 		 */
 		newd.history = new String[HISTORY_SIZE];
 
-		if (++lastDesc == 1000)
-			lastDesc = 1;
-		newd.descNum = lastDesc;
+		if (++game.lastDesc == 1000)
+			game.lastDesc = 1;
+		newd.descNum = game.lastDesc;
 
 		/* prepend to list */
 		newd.next = game.descriptorList;

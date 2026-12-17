@@ -217,16 +217,15 @@ public final class Boards {
 			System.exit(1);
 	}
 
-	private static int genBoardLoaded = 0;	/* static int loaded */
 
 	/* SPECIAL(gen_board) */
 	public static final Special genBoard = (ch, me, cmd, argument) -> {
 		int boardType;
 		ObjData board = (ObjData) me;
 
-		if (genBoardLoaded == 0) {
+		if (game.genBoardLoaded == 0) {
 			initBoards();
-			genBoardLoaded = 1;
+			game.genBoardLoaded = 1;
 		}
 		if (ch.desc == null)
 			return (0);

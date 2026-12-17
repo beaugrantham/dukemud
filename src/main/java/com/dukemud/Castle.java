@@ -414,28 +414,25 @@ public final class Castle {
 	private static final String kingBedroomPath = "s33004o1c1S.";
 	private static final String kingThronePath = "W3o3cG52211rg.";
 	private static final String kingMonologPath = "ABCDPPPP.";
-	private static String kingPath;
-	private static int kingPathIndex;
-	private static boolean kingMove = false;
 
 	public static final Special kingWelmar = (ch, me, cmd, argument) -> {
-		if (!kingMove) {
+		if (!game.kingMove) {
 			if (game.timeInfo.hours == 8 && ch.getInRoom() == castleRealRoom(51)) {
-				kingMove = true;
-				kingPath = kingThronePath;
-				kingPathIndex = 0;
+				game.kingMove = true;
+				game.kingPath = kingThronePath;
+				game.kingPathIndex = 0;
 			} else if (game.timeInfo.hours == 21 && ch.getInRoom() == castleRealRoom(17)) {
-				kingMove = true;
-				kingPath = kingBedroomPath;
-				kingPathIndex = 0;
+				game.kingMove = true;
+				game.kingPath = kingBedroomPath;
+				game.kingPathIndex = 0;
 			} else if (game.timeInfo.hours == 12 && ch.getInRoom() == castleRealRoom(17)) {
-				kingMove = true;
-				kingPath = kingMonologPath;
-				kingPathIndex = 0;
+				game.kingMove = true;
+				game.kingPath = kingMonologPath;
+				game.kingPathIndex = 0;
 			}
 		}
 		if (cmd != null || (ch.getPos().isBelow(Position.SLEEPING)) ||
-				(ch.getPos() == Position.SLEEPING && !kingMove))
+				(ch.getPos() == Position.SLEEPING && !game.kingMove))
 			return (FALSE);
 
 		if (ch.getPos() == Position.FIGHTING) {
@@ -444,10 +441,10 @@ public final class Castle {
 		} else if (banzaii(ch) != 0)
 			return (FALSE);
 
-		if (!kingMove)
+		if (!game.kingMove)
 			return (FALSE);
 
-		char pc = kingPath.charAt(kingPathIndex);
+		char pc = game.kingPath.charAt(game.kingPathIndex);
 		switch (pc) {
 		case '0':
 		case '1':
@@ -507,11 +504,11 @@ public final class Castle {
 			break;
 
 		case '.':
-			kingMove = false;
+			game.kingMove = false;
 			break;
 		}
 
-		kingPathIndex++;
+		game.kingPathIndex++;
 		return (FALSE);
 	};
 

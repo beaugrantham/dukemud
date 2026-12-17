@@ -30,7 +30,6 @@ public final class Ban {
 	private Ban() {}
 
 	/* local globals */
-	public static Db.BanListElement banList = null;
 
 	public static final String[] banTypes = {
 		"no",
@@ -48,7 +47,7 @@ public final class Ban {
 		Db.BanListElement nextNode;
 		Scanf.Result r;
 
-		banList = null;
+		game.banList = null;
 
 		if ((fl = CFile.fopen(Db.BAN_FILE, "r")) == null) {
 			if (!CFile.strerrorLast.equals("No such file or directory")) {
@@ -71,8 +70,8 @@ public final class Ban {
 				if (banType.equals(banTypes[i]))
 					nextNode.type = i;
 
-			nextNode.next = banList;
-			banList = nextNode;
+			nextNode.next = game.banList;
+			game.banList = nextNode;
 		}
 
 		fl.fclose();
@@ -92,7 +91,7 @@ public final class Ban {
 			lower.append(LOWER(hostname.charAt(k)));
 		hostname = lower.toString();
 
-		for (bannedNode = banList; bannedNode != null; bannedNode = bannedNode.next)
+		for (bannedNode = game.banList; bannedNode != null; bannedNode = bannedNode.next)
 			if (hostname.contains(bannedNode.site))	/* if hostname is a substring */
 				i = MAX(i, bannedNode.type);
 
@@ -126,7 +125,7 @@ public final class Ban {
 			log("SYSERR: Unable to open '%s' for writing: %s", Db.BAN_FILE, CFile.strerrorLast);	/* perror */
 			return;
 		}
-		_write_one_node(fl, banList);/* recursively write from end to start */
+		_write_one_node(fl, game.banList);/* recursively write from end to start */
 		fl.fclose();
 		return;
 	}
@@ -140,7 +139,7 @@ public final class Ban {
 		Db.BanListElement banNode;
 
 		if (argument.isEmpty()) {
-			if (banList == null) {
+			if (game.banList == null) {
 				Comm.sendToChar(ch, "No sites are banned.\r\n");
 				return;
 			}
@@ -155,7 +154,7 @@ public final class Ban {
 				"---------------------------------",
 				"---------------------------------");
 
-			for (banNode = banList; banNode != null; banNode = banNode.next) {
+			for (banNode = game.banList; banNode != null; banNode = banNode.next) {
 				if (banNode.date != 0) {
 					timestr = strlcpyCopy(asctime(banNode.date), 10);
 				} else
@@ -176,7 +175,7 @@ public final class Ban {
 			Comm.sendToChar(ch, "Flag must be ALL, SELECT, or NEW.\r\n");
 			return;
 		}
-		for (banNode = banList; banNode != null; banNode = banNode.next) {
+		for (banNode = game.banList; banNode != null; banNode = banNode.next) {
 			if (strCmp(banNode.site, ssite) == 0) {
 				Comm.sendToChar(ch, "That site has already been banned -- unban it to change the ban type.\r\n");
 				return;
@@ -197,8 +196,8 @@ public final class Ban {
 			if (strCmp(sflag, banTypes[i]) == 0)
 				banNode.type = i;
 
-		banNode.next = banList;
-		banList = banNode;
+		banNode.next = game.banList;
+		game.banList = banNode;
 
 		mudlog(NRM, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "%s has banned %s for %s players.",
 			ch.getName(), ssite, banTypes[banNode.type]);
@@ -216,7 +215,7 @@ public final class Ban {
 			Comm.sendToChar(ch, "A site to unban might help.\r\n");
 			return;
 		}
-		banNode = banList;
+		banNode = game.banList;
 		while (banNode != null && found == 0) {
 			if (strCmp(banNode.site, site.toString()) == 0)
 				found = 1;
@@ -229,10 +228,10 @@ public final class Ban {
 			return;
 		}
 		/* REMOVE_FROM_LIST(ban_node, ban_list, next); */
-		if (banList == banNode)
-			banList = banNode.next;
+		if (game.banList == banNode)
+			game.banList = banNode.next;
 		else {
-			temp = banList;
+			temp = game.banList;
 			while (temp != null && temp.next != banNode)
 				temp = temp.next;
 			if (temp != null)
@@ -247,8 +246,6 @@ public final class Ban {
 
 	public static final int MAX_INVALID_NAMES = 200;
 
-	public static String[] invalidList = new String[MAX_INVALID_NAMES];
-	public static int numInvalid = 0;
 
 	public static int validName(String newname) {
 		int i;
@@ -266,7 +263,7 @@ public final class Ban {
 				return (dt.getState() == ConnectionState.PLAYING) ? 1 : 0;
 
 		/* return valid if list doesn't exist */
-		if (invalidList == null || numInvalid < 1)
+		if (game.invalidList == null || game.numInvalid < 1)
 			return (1);
 
 		/* change to lowercase */
@@ -275,8 +272,8 @@ public final class Ban {
 			tempname.append(LOWER(newname.charAt(i)));
 
 		/* Does the desired name contain a string in the invalid list? */
-		for (i = 0; i < numInvalid; i++)
-			if (tempname.indexOf(invalidList[i]) >= 0)
+		for (i = 0; i < game.numInvalid; i++)
+			if (tempname.indexOf(game.invalidList[i]) >= 0)
 				return (0);
 
 		return (1);
@@ -284,7 +281,7 @@ public final class Ban {
 
 	/* What's with the wacky capitalization in here? */
 	public static void freeInvalidList() {
-		numInvalid = 0;
+		game.numInvalid = 0;
 	}
 
 	public static void readInvalidList() {
@@ -296,11 +293,11 @@ public final class Ban {
 			return;
 		}
 
-		numInvalid = 0;
-		while (getLine(fp, temp) != 0 && numInvalid < MAX_INVALID_NAMES)
-			invalidList[numInvalid++] = temp.toString();
+		game.numInvalid = 0;
+		while (getLine(fp, temp) != 0 && game.numInvalid < MAX_INVALID_NAMES)
+			game.invalidList[game.numInvalid++] = temp.toString();
 
-		if (numInvalid >= MAX_INVALID_NAMES) {
+		if (game.numInvalid >= MAX_INVALID_NAMES) {
 			log("SYSERR: Too many invalid names; change MAX_INVALID_NAMES in ban.c");
 			System.exit(1);
 		}
