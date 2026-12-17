@@ -998,20 +998,20 @@ public final class ObjSave {
 		return ((int) totalcost[0]);
 	}
 
-	public static int genReceptionist(CharData ch, CharData recep, int cmd, String arg, int mode) {
+	public static int genReceptionist(CharData ch, CharData recep, Command cmd, String arg, int mode) {
 		int cost;
 		String[] actionTable = { "smile", "dance", "sigh", "blush", "burp",
 				"cough", "fart", "twiddle", "yawn" };
 
-		if (cmd == 0 && randNumber(0, 5) == 0) {
-			ActSocial.doAction(recep, null, Interpreter.findCommand(actionTable[randNumber(0, 8)]), 0);
+		if (cmd == null && randNumber(0, 5) == 0) {
+			ActSocial.doAction(recep, null, CommandRegistry.find(actionTable[randNumber(0, 8)]), 0);
 			return (FALSE);
 		}
 
 		if (ch.desc == null || ch.isNpc())
 			return (FALSE);
 
-		if (!Interpreter.CMD_IS("offer", cmd) && !Interpreter.CMD_IS("rent", cmd))
+		if (!Command.is(cmd, "offer") && !Command.is(cmd, "rent"))
 			return (FALSE);
 
 		if (!recep.isAwake()) {
@@ -1030,7 +1030,7 @@ public final class ObjSave {
 			return (1);
 		}
 
-		if (Interpreter.CMD_IS("rent", cmd)) {
+		if (Command.is(cmd, "rent")) {
 			String buf = "";
 
 			if ((cost = crashOfferRent(ch, recep, FALSE, mode)) == 0)
@@ -1079,12 +1079,12 @@ public final class ObjSave {
 	public static final Special cryogenicist = ObjSave::cryogenicist;
 
 	/* SPECIAL(receptionist) */
-	public static int receptionist(CharData ch, Object me, int cmd, String argument) {
+	public static int receptionist(CharData ch, Object me, Command cmd, String argument) {
 		return (genReceptionist(ch, (CharData) me, cmd, argument, RENT_FACTOR));
 	}
 
 	/* SPECIAL(cryogenicist) */
-	public static int cryogenicist(CharData ch, Object me, int cmd, String argument) {
+	public static int cryogenicist(CharData ch, Object me, Command cmd, String argument) {
 		return (genReceptionist(ch, (CharData) me, cmd, argument, CRYO_FACTOR));
 	}
 

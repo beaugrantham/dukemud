@@ -134,7 +134,7 @@ public final class Graph {
 	* Functions and Commands which use the above functions. *
 	********************************************************/
 
-	public static void doTrack(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doTrack(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		CharData vict;
 		int dir;
@@ -207,13 +207,13 @@ public final class Graph {
 		if (!found) {
 			String actbuf = "Damn!  My prey is gone!!";
 
-			ActComm.doSay(ch, actbuf, 0, 0);
+			ActComm.doSay(ch, actbuf, null, 0);
 			ch.setHunting(null);
 			return;
 		}
 		if ((dir = findFirstStep(ch.getInRoom(), (ch.getHunting()).getInRoom())) < 0) {
 			String buf = Printf.format("Damn!  I lost %s!", (ch.getHunting()).himHer());
-			ActComm.doSay(ch, buf, 0, 0);
+			ActComm.doSay(ch, buf, null, 0);
 			ch.setHunting(null);
 		} else {
 			ActMovement.performMove(ch, Direction.fromValue(dir), 1);

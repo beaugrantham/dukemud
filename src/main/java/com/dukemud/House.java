@@ -512,7 +512,7 @@ public final class House {
 	}
 
 	/* The hcontrol command itself, used by imms to create/destroy houses */
-	public static void doHcontrol(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doHcontrol(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg1 = new StringBuilder(), arg2 = new StringBuilder();
 
 		halfChop(argument, arg1, arg2);
@@ -530,7 +530,7 @@ public final class House {
 	}
 
 	/* The house command, used by mortal house owners to assign guests */
-	public static void doHouse(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doHouse(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		int i, j;
 		long id;

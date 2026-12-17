@@ -132,7 +132,7 @@ public final class Ban {
 
 	public static final String BAN_LIST_FORMAT = "%-25.25s  %-8.8s  %-10.10s  %-16.16s\r\n";
 
-	public static void doBan(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doBan(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder flag = new StringBuilder(), site = new StringBuilder();
 		String timestr;
 		int i;
@@ -205,7 +205,7 @@ public final class Ban {
 		writeBanList();
 	}
 
-	public static void doUnban(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doUnban(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder site = new StringBuilder();
 		Db.BanListElement banNode, temp;
 		int found = 0;

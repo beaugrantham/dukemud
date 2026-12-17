@@ -31,7 +31,7 @@ import static com.dukemud.Spells.*;
 public final class ActOffensive {
 	private ActOffensive() {}
 
-	public static void doAssist(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doAssist(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		CharData helpee, opponent;
 
@@ -75,7 +75,7 @@ public final class ActOffensive {
 		}
 	}
 
-	public static void doHit(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doHit(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		CharData vict;
 
@@ -111,7 +111,7 @@ public final class ActOffensive {
 		}
 	}
 
-	public static void doKill(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doKill(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		CharData vict;
 
@@ -137,7 +137,7 @@ public final class ActOffensive {
 		}
 	}
 
-	public static void doBackstab(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doBackstab(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder buf = new StringBuilder();
 		CharData vict;
 		int percent, prob;
@@ -189,7 +189,7 @@ public final class ActOffensive {
 		ch.setWaitState(2 * PULSE_VIOLENCE);
 	}
 
-	public static void doOrder(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doOrder(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder name = new StringBuilder(), message = new StringBuilder();
 		boolean found = false;
 		CharData vict;
@@ -238,7 +238,7 @@ public final class ActOffensive {
 		}
 	}
 
-	public static void doFlee(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doFlee(CharData ch, String argument, Command cmd, int subcmd) {
 		int i, loss;
 		Direction attempt;
 		CharData wasFighting;
@@ -270,7 +270,7 @@ public final class ActOffensive {
 		Comm.sendToChar(ch, "PANIC!  You couldn't escape!\r\n");
 	}
 
-	public static void doBash(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doBash(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		CharData vict;
 		int percent, prob;
@@ -326,7 +326,7 @@ public final class ActOffensive {
 		ch.setWaitState(PULSE_VIOLENCE * 2);
 	}
 
-	public static void doRescue(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doRescue(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		CharData vict, tmpCh;
 		int percent, prob;
@@ -382,7 +382,7 @@ public final class ActOffensive {
 		vict.setWaitState(2 * PULSE_VIOLENCE);
 	}
 
-	public static void doKick(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doKick(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		CharData vict;
 		int percent, prob;

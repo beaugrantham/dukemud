@@ -2864,7 +2864,7 @@ public final class Db {
 		ch.setLoadRoom(NOWHERE);
 	}
 
-	public static void doReboot(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doReboot(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 
 		oneArgument(argument, arg);

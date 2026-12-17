@@ -135,7 +135,7 @@ public final class Boards {
 	private static final String[] msgStorageVal = new String[INDEX_SIZE];
 	public static final int[] msgStorageTaken = new int[INDEX_SIZE];
 	public static final int[] numOfMsgs = new int[NUM_OF_BOARDS];
-	public static int ACMD_READ, ACMD_LOOK, ACMD_EXAMINE, ACMD_WRITE, ACMD_REMOVE;
+	public static Command ACMD_READ, ACMD_LOOK, ACMD_EXAMINE, ACMD_WRITE, ACMD_REMOVE;
 	public static final boardMsginfo[][] msgIndex = new boardMsginfo[NUM_OF_BOARDS][MAX_BOARD_MESSAGES];
 
 	static {
@@ -206,11 +206,11 @@ public final class Boards {
 			boardLoadBoard(i);
 		}
 
-		ACMD_READ = findCommand("read");
-		ACMD_WRITE = findCommand("write");
-		ACMD_REMOVE = findCommand("remove");
-		ACMD_LOOK = findCommand("look");
-		ACMD_EXAMINE = findCommand("examine");
+		ACMD_READ = CommandRegistry.find("read");
+		ACMD_WRITE = CommandRegistry.find("write");
+		ACMD_REMOVE = CommandRegistry.find("remove");
+		ACMD_LOOK = CommandRegistry.find("look");
+		ACMD_EXAMINE = CommandRegistry.find("examine");
 
 		if (fatalError != 0)
 			System.exit(1);

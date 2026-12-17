@@ -34,7 +34,7 @@ import static com.dukemud.Spells.*;
 public final class ActOther {
 	private ActOther() {}
 
-	public static void doQuit(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doQuit(CharData ch, String argument, Command cmd, int subcmd) {
 		if (ch.isNpc() || ch.desc == null)
 			return;
 
@@ -67,12 +67,12 @@ public final class ActOther {
 		}
 	}
 
-	public static void doSave(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doSave(CharData ch, String argument, Command cmd, int subcmd) {
 		if (ch.isNpc() || ch.desc == null)
 			return;
 
 		/* Only tell the char we're saving if they actually typed "save" */
-		if (cmd != 0) {
+		if (cmd != null) {
 			/*
 			 * This prevents item duplication by two PC's using coordinated saves
 			 * (or one PC with a house) and system crashes. Note that houses are
@@ -97,11 +97,11 @@ public final class ActOther {
 
 	/* generic function for commands which are normally overridden by
 	   special procs - i.e., shop commands, mail commands, etc. */
-	public static void doNotHere(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doNotHere(CharData ch, String argument, Command cmd, int subcmd) {
 		Comm.sendToChar(ch, "Sorry, but you cannot do that here!\r\n");
 	}
 
-	public static void doSneak(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doSneak(CharData ch, String argument, Command cmd, int subcmd) {
 		AffectedType af = new AffectedType();
 		int percent;
 
@@ -126,7 +126,7 @@ public final class ActOther {
 		affectToChar(ch, af);
 	}
 
-	public static void doHide(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doHide(CharData ch, String argument, Command cmd, int subcmd) {
 		int percent;
 
 		if (ch.isNpc() || ch.getSkill(SKILL_HIDE) == 0) {
@@ -147,7 +147,7 @@ public final class ActOther {
 		ch.setAffectFlag(AffectFlag.HIDE);
 	}
 
-	public static void doSteal(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doSteal(CharData ch, String argument, Command cmd, int subcmd) {
 		CharData vict;
 		ObjData obj;
 		StringBuilder victName = new StringBuilder(), objName = new StringBuilder();
@@ -260,7 +260,7 @@ public final class ActOther {
 			Fight.hit(vict, ch, TYPE_UNDEFINED);
 	}
 
-	public static void doPractice(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doPractice(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 
 		if (ch.isNpc())
@@ -274,7 +274,7 @@ public final class ActOther {
 			SpecProcs.listSkills(ch);
 	}
 
-	public static void doVisible(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doVisible(CharData ch, String argument, Command cmd, int subcmd) {
 		if (ch.getLevel() >= LVL_IMMORT) {
 			ActWizard.performImmortVis(ch);
 			return;
@@ -287,7 +287,7 @@ public final class ActOther {
 			Comm.sendToChar(ch, "You are already visible.\r\n");
 	}
 
-	public static void doTitle(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doTitle(CharData ch, String argument, Command cmd, int subcmd) {
 		argument = Interpreter.skipSpaces(argument);
 		argument = Interpreter.deleteDoubledollar(argument);
 
@@ -348,7 +348,7 @@ public final class ActOther {
 		}
 	}
 
-	public static void doGroup(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doGroup(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder buf = new StringBuilder();
 		CharData vict;
 		FollowType f;
@@ -393,7 +393,7 @@ public final class ActOther {
 		}
 	}
 
-	public static void doUngroup(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doUngroup(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder buf = new StringBuilder();
 		FollowType f, nextFol;
 		CharData tch;
@@ -444,7 +444,7 @@ public final class ActOther {
 			stopFollower(tch);
 	}
 
-	public static void doReport(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doReport(CharData ch, String argument, Command cmd, int subcmd) {
 		String buf;
 		CharData k;
 		FollowType f;
@@ -471,7 +471,7 @@ public final class ActOther {
 		Comm.sendToChar(ch, "You report to the group.\r\n");
 	}
 
-	public static void doSplit(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doSplit(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder bufsb = new StringBuilder();
 		String buf;
 		int amount, num, share, rest;
@@ -552,13 +552,13 @@ public final class ActOther {
 		}
 	}
 
-	public static void doUse(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doUse(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder buf = new StringBuilder(), arg = new StringBuilder();
 		ObjData magItem;
 
 		Interpreter.halfChop(argument, arg, buf);
 		if (arg.length() == 0) {
-			Comm.sendToChar(ch, "What do you want to %s?\r\n", Interpreter.CMD_NAME(cmd));
+			Comm.sendToChar(ch, "What do you want to %s?\r\n", cmd.name());
 			return;
 		}
 		magItem = ch.getEq(WearPosition.HOLD);
@@ -605,7 +605,7 @@ public final class ActOther {
 		SpellParser.magObjectmagic(ch, magItem, buf.toString());
 	}
 
-	public static void doWimpy(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doWimpy(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		int wimpLev;
 
@@ -644,7 +644,7 @@ public final class ActOther {
 			Comm.sendToChar(ch, "Specify at how many hit points you want to wimp out at.  (0 to disable)\r\n");
 	}
 
-	public static void doDisplay(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doDisplay(CharData ch, String argument, Command cmd, int subcmd) {
 		int i;
 
 		if (ch.isNpc()) {
@@ -695,7 +695,7 @@ public final class ActOther {
 	private static final String[] MONTHS = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
 			"Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 
-	public static void doGenWrite(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doGenWrite(CharData ch, String argument, Command cmd, int subcmd) {
 		CFile fl;
 		String tmp;
 		String filename;
@@ -732,7 +732,7 @@ public final class ActOther {
 			Comm.sendToChar(ch, "That must be a mistake...\r\n");
 			return;
 		}
-		mudlog(CMP, LVL_IMMORT, FALSE, "%s %s: %s", ch.getName(), Interpreter.CMD_NAME(cmd), argument);
+		mudlog(CMP, LVL_IMMORT, FALSE, "%s %s: %s", ch.getName(), cmd.name(), argument);
 
 		if ((size = CFile.fileSize(filename)) < 0) {
 			System.err.println("SYSERR: Can't stat() file: No such file or directory");
@@ -762,7 +762,7 @@ public final class ActOther {
 		return ch.isPrefFlagged(flag) ? flag.value() : 0;
 	}
 
-	public static void doGenTog(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doGenTog(CharData ch, String argument, Command cmd, int subcmd) {
 		long result;
 
 		final String[][] togMessages = {

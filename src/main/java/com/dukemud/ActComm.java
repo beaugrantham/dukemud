@@ -32,7 +32,7 @@ import static com.dukemud.Screen.*;
 public final class ActComm {
 	private ActComm() {}
 
-	public static void doSay(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doSay(CharData ch, String argument, Command cmd, int subcmd) {
 		argument = Interpreter.skipSpaces(argument);
 
 		if (argument.isEmpty())
@@ -50,7 +50,7 @@ public final class ActComm {
 		}
 	}
 
-	public static void doGsay(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doGsay(CharData ch, String argument, Command cmd, int subcmd) {
 		CharData k;
 		FollowType f;
 
@@ -125,7 +125,7 @@ public final class ActComm {
 	 * Yes, do_tell probably could be combined with whisper and ask, but
 	 * called frequently, and should IMHO be kept as tight as possible.
 	 */
-	public static void doTell(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doTell(CharData ch, String argument, Command cmd, int subcmd) {
 		CharData vict = null;
 		StringBuilder buf = new StringBuilder(), buf2 = new StringBuilder();
 
@@ -141,7 +141,7 @@ public final class ActComm {
 			performTell(ch, vict, buf2.toString());
 	}
 
-	public static void doReply(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doReply(CharData ch, String argument, Command cmd, int subcmd) {
 		CharData tch = Db.characterList;
 
 		if (ch.isNpc())
@@ -170,7 +170,7 @@ public final class ActComm {
 		}
 	}
 
-	public static void doSpecComm(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doSpecComm(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder buf = new StringBuilder(), buf2 = new StringBuilder();
 		CharData vict;
 		String actionSing, actionPlur, actionOthers;
@@ -219,7 +219,7 @@ public final class ActComm {
 	 * buf1, buf2 = MAX_OBJECT_NAME_LENGTH
 	 *	(if it existed)
 	 */
-	public static void doWrite(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doWrite(CharData ch, String argument, Command cmd, int subcmd) {
 		ObjData paper, pen = null;
 		StringBuilder papername = new StringBuilder(), penname = new StringBuilder();
 
@@ -285,7 +285,7 @@ public final class ActComm {
 		}
 	}
 
-	public static void doPage(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doPage(CharData ch, String argument, Command cmd, int subcmd) {
 		DescriptorData d;
 		CharData vict;
 		StringBuilder buf2 = new StringBuilder(), arg = new StringBuilder();
@@ -322,7 +322,7 @@ public final class ActComm {
 	 * generalized communication func, originally by Fred C. Merkel (Torg) *
 	 *********************************************************************/
 
-	public static void doGenComm(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doGenComm(CharData ch, String argument, Command cmd, int subcmd) {
 		DescriptorData i;
 		String colorOn;
 
@@ -419,7 +419,7 @@ public final class ActComm {
 		}
 	}
 
-	public static void doQcomm(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doQcomm(CharData ch, String argument, Command cmd, int subcmd) {
 		if (!ch.isPrefFlagged(PrefFlag.QUEST)) {
 			Comm.sendToChar(ch, "You aren't even part of the quest!\r\n");
 			return;
@@ -427,7 +427,7 @@ public final class ActComm {
 		argument = Interpreter.skipSpaces(argument);
 
 		if (argument.isEmpty()) {
-			String name = Interpreter.CMD_NAME(cmd);
+			String name = cmd.name();
 			Comm.sendToChar(ch, "%c%s?  Yes, fine, %s we must, but WHAT??\r\n", UPPER(name.charAt(0)), name.substring(1), name);
 		} else {
 			String buf;

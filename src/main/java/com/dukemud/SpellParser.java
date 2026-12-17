@@ -828,7 +828,7 @@ public final class SpellParser {
 	 * the spell can be cast, checks for sufficient mana and subtracts it, and
 	 * passes control to cast_spell().
 	 */
-	public static void doCast(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doCast(CharData ch, String argument, Command cmd, int subcmd) {
 		CharData tch = null;
 		ObjData tobj = null;
 		String s, t;

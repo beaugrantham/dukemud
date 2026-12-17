@@ -76,7 +76,7 @@ public final class ActItem {
 		<container> must be in inventory or on ground.
 		all objects to be put into container must be in inventory.
 	*/
-	public static void doPut(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doPut(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg1 = new StringBuilder(), arg2 = new StringBuilder(), arg3 = new StringBuilder();
 		ObjData obj, nextObj, cont;
 		CharData[] tmpChar = new CharData[1];
@@ -299,7 +299,7 @@ public final class ActItem {
 		}
 	}
 
-	public static void doGet(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doGet(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder sb1 = new StringBuilder(), sb2 = new StringBuilder(), sb3 = new StringBuilder();
 		String arg1, arg2, arg3;
 
@@ -456,7 +456,7 @@ public final class ActItem {
 		return (0);
 	}
 
-	public static void doDrop(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doDrop(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder argsb = new StringBuilder();
 		String arg;
 		ObjData obj, nextObj;
@@ -628,7 +628,7 @@ public final class ActItem {
 		vict.setGold(vict.getGold() + amount);
 	}
 
-	public static void doGive(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doGive(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder argsb = new StringBuilder();
 		String arg;
 		int amount, dotmode;
@@ -761,7 +761,7 @@ public final class ActItem {
 		obj.name = obj.name + " " + Constants.drinknames[type];
 	}
 
-	public static void doDrink(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doDrink(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder argsb = new StringBuilder();
 		String arg;
 		ObjData temp;
@@ -866,7 +866,7 @@ public final class ActItem {
 		}
 	}
 
-	public static void doEat(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doEat(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder argsb = new StringBuilder();
 		String arg;
 		ObjData food;
@@ -889,7 +889,7 @@ public final class ActItem {
 		}
 		if (subcmd == Interpreter.SCMD_TASTE && ((food.getType() == ItemType.DRINKCON) ||
 				(food.getType() == ItemType.FOUNTAIN))) {
-			doDrink(ch, argument, 0, Interpreter.SCMD_SIP);
+			doDrink(ch, argument, null, Interpreter.SCMD_SIP);
 			return;
 		}
 		if ((food.getType() != ItemType.FOOD) && (ch.getLevel() < LVL_GOD)) {
@@ -938,7 +938,7 @@ public final class ActItem {
 		}
 	}
 
-	public static void doPour(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doPour(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder sb1 = new StringBuilder(), sb2 = new StringBuilder();
 		String arg1, arg2;
 		ObjData fromObj = null, toObj = null;
@@ -1232,7 +1232,7 @@ public final class ActItem {
 		return where;
 	}
 
-	public static void doWear(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doWear(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder sb1 = new StringBuilder(), sb2 = new StringBuilder();
 		String arg1, arg2;
 		ObjData obj, nextObj;
@@ -1293,7 +1293,7 @@ public final class ActItem {
 		}
 	}
 
-	public static void doWield(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doWield(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder argsb = new StringBuilder();
 		ObjData obj;
 
@@ -1314,7 +1314,7 @@ public final class ActItem {
 		}
 	}
 
-	public static void doGrab(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doGrab(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder argsb = new StringBuilder();
 		ObjData obj;
 
@@ -1355,7 +1355,7 @@ public final class ActItem {
 		}
 	}
 
-	public static void doRemove(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doRemove(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder argsb = new StringBuilder();
 		int i, dotmode, found;
 

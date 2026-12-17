@@ -232,7 +232,7 @@ public final class Structs {
 	/* SPECIAL(name): int name(struct char_data *ch, void *me, int cmd, char *argument) */
 	@FunctionalInterface
 	public interface Special {
-		int call(CharData ch, Object me, int cmd, String argument);
+		int call(CharData ch, Object me, Command cmd, String argument);
 	}
 
 	/*

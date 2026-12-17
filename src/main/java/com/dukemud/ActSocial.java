@@ -50,7 +50,8 @@ public final class ActSocial {
 	}
 	public static socialMessg[] socMessList;
 
-	public static int findAction(int cmd) {
+	public static int findAction(Command command) {
+		int cmd = command == null ? 0 : command.index();	/* C: the row number; 0 (RESERVED) when not run for a command */
 		int bot, top, mid;
 
 		bot = 0;
@@ -74,7 +75,7 @@ public final class ActSocial {
 		}
 	}
 
-	public static void doAction(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doAction(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder buf = new StringBuilder();
 		int actNr;
 		socialMessg action;
@@ -112,7 +113,7 @@ public final class ActSocial {
 		}
 	}
 
-	public static void doInsult(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doInsult(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		CharData victim;
 
@@ -190,8 +191,8 @@ public final class ActSocial {
 			Utils.exit(1);
 		}
 		/* count socials & allocate space */
-		for (nr = 0; Interpreter.cmdInfo[nr].command.charAt(0) != '\n'; nr++)
-			if (Interpreter.cmdInfo[nr].commandPointer == ACMD_do_action)
+		for (Command c : CommandRegistry.ALL)
+			if (c.handler() == ACMD_do_action)
 				listTop++;
 
 		socMessList = new socialMessg[listTop + 1];
@@ -220,7 +221,8 @@ public final class ActSocial {
 			}
 
 			/* read the stuff */
-			socMessList[currSoc].actNr = nr = Interpreter.findCommand(nextSoc);
+			Command found = CommandRegistry.find(nextSoc);
+			socMessList[currSoc].actNr = nr = found == null ? -1 : found.index();
 			socMessList[currSoc].hide = hide;
 			socMessList[currSoc].minVictimPosition = Position.fromValue(minPos);
 
@@ -246,7 +248,7 @@ public final class ActSocial {
 			}
 
 			/* If the command we found isn't do_action, we didn't count it for the CREATE(). */
-			if (Interpreter.cmdInfo[nr].commandPointer != ACMD_do_action) {
+			if (found.handler() != ACMD_do_action) {
 				Utils.log("SYSERR: Social '%s' already assigned to a command.", nextSoc);
 				socMessList[currSoc--] = new socialMessg();
 			}

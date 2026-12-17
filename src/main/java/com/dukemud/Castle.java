@@ -319,8 +319,8 @@ public final class Castle {
 	 * Procedure to block a person trying to enter a room.
 	 * Used by Tim/Tom at Kings bedroom and Dick/David at treasury.
 	 */
-	public static int blockWay(CharData ch, int cmd, String arg, int iIn_room, int iProhibited_direction) {
-		if (cmd != ++iProhibited_direction)
+	public static int blockWay(CharData ch, Command cmd, String arg, int iIn_room, int iProhibited_direction) {
+		if (cmd == null || cmd.index() != ++iProhibited_direction)
 			return (FALSE);
 
 		if (ch.player.shortDescr != null && strncmp0(ch.player.shortDescr, "King Welmar", 11))
@@ -433,7 +433,7 @@ public final class Castle {
 				kingPathIndex = 0;
 			}
 		}
-		if (cmd != 0 || (ch.getPos().isBelow(Position.SLEEPING)) ||
+		if (cmd != null || (ch.getPos().isBelow(Position.SLEEPING)) ||
 				(ch.getPos() == Position.SLEEPING && !kingMove))
 			return (FALSE);
 
@@ -496,13 +496,13 @@ public final class Castle {
 			break;
 
 		case 'o':
-			ActMovement.doGenDoor(ch, "door", 0, SCMD_UNLOCK);
-			ActMovement.doGenDoor(ch, "door", 0, SCMD_OPEN);
+			ActMovement.doGenDoor(ch, "door", null, SCMD_UNLOCK);
+			ActMovement.doGenDoor(ch, "door", null, SCMD_OPEN);
 			break;
 
 		case 'c':
-			ActMovement.doGenDoor(ch, "door", 0, SCMD_CLOSE);
-			ActMovement.doGenDoor(ch, "door", 0, SCMD_LOCK);
+			ActMovement.doGenDoor(ch, "door", null, SCMD_CLOSE);
+			ActMovement.doGenDoor(ch, "door", null, SCMD_LOCK);
 			break;
 
 		case '.':
@@ -527,7 +527,7 @@ public final class Castle {
 		if (!ch.isAwake() || (ch.getPos() == Position.FIGHTING))
 			return (FALSE);
 
-		if (cmd != 0)
+		if (cmd != null)
 			return (FALSE);
 
 		if (banzaii(ch) != 0 || randNumber(0, 2) != 0)
@@ -612,18 +612,18 @@ public final class Castle {
 	/*
 	 * Common routine for the Castle Twins.
 	 */
-	public static int castleTwinProc(CharData ch, int cmd, String arg, int ctlnum, String twinname) {
+	public static int castleTwinProc(CharData ch, Command cmd, String arg, int ctlnum, String twinname) {
 		CharData king, twin;
 
 		if (!ch.isAwake())
 			return (FALSE);
 
-		if (cmd != 0)
+		if (cmd != null)
 			return blockWay(ch, cmd, arg, castleVirtual(ctlnum), 1);
 
 		if ((king = findNpcByName(ch, "King Welmar", 11)) != null) {
 			if (ch.master == null)
-				ActMovement.doFollow(ch, "King Welmar", 0, 0);
+				ActMovement.doFollow(ch, "King Welmar", null, 0);
 			if (king.getFighting() != null)
 				doNpcRescue(ch, king);
 		}
@@ -649,10 +649,10 @@ public final class Castle {
 	/*
 	 * Common code for James and the Cleaning Woman.
 	 */
-	public static int castleCleaner(CharData ch, int cmd, int gripe) {
+	public static int castleCleaner(CharData ch, Command cmd, int gripe) {
 		ObjData i;
 
-		if (cmd != 0 || !ch.isAwake() || ch.getPos() == Position.FIGHTING)
+		if (cmd != null || !ch.isAwake() || ch.getPos() == Position.FIGHTING)
 			return (FALSE);
 
 		for (i = Db.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
@@ -684,7 +684,7 @@ public final class Castle {
 	 * Standard routine for ordinary castle guards.
 	 */
 	public static final Special CastleGuard = (ch, me, cmd, argument) -> {
-		if (cmd != 0 || !ch.isAwake() || (ch.getPos() == Position.FIGHTING))
+		if (cmd != null || !ch.isAwake() || (ch.getPos() == Position.FIGHTING))
 			return (FALSE);
 
 		return (banzaii(ch));
@@ -699,7 +699,7 @@ public final class Castle {
 		if (!ch.isAwake())
 			return (FALSE);
 
-		if (cmd == 0 && ch.getPos() != Position.FIGHTING)
+		if (cmd == null && ch.getPos() != Position.FIGHTING)
 			banzaii(ch);
 
 		return (blockWay(ch, cmd, argument, castleVirtual(36), 1));
@@ -712,7 +712,7 @@ public final class Castle {
 	public static final Special peter = (ch, me, cmd, argument) -> {
 		CharData chGuard = null;
 
-		if (cmd != 0 || !ch.isAwake() || ch.getPos() == Position.FIGHTING)
+		if (cmd != null || !ch.isAwake() || ch.getPos() == Position.FIGHTING)
 			return (FALSE);
 
 		if (banzaii(ch) != 0)
@@ -780,7 +780,7 @@ public final class Castle {
 		if (!ch.isAwake() || (ch.getPos() == Position.FIGHTING))
 			return (FALSE);
 
-		if (cmd != 0)
+		if (cmd != null)
 			return (FALSE);
 
 		if (banzaii(ch) != 0 || randNumber(0, 2) != 0)

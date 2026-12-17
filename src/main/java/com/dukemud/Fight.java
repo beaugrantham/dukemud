@@ -726,19 +726,19 @@ public final class Fight {
 				Comm.sendToChar(victim, "%sYou wish that your wounds would stop BLEEDING so much!%s\r\n",
 						CCRED(victim, cSPR), CCNRM(victim, cSPR));
 				if (ch != victim && victim.isMobFlagged(MobFlag.WIMPY))
-					ActOffensive.doFlee(victim, null, 0, 0);
+					ActOffensive.doFlee(victim, null, null, 0);
 			}
 			if (!victim.isNpc() && victim.getWimpLevel() != 0 && (victim != ch) &&
 					victim.getHit() < victim.getWimpLevel() && victim.getHit() > 0) {
 				Comm.sendToChar(victim, "You wimp out, and attempt to flee!\r\n");
-				ActOffensive.doFlee(victim, null, 0, 0);
+				ActOffensive.doFlee(victim, null, null, 0);
 			}
 			break;
 		}
 
 		/* Help out poor linkless people who are attacked */
 		if (!victim.isNpc() && victim.desc == null && victim.getPos().isAbove(Position.STUNNED)) {
-			ActOffensive.doFlee(victim, null, 0, 0);
+			ActOffensive.doFlee(victim, null, null, 0);
 			if (victim.getFighting() == null) {
 				Comm.act("$n is rescued by divine forces.", FALSE, victim, null, null, Comm.TO_ROOM);
 				victim.setWasIn(victim.getInRoom());
@@ -919,7 +919,7 @@ public final class Fight {
 			hit(ch, ch.getFighting(), TYPE_UNDEFINED);
 			if (ch.isMobFlagged(MobFlag.SPEC) && ch.getMobSpec() != null && !ch.isMobFlagged(MobFlag.NOTDEADYET)) {
 				String actbuf = "";
-				ch.getMobSpec().call(ch, ch, 0, actbuf);
+				ch.getMobSpec().call(ch, ch, null, actbuf);
 			}
 		}
 	}

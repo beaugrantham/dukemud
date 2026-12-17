@@ -40,8 +40,6 @@ import static com.dukemud.Comm.TO_CHAR;
 import static com.dukemud.Comm.TO_ROOM;
 import static com.dukemud.Interpreter.isNumber;
 import static com.dukemud.Interpreter.oneArgument;
-import static com.dukemud.Interpreter.findCommand;
-import static com.dukemud.Interpreter.CMD_IS;
 
 /**
  * Port of CircleMUD 3.1 shop.c and shop.h: shopkeepers: loading config files, spec procs.
@@ -183,7 +181,7 @@ public final class Shop {
 	/* Local variables */
 	public static shopData[] shopIndex;
 	public static int topShop = -1;
-	public static int cmdSay, cmdTell, cmdEmote, cmdSlap, cmdPuke;
+	public static Command cmdSay, cmdTell, cmdEmote, cmdSlap, cmdPuke;
 
 	/* C snprintf(buf, size, ...) leaves at most size-1 characters in buf. */
 	private static String sn(String s, int size) {
@@ -1010,7 +1008,7 @@ public final class Shop {
 				return (TRUE);
 
 		if (keeper == ch) {
-			if (cmd != 0)
+			if (cmd != null)
 				SHOP_SORT(shopNr, 0);	/* Safety in case "drop all" */
 			return (FALSE);
 		}
@@ -1020,7 +1018,7 @@ public final class Shop {
 		if (!keeper.isAwake())
 			return (FALSE);
 
-		if (CMD_IS("steal", cmd)) {
+		if (Command.is(cmd, "steal")) {
 			String argm;
 
 			argm = sn(Printf.format("$N shouts '%s'", MSG_NO_STEAL_HERE), MAX_INPUT_LENGTH);
@@ -1030,16 +1028,16 @@ public final class Shop {
 			return (TRUE);
 		}
 
-		if (CMD_IS("buy", cmd)) {
+		if (Command.is(cmd, "buy")) {
 			shoppingBuy(box(argument), ch, keeper, shopNr);
 			return (TRUE);
-		} else if (CMD_IS("sell", cmd)) {
+		} else if (Command.is(cmd, "sell")) {
 			shoppingSell(box(argument), ch, keeper, shopNr);
 			return (TRUE);
-		} else if (CMD_IS("value", cmd)) {
+		} else if (Command.is(cmd, "value")) {
 			shoppingValue(argument, ch, keeper, shopNr);
 			return (TRUE);
-		} else if (CMD_IS("list", cmd)) {
+		} else if (Command.is(cmd, "list")) {
 			shoppingList(argument, ch, keeper, shopNr);
 			return (TRUE);
 		}
@@ -1309,11 +1307,11 @@ public final class Shop {
 	public static void assignTheShopkeepers() {
 		int cindex;
 
-		cmdSay = findCommand("say");
-		cmdTell = findCommand("tell");
-		cmdEmote = findCommand("emote");
-		cmdSlap = findCommand("slap");
-		cmdPuke = findCommand("puke");
+		cmdSay = CommandRegistry.find("say");
+		cmdTell = CommandRegistry.find("tell");
+		cmdEmote = CommandRegistry.find("emote");
+		cmdSlap = CommandRegistry.find("slap");
+		cmdPuke = CommandRegistry.find("puke");
 
 		for (cindex = 0; cindex <= topShop; cindex++) {
 			if (SHOP_KEEPER(cindex) == NOBODY)

@@ -33,8 +33,6 @@ import static com.dukemud.Comm.TO_ROOM;
 import static com.dukemud.Comm.TO_VICT;
 import static com.dukemud.Comm.TO_NOTVICT;
 import static com.dukemud.Comm.sendToChar;
-import static com.dukemud.Interpreter.CMD_IS;
-import static com.dukemud.Interpreter.IS_MOVE;
 import static com.dukemud.Interpreter.skipSpaces;
 import static com.dukemud.Interpreter.twoArguments;
 import static com.dukemud.Interpreter.SCMD_DROP;
@@ -133,7 +131,7 @@ public final class SpecProcs {
 	public static final Special guild = (ch, me, cmd, argument) -> {
 		int skillNum, percent;
 
-		if (ch.isNpc() || !CMD_IS("practice", cmd))
+		if (ch.isNpc() || !Command.is(cmd, "practice"))
 			return (FALSE);
 
 		argument = skipSpaces(argument);
@@ -181,7 +179,7 @@ public final class SpecProcs {
 			extractObj(k);
 		}
 
-		if (!CMD_IS("drop", cmd))
+		if (!Command.is(cmd, "drop"))
 			return (FALSE);
 
 		ActItem.doDrop(ch, argument, cmd, SCMD_DROP);
@@ -224,7 +222,7 @@ public final class SpecProcs {
 				mayorPathIndex = 0;
 			}
 		}
-		if (cmd != 0 || !mayorMove || (ch.getPos().isBelow(Position.SLEEPING)) ||
+		if (cmd != null || !mayorMove || (ch.getPos().isBelow(Position.SLEEPING)) ||
 				(ch.getPos() == Position.FIGHTING))
 			return (FALSE);
 
@@ -274,13 +272,13 @@ public final class SpecProcs {
 			break;
 
 		case 'O':
-			ActMovement.doGenDoor(ch, "gate", 0, SCMD_UNLOCK);
-			ActMovement.doGenDoor(ch, "gate", 0, SCMD_OPEN);
+			ActMovement.doGenDoor(ch, "gate", null, SCMD_UNLOCK);
+			ActMovement.doGenDoor(ch, "gate", null, SCMD_OPEN);
 			break;
 
 		case 'C':
-			ActMovement.doGenDoor(ch, "gate", 0, SCMD_CLOSE);
-			ActMovement.doGenDoor(ch, "gate", 0, SCMD_LOCK);
+			ActMovement.doGenDoor(ch, "gate", null, SCMD_CLOSE);
+			ActMovement.doGenDoor(ch, "gate", null, SCMD_LOCK);
 			break;
 
 		case '.':
@@ -324,7 +322,7 @@ public final class SpecProcs {
 	 * Quite lethal to low-level characters.
 	 */
 	public static final Special snake = (ch, me, cmd, argument) -> {
-		if (cmd != 0 || ch.getPos() != Position.FIGHTING || ch.getFighting() == null)
+		if (cmd != null || ch.getPos() != Position.FIGHTING || ch.getFighting() == null)
 			return (FALSE);
 
 		if ((ch.getFighting()).getInRoom() != ch.getInRoom() || randNumber(0, ch.getLevel()) != 0)
@@ -339,7 +337,7 @@ public final class SpecProcs {
 	public static final Special thief = (ch, me, cmd, argument) -> {
 		CharData cons;
 
-		if (cmd != 0 || ch.getPos() != Position.STANDING)
+		if (cmd != null || ch.getPos() != Position.STANDING)
 			return (FALSE);
 
 		for (cons = Db.world[ch.getInRoom()].people; cons != null; cons = cons.nextInRoom)
@@ -354,7 +352,7 @@ public final class SpecProcs {
 	public static final Special magicUser = (ch, me, cmd, argument) -> {
 		CharData vict;
 
-		if (cmd != 0 || ch.getPos() != Position.FIGHTING)
+		if (cmd != null || ch.getPos() != Position.FIGHTING)
 			return (FALSE);
 
 		/* pseudo-randomly choose someone in the room who is fighting me */
@@ -430,7 +428,7 @@ public final class SpecProcs {
 		final String buf = "The guard humiliates you, and blocks your way.\r\n";
 		final String buf2 = "The guard humiliates $n, and blocks $s way.";
 
-		if (!IS_MOVE(cmd) || guard.isAffectFlagged(AffectFlag.BLIND))
+		if (!Command.isMove(cmd) || guard.isAffectFlagged(AffectFlag.BLIND))
 			return (FALSE);
 
 		if (ch.getLevel() >= LVL_IMMORT)
@@ -438,7 +436,7 @@ public final class SpecProcs {
 
 		for (i = 0; PlayerClass.guildInfo[i].guildRoom != NOWHERE; i++) {
 			/* Wrong guild or not trying to enter. */
-			if (GET_ROOM_VNUM(ch.getInRoom()) != PlayerClass.guildInfo[i].guildRoom || cmd != PlayerClass.guildInfo[i].direction)
+			if (GET_ROOM_VNUM(ch.getInRoom()) != PlayerClass.guildInfo[i].guildRoom || cmd.index() != PlayerClass.guildInfo[i].direction)
 				continue;
 
 			/* Allow the people of the guild through. */
@@ -454,21 +452,21 @@ public final class SpecProcs {
 	};
 
 	public static final Special puff = (ch, me, cmd, argument) -> {
-		if (cmd != 0)
+		if (cmd != null)
 			return (FALSE);
 
 		switch (randNumber(0, 60)) {
 		case 0:
-			ActComm.doSay(ch, "My god!  It's full of stars!", 0, 0);
+			ActComm.doSay(ch, "My god!  It's full of stars!", null, 0);
 			return (TRUE);
 		case 1:
-			ActComm.doSay(ch, "How'd all those fish get up here?", 0, 0);
+			ActComm.doSay(ch, "How'd all those fish get up here?", null, 0);
 			return (TRUE);
 		case 2:
-			ActComm.doSay(ch, "I'm a very female dragon.", 0, 0);
+			ActComm.doSay(ch, "I'm a very female dragon.", null, 0);
 			return (TRUE);
 		case 3:
-			ActComm.doSay(ch, "I've got a peaceful, easy feeling.", 0, 0);
+			ActComm.doSay(ch, "I've got a peaceful, easy feeling.", null, 0);
 			return (TRUE);
 		default:
 			return (FALSE);
@@ -478,7 +476,7 @@ public final class SpecProcs {
 	public static final Special fido = (ch, me, cmd, argument) -> {
 		ObjData i, temp, nextObj;
 
-		if (cmd != 0 || !ch.isAwake())
+		if (cmd != null || !ch.isAwake())
 			return (FALSE);
 
 		for (i = Db.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
@@ -501,7 +499,7 @@ public final class SpecProcs {
 	public static final Special janitor = (ch, me, cmd, argument) -> {
 		ObjData i;
 
-		if (cmd != 0 || !ch.isAwake())
+		if (cmd != null || !ch.isAwake())
 			return (FALSE);
 
 		for (i = Db.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
@@ -518,13 +516,13 @@ public final class SpecProcs {
 		return (FALSE);
 	};
 
-	private static int cityguardSpitSocial;	/* static int spit_social */
+	private static Command cityguardSpitSocial;	/* static int spit_social */
 
 	public static final Special cityguard = (ch, me, cmd, argument) -> {
 		CharData tch, evil, spittle;
 		int maxEvil, minCha;
 
-		if (cmd != 0 || !ch.isAwake() || ch.getFighting() != null)
+		if (cmd != null || !ch.isAwake() || ch.getFighting() != null)
 			return (FALSE);
 
 		maxEvil = 1000;
@@ -566,10 +564,10 @@ public final class SpecProcs {
 
 		/* Reward the socially inept. */
 		if (spittle != null && randNumber(0, 9) == 0) {
-			if (cityguardSpitSocial == 0)
-				cityguardSpitSocial = Interpreter.findCommand("spit");
+			if (cityguardSpitSocial == null)
+				cityguardSpitSocial = CommandRegistry.find("spit");
 
-			if (cityguardSpitSocial > 0) {
+			if (cityguardSpitSocial != null) {
 				String spitbuf = strlcpyCopy(spittle.getName(), MAX_NAME_LENGTH + 1);
 
 				ActSocial.doAction(ch, spitbuf, cityguardSpitSocial, 0);
@@ -590,7 +588,7 @@ public final class SpecProcs {
 		/* Gross. */
 		petRoom = ch.getInRoom() + 1;
 
-		if (CMD_IS("list", cmd)) {
+		if (Command.is(cmd, "list")) {
 			sendToChar(ch, "Available pets are:\r\n");
 			for (pet = Db.world[petRoom].people; pet != null; pet = pet.nextInRoom) {
 				/* No, you can't have the Implementor as a pet if he's in there. */
@@ -599,7 +597,7 @@ public final class SpecProcs {
 				sendToChar(ch, "%8d - %s\r\n", PET_PRICE(pet), pet.getName());
 			}
 			return (TRUE);
-		} else if (CMD_IS("buy", cmd)) {
+		} else if (Command.is(cmd, "buy")) {
 
 			twoArguments(argument, buf, petName);
 
@@ -651,13 +649,13 @@ public final class SpecProcs {
 	public static final Special bank = (ch, me, cmd, argument) -> {
 		int amount;
 
-		if (CMD_IS("balance", cmd)) {
+		if (Command.is(cmd, "balance")) {
 			if (ch.getBankGold() > 0)
 				sendToChar(ch, "Your current balance is %d coins.\r\n", ch.getBankGold());
 			else
 				sendToChar(ch, "You currently have no money deposited.\r\n");
 			return (TRUE);
-		} else if (CMD_IS("deposit", cmd)) {
+		} else if (Command.is(cmd, "deposit")) {
 			if ((amount = Db.atoi(argument)) <= 0) {
 				sendToChar(ch, "How much do you want to deposit?\r\n");
 				return (TRUE);
@@ -671,7 +669,7 @@ public final class SpecProcs {
 			sendToChar(ch, "You deposit %d coins.\r\n", amount);
 			act("$n makes a bank transaction.", TRUE, ch, null, null, TO_ROOM);
 			return (TRUE);
-		} else if (CMD_IS("withdraw", cmd)) {
+		} else if (Command.is(cmd, "withdraw")) {
 			if ((amount = Db.atoi(argument)) <= 0) {
 				sendToChar(ch, "How much do you want to withdraw?\r\n");
 				return (TRUE);

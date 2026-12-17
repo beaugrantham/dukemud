@@ -74,7 +74,7 @@ public final class ActMovement {
 		 * Check for special routines (North is 1 in command list, but 0 here) Note
 		 * -- only check if following; this avoids 'double spec-proc' bug
 		 */
-		if (needSpecialsCheck != 0 && Interpreter.special(ch, dir.value() + 1, "") != 0)
+		if (needSpecialsCheck != 0 && Interpreter.special(ch, CommandRegistry.get(dir.value() + 1), "") != 0)
 			return 0;
 
 		/* charmed? */
@@ -189,7 +189,7 @@ public final class ActMovement {
 
 	public static final Interpreter.Acmd ACMD_do_move = ActMovement::doMove;
 
-	public static void doMove(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doMove(CharData ch, String argument, Command cmd, int subcmd) {
 		/*
 		 * This is basically a mapping of cmd numbers to perform_move indices.
 		 * It cannot be done in perform_move because perform_move is called
@@ -422,7 +422,7 @@ public final class ActMovement {
 		return obj != null ? obj.getVal(2) : ch.exit(door).key;
 	}
 
-	public static void doGenDoor(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doGenDoor(CharData ch, String argument, Command cmd, int subcmd) {
 		Direction door = null;
 		int keynum;
 		StringBuilder type = new StringBuilder(), dir = new StringBuilder();
@@ -463,7 +463,7 @@ public final class ActMovement {
 		}
 	}
 
-	public static void doEnter(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doEnter(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder buf = new StringBuilder();
 		Interpreter.oneArgument(argument, buf);
 
@@ -492,7 +492,7 @@ public final class ActMovement {
 		}
 	}
 
-	public static void doLeave(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doLeave(CharData ch, String argument, Command cmd, int subcmd) {
 		if (ch.outside())
 			Comm.sendToChar(ch, "You are outside.. where do you want to go?\r\n");
 		else {
@@ -508,7 +508,7 @@ public final class ActMovement {
 		}
 	}
 
-	public static void doStand(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doStand(CharData ch, String argument, Command cmd, int subcmd) {
 		switch (ch.getPos()) {
 		case STANDING:
 			Comm.sendToChar(ch, "You are already standing.\r\n");
@@ -539,7 +539,7 @@ public final class ActMovement {
 		}
 	}
 
-	public static void doSit(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doSit(CharData ch, String argument, Command cmd, int subcmd) {
 		switch (ch.getPos()) {
 		case STANDING:
 			Comm.sendToChar(ch, "You sit down.\r\n");
@@ -568,7 +568,7 @@ public final class ActMovement {
 		}
 	}
 
-	public static void doRest(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doRest(CharData ch, String argument, Command cmd, int subcmd) {
 		switch (ch.getPos()) {
 		case STANDING:
 			Comm.sendToChar(ch, "You sit down and rest your tired bones.\r\n");
@@ -597,7 +597,7 @@ public final class ActMovement {
 		}
 	}
 
-	public static void doSleep(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doSleep(CharData ch, String argument, Command cmd, int subcmd) {
 		switch (ch.getPos()) {
 		case STANDING:
 		case SITTING:
@@ -621,7 +621,7 @@ public final class ActMovement {
 		}
 	}
 
-	public static void doWake(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doWake(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		CharData vict;
 		int self = 0;
@@ -659,7 +659,7 @@ public final class ActMovement {
 		}
 	}
 
-	public static void doFollow(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doFollow(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder buf = new StringBuilder();
 		CharData leader;
 

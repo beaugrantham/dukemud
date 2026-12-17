@@ -38,7 +38,6 @@ public final class ActInformative {
 	private ActInformative() {}
 
 	/* local globals */
-	public static int[] cmdSortInfo;
 
 	/* For show_obj_to_char 'mode'.	/-- arbitrary */
 	public static final int SHOW_OBJ_LONG		= 0;
@@ -301,7 +300,7 @@ public final class ActInformative {
 		Comm.sendToChar(ch, "%s]%s\r\n", slen != 0 ? "" : "None!", CCNRM(ch, cNRM));
 	}
 
-	public static void doExits(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doExits(CharData ch, String argument, Command cmd, int subcmd) {
 		int len = 0;
 
 		if (ch.isAffectFlagged(AffectFlag.BLIND)) {
@@ -534,7 +533,7 @@ public final class ActInformative {
 			Comm.sendToChar(ch, "You do not see that here.\r\n");
 	}
 
-	public static void doLook(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doLook(CharData ch, String argument, Command cmd, int subcmd) {
 		Direction lookDir;
 
 		if (ch.desc == null)
@@ -573,7 +572,7 @@ public final class ActInformative {
 		}
 	}
 
-	public static void doExamine(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doExamine(CharData ch, String argument, Command cmd, int subcmd) {
 		CharData[] tmpChar = { null };
 		ObjData[] tmpObject = { null };
 		StringBuilder arg = new StringBuilder();
@@ -601,7 +600,7 @@ public final class ActInformative {
 		}
 	}
 
-	public static void doGold(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doGold(CharData ch, String argument, Command cmd, int subcmd) {
 		if (ch.getGold() == 0)
 			Comm.sendToChar(ch, "You're broke!\r\n");
 		else if (ch.getGold() == 1)
@@ -610,12 +609,12 @@ public final class ActInformative {
 			Comm.sendToChar(ch, "You have %d gold coins.\r\n", ch.getGold());
 	}
 
-	public static void doInventory(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doInventory(CharData ch, String argument, Command cmd, int subcmd) {
 		Comm.sendToChar(ch, "You are carrying:\r\n");
 		listObjToChar(ch.carrying, ch, SHOW_OBJ_SHORT, TRUE);
 	}
 
-	public static void doEquipment(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doEquipment(CharData ch, String argument, Command cmd, int subcmd) {
 		int i;
 		boolean found = false;
 
@@ -637,7 +636,7 @@ public final class ActInformative {
 			Comm.sendToChar(ch, " Nothing.\r\n");
 	}
 
-	public static void doScore(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doScore(CharData ch, String argument, Command cmd, int subcmd) {
 		TimeInfoData playingTime;
 
 		if (ch.isNpc())
@@ -743,7 +742,7 @@ public final class ActInformative {
 			Comm.sendToChar(ch, "You are summonable by other players.\r\n");
 	}
 
-	public static void doTime(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doTime(CharData ch, String argument, Command cmd, int subcmd) {
 		String suf;
 		int weekday, day;
 
@@ -785,7 +784,7 @@ public final class ActInformative {
 				day, suf, monthName[Db.timeInfo.month], Db.timeInfo.year);
 	}
 
-	public static void doWeather(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doWeather(CharData ch, String argument, Command cmd, int subcmd) {
 		String[] skyLook = {
 			"cloudless",
 			"cloudy",
@@ -807,7 +806,7 @@ public final class ActInformative {
 			Comm.sendToChar(ch, "You have no feeling about the weather at all.\r\n");
 	}
 
-	public static void doHelp(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doHelp(CharData ch, String argument, Command cmd, int subcmd) {
 		int chk, bot, top, mid, minlen;
 
 		if (ch.desc == null)
@@ -854,7 +853,7 @@ public final class ActInformative {
 		"format: who [minlev[-maxlev]] [-n name] [-c classlist] [-s] [-o] [-q] [-r] [-z]\r\n";
 
 	/* FIXME: This whole thing just needs rewritten. */
-	public static void doWho(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doWho(CharData ch, String argument, Command cmd, int subcmd) {
 		DescriptorData d;
 		CharData tch;
 		StringBuilder nameSearch = new StringBuilder();
@@ -1012,7 +1011,7 @@ public final class ActInformative {
 		"format: users [-l minlevel[-maxlevel]] [-n name] [-h host] [-c classlist] [-o] [-p]\r\n";
 
 	/* BIG OL' FIXME: Rewrite it all. Similar to do_who(). */
-	public static void doUsers(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doUsers(CharData ch, String argument, Command cmd, int subcmd) {
 		String line, line2, idletime, classname;
 		String state, timeptr;
 		char mode;
@@ -1157,7 +1156,7 @@ public final class ActInformative {
 	}
 
 	/* Generic page_string function for displaying text */
-	public static void doGenPs(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doGenPs(CharData ch, String argument, Command cmd, int subcmd) {
 		switch (subcmd) {
 		case Interpreter.SCMD_CREDITS:
 			Modify.pageString(ch.desc, Db.credits, 0);
@@ -1290,7 +1289,7 @@ public final class ActInformative {
 		}
 	}
 
-	public static void doWhere(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doWhere(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 
 		Interpreter.oneArgument(argument, arg);
@@ -1301,7 +1300,7 @@ public final class ActInformative {
 			performMortalWhere(ch, arg.toString());
 	}
 
-	public static void doLevels(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doLevels(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder buf = new StringBuilder();
 		int i;
 
@@ -1341,7 +1340,7 @@ public final class ActInformative {
 		Modify.pageString(ch.desc, buf.toString(), TRUE);
 	}
 
-	public static void doConsider(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doConsider(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder buf = new StringBuilder();
 		CharData victim;
 		int diff;
@@ -1386,7 +1385,7 @@ public final class ActInformative {
 			Comm.sendToChar(ch, "You ARE mad!\r\n");
 	}
 
-	public static void doDiagnose(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doDiagnose(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder buf = new StringBuilder();
 		CharData vict;
 
@@ -1409,7 +1408,7 @@ public final class ActInformative {
 		"off", "sparse", "normal", "complete", "\n"
 	};
 
-	public static void doColor(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doColor(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		int tp;
 
@@ -1433,7 +1432,7 @@ public final class ActInformative {
 		Comm.sendToChar(ch, "Your %scolor%s is now %s.\r\n", CCRED(ch, cSPR), CCNRM(ch, cOFF), ctypes[tp]);
 	}
 
-	public static void doToggle(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doToggle(CharData ch, String argument, Command cmd, int subcmd) {
 		String buf2;
 
 		if (ch.isNpc())
@@ -1500,34 +1499,20 @@ public final class ActInformative {
 				ctypes[COLOR_LEV(ch)]);
 	}
 
-	/* qsort comparator on cmd_info[].command (strcmp: unsigned byte compare, same as String.compareTo for ASCII) */
-	public static int sortCommandsHelper(int a, int b) {
-		return Interpreter.cmdInfo[a].command.compareTo(Interpreter.cmdInfo[b].command);
-	}
+	/*
+	 * C: cmd_sort_info[], the command table sorted by name for do_commands (strcmp: unsigned byte
+	 * compare, same as String.compareTo for ASCII). The RESERVED row is not included.
+	 */
+	public static java.util.List<Command> sortedCommands;
 
 	public static void sortCommands() {
-		int a, numOfCmds = 0;
-
-		while (Interpreter.cmdInfo[numOfCmds].command.charAt(0) != '\n')
-			numOfCmds++;
-		numOfCmds++;	/* \n */
-
-		cmdSortInfo = new int[numOfCmds];
-
-		for (a = 0; a < numOfCmds; a++)
-			cmdSortInfo[a] = a;
-
-		/* Don't sort the RESERVED or \n entries. */
-		Integer[] boxed = new Integer[numOfCmds - 2];
-		for (a = 0; a < boxed.length; a++)
-			boxed[a] = cmdSortInfo[a + 1];
-		java.util.Arrays.sort(boxed, (x, y) -> sortCommandsHelper(x, y));	/* stable, like glibc qsort (merge sort) */
-		for (a = 0; a < boxed.length; a++)
-			cmdSortInfo[a + 1] = boxed[a];
+		java.util.List<Command> sorted = new java.util.ArrayList<>(CommandRegistry.ALL.subList(1, CommandRegistry.ALL.size()));
+		sorted.sort(java.util.Comparator.comparing(Command::name));	/* stable, like glibc qsort (merge sort) */
+		sortedCommands = sorted;
 	}
 
-	public static void doCommands(CharData ch, String argument, int cmd, int subcmd) {
-		int no, i, cmdNum;
+	public static void doCommands(CharData ch, String argument, Command cmd, int subcmd) {
+		int no;
 		int wizhelp = 0, socials = 0;
 		CharData vict;
 		StringBuilder arg = new StringBuilder();
@@ -1556,21 +1541,20 @@ public final class ActInformative {
 				socials != 0 ? "socials" : "commands",
 				vict == ch ? "you" : vict.getName());
 
-		/* cmd_num starts at 1, not 0, to remove 'RESERVED' */
-		for (no = 1, cmdNum = 1; Interpreter.cmdInfo[cmdSortInfo[cmdNum]].command.charAt(0) != '\n'; cmdNum++) {
-			i = cmdSortInfo[cmdNum];
-
-			if (Interpreter.cmdInfo[i].minimumLevel < 0 || vict.getLevel() < Interpreter.cmdInfo[i].minimumLevel)
+		/* the sorted list does not contain 'RESERVED' */
+		no = 1;
+		for (Command c : sortedCommands) {
+			if (c.minimumLevel() < 0 || vict.getLevel() < c.minimumLevel())
 				continue;
 
-			if ((Interpreter.cmdInfo[i].minimumLevel >= LVL_IMMORT) != (wizhelp != 0))
+			if ((c.minimumLevel() >= LVL_IMMORT) != (wizhelp != 0))
 				continue;
 
-			if (wizhelp == 0 && (socials != 0) != (Interpreter.cmdInfo[i].commandPointer == ActSocial.ACMD_do_action
-					|| Interpreter.cmdInfo[i].commandPointer == ActSocial.ACMD_do_insult))
+			if (wizhelp == 0 && (socials != 0) != (c.handler() == ActSocial.ACMD_do_action
+					|| c.handler() == ActSocial.ACMD_do_insult))
 				continue;
 
-			Comm.sendToChar(ch, "%-11s%s", Interpreter.cmdInfo[i].command, no++ % 7 == 0 ? "\r\n" : "");
+			Comm.sendToChar(ch, "%-11s%s", c.name(), no++ % 7 == 0 ? "\r\n" : "");
 		}
 
 		if (no % 7 != 1)

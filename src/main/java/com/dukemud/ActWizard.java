@@ -73,7 +73,7 @@ import static com.dukemud.Interpreter.SCMD_UNAFFECT;
 public final class ActWizard {
 	private ActWizard() {}
 
-	public static void doEcho(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doEcho(CharData ch, String argument, Command cmd, int subcmd) {
 		argument = Interpreter.skipSpaces(argument);
 
 		if (argument.isEmpty())
@@ -97,7 +97,7 @@ public final class ActWizard {
 
 	/* ---- do_echo is above (already ported) ---- */
 
-	public static void doSend(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doSend(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder(), buf = new StringBuilder();
 		CharData vict;
 
@@ -183,7 +183,7 @@ public final class ActWizard {
 		return (NOWHERE);
 	}
 
-	public static void doAt(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doAt(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder command = new StringBuilder(), buf = new StringBuilder();
 		int location, originalLoc;
 
@@ -214,7 +214,7 @@ public final class ActWizard {
 		}
 	}
 
-	public static void doGoto(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doGoto(CharData ch, String argument, Command cmd, int subcmd) {
 		String buf;
 		int location;
 
@@ -233,7 +233,7 @@ public final class ActWizard {
 		ActInformative.lookAtRoom(ch, 0);
 	}
 
-	public static void doTrans(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doTrans(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder buf = new StringBuilder();
 		DescriptorData i;
 		CharData victim;
@@ -280,7 +280,7 @@ public final class ActWizard {
 		}
 	}
 
-	public static void doTeleport(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doTeleport(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder buf = new StringBuilder(), buf2 = new StringBuilder();
 		CharData victim;
 		int target;
@@ -308,7 +308,7 @@ public final class ActWizard {
 		}
 	}
 
-	public static void doVnum(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doVnum(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder buf = new StringBuilder(), buf2 = new StringBuilder();
 
 		halfChop(argument, buf, buf2);
@@ -696,7 +696,7 @@ public final class ActWizard {
 		}
 	}
 
-	public static void doStat(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doStat(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder buf1 = new StringBuilder(), buf2 = new StringBuilder();
 		CharData victim;
 		ObjData object;
@@ -779,7 +779,7 @@ public final class ActWizard {
 		}
 	}
 
-	public static void doShutdown(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doShutdown(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 
 		if (subcmd != SCMD_SHUTDOWN) {
@@ -821,7 +821,7 @@ public final class ActWizard {
 		}
 	}
 
-	public static void doSnoop(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doSnoop(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		CharData victim, tch;
 
@@ -862,7 +862,7 @@ public final class ActWizard {
 		}
 	}
 
-	public static void doSwitch(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doSwitch(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		CharData victim;
 
@@ -896,7 +896,7 @@ public final class ActWizard {
 		}
 	}
 
-	public static void doReturn(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doReturn(CharData ch, String argument, Command cmd, int subcmd) {
 		if (ch.desc != null && ch.desc.original != null) {
 			sendToChar(ch, "You return to your original body.\r\n");
 
@@ -924,7 +924,7 @@ public final class ActWizard {
 		}
 	}
 
-	public static void doLoad(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doLoad(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder buf = new StringBuilder(), buf2 = new StringBuilder();
 
 		twoArguments(argument, buf, buf2);
@@ -973,7 +973,7 @@ public final class ActWizard {
 			sendToChar(ch, "That'll have to be either 'obj' or 'mob'.\r\n");
 	}
 
-	public static void doVstat(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doVstat(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder buf = new StringBuilder(), buf2 = new StringBuilder();
 
 		twoArguments(argument, buf, buf2);
@@ -1015,7 +1015,7 @@ public final class ActWizard {
 	}
 
 	/* clean a room of all mobiles and objects */
-	public static void doPurge(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doPurge(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder buf = new StringBuilder();
 		CharData vict;
 		ObjData obj;
@@ -1083,7 +1083,7 @@ public final class ActWizard {
 		"off", "brief", "normal", "complete", "\n"
 	};
 
-	public static void doSyslog(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doSyslog(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		int tp;
 
@@ -1104,7 +1104,7 @@ public final class ActWizard {
 		sendToChar(ch, "Your syslog is now %s.\r\n", logtypes[tp]);
 	}
 
-	public static void doAdvance(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doAdvance(CharData ch, String argument, Command cmd, int subcmd) {
 		CharData victim;
 		StringBuilder name = new StringBuilder(), level = new StringBuilder();
 		int newlevel, oldlevel;
@@ -1188,7 +1188,7 @@ public final class ActWizard {
 		saveChar(victim);
 	}
 
-	public static void doRestore(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doRestore(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder buf = new StringBuilder();
 		CharData vict;
 		int i;
@@ -1277,7 +1277,7 @@ public final class ActWizard {
 		sendToChar(ch, "Your invisibility level is %d.\r\n", level);
 	}
 
-	public static void doInvis(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doInvis(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		int level;
 
@@ -1303,7 +1303,7 @@ public final class ActWizard {
 		}
 	}
 
-	public static void doGecho(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doGecho(CharData ch, String argument, Command cmd, int subcmd) {
 		DescriptorData pt;
 
 		argument = skipSpaces(argument);
@@ -1323,7 +1323,7 @@ public final class ActWizard {
 		}
 	}
 
-	public static void doPoofset(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doPoofset(CharData ch, String argument, Command cmd, int subcmd) {
 		boolean poofin;
 
 		switch (subcmd) {
@@ -1343,7 +1343,7 @@ public final class ActWizard {
 		sendToChar(ch, "%s", OK);
 	}
 
-	public static void doDc(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doDc(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		DescriptorData d;
 		int numToDc;
@@ -1401,7 +1401,7 @@ public final class ActWizard {
 		}
 	}
 
-	public static void doWizlock(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doWizlock(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		int value;
 		String when;
@@ -1431,7 +1431,7 @@ public final class ActWizard {
 		}
 	}
 
-	public static void doDate(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doDate(CharData ch, String argument, Command cmd, int subcmd) {
 		String tmstr;
 		long mytime;
 		int d, h, m;
@@ -1456,7 +1456,7 @@ public final class ActWizard {
 		}
 	}
 
-	public static void doLast(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doLast(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		CharFileU chdata = new CharFileU();
 
@@ -1479,7 +1479,7 @@ public final class ActWizard {
 			asctime(chdata.lastLogon));
 	}
 
-	public static void doForce(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doForce(CharData ch, String argument, Command cmd, int subcmd) {
 		DescriptorData i, nextDesc;
 		CharData vict, nextForce;
 		StringBuilder arg = new StringBuilder(), toForceSb = new StringBuilder();
@@ -1530,7 +1530,7 @@ public final class ActWizard {
 		}
 	}
 
-	public static void doWiznet(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doWiznet(CharData ch, String argument, Command cmd, int subcmd) {
 		String buf1, buf2;
 		DescriptorData d;
 		boolean emote = false;
@@ -1621,7 +1621,7 @@ public final class ActWizard {
 			sendToChar(ch, "%s", OK);
 	}
 
-	public static void doZreset(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doZreset(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		int i;
 		int j;
@@ -1656,7 +1656,7 @@ public final class ActWizard {
 	/*
 	 *  General fn for wizcommands of the sort: cmd <player>
 	 */
-	public static void doWizutil(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doWizutil(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		CharData vict;
 		long result;
@@ -1798,7 +1798,7 @@ public final class ActWizard {
 		new ShowStruct("\n", 0)
 	};
 
-	public static void doShow(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doShow(CharData ch, String argument, Command cmd, int subcmd) {
 		CharFileU vbuf = new CharFileU();
 		int i, j, k, l, con, nlen;		/* i, j, k to specifics? */
 		int len;
@@ -2445,7 +2445,7 @@ public final class ActWizard {
 		return (1);
 	}
 
-	public static void doSet(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doSet(CharData ch, String argument, Command cmd, int subcmd) {
 		CharData vict = null, cbuf = null;
 		CharFileU tmpStore = new CharFileU();
 		StringBuilder field = new StringBuilder(), name = new StringBuilder(), buf = new StringBuilder();

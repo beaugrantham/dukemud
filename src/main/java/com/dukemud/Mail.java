@@ -39,7 +39,6 @@ import static com.dukemud.Comm.sendToChar;
 import static com.dukemud.Comm.TO_VICT;
 import static com.dukemud.Comm.TO_ROOM;
 import static com.dukemud.Interpreter.oneArgument;
-import static com.dukemud.Interpreter.CMD_IS;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -603,7 +602,7 @@ public final class Mail {
 		if (ch.desc == null || ch.isNpc())
 			return (0);			/* so mobs don't get caught here */
 
-		if (!(CMD_IS("mail", cmd) || CMD_IS("check", cmd) || CMD_IS("receive", cmd)))
+		if (!(Command.is(cmd, "mail") || Command.is(cmd, "check") || Command.is(cmd, "receive")))
 			return (0);
 
 		if (noMail != 0) {
@@ -611,20 +610,20 @@ public final class Mail {
 			return (0);
 		}
 
-		if (CMD_IS("mail", cmd)) {
+		if (Command.is(cmd, "mail")) {
 			postmasterSendMail(ch, (CharData) me, cmd, argument);
 			return (1);
-		} else if (CMD_IS("check", cmd)) {
+		} else if (Command.is(cmd, "check")) {
 			postmasterCheckMail(ch, (CharData) me, cmd, argument);
 			return (1);
-		} else if (CMD_IS("receive", cmd)) {
+		} else if (Command.is(cmd, "receive")) {
 			postmasterReceiveMail(ch, (CharData) me, cmd, argument);
 			return (1);
 		} else
 			return (0);
 	};
 
-	public static void postmasterSendMail(CharData ch, CharData mailman, int cmd, String arg) {
+	public static void postmasterSendMail(CharData ch, CharData mailman, Command cmd, String arg) {
 		long recipient;
 		StringBuilder buf = new StringBuilder();
 		String msg;
@@ -668,14 +667,14 @@ public final class Mail {
 		Modify.stringWrite(ch.desc, StrRef.of(() -> mailwrite[0], v -> mailwrite[0] = v), MAX_MAIL_SIZE, recipient, null);
 	}
 
-	public static void postmasterCheckMail(CharData ch, CharData mailman, int cmd, String arg) {
+	public static void postmasterCheckMail(CharData ch, CharData mailman, Command cmd, String arg) {
 		if (hasMail(ch.getIdnum()) != 0)
 			act("$n tells you, 'You have mail waiting.'", FALSE, mailman, null, ch, TO_VICT);
 		else
 			act("$n tells you, 'Sorry, you don't have any mail waiting.'", FALSE, mailman, null, ch, TO_VICT);
 	}
 
-	public static void postmasterReceiveMail(CharData ch, CharData mailman, int cmd, String arg) {
+	public static void postmasterReceiveMail(CharData ch, CharData mailman, Command cmd, String arg) {
 		String buf;
 		ObjData obj;
 

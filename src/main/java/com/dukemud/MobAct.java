@@ -54,7 +54,7 @@ public final class MobAct {
 					ch.removeMobFlag(MobFlag.SPEC);
 				} else {
 					String actbuf = "";
-					if (Db.mobIndex[ch.getMobRnum()].func.call(ch, ch, 0, actbuf) != 0)
+					if (Db.mobIndex[ch.getMobRnum()].func.call(ch, ch, null, actbuf) != 0)
 						continue;		/* go to next char */
 				}
 			}
@@ -221,7 +221,7 @@ public final class MobAct {
 		ch.setMemory(null);
 	}
 
-	private static int snarlCmd;		/* static local in aggressive_mob_on_a_leash */
+	private static Command snarlCmd;		/* static local in aggressive_mob_on_a_leash */
 
 	/*
 	 * An aggressive mobile wants to attack something.  If
@@ -235,13 +235,13 @@ public final class MobAct {
 		if (master == null || !slave.isAffectFlagged(AffectFlag.CHARM))
 			return false;
 
-		if (snarlCmd == 0)
-			snarlCmd = Interpreter.findCommand("snarl");
+		if (snarlCmd == null)
+			snarlCmd = CommandRegistry.find("snarl");
 
 		/* Sit. Down boy! HEEEEeeeel! */
 		dieroll = randNumber(1, 20);
 		if (dieroll != 1 && (dieroll == 20 || dieroll > 10 - master.getCha() + slave.getInt())) {
-			if (snarlCmd > 0 && attack != null && randNumber(0, 3) == 0) {
+			if (snarlCmd != null && attack != null && randNumber(0, 3) == 0) {
 				String victbuf = attack.getName();
 				if (victbuf.length() > MAX_NAME_LENGTH)
 					victbuf = victbuf.substring(0, MAX_NAME_LENGTH);

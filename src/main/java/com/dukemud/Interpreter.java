@@ -30,7 +30,6 @@ import com.dukemud.type.CharClass;
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.MobFlag;
 import com.dukemud.type.PlayerFlag;
-import com.dukemud.type.Position;
 import com.dukemud.type.Sex;
 
 import static com.dukemud.Utils.*;
@@ -54,33 +53,16 @@ public final class Interpreter {
 	}
 
 	/**
-	 * ACMD(name): void name(struct char_data *ch, char *argument, int cmd, int subcmd).
+	 * ACMD(name): void name(struct char_data *ch, char *argument, Command cmd, int subcmd).
 	 * An ACMD in Java is a static method matching this interface.
 	 */
 	public interface Acmd {
-		void call(CharData ch, String argument, int cmd, int subcmd);
+		void call(CharData ch, String argument, Command cmd, int subcmd);
 	}
 
 	/* ACMD(do_move) is declared here in C; its body is in act.movement.c */
 
-	public static class CommandInfo {
-		public String command;
-		public Position minimumPosition;
-		public Acmd commandPointer;
-		public int minimumLevel;
-		public int subcmd;
-		public CommandInfo() {}
-		public CommandInfo(String command, Position minimumPosition, Acmd commandPointer, int minimumLevel, int subcmd) {
-			this.command = command; this.minimumPosition = minimumPosition;
-			this.commandPointer = commandPointer; this.minimumLevel = minimumLevel; this.subcmd = subcmd;
-		}
-	}
-
-	/* extern const struct command_info cmd_info[]; -- defined by the interpreter.c port */
-
-	public static String CMD_NAME(int cmd) { return cmdInfo[cmd].command; }
-	public static boolean CMD_IS(String cmdName, int cmd) { return cmdName.equals(cmdInfo[cmd].command); }
-	public static boolean IS_MOVE(int cmdnum) { return cmdInfo[cmdnum].commandPointer == ActMovement.ACMD_do_move; }
+	/* struct command_info and cmd_info[] are Command and CommandRegistry. */
 
 	/*
 	 * SUBCOMMANDS
@@ -427,7 +409,7 @@ public final class Interpreter {
 	 * then calls the appropriate function.
 	 */
 	public static void commandInterpreter(CharData ch, String argument) {
-		int cmd, length;
+		Command cmd;
 		String line;
 		StringBuilder arg = new StringBuilder();
 
@@ -451,20 +433,17 @@ public final class Interpreter {
 
 		/* otherwise, find the command */
 		String a = arg.toString();
-		for (length = a.length(), cmd = 0; cmdInfo[cmd].command.charAt(0) != '\n'; cmd++)
-			if (cmdInfo[cmd].command.startsWith(a))
-				if (ch.getLevel() >= cmdInfo[cmd].minimumLevel)
-					break;
+		cmd = CommandRegistry.lookup(a, ch.getLevel());
 
-		if (cmdInfo[cmd].command.charAt(0) == '\n')
+		if (cmd == null)
 			Comm.sendToChar(ch, "Huh?!?\r\n");
 		else if (!ch.isNpc() && ch.isPlayerFlagged(PlayerFlag.FROZEN) && ch.getLevel() < Structs.LVL_IMPL)
 			Comm.sendToChar(ch, "You try, but the mind-numbing cold prevents you...\r\n");
-		else if (cmdInfo[cmd].commandPointer == null)
+		else if (cmd.handler() == null)
 			Comm.sendToChar(ch, "Sorry, that command hasn't been implemented yet.\r\n");
-		else if (ch.isNpc() && cmdInfo[cmd].minimumLevel >= Structs.LVL_IMMORT)
+		else if (ch.isNpc() && cmd.minimumLevel() >= Structs.LVL_IMMORT)
 			Comm.sendToChar(ch, "You can't use immortal commands while switched.\r\n");
-		else if (ch.getPos().isBelow(cmdInfo[cmd].minimumPosition))
+		else if (ch.getPos().isBelow(cmd.minimumPosition()))
 			switch (ch.getPos()) {
 			case DEAD:
 				Comm.sendToChar(ch, "Lie still; you are DEAD!!! :-(\r\n");
@@ -489,7 +468,7 @@ public final class Interpreter {
 				Comm.sendToChar(ch, "No way!  You're fighting for your life!\r\n");
 				break;
 		} else if (Comm.noSpecials != 0 || special(ch, cmd, line) == 0)
-			cmdInfo[cmd].commandPointer.call(ch, line, cmd, cmdInfo[cmd].subcmd);
+			cmd.handler().call(ch, line, cmd, cmd.subcmd());
 	}
 
 	/**************************************************************************
@@ -514,7 +493,7 @@ public final class Interpreter {
 	}
 
 	/* The interface to the outside world: do_alias */
-	public static void doAlias(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doAlias(CharData ch, String argument, Command cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		String repl;
 		AliasData a, temp;
@@ -681,18 +660,7 @@ public final class Interpreter {
 		}
 	}
 
-	/* Used in specprocs, mostly.  (Exactly) matches "command" to cmd number */
-	public static int findCommand(String command) {
-		int cmd;
-
-		for (cmd = 0; cmdInfo[cmd].command.charAt(0) != '\n'; cmd++)
-			if (cmdInfo[cmd].command.equals(command))
-				return (cmd);
-
-		return (-1);
-	}
-
-	public static int special(CharData ch, int cmd, String arg) {
+	public static int special(CharData ch, Command cmd, String arg) {
 		ObjData i;
 		CharData k;
 		int j;
@@ -790,7 +758,7 @@ public final class Interpreter {
 			} else if (k.character != null && k.character.getIdnum() == id && k.original != null) {
 				/* Character taking over their own body, while an immortal was switched to it. */
 
-				ActWizard.doReturn(k.character, null, 0, 0);
+				ActWizard.doReturn(k.character, null, null, 0);
 			} else if (k.character != null && k.character.getIdnum() == id) {
 				/* Character taking over their own body. */
 
@@ -1306,318 +1274,4 @@ public final class Interpreter {
 			break;
 		}
 	}
-
-	public static CommandInfo[] cmdInfo = {
-		/* the Master Command List(tm): order matters; see interpreter.c */
-		new CommandInfo("RESERVED", Position.DEAD, null, 0, 0),
-		new CommandInfo("north", Position.STANDING, ActMovement.ACMD_do_move, 0, SCMD_NORTH),
-		new CommandInfo("east", Position.STANDING, ActMovement.ACMD_do_move, 0, SCMD_EAST),
-		new CommandInfo("south", Position.STANDING, ActMovement.ACMD_do_move, 0, SCMD_SOUTH),
-		new CommandInfo("west", Position.STANDING, ActMovement.ACMD_do_move, 0, SCMD_WEST),
-		new CommandInfo("up", Position.STANDING, ActMovement.ACMD_do_move, 0, SCMD_UP),
-		new CommandInfo("down", Position.STANDING, ActMovement.ACMD_do_move, 0, SCMD_DOWN),
-		new CommandInfo("at", Position.DEAD, ActWizard::doAt, Structs.LVL_IMMORT, 0),
-		new CommandInfo("advance", Position.DEAD, ActWizard::doAdvance, Structs.LVL_IMPL, 0),
-		new CommandInfo("alias", Position.DEAD, Interpreter::doAlias, 0, 0),
-		new CommandInfo("accuse", Position.SITTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("applaud", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("assist", Position.FIGHTING, ActOffensive::doAssist, 1, 0),
-		new CommandInfo("ask", Position.RESTING, ActComm::doSpecComm, 0, SCMD_ASK),
-		new CommandInfo("auction", Position.SLEEPING, ActComm::doGenComm, 0, SCMD_AUCTION),
-		new CommandInfo("autoexit", Position.DEAD, ActOther::doGenTog, 0, SCMD_AUTOEXIT),
-		new CommandInfo("bounce", Position.STANDING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("backstab", Position.STANDING, ActOffensive::doBackstab, 1, 0),
-		new CommandInfo("ban", Position.DEAD, Ban::doBan, Structs.LVL_GRGOD, 0),
-		new CommandInfo("balance", Position.STANDING, ActOther::doNotHere, 1, 0),
-		new CommandInfo("bash", Position.FIGHTING, ActOffensive::doBash, 1, 0),
-		new CommandInfo("beg", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("bleed", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("blush", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("bow", Position.STANDING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("brb", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("brief", Position.DEAD, ActOther::doGenTog, 0, SCMD_BRIEF),
-		new CommandInfo("burp", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("buy", Position.STANDING, ActOther::doNotHere, 0, 0),
-		new CommandInfo("bug", Position.DEAD, ActOther::doGenWrite, 0, SCMD_BUG),
-		new CommandInfo("cast", Position.SITTING, SpellParser::doCast, 1, 0),
-		new CommandInfo("cackle", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("check", Position.STANDING, ActOther::doNotHere, 1, 0),
-		new CommandInfo("chuckle", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("clap", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("clear", Position.DEAD, ActInformative::doGenPs, 0, SCMD_CLEAR),
-		new CommandInfo("close", Position.SITTING, ActMovement::doGenDoor, 0, SCMD_CLOSE),
-		new CommandInfo("cls", Position.DEAD, ActInformative::doGenPs, 0, SCMD_CLEAR),
-		new CommandInfo("consider", Position.RESTING, ActInformative::doConsider, 0, 0),
-		new CommandInfo("color", Position.DEAD, ActInformative::doColor, 0, 0),
-		new CommandInfo("comfort", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("comb", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("commands", Position.DEAD, ActInformative::doCommands, 0, SCMD_COMMANDS),
-		new CommandInfo("compact", Position.DEAD, ActOther::doGenTog, 0, SCMD_COMPACT),
-		new CommandInfo("cough", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("credits", Position.DEAD, ActInformative::doGenPs, 0, SCMD_CREDITS),
-		new CommandInfo("cringe", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("cry", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("cuddle", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("curse", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("curtsey", Position.STANDING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("dance", Position.STANDING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("date", Position.DEAD, ActWizard::doDate, Structs.LVL_IMMORT, SCMD_DATE),
-		new CommandInfo("daydream", Position.SLEEPING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("dc", Position.DEAD, ActWizard::doDc, Structs.LVL_GOD, 0),
-		new CommandInfo("deposit", Position.STANDING, ActOther::doNotHere, 1, 0),
-		new CommandInfo("diagnose", Position.RESTING, ActInformative::doDiagnose, 0, 0),
-		new CommandInfo("display", Position.DEAD, ActOther::doDisplay, 0, 0),
-		new CommandInfo("donate", Position.RESTING, ActItem::doDrop, 0, SCMD_DONATE),
-		new CommandInfo("drink", Position.RESTING, ActItem::doDrink, 0, SCMD_DRINK),
-		new CommandInfo("drop", Position.RESTING, ActItem::doDrop, 0, SCMD_DROP),
-		new CommandInfo("drool", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("eat", Position.RESTING, ActItem::doEat, 0, SCMD_EAT),
-		new CommandInfo("echo", Position.SLEEPING, ActWizard::doEcho, Structs.LVL_IMMORT, SCMD_ECHO),
-		new CommandInfo("emote", Position.RESTING, ActWizard::doEcho, 1, SCMD_EMOTE),
-		new CommandInfo(":", Position.RESTING, ActWizard::doEcho, 1, SCMD_EMOTE),
-		new CommandInfo("embrace", Position.STANDING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("enter", Position.STANDING, ActMovement::doEnter, 0, 0),
-		new CommandInfo("equipment", Position.SLEEPING, ActInformative::doEquipment, 0, 0),
-		new CommandInfo("exits", Position.RESTING, ActInformative::doExits, 0, 0),
-		new CommandInfo("examine", Position.SITTING, ActInformative::doExamine, 0, 0),
-		new CommandInfo("force", Position.SLEEPING, ActWizard::doForce, Structs.LVL_GOD, 0),
-		new CommandInfo("fart", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("fill", Position.STANDING, ActItem::doPour, 0, SCMD_FILL),
-		new CommandInfo("flee", Position.FIGHTING, ActOffensive::doFlee, 1, 0),
-		new CommandInfo("flip", Position.STANDING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("flirt", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("follow", Position.RESTING, ActMovement::doFollow, 0, 0),
-		new CommandInfo("fondle", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("freeze", Position.DEAD, ActWizard::doWizutil, Structs.LVL_FREEZE, SCMD_FREEZE),
-		new CommandInfo("french", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("frown", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("fume", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("get", Position.RESTING, ActItem::doGet, 0, 0),
-		new CommandInfo("gasp", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("gecho", Position.DEAD, ActWizard::doGecho, Structs.LVL_GOD, 0),
-		new CommandInfo("give", Position.RESTING, ActItem::doGive, 0, 0),
-		new CommandInfo("giggle", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("glare", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("goto", Position.SLEEPING, ActWizard::doGoto, Structs.LVL_IMMORT, 0),
-		new CommandInfo("gold", Position.RESTING, ActInformative::doGold, 0, 0),
-		new CommandInfo("gossip", Position.SLEEPING, ActComm::doGenComm, 0, SCMD_GOSSIP),
-		new CommandInfo("group", Position.RESTING, ActOther::doGroup, 1, 0),
-		new CommandInfo("grab", Position.RESTING, ActItem::doGrab, 0, 0),
-		new CommandInfo("grats", Position.SLEEPING, ActComm::doGenComm, 0, SCMD_GRATZ),
-		new CommandInfo("greet", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("grin", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("groan", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("grope", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("grovel", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("growl", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("gsay", Position.SLEEPING, ActComm::doGsay, 0, 0),
-		new CommandInfo("gtell", Position.SLEEPING, ActComm::doGsay, 0, 0),
-		new CommandInfo("help", Position.DEAD, ActInformative::doHelp, 0, 0),
-		new CommandInfo("handbook", Position.DEAD, ActInformative::doGenPs, Structs.LVL_IMMORT, SCMD_HANDBOOK),
-		new CommandInfo("hcontrol", Position.DEAD, House::doHcontrol, Structs.LVL_GRGOD, 0),
-		new CommandInfo("hiccup", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("hide", Position.RESTING, ActOther::doHide, 1, 0),
-		new CommandInfo("hit", Position.FIGHTING, ActOffensive::doHit, 0, SCMD_HIT),
-		new CommandInfo("hold", Position.RESTING, ActItem::doGrab, 1, 0),
-		new CommandInfo("holler", Position.RESTING, ActComm::doGenComm, 1, SCMD_HOLLER),
-		new CommandInfo("holylight", Position.DEAD, ActOther::doGenTog, Structs.LVL_IMMORT, SCMD_HOLYLIGHT),
-		new CommandInfo("hop", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("house", Position.RESTING, House::doHouse, 0, 0),
-		new CommandInfo("hug", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("inventory", Position.DEAD, ActInformative::doInventory, 0, 0),
-		new CommandInfo("idea", Position.DEAD, ActOther::doGenWrite, 0, SCMD_IDEA),
-		new CommandInfo("imotd", Position.DEAD, ActInformative::doGenPs, Structs.LVL_IMMORT, SCMD_IMOTD),
-		new CommandInfo("immlist", Position.DEAD, ActInformative::doGenPs, 0, SCMD_IMMLIST),
-		new CommandInfo("info", Position.SLEEPING, ActInformative::doGenPs, 0, SCMD_INFO),
-		new CommandInfo("insult", Position.RESTING, ActSocial.ACMD_do_insult, 0, 0),
-		new CommandInfo("invis", Position.DEAD, ActWizard::doInvis, Structs.LVL_IMMORT, 0),
-		new CommandInfo("junk", Position.RESTING, ActItem::doDrop, 0, SCMD_JUNK),
-		new CommandInfo("kill", Position.FIGHTING, ActOffensive::doKill, 0, 0),
-		new CommandInfo("kick", Position.FIGHTING, ActOffensive::doKick, 1, 0),
-		new CommandInfo("kiss", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("look", Position.RESTING, ActInformative::doLook, 0, SCMD_LOOK),
-		new CommandInfo("laugh", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("last", Position.DEAD, ActWizard::doLast, Structs.LVL_GOD, 0),
-		new CommandInfo("leave", Position.STANDING, ActMovement::doLeave, 0, 0),
-		new CommandInfo("levels", Position.DEAD, ActInformative::doLevels, 0, 0),
-		new CommandInfo("list", Position.STANDING, ActOther::doNotHere, 0, 0),
-		new CommandInfo("lick", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("lock", Position.SITTING, ActMovement::doGenDoor, 0, SCMD_LOCK),
-		new CommandInfo("load", Position.DEAD, ActWizard::doLoad, Structs.LVL_GOD, 0),
-		new CommandInfo("love", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("moan", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("motd", Position.DEAD, ActInformative::doGenPs, 0, SCMD_MOTD),
-		new CommandInfo("mail", Position.STANDING, ActOther::doNotHere, 1, 0),
-		new CommandInfo("massage", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("mute", Position.DEAD, ActWizard::doWizutil, Structs.LVL_GOD, SCMD_SQUELCH),
-		new CommandInfo("murder", Position.FIGHTING, ActOffensive::doHit, 0, SCMD_MURDER),
-		new CommandInfo("news", Position.SLEEPING, ActInformative::doGenPs, 0, SCMD_NEWS),
-		new CommandInfo("nibble", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("nod", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("noauction", Position.DEAD, ActOther::doGenTog, 0, SCMD_NOAUCTION),
-		new CommandInfo("nogossip", Position.DEAD, ActOther::doGenTog, 0, SCMD_NOGOSSIP),
-		new CommandInfo("nograts", Position.DEAD, ActOther::doGenTog, 0, SCMD_NOGRATZ),
-		new CommandInfo("nohassle", Position.DEAD, ActOther::doGenTog, Structs.LVL_IMMORT, SCMD_NOHASSLE),
-		new CommandInfo("norepeat", Position.DEAD, ActOther::doGenTog, 0, SCMD_NOREPEAT),
-		new CommandInfo("noshout", Position.SLEEPING, ActOther::doGenTog, 1, SCMD_DEAF),
-		new CommandInfo("nosummon", Position.DEAD, ActOther::doGenTog, 1, SCMD_NOSUMMON),
-		new CommandInfo("notell", Position.DEAD, ActOther::doGenTog, 1, SCMD_NOTELL),
-		new CommandInfo("notitle", Position.DEAD, ActWizard::doWizutil, Structs.LVL_GOD, SCMD_NOTITLE),
-		new CommandInfo("nowiz", Position.DEAD, ActOther::doGenTog, Structs.LVL_IMMORT, SCMD_NOWIZ),
-		new CommandInfo("nudge", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("nuzzle", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("olc", Position.DEAD, Olc::doOlc, Structs.LVL_IMPL, 0),
-		new CommandInfo("order", Position.RESTING, ActOffensive::doOrder, 1, 0),
-		new CommandInfo("offer", Position.STANDING, ActOther::doNotHere, 1, 0),
-		new CommandInfo("open", Position.SITTING, ActMovement::doGenDoor, 0, SCMD_OPEN),
-		new CommandInfo("put", Position.RESTING, ActItem::doPut, 0, 0),
-		new CommandInfo("pat", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("page", Position.DEAD, ActComm::doPage, Structs.LVL_GOD, 0),
-		new CommandInfo("pardon", Position.DEAD, ActWizard::doWizutil, Structs.LVL_GOD, SCMD_PARDON),
-		new CommandInfo("peer", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("pick", Position.STANDING, ActMovement::doGenDoor, 1, SCMD_PICK),
-		new CommandInfo("point", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("poke", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("policy", Position.DEAD, ActInformative::doGenPs, 0, SCMD_POLICIES),
-		new CommandInfo("ponder", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("poofin", Position.DEAD, ActWizard::doPoofset, Structs.LVL_IMMORT, SCMD_POOFIN),
-		new CommandInfo("poofout", Position.DEAD, ActWizard::doPoofset, Structs.LVL_IMMORT, SCMD_POOFOUT),
-		new CommandInfo("pour", Position.STANDING, ActItem::doPour, 0, SCMD_POUR),
-		new CommandInfo("pout", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("prompt", Position.DEAD, ActOther::doDisplay, 0, 0),
-		new CommandInfo("practice", Position.RESTING, ActOther::doPractice, 1, 0),
-		new CommandInfo("pray", Position.SITTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("puke", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("punch", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("purr", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("purge", Position.DEAD, ActWizard::doPurge, Structs.LVL_GOD, 0),
-		new CommandInfo("quaff", Position.RESTING, ActOther::doUse, 0, SCMD_QUAFF),
-		new CommandInfo("qecho", Position.DEAD, ActComm::doQcomm, Structs.LVL_IMMORT, SCMD_QECHO),
-		new CommandInfo("quest", Position.DEAD, ActOther::doGenTog, 0, SCMD_QUEST),
-		new CommandInfo("qui", Position.DEAD, ActOther::doQuit, 0, 0),
-		new CommandInfo("quit", Position.DEAD, ActOther::doQuit, 0, SCMD_QUIT),
-		new CommandInfo("qsay", Position.RESTING, ActComm::doQcomm, 0, SCMD_QSAY),
-		new CommandInfo("reply", Position.SLEEPING, ActComm::doReply, 0, 0),
-		new CommandInfo("rest", Position.RESTING, ActMovement::doRest, 0, 0),
-		new CommandInfo("read", Position.RESTING, ActInformative::doLook, 0, SCMD_READ),
-		new CommandInfo("reload", Position.DEAD, Db::doReboot, Structs.LVL_IMPL, 0),
-		new CommandInfo("recite", Position.RESTING, ActOther::doUse, 0, SCMD_RECITE),
-		new CommandInfo("receive", Position.STANDING, ActOther::doNotHere, 1, 0),
-		new CommandInfo("remove", Position.RESTING, ActItem::doRemove, 0, 0),
-		new CommandInfo("rent", Position.STANDING, ActOther::doNotHere, 1, 0),
-		new CommandInfo("report", Position.RESTING, ActOther::doReport, 0, 0),
-		new CommandInfo("reroll", Position.DEAD, ActWizard::doWizutil, Structs.LVL_GRGOD, SCMD_REROLL),
-		new CommandInfo("rescue", Position.FIGHTING, ActOffensive::doRescue, 1, 0),
-		new CommandInfo("restore", Position.DEAD, ActWizard::doRestore, Structs.LVL_GOD, 0),
-		new CommandInfo("return", Position.DEAD, ActWizard::doReturn, 0, 0),
-		new CommandInfo("roll", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("roomflags", Position.DEAD, ActOther::doGenTog, Structs.LVL_IMMORT, SCMD_ROOMFLAGS),
-		new CommandInfo("ruffle", Position.STANDING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("say", Position.RESTING, ActComm::doSay, 0, 0),
-		new CommandInfo("'", Position.RESTING, ActComm::doSay, 0, 0),
-		new CommandInfo("save", Position.SLEEPING, ActOther::doSave, 0, 0),
-		new CommandInfo("score", Position.DEAD, ActInformative::doScore, 0, 0),
-		new CommandInfo("scream", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("sell", Position.STANDING, ActOther::doNotHere, 0, 0),
-		new CommandInfo("send", Position.SLEEPING, ActWizard::doSend, Structs.LVL_GOD, 0),
-		new CommandInfo("set", Position.DEAD, ActWizard::doSet, Structs.LVL_GOD, 0),
-		new CommandInfo("shout", Position.RESTING, ActComm::doGenComm, 0, SCMD_SHOUT),
-		new CommandInfo("shake", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("shiver", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("show", Position.DEAD, ActWizard::doShow, Structs.LVL_IMMORT, 0),
-		new CommandInfo("shrug", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("shutdow", Position.DEAD, ActWizard::doShutdown, Structs.LVL_IMPL, 0),
-		new CommandInfo("shutdown", Position.DEAD, ActWizard::doShutdown, Structs.LVL_IMPL, SCMD_SHUTDOWN),
-		new CommandInfo("sigh", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("sing", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("sip", Position.RESTING, ActItem::doDrink, 0, SCMD_SIP),
-		new CommandInfo("sit", Position.RESTING, ActMovement::doSit, 0, 0),
-		new CommandInfo("skillset", Position.SLEEPING, Modify::doSkillset, Structs.LVL_GRGOD, 0),
-		new CommandInfo("sleep", Position.SLEEPING, ActMovement::doSleep, 0, 0),
-		new CommandInfo("slap", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("slowns", Position.DEAD, ActOther::doGenTog, Structs.LVL_IMPL, SCMD_SLOWNS),
-		new CommandInfo("smile", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("smirk", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("snicker", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("snap", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("snarl", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("sneeze", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("sneak", Position.STANDING, ActOther::doSneak, 1, 0),
-		new CommandInfo("sniff", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("snore", Position.SLEEPING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("snowball", Position.STANDING, ActSocial.ACMD_do_action, Structs.LVL_IMMORT, 0),
-		new CommandInfo("snoop", Position.DEAD, ActWizard::doSnoop, Structs.LVL_GOD, 0),
-		new CommandInfo("snuggle", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("socials", Position.DEAD, ActInformative::doCommands, 0, SCMD_SOCIALS),
-		new CommandInfo("split", Position.SITTING, ActOther::doSplit, 1, 0),
-		new CommandInfo("spank", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("spit", Position.STANDING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("squeeze", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("stand", Position.RESTING, ActMovement::doStand, 0, 0),
-		new CommandInfo("stare", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("stat", Position.DEAD, ActWizard::doStat, Structs.LVL_IMMORT, 0),
-		new CommandInfo("steal", Position.STANDING, ActOther::doSteal, 1, 0),
-		new CommandInfo("steam", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("stroke", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("strut", Position.STANDING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("sulk", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("switch", Position.DEAD, ActWizard::doSwitch, Structs.LVL_GRGOD, 0),
-		new CommandInfo("syslog", Position.DEAD, ActWizard::doSyslog, Structs.LVL_IMMORT, 0),
-		new CommandInfo("tell", Position.DEAD, ActComm::doTell, 0, 0),
-		new CommandInfo("tackle", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("take", Position.RESTING, ActItem::doGet, 0, 0),
-		new CommandInfo("tango", Position.STANDING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("taunt", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("taste", Position.RESTING, ActItem::doEat, 0, SCMD_TASTE),
-		new CommandInfo("teleport", Position.DEAD, ActWizard::doTeleport, Structs.LVL_GOD, 0),
-		new CommandInfo("thank", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("think", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("thaw", Position.DEAD, ActWizard::doWizutil, Structs.LVL_FREEZE, SCMD_THAW),
-		new CommandInfo("title", Position.DEAD, ActOther::doTitle, 0, 0),
-		new CommandInfo("tickle", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("time", Position.DEAD, ActInformative::doTime, 0, 0),
-		new CommandInfo("toggle", Position.DEAD, ActInformative::doToggle, 0, 0),
-		new CommandInfo("track", Position.STANDING, Graph::doTrack, 0, 0),
-		new CommandInfo("trackthru", Position.DEAD, ActOther::doGenTog, Structs.LVL_IMPL, SCMD_TRACK),
-		new CommandInfo("transfer", Position.SLEEPING, ActWizard::doTrans, Structs.LVL_GOD, 0),
-		new CommandInfo("twiddle", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("typo", Position.DEAD, ActOther::doGenWrite, 0, SCMD_TYPO),
-		new CommandInfo("unlock", Position.SITTING, ActMovement::doGenDoor, 0, SCMD_UNLOCK),
-		new CommandInfo("ungroup", Position.DEAD, ActOther::doUngroup, 0, 0),
-		new CommandInfo("unban", Position.DEAD, Ban::doUnban, Structs.LVL_GRGOD, 0),
-		new CommandInfo("unaffect", Position.DEAD, ActWizard::doWizutil, Structs.LVL_GOD, SCMD_UNAFFECT),
-		new CommandInfo("uptime", Position.DEAD, ActWizard::doDate, Structs.LVL_IMMORT, SCMD_UPTIME),
-		new CommandInfo("use", Position.SITTING, ActOther::doUse, 1, SCMD_USE),
-		new CommandInfo("users", Position.DEAD, ActInformative::doUsers, Structs.LVL_IMMORT, 0),
-		new CommandInfo("value", Position.STANDING, ActOther::doNotHere, 0, 0),
-		new CommandInfo("version", Position.DEAD, ActInformative::doGenPs, 0, SCMD_VERSION),
-		new CommandInfo("visible", Position.RESTING, ActOther::doVisible, 1, 0),
-		new CommandInfo("vnum", Position.DEAD, ActWizard::doVnum, Structs.LVL_IMMORT, 0),
-		new CommandInfo("vstat", Position.DEAD, ActWizard::doVstat, Structs.LVL_IMMORT, 0),
-		new CommandInfo("wake", Position.SLEEPING, ActMovement::doWake, 0, 0),
-		new CommandInfo("wave", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("wear", Position.RESTING, ActItem::doWear, 0, 0),
-		new CommandInfo("weather", Position.RESTING, ActInformative::doWeather, 0, 0),
-		new CommandInfo("who", Position.DEAD, ActInformative::doWho, 0, 0),
-		new CommandInfo("whoami", Position.DEAD, ActInformative::doGenPs, 0, SCMD_WHOAMI),
-		new CommandInfo("where", Position.RESTING, ActInformative::doWhere, 1, 0),
-		new CommandInfo("whisper", Position.RESTING, ActComm::doSpecComm, 0, SCMD_WHISPER),
-		new CommandInfo("whine", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("whistle", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("wield", Position.RESTING, ActItem::doWield, 0, 0),
-		new CommandInfo("wiggle", Position.STANDING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("wimpy", Position.DEAD, ActOther::doWimpy, 0, 0),
-		new CommandInfo("wink", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("withdraw", Position.STANDING, ActOther::doNotHere, 1, 0),
-		new CommandInfo("wiznet", Position.DEAD, ActWizard::doWiznet, Structs.LVL_IMMORT, 0),
-		new CommandInfo(";", Position.DEAD, ActWizard::doWiznet, Structs.LVL_IMMORT, 0),
-		new CommandInfo("wizhelp", Position.SLEEPING, ActInformative::doCommands, Structs.LVL_IMMORT, SCMD_WIZHELP),
-		new CommandInfo("wizlist", Position.DEAD, ActInformative::doGenPs, 0, SCMD_WIZLIST),
-		new CommandInfo("wizlock", Position.DEAD, ActWizard::doWizlock, Structs.LVL_IMPL, 0),
-		new CommandInfo("worship", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("write", Position.STANDING, ActComm::doWrite, 1, 0),
-		new CommandInfo("yawn", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("yodel", Position.RESTING, ActSocial.ACMD_do_action, 0, 0),
-		new CommandInfo("zreset", Position.DEAD, ActWizard::doZreset, Structs.LVL_GRGOD, 0),
-		new CommandInfo("\n", Position.DEAD, null, 0, 0) };
 }

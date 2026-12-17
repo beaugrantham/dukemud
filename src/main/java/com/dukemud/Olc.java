@@ -81,7 +81,7 @@ public final class Olc {
 
 	/* The actual do_olc command for the interpreter.  Determines the target
 	   entity, checks permissions, and passes control to olc_interpreter */
-	public static void doOlc(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doOlc(CharData ch, String argument, Command cmd, int subcmd) {
 		Object olcTarg = null;
 		StringBuilder modeArg = new StringBuilder(), arg = new StringBuilder();
 		int rnum;

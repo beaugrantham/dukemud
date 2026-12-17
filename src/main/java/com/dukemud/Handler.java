@@ -875,7 +875,7 @@ public final class Handler {
 		if (!ch.isNpc() && ch.desc == null) {
 			for (d = descriptorList; d != null; d = d.next)
 				if (d.original == ch) {
-					ActWizard.doReturn(d.character, null, 0, 0);
+					ActWizard.doReturn(d.character, null, null, 0);
 					break;
 				}
 		}
@@ -890,7 +890,7 @@ public final class Handler {
 			 * body after the removal so dump them to the main menu.
 			 */
 			if (ch.desc.original != null)
-				ActWizard.doReturn(ch, null, 0, 0);
+				ActWizard.doReturn(ch, null, null, 0);
 			else {
 				/*
 				 * Now we boot anybody trying to log in with the same character, to

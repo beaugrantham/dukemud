@@ -121,7 +121,7 @@ public final class Modify {
 	};
 
 	/* Modification of character skills */
-	public static void doSkillset(CharData ch, String argument, int cmd, int subcmd) {
+	public static void doSkillset(CharData ch, String argument, Command cmd, int subcmd) {
 		CharData vict;
 		StringBuilder name = new StringBuilder();
 		StringBuilder buf = new StringBuilder();
