@@ -17,6 +17,7 @@ package com.dukemud;
 
 import com.dukemud.type.Direction;
 import com.dukemud.type.Position;
+import com.dukemud.type.RoomFlag;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
@@ -79,7 +80,7 @@ public final class MobAct {
 			/* Mob Movement */
 			if (!MOB_FLAGGED(ch, MOB_SENTINEL) && (GET_POS(ch) == Position.STANDING) &&
 					((door = Direction.fromValue(randNumber(0, 18))) != null) && CAN_GO(ch, door) &&
-					!ROOM_FLAGGED(EXIT(ch, door).toRoom, ROOM_NOMOB | ROOM_DEATH) &&
+					!Db.world[EXIT(ch, door).toRoom].isFlagged(RoomFlag.NOMOB, RoomFlag.DEATH) &&
 					(!MOB_FLAGGED(ch, MOB_STAY_ZONE) ||
 					(Db.world[EXIT(ch, door).toRoom].zone == Db.world[IN_ROOM(ch)].zone))) {
 				ActMovement.performMove(ch, door, 1);

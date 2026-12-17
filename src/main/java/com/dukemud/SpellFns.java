@@ -17,6 +17,7 @@ package com.dukemud;
 
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.RoomFlag;
 import com.dukemud.type.Sex;
 
 import static com.dukemud.Structs.*;
@@ -84,7 +85,7 @@ public final class SpellFns {
 
 		do {
 			toRoom = randNumber(0, Db.topOfWorld);
-		} while (ROOM_FLAGGED(toRoom, ROOM_PRIVATE | ROOM_DEATH | ROOM_GODROOM));
+		} while (Db.world[toRoom].isFlagged(RoomFlag.PRIVATE, RoomFlag.DEATH, RoomFlag.GODROOM));
 
 		act("$n slowly fades out of existence and is gone.",
 				FALSE, victim, null, null, TO_ROOM);

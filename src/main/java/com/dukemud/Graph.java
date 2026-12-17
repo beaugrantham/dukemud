@@ -17,6 +17,7 @@ package com.dukemud;
 
 import com.dukemud.type.Direction;
 import com.dukemud.type.ExitFlag;
+import com.dukemud.type.RoomFlag;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
@@ -36,9 +37,9 @@ public final class Graph {
 	private static BfsQueueStruct queueHead = null, queueTail = null;
 
 	/* Utility macros */
-	private static void MARK(int room) { ROOM_FLAGS(room, SET_BIT(ROOM_FLAGS(room), ROOM_BFS_MARK)); }
-	private static void UNMARK(int room) { ROOM_FLAGS(room, REMOVE_BIT(ROOM_FLAGS(room), ROOM_BFS_MARK)); }
-	private static boolean IS_MARKED(int room) { return ROOM_FLAGGED(room, ROOM_BFS_MARK); }
+	private static void MARK(int room) { Db.world[room].setFlag(RoomFlag.BFS_MARK); }
+	private static void UNMARK(int room) { Db.world[room].removeFlag(RoomFlag.BFS_MARK); }
+	private static boolean IS_MARKED(int room) { return Db.world[room].isFlagged(RoomFlag.BFS_MARK); }
 	private static int TOROOM(int x, Direction y) { return Db.world[x].exit(y).toRoom; }
 	private static boolean IS_CLOSED(int x, Direction y) { return Db.world[x].exit(y).isFlagged(ExitFlag.CLOSED); }
 
@@ -47,7 +48,7 @@ public final class Graph {
 			return 0;
 		if (Config.trackThroughDoors == FALSE && IS_CLOSED(x, y))
 			return 0;
-		if (ROOM_FLAGGED(TOROOM(x, y), ROOM_NOTRACK) || IS_MARKED(TOROOM(x, y)))
+		if (Db.world[TOROOM(x, y)].isFlagged(RoomFlag.NOTRACK) || IS_MARKED(TOROOM(x, y)))
 			return 0;
 
 		return 1;

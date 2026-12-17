@@ -17,6 +17,7 @@ package com.dukemud;
 
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.RoomFlag;
 import com.dukemud.type.WearPosition;
 
 import static com.dukemud.Structs.*;
@@ -103,13 +104,13 @@ public final class ActComm {
 			Comm.sendToChar(ch, "You try to tell yourself something.\r\n");
 		else if (!IS_NPC(ch) && PRF_FLAGGED(ch, PRF_NOTELL))
 			Comm.sendToChar(ch, "You can't tell other people while you have notell on.\r\n");
-		else if (ROOM_FLAGGED(IN_ROOM(ch), ROOM_SOUNDPROOF))
+		else if (Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.SOUNDPROOF))
 			Comm.sendToChar(ch, "The walls seem to absorb your words.\r\n");
 		else if (!IS_NPC(vict) && vict.desc == null)	/* linkless */
 			Comm.act("$E's linkless at the moment.", FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
 		else if (PLR_FLAGGED(vict, PLR_WRITING))
 			Comm.act("$E's writing a message right now; try again later.", FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
-		else if ((!IS_NPC(vict) && PRF_FLAGGED(vict, PRF_NOTELL)) || ROOM_FLAGGED(IN_ROOM(vict), ROOM_SOUNDPROOF))
+		else if ((!IS_NPC(vict) && PRF_FLAGGED(vict, PRF_NOTELL)) || Db.world[IN_ROOM(vict)].isFlagged(RoomFlag.SOUNDPROOF))
 			Comm.act("$E can't hear you.", FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
 		else
 			return true;
@@ -354,7 +355,7 @@ public final class ActComm {
 			Comm.sendToChar(ch, "%s", comMsgs[subcmd][0]);
 			return;
 		}
-		if (ROOM_FLAGGED(IN_ROOM(ch), ROOM_SOUNDPROOF)) {
+		if (Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.SOUNDPROOF)) {
 			Comm.sendToChar(ch, "The walls seem to absorb your words.\r\n");
 			return;
 		}
@@ -399,7 +400,7 @@ public final class ActComm {
 			if (STATE(i) == ConnectionState.PLAYING && i != ch.desc && i.character != null &&
 					!PRF_FLAGGED(i.character, channels[subcmd]) &&
 					!PLR_FLAGGED(i.character, PLR_WRITING) &&
-					!ROOM_FLAGGED(IN_ROOM(i.character), ROOM_SOUNDPROOF)) {
+					!Db.world[IN_ROOM(i.character)].isFlagged(RoomFlag.SOUNDPROOF)) {
 
 				if (subcmd == Interpreter.SCMD_SHOUT &&
 						((Db.world[IN_ROOM(ch)].zone != Db.world[IN_ROOM(i.character)].zone) ||

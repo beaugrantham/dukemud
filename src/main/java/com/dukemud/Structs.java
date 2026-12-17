@@ -24,6 +24,7 @@ import com.dukemud.type.ExitFlag;
 import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
+import com.dukemud.type.RoomFlag;
 import com.dukemud.type.SectorType;
 import com.dukemud.type.Sex;
 
@@ -80,22 +81,6 @@ public final class Structs {
 
 /* Room flags: used in room_data.room_flags */
 /* WARNING: In the world files, NEVER set the bits marked "R" ("Reserved") */
-	public static final int ROOM_DARK = (1 << 0);	/* Dark			*/
-	public static final int ROOM_DEATH = (1 << 1);	/* Death trap		*/
-	public static final int ROOM_NOMOB = (1 << 2);	/* MOBs not allowed		*/
-	public static final int ROOM_INDOORS = (1 << 3);	/* Indoors			*/
-	public static final int ROOM_PEACEFUL = (1 << 4);	/* Violence not allowed	*/
-	public static final int ROOM_SOUNDPROOF = (1 << 5);	/* Shouts, gossip blocked	*/
-	public static final int ROOM_NOTRACK = (1 << 6);	/* Track won't go through	*/
-	public static final int ROOM_NOMAGIC = (1 << 7);	/* Magic not allowed		*/
-	public static final int ROOM_TUNNEL = (1 << 8);	/* room for only 1 pers	*/
-	public static final int ROOM_PRIVATE = (1 << 9);	/* Can't teleport in		*/
-	public static final int ROOM_GODROOM = (1 << 10);	/* LVL_GOD+ only allowed	*/
-	public static final int ROOM_HOUSE = (1 << 11);	/* (R) Room is a house	*/
-	public static final int ROOM_HOUSE_CRASH = (1 << 12);	/* (R) House needs saving	*/
-	public static final int ROOM_ATRIUM = (1 << 13);	/* (R) The door to a house	*/
-	public static final int ROOM_OLC = (1 << 14);	/* (R) Modifyable/!compress	*/
-	public static final int ROOM_BFS_MARK = (1 << 15);	/* (R) breath-first srch mrk	*/
 
 /* Exit info: used in room_data.dir_option.exit_info */
 
@@ -657,13 +642,21 @@ public final class Structs {
 		public ExtraDescrData exDescription;	/* for examine/look       */
 		public RoomDirectionData[] dirOption = new RoomDirectionData[NUM_OF_DIRS]; /* Directions */
 		public RoomDirectionData exit(Direction d) { return dirOption[d.value()]; }
-		public int roomFlags;			/* DEATH,DARK ... etc */
+		public int roomFlags;			/* DEATH,DARK ... etc (raw bitvector, see flags()) */
 
 		public int light;			/* Number of lightsources in room     */
 		public Special func;
 
 		public ObjData contents;		/* List of items in room              */
 		public CharData people;			/* List of NPC / PC in room           */
+
+		public Flags<RoomFlag> flags() { return Flags.fromBits(roomFlags); }
+		public void flags(Flags<RoomFlag> f) { roomFlags = (int) f.bits(); }
+		/** True if any of the flags is set. */
+		public boolean isFlagged(RoomFlag... f) { return flags().hasAny(f); }
+		public void setFlag(RoomFlag... f) { flags(flags().with(f)); }
+		public void removeFlag(RoomFlag... f) { flags(flags().without(f)); }
+		public void toggleFlag(RoomFlag f) { flags(flags().toggled(f)); }
 	}
 /* ====================================================================== */
 

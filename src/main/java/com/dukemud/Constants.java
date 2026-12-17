@@ -15,6 +15,8 @@
 
 package com.dukemud;
 
+import com.dukemud.type.RoomFlag;
+
 import com.dukemud.Structs.*;
 
 /**
@@ -27,26 +29,6 @@ public final class Constants {
 	public static final String circlemudVersion = "DukeMUD, version 1.0";
 
 	/* strings corresponding to ordinals/bitvectors in structs.h ***********/
-
-	public static final String[] roomBits = {
-		"DARK",
-		"DEATH",
-		"NO_MOB",
-		"INDOORS",
-		"PEACEFUL",
-		"SOUNDPROOF",
-		"NO_TRACK",
-		"NO_MAGIC",
-		"TUNNEL",
-		"PRIVATE",
-		"GODROOM",
-		"HOUSE",
-		"HCRSH",
-		"ATRIUM",
-		"OLC",
-		"*",
-		"\n"
-	};
 
 
 	public static final String[] playerBits = {
@@ -519,7 +501,7 @@ public final class Constants {
 	 * Various arrays we count so we can check the world files.
 	 * (C: sizeof(x)/sizeof(x[0]) - 1, i.e. excluding the "\n" terminator.)
 	 */
-	public static final int roomBitsCount = roomBits.length - 1,
+	public static final int roomBitsCount = RoomFlag.NAMES.length - 1,
 		actionBitsCount = actionBits.length - 1,
 		affectedBitsCount = affectedBits.length - 1,
 		extraBitsCount = extraBits.length - 1,

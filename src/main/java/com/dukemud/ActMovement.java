@@ -20,6 +20,7 @@ import com.dukemud.type.Direction;
 import com.dukemud.type.ExitFlag;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
+import com.dukemud.type.RoomFlag;
 import com.dukemud.type.SectorType;
 import com.dukemud.type.WearPosition;
 
@@ -103,13 +104,13 @@ public final class ActMovement {
 
 			return 0;
 		}
-		if (ROOM_FLAGGED(IN_ROOM(ch), ROOM_ATRIUM)) {
+		if (Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.ATRIUM)) {
 			if (House.houseCanEnter(ch, GET_ROOM_VNUM(EXIT(ch, dir).toRoom)) == 0) {
 				Comm.sendToChar(ch, "That's private property -- no trespassing!\r\n");
 				return 0;
 			}
 		}
-		if (ROOM_FLAGGED(EXIT(ch, dir).toRoom, ROOM_TUNNEL) &&
+		if (Db.world[EXIT(ch, dir).toRoom].isFlagged(RoomFlag.TUNNEL) &&
 				numPcInRoom(Db.world[EXIT(ch, dir).toRoom]) >= Config.tunnelSize) {
 			if (Config.tunnelSize > 1)
 				Comm.sendToChar(ch, "There isn't enough room for you to go there!\r\n");
@@ -118,7 +119,7 @@ public final class ActMovement {
 			return 0;
 		}
 		/* Mortals and low level gods cannot enter greater god rooms. */
-		if (ROOM_FLAGGED(EXIT(ch, dir).toRoom, ROOM_GODROOM) &&
+		if (Db.world[EXIT(ch, dir).toRoom].isFlagged(RoomFlag.GODROOM) &&
 				GET_LEVEL(ch) < LVL_GRGOD) {
 			Comm.sendToChar(ch, "You aren't godly enough to use that room!\r\n");
 			return 0;
@@ -142,7 +143,7 @@ public final class ActMovement {
 		if (ch.desc != null)
 			ActInformative.lookAtRoom(ch, 0);
 
-		if (ROOM_FLAGGED(IN_ROOM(ch), ROOM_DEATH) && GET_LEVEL(ch) < LVL_IMMORT) {
+		if (Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.DEATH) && GET_LEVEL(ch) < LVL_IMMORT) {
 			logDeathTrap(ch);
 			Fight.deathCry(ch);
 			extractChar(ch);
@@ -474,7 +475,7 @@ public final class ActMovement {
 							return;
 						}
 			Comm.sendToChar(ch, "There is no %s here.\r\n", buf);
-		} else if (ROOM_FLAGGED(IN_ROOM(ch), ROOM_INDOORS))
+		} else if (Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.INDOORS))
 			Comm.sendToChar(ch, "You are already indoors.\r\n");
 		else {
 			/* try to locate an entrance */
@@ -482,7 +483,7 @@ public final class ActMovement {
 				if (EXIT(ch, door) != null)
 					if (EXIT(ch, door).toRoom != NOWHERE)
 						if (!EXIT(ch, door).isFlagged(ExitFlag.CLOSED) &&
-								ROOM_FLAGGED(EXIT(ch, door).toRoom, ROOM_INDOORS)) {
+								Db.world[EXIT(ch, door).toRoom].isFlagged(RoomFlag.INDOORS)) {
 							performMove(ch, door, 1);
 							return;
 						}
@@ -498,7 +499,7 @@ public final class ActMovement {
 				if (EXIT(ch, door) != null)
 					if (EXIT(ch, door).toRoom != NOWHERE)
 						if (!EXIT(ch, door).isFlagged(ExitFlag.CLOSED) &&
-								!ROOM_FLAGGED(EXIT(ch, door).toRoom, ROOM_INDOORS)) {
+								!Db.world[EXIT(ch, door).toRoom].isFlagged(RoomFlag.INDOORS)) {
 							performMove(ch, door, 1);
 							return;
 						}

@@ -21,6 +21,7 @@ import com.dukemud.type.Direction;
 import com.dukemud.type.ExitFlag;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
+import com.dukemud.type.RoomFlag;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
@@ -340,7 +341,7 @@ public final class ActInformative {
 		Comm.sendToChar(ch, "%s", CCCYN(ch, cNRM));
 		if (!IS_NPC(ch) && PRF_FLAGGED(ch, PRF_ROOMFLAGS)) {
 			StringBuilder buf = new StringBuilder();
-			sprintbit(ROOM_FLAGS(IN_ROOM(ch)), roomBits, buf, MAX_STRING_LENGTH);
+			sprintbit(Db.world[IN_ROOM(ch)].flags().bits(), RoomFlag.NAMES, buf, MAX_STRING_LENGTH);
 			Comm.sendToChar(ch, "[%5d] %s [ %s]", GET_ROOM_VNUM(IN_ROOM(ch)), Db.world[IN_ROOM(ch)].name, buf);
 		} else
 			Comm.sendToChar(ch, "%s", Db.world[IN_ROOM(ch)].name);
@@ -348,7 +349,7 @@ public final class ActInformative {
 		Comm.sendToChar(ch, "%s\r\n", CCNRM(ch, cNRM));
 
 		if ((!IS_NPC(ch) && !PRF_FLAGGED(ch, PRF_BRIEF)) || ignoreBrief != 0 ||
-				ROOM_FLAGGED(IN_ROOM(ch), ROOM_DEATH))
+				Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.DEATH))
 			Comm.sendToChar(ch, "%s", Db.world[IN_ROOM(ch)].description);
 
 		/* autoexits */

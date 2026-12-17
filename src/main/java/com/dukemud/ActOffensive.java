@@ -17,6 +17,7 @@ package com.dukemud;
 
 import com.dukemud.type.Direction;
 import com.dukemud.type.Position;
+import com.dukemud.type.RoomFlag;
 import com.dukemud.type.WearPosition;
 
 import static com.dukemud.Structs.*;
@@ -248,7 +249,7 @@ public final class ActOffensive {
 		for (i = 0; i < 6; i++) {
 			attempt = Direction.fromValue(Utils.randNumber(0, Structs.NUM_OF_DIRS - 1));	/* Select a random direction */
 			if (Utils.CAN_GO(ch, attempt) &&
-					!Utils.ROOM_FLAGGED(Utils.EXIT(ch, attempt).toRoom, Structs.ROOM_DEATH)) {
+					!Db.world[Utils.EXIT(ch, attempt).toRoom].isFlagged(RoomFlag.DEATH)) {
 				Comm.act("$n panics, and attempts to flee!", Utils.TRUE, ch, null, null, Comm.TO_ROOM);
 				wasFighting = Utils.FIGHTING(ch);
 				if (ActMovement.doSimpleMove(ch, attempt, Utils.TRUE) != 0) {
@@ -278,7 +279,7 @@ public final class ActOffensive {
 			Comm.sendToChar(ch, "You have no idea how.\r\n");
 			return;
 		}
-		if (ROOM_FLAGGED(IN_ROOM(ch), ROOM_PEACEFUL)) {
+		if (Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.PEACEFUL)) {
 			Comm.sendToChar(ch, "This room just has such a peaceful, easy feeling...\r\n");
 			return;
 		}

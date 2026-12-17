@@ -17,6 +17,7 @@ package com.dukemud;
 
 import com.dukemud.type.CharClass;
 import com.dukemud.type.Position;
+import com.dukemud.type.RoomFlag;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Spells.*;
@@ -531,12 +532,12 @@ public final class SpellParser {
 
 		SpellInfoType SINFO = spellInfo[spellnum];
 
-		if (ROOM_FLAGGED(IN_ROOM(caster), ROOM_NOMAGIC)) {
+		if (Db.world[IN_ROOM(caster)].isFlagged(RoomFlag.NOMAGIC)) {
 			Comm.sendToChar(caster, "Your magic fizzles out and dies.\r\n");
 			Comm.act("$n's magic fizzles out and dies.", FALSE, caster, null, null, Comm.TO_ROOM);
 			return 0;
 		}
-		if (ROOM_FLAGGED(IN_ROOM(caster), ROOM_PEACEFUL) &&
+		if (Db.world[IN_ROOM(caster)].isFlagged(RoomFlag.PEACEFUL) &&
 				(SINFO.violent != 0 || IS_SET(SINFO.routines, MAG_DAMAGE))) {
 			Comm.sendToChar(caster, "A flash of white light fills the room, dispelling your violent magic!\r\n");
 			Comm.act("White light from no particular source suddenly fills the room, then vanishes.", FALSE, caster, null, null, Comm.TO_ROOM);

@@ -18,6 +18,7 @@ package com.dukemud;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
+import com.dukemud.type.RoomFlag;
 import com.dukemud.type.WearPosition;
 
 import static com.dukemud.Structs.*;
@@ -55,7 +56,7 @@ public final class ActOther {
 				ObjSave.crashRentsave(ch, 0);
 
 			/* If someone is quitting in their house, let them load back here. */
-			if (!PLR_FLAGGED(ch, PLR_LOADROOM) && ROOM_FLAGGED(IN_ROOM(ch), ROOM_HOUSE))
+			if (!PLR_FLAGGED(ch, PLR_LOADROOM) && Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.HOUSE))
 				GET_LOADROOM(ch, GET_ROOM_VNUM(IN_ROOM(ch)));
 
 			extractChar(ch);		/* Char is saved before extracting. */
@@ -86,7 +87,7 @@ public final class ActOther {
 		Alias.writeAliases(ch);
 		Db.saveChar(ch);
 		ObjSave.crashCrashsave(ch);
-		if (ROOM_FLAGGED(IN_ROOM(ch), ROOM_HOUSE_CRASH))
+		if (Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.HOUSE_CRASH))
 			House.houseCrashsave(GET_ROOM_VNUM(IN_ROOM(ch)));
 	}
 
@@ -152,7 +153,7 @@ public final class ActOther {
 			Comm.sendToChar(ch, "You have no idea how to do that.\r\n");
 			return;
 		}
-		if (ROOM_FLAGGED(IN_ROOM(ch), ROOM_PEACEFUL)) {
+		if (Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.PEACEFUL)) {
 			Comm.sendToChar(ch, "This room just has such a peaceful, easy feeling...\r\n");
 			return;
 		}

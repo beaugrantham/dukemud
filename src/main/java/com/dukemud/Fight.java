@@ -18,6 +18,7 @@ package com.dukemud;
 import com.dukemud.type.Direction;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
+import com.dukemud.type.RoomFlag;
 import com.dukemud.type.WearPosition;
 
 import static com.dukemud.Structs.*;
@@ -615,7 +616,7 @@ public final class Fight {
 		}
 
 		/* peaceful rooms */
-		if (ch != victim && ROOM_FLAGGED(IN_ROOM(ch), ROOM_PEACEFUL)) {
+		if (ch != victim && Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.PEACEFUL)) {
 			Comm.sendToChar(ch, "This room just has such a peaceful, easy feeling...\r\n");
 			return 0;
 		}

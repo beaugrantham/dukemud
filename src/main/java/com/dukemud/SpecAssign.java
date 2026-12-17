@@ -15,6 +15,8 @@
 
 package com.dukemud;
 
+import com.dukemud.type.RoomFlag;
+
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Db.*;
@@ -274,7 +276,7 @@ public final class SpecAssign {
 
 		if (Config.dtsAreDumps != 0)
 			for (i = 0; i <= topOfWorld; i++)
-				if (ROOM_FLAGGED(i, ROOM_DEATH))
+				if (Db.world[i].isFlagged(RoomFlag.DEATH))
 					world[i].func = SpecProcs.dump;
 	}
 }

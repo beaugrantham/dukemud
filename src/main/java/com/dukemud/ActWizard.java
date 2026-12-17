@@ -23,6 +23,7 @@ import com.dukemud.type.Direction;
 import com.dukemud.type.ExitFlag;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
+import com.dukemud.type.RoomFlag;
 import com.dukemud.type.SectorType;
 import com.dukemud.type.Sex;
 
@@ -164,11 +165,11 @@ public final class ActWizard {
 		if (GET_LEVEL(ch) >= LVL_GRGOD)
 			return (location);
 
-		if (ROOM_FLAGGED(location, ROOM_GODROOM))
+		if (Db.world[location].isFlagged(RoomFlag.GODROOM))
 			sendToChar(ch, "You are not godly enough to use that room!\r\n");
-		else if (ROOM_FLAGGED(location, ROOM_PRIVATE) && world[location].people != null && world[location].people.nextInRoom != null)
+		else if (Db.world[location].isFlagged(RoomFlag.PRIVATE) && world[location].people != null && world[location].people.nextInRoom != null)
 			sendToChar(ch, "There's a private conversation going on in that room.\r\n");
-		else if (ROOM_FLAGGED(location, ROOM_HOUSE) && House.houseCanEnter(ch, GET_ROOM_VNUM(location)) == 0)
+		else if (Db.world[location].isFlagged(RoomFlag.HOUSE) && House.houseCanEnter(ch, GET_ROOM_VNUM(location)) == 0)
 			sendToChar(ch, "That's private property -- no trespassing!\r\n");
 		else
 			return (location);
@@ -334,7 +335,7 @@ public final class ActWizard {
 			zoneTable[rm.zone].number, CCGRN(ch, cNRM), rm.number,
 			CCNRM(ch, cNRM), IN_ROOM(ch), buf2);
 
-		sprintbit(rm.roomFlags, roomBits, buf2, MAX_STRING_LENGTH);
+		sprintbit(rm.flags().bits(), RoomFlag.NAMES, buf2, MAX_STRING_LENGTH);
 		sendToChar(ch, "SpecProc: %s, Flags: %s\r\n", rm.func == null ? "None" : "Exists", buf2);
 
 		sendToChar(ch, "Description:\r\n%s", rm.description != null ? rm.description : "  None.\r\n");
@@ -873,9 +874,9 @@ public final class ActWizard {
 			sendToChar(ch, "You can't do that, the body is already in use!\r\n");
 		else if ((GET_LEVEL(ch) < LVL_IMPL) && !IS_NPC(victim))
 			sendToChar(ch, "You aren't holy enough to use a mortal's body.\r\n");
-		else if (GET_LEVEL(ch) < LVL_GRGOD && ROOM_FLAGGED(IN_ROOM(victim), ROOM_GODROOM))
+		else if (GET_LEVEL(ch) < LVL_GRGOD && Db.world[IN_ROOM(victim)].isFlagged(RoomFlag.GODROOM))
 			sendToChar(ch, "You are not godly enough to use that room!\r\n");
-		else if (GET_LEVEL(ch) < LVL_GRGOD && ROOM_FLAGGED(IN_ROOM(victim), ROOM_HOUSE)
+		else if (GET_LEVEL(ch) < LVL_GRGOD && Db.world[IN_ROOM(victim)].isFlagged(RoomFlag.HOUSE)
 				&& House.houseCanEnter(ch, GET_ROOM_VNUM(IN_ROOM(victim))) == 0)
 			sendToChar(ch, "That's private property -- no trespassing!\r\n");
 		else {
@@ -1940,7 +1941,7 @@ public final class ActWizard {
 			buf.append("Death Traps\r\n-----------\r\n");
 			len = buf.length();
 			for (i = 0, j = 0; i <= topOfWorld; i++)
-				if (ROOM_FLAGGED(i, ROOM_DEATH)) {
+				if (Db.world[i].isFlagged(RoomFlag.DEATH)) {
 					nlen = snprintfAt(buf, len, SIZEOF_BUF, Printf.format("%2d: [%5d] %s\r\n", ++j, GET_ROOM_VNUM(i), world[i].name));
 					if (len + nlen >= SIZEOF_BUF)
 						break;
@@ -1954,7 +1955,7 @@ public final class ActWizard {
 			buf.append("Godrooms\r\n--------------------------\r\n");
 			len = buf.length();
 			for (i = 0, j = 0; i <= topOfWorld; i++)
-				if (ROOM_FLAGGED(i, ROOM_GODROOM)) {
+				if (Db.world[i].isFlagged(RoomFlag.GODROOM)) {
 					nlen = snprintfAt(buf, len, SIZEOF_BUF, Printf.format("%2d: [%5d] %s\r\n", ++j, GET_ROOM_VNUM(i), world[i].name));
 					if (len + nlen >= SIZEOF_BUF)
 						break;

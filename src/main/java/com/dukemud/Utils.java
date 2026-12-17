@@ -31,6 +31,7 @@ import com.dukemud.type.Direction;
 import com.dukemud.type.ExitFlag;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
+import com.dukemud.type.RoomFlag;
 import com.dukemud.type.SectorType;
 import com.dukemud.type.Sex;
 import com.dukemud.type.WearPosition;
@@ -711,8 +712,6 @@ public final class Utils {
 	public static void PRF_FLAGS(CharData ch, long value) { CHECK_PLAYER_SPECIAL(ch, "ch.player_specials.saved.pref").saved.pref = value; }
 	public static long AFF_FLAGS(CharData ch) { return ch.charSpecials.saved.affectedBy; }
 	public static void AFF_FLAGS(CharData ch, long value) { ch.charSpecials.saved.affectedBy = value; }
-	public static int ROOM_FLAGS(int loc) { return Db.world[loc].roomFlags; }
-	public static void ROOM_FLAGS(int loc, int value) { Db.world[loc].roomFlags = value; }
 	/* SPELL_ROUTINES(spl) -- (spell_info[spl].routines) is added with spell_parser.c */
 
 /*
@@ -728,7 +727,6 @@ public final class Utils {
 	public static boolean PLR_FLAGGED(CharData ch, long flag) { return !IS_NPC(ch) && IS_SET(PLR_FLAGS(ch), flag); }
 	public static boolean AFF_FLAGGED(CharData ch, long flag) { return IS_SET(AFF_FLAGS(ch), flag); }
 	public static boolean PRF_FLAGGED(CharData ch, long flag) { return IS_SET(PRF_FLAGS(ch), flag); }
-	public static boolean ROOM_FLAGGED(int loc, long flag) { return IS_SET(ROOM_FLAGS(loc), flag); }
 	public static boolean OBJAFF_FLAGGED(ObjData obj, long flag) { return IS_SET(GET_OBJ_AFFECT(obj), flag); }
 	public static boolean OBJWEAR_FLAGGED(ObjData obj, long flag) { return IS_SET(GET_OBJ_WEAR(obj), flag); }
 	public static boolean OBJ_FLAGGED(ObjData obj, long flag) { return IS_SET(GET_OBJ_EXTRA(obj), flag); }
@@ -768,7 +766,7 @@ public final class Utils {
 		if (Db.world[room].light != 0)
 			return false;
 
-		if (ROOM_FLAGGED(room, ROOM_DARK))
+		if (Db.world[room].isFlagged(RoomFlag.DARK))
 			return true;
 
 		if (SECT(room) == SectorType.INSIDE || SECT(room) == SectorType.CITY)
@@ -1098,7 +1096,7 @@ public final class Utils {
 	public static boolean IS_THIEF(CharData ch) { return !IS_NPC(ch) && (GET_CLASS(ch) == CharClass.THIEF); }
 	public static boolean IS_WARRIOR(CharData ch) { return !IS_NPC(ch) && (GET_CLASS(ch) == CharClass.WARRIOR); }
 
-	public static boolean OUTSIDE(CharData ch) { return !ROOM_FLAGGED(IN_ROOM(ch), ROOM_INDOORS); }
+	public static boolean OUTSIDE(CharData ch) { return !Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.INDOORS); }
 
 /* OS compatibility ******************************************************/
 

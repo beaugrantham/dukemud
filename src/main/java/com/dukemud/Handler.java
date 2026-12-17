@@ -28,6 +28,7 @@ package com.dukemud;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.RoomFlag;
 import com.dukemud.type.WearPosition;
 
 import static com.dukemud.Structs.*;
@@ -680,8 +681,8 @@ public final class Handler {
 			world[room].contents = object;
 			object.inRoom = room;
 			object.carriedBy = null;
-			if (ROOM_FLAGGED(room, ROOM_HOUSE))
-				ROOM_FLAGS(room, SET_BIT(ROOM_FLAGS(room), ROOM_HOUSE_CRASH));
+			if (Db.world[room].isFlagged(RoomFlag.HOUSE))
+				Db.world[room].setFlag(RoomFlag.HOUSE_CRASH);
 		}
 	}
 
@@ -707,8 +708,8 @@ public final class Handler {
 				temp.nextContent = object.nextContent;
 		}
 
-		if (ROOM_FLAGGED(object.inRoom, ROOM_HOUSE))
-			ROOM_FLAGS(object.inRoom, SET_BIT(ROOM_FLAGS(object.inRoom), ROOM_HOUSE_CRASH));
+		if (Db.world[object.inRoom].isFlagged(RoomFlag.HOUSE))
+			Db.world[object.inRoom].setFlag(RoomFlag.HOUSE_CRASH);
 		object.inRoom = NOWHERE;
 		object.nextContent = null;
 	}

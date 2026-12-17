@@ -16,6 +16,7 @@
 package com.dukemud;
 
 import com.dukemud.type.Direction;
+import com.dukemud.type.RoomFlag;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -193,7 +194,7 @@ public final class House {
 		}
 		fp.fclose();
 		houseRestoreWeight(world[rnum].contents);
-		ROOM_FLAGS(rnum, REMOVE_BIT(ROOM_FLAGS(rnum), ROOM_HOUSE_CRASH));
+		Db.world[rnum].removeFlag(RoomFlag.HOUSE_CRASH);
 	}
 
 	/* Delete a house save file */
@@ -313,8 +314,8 @@ public final class House {
 
 			houseControl[numOfHouses++].copyFrom(tempHouse);
 
-			ROOM_FLAGS(realHouse, SET_BIT(ROOM_FLAGS(realHouse), ROOM_HOUSE | ROOM_PRIVATE));
-			ROOM_FLAGS(realAtrium, SET_BIT(ROOM_FLAGS(realAtrium), ROOM_ATRIUM));
+			Db.world[realHouse].setFlag(RoomFlag.HOUSE, RoomFlag.PRIVATE);
+			Db.world[realAtrium].setFlag(RoomFlag.ATRIUM);
 			houseLoad(tempHouse.vnum);
 		}
 
@@ -444,8 +445,8 @@ public final class House {
 
 		houseControl[numOfHouses++].copyFrom(tempHouse);
 
-		ROOM_FLAGS(realHouse, SET_BIT(ROOM_FLAGS(realHouse), ROOM_HOUSE | ROOM_PRIVATE));
-		ROOM_FLAGS(realAtrium, SET_BIT(ROOM_FLAGS(realAtrium), ROOM_ATRIUM));
+		Db.world[realHouse].setFlag(RoomFlag.HOUSE, RoomFlag.PRIVATE);
+		Db.world[realAtrium].setFlag(RoomFlag.ATRIUM);
 		houseCrashsave(virtHouse);
 
 		sendToChar(ch, "House built.  Mazel tov!\r\n");
@@ -467,12 +468,12 @@ public final class House {
 		if ((realAtrium = realRoom(houseControl[i].atrium)) == NOWHERE)
 			log("SYSERR: House %d had invalid atrium %d!", atoi(arg), houseControl[i].atrium);
 		else
-			ROOM_FLAGS(realAtrium, REMOVE_BIT(ROOM_FLAGS(realAtrium), ROOM_ATRIUM));
+			Db.world[realAtrium].removeFlag(RoomFlag.ATRIUM);
 
 		if ((realHouse = realRoom(houseControl[i].vnum)) == NOWHERE)
 			log("SYSERR: House %d had invalid vnum %d!", atoi(arg), houseControl[i].vnum);
 		else
-			ROOM_FLAGS(realHouse, REMOVE_BIT(ROOM_FLAGS(realHouse), ROOM_HOUSE | ROOM_PRIVATE | ROOM_HOUSE_CRASH));
+			Db.world[realHouse].removeFlag(RoomFlag.HOUSE, RoomFlag.PRIVATE, RoomFlag.HOUSE_CRASH);
 
 		houseDeleteFile(houseControl[i].vnum);
 
@@ -491,7 +492,7 @@ public final class House {
 		 */
 		for (i = 0; i < numOfHouses; i++)
 			if ((realAtrium = realRoom(houseControl[i].atrium)) != NOWHERE)
-				ROOM_FLAGS(realAtrium, SET_BIT(ROOM_FLAGS(realAtrium), ROOM_ATRIUM));
+				Db.world[realAtrium].setFlag(RoomFlag.ATRIUM);
 	}
 
 	public static void hcontrolPayHouse(CharData ch, String arg) {
@@ -536,7 +537,7 @@ public final class House {
 
 		oneArgument(argument, arg);
 
-		if (!ROOM_FLAGGED(IN_ROOM(ch), ROOM_HOUSE))
+		if (!Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.HOUSE))
 			sendToChar(ch, "You must be in your house to set guests.\r\n");
 		else if ((i = findHouse(GET_ROOM_VNUM(IN_ROOM(ch)))) == NOWHERE)
 			sendToChar(ch, "Um.. this house seems to be screwed up.\r\n");
@@ -579,7 +580,7 @@ public final class House {
 
 		for (i = 0; i < numOfHouses; i++)
 			if ((realHouse = realRoom(houseControl[i].vnum)) != NOWHERE)
-				if (ROOM_FLAGGED(realHouse, ROOM_HOUSE_CRASH))
+				if (Db.world[realHouse].isFlagged(RoomFlag.HOUSE_CRASH))
 					houseCrashsave(houseControl[i].vnum);
 	}
 
