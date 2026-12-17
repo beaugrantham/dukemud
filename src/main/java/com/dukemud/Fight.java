@@ -33,6 +33,7 @@ import static com.dukemud.Handler.*;
 import static com.dukemud.Constants.*;
 import static com.dukemud.Screen.*;
 import static com.dukemud.Spells.*;
+import static com.dukemud.Game.game;
 
 /** Port of fight.c: combat system. */
 public final class Fight {
@@ -98,15 +99,15 @@ public final class Fight {
 		int i;
 
 		for (i = 0; i < MAX_MESSAGES; i++)
-			while (Db.fightMessages[i] != null && Db.fightMessages[i].msg != null) {
-				MessageType former = Db.fightMessages[i].msg;
+			while (game.fightMessages[i] != null && game.fightMessages[i].msg != null) {
+				MessageType former = game.fightMessages[i].msg;
 
 				freeMessagesType(former.dieMsg);
 				freeMessagesType(former.missMsg);
 				freeMessagesType(former.hitMsg);
 				freeMessagesType(former.godMsg);
 
-				Db.fightMessages[i].msg = Db.fightMessages[i].msg.next;
+				game.fightMessages[i].msg = game.fightMessages[i].msg.next;
 			}
 	}
 
@@ -122,10 +123,10 @@ public final class Fight {
 		}
 
 		for (i = 0; i < MAX_MESSAGES; i++) {
-			Db.fightMessages[i] = new MessageList();
-			Db.fightMessages[i].aType = 0;
-			Db.fightMessages[i].numberOfAttacks = 0;
-			Db.fightMessages[i].msg = null;
+			game.fightMessages[i] = new MessageList();
+			game.fightMessages[i].aType = 0;
+			game.fightMessages[i].numberOfAttacks = 0;
+			game.fightMessages[i].msg = null;
 		}
 
 		/* fgets leaves chk unchanged at EOF; model that by keeping the previous value */
@@ -136,18 +137,18 @@ public final class Fight {
 		while (chk.length() > 0 && chk.charAt(0) == 'M') {
 			chk = fgetsKeep(fl, chk);
 			type = Scanf.sscanf(chk, " %d\n").i(0);
-			for (i = 0; (i < MAX_MESSAGES) && (Db.fightMessages[i].aType != type) &&
-					(Db.fightMessages[i].aType != 0); i++)
+			for (i = 0; (i < MAX_MESSAGES) && (game.fightMessages[i].aType != type) &&
+					(game.fightMessages[i].aType != 0); i++)
 				;
 			if (i >= MAX_MESSAGES) {
 				log("SYSERR: Too many combat messages.  Increase MAX_MESSAGES and recompile.");
 				exit(1);
 			}
 			messages = new MessageType();
-			Db.fightMessages[i].numberOfAttacks++;
-			Db.fightMessages[i].aType = type;
-			messages.next = Db.fightMessages[i].msg;
-			Db.fightMessages[i].msg = messages;
+			game.fightMessages[i].numberOfAttacks++;
+			game.fightMessages[i].aType = type;
+			messages.next = game.fightMessages[i].msg;
+			game.fightMessages[i].msg = messages;
 
 			messages.dieMsg.attackerMsg = ActSocial.freadAction(fl, i);
 			messages.dieMsg.victimMsg = ActSocial.freadAction(fl, i);
@@ -199,7 +200,7 @@ public final class Fight {
 		ch.setPlayerFlag(PlayerFlag.KILLER);
 		Comm.sendToChar(ch, "If you want to be a PLAYER KILLER, so be it...\r\n");
 		mudlog(BRF, LVL_IMMORT, TRUE, "PC Killer bit set on %s for initiating attack on %s at %s.",
-				ch.getName(), vict.getName(), Db.world[vict.getInRoom()].name);
+				ch.getName(), vict.getName(), game.world[vict.getInRoom()].name);
 	}
 
 	/* start one char fighting another (yes, it is horrible, I know... )  */
@@ -325,7 +326,7 @@ public final class Fight {
 
 		for (Direction door : Direction.values())
 			if (ch.canGo(door))
-				Comm.sendToRoom(Db.world[ch.getInRoom()].exit(door).toRoom, "Your blood freezes as you hear someone's death cry.\r\n");
+				Comm.sendToRoom(game.world[ch.getInRoom()].exit(door).toRoom, "Your blood freezes as you hear someone's death cry.\r\n");
 	}
 
 	public static void rawKill(CharData ch) {
@@ -545,9 +546,9 @@ public final class Fight {
 		ObjData weap = ch.getEq(WearPosition.WIELD);
 
 		for (i = 0; i < MAX_MESSAGES; i++) {
-			if (Db.fightMessages[i] != null && Db.fightMessages[i].aType == attacktype) {
-				nr = dice(1, Db.fightMessages[i].numberOfAttacks);
-				for (j = 1, msg = Db.fightMessages[i].msg; (j < nr) && msg != null; j++)
+			if (game.fightMessages[i] != null && game.fightMessages[i].aType == attacktype) {
+				nr = dice(1, game.fightMessages[i].numberOfAttacks);
+				for (j = 1, msg = game.fightMessages[i].msg; (j < nr) && msg != null; j++)
 					msg = msg.next;
 
 				if (!vict.isNpc() && (vict.getLevel() >= LVL_IMMORT)) {
@@ -622,7 +623,7 @@ public final class Fight {
 		}
 
 		/* peaceful rooms */
-		if (ch != victim && Db.world[ch.getInRoom()].isFlagged(RoomFlag.PEACEFUL)) {
+		if (ch != victim && game.world[ch.getInRoom()].isFlagged(RoomFlag.PEACEFUL)) {
 			Comm.sendToChar(ch, "This room just has such a peaceful, easy feeling...\r\n");
 			return 0;
 		}
@@ -761,7 +762,7 @@ public final class Fight {
 			}
 
 			if (!victim.isNpc()) {
-				mudlog(BRF, LVL_IMMORT, TRUE, "%s killed by %s at %s", victim.getName(), ch.getName(), Db.world[victim.getInRoom()].name);
+				mudlog(BRF, LVL_IMMORT, TRUE, "%s killed by %s at %s", victim.getName(), ch.getName(), game.world[victim.getInRoom()].name);
 				if (ch.isMobFlagged(MobFlag.MEMORY))
 					MobAct.forget(ch, victim);
 			}

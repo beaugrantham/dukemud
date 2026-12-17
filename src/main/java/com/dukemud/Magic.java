@@ -31,6 +31,7 @@ import static com.dukemud.Comm.act;
 import static com.dukemud.Comm.sendToChar;
 import static com.dukemud.Comm.TO_CHAR;
 import static com.dukemud.Comm.TO_ROOM;
+import static com.dukemud.Game.game;
 
 /** Port of CircleMUD 3.1 magic.c: low-level functions for magic; spell template code. */
 public final class Magic {
@@ -73,7 +74,7 @@ public final class Magic {
 		AffectedType af, next;
 		CharData i;
 
-		for (i = Db.characterList; i != null; i = i.next)
+		for (i = game.characterList; i != null; i = i.next)
 			for (af = i.affected; af != null; af = next) {
 				next = af.next;
 				if (af.duration >= 1)
@@ -573,7 +574,7 @@ public final class Magic {
 	public static void magMasses(int level, CharData ch, int spellnum, int savetype) {
 		CharData tch, tchNext;
 
-		for (tch = Db.world[ch.getInRoom()].people; tch != null; tch = tchNext) {
+		for (tch = game.world[ch.getInRoom()].people; tch != null; tch = tchNext) {
 			tchNext = tch.nextInRoom;
 			if (tch == ch)
 				continue;
@@ -614,7 +615,7 @@ public final class Magic {
 		if (toRoom != null)
 			act(toRoom, FALSE, ch, null, null, TO_ROOM);
 
-		for (tch = Db.world[ch.getInRoom()].people; tch != null; tch = nextTch) {
+		for (tch = game.world[ch.getInRoom()].people; tch != null; tch = nextTch) {
 			nextTch = tch.nextInRoom;
 
 			/*

@@ -23,6 +23,7 @@ import com.dukemud.type.Sex;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
+import static com.dukemud.Game.game;
 
 /**
  * Port of CircleMUD 3.1 limits.c (set_title lives here too).
@@ -332,7 +333,7 @@ public final class Limits {
 		ObjData j, nextThing, jj, nextThing2;
 
 		/* characters */
-		for (i = Db.characterList; i != null; i = nextChar) {
+		for (i = game.characterList; i != null; i = nextChar) {
 			nextChar = i.next;
 
 			gainCondition(i, FULL, -1);
@@ -363,7 +364,7 @@ public final class Limits {
 		}
 
 		/* objects */
-		for (j = Db.objectList; j != null; j = nextThing) {
+		for (j = game.objectList; j != null; j = nextThing) {
 			nextThing = j.next;	/* Next in object list */
 
 			/* If this is a corpse */
@@ -376,11 +377,11 @@ public final class Limits {
 
 					if (j.carriedBy != null)
 						Comm.act("$p decays in your hands.", FALSE, j.carriedBy, j, null, Comm.TO_CHAR);
-					else if ((j.inRoom != NOWHERE) && (Db.world[j.inRoom].people != null)) {
+					else if ((j.inRoom != NOWHERE) && (game.world[j.inRoom].people != null)) {
 						Comm.act("A quivering horde of maggots consumes $p.",
-								TRUE, Db.world[j.inRoom].people, j, null, Comm.TO_ROOM);
+								TRUE, game.world[j.inRoom].people, j, null, Comm.TO_ROOM);
 						Comm.act("A quivering horde of maggots consumes $p.",
-								TRUE, Db.world[j.inRoom].people, j, null, Comm.TO_CHAR);
+								TRUE, game.world[j.inRoom].people, j, null, Comm.TO_CHAR);
 					}
 					for (jj = j.contains; jj != null; jj = nextThing2) {
 						nextThing2 = jj.nextContent;	/* Next in inventory */

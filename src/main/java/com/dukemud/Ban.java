@@ -21,6 +21,7 @@ import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Interpreter.oneArgument;
 import static com.dukemud.Interpreter.twoArguments;
+import static com.dukemud.Game.game;
 
 /**
  * Port of CircleMUD 3.1 ban.c.
@@ -260,7 +261,7 @@ public final class Ban {
 		 * will not have a character name yet and other people sitting at the
 		 * prompt won't have characters yet.
 		 */
-		for (dt = Db.descriptorList; dt != null; dt = dt.next)
+		for (dt = game.descriptorList; dt != null; dt = dt.next)
 			if (dt.character != null && dt.character.getName() != null && strCmp(dt.character.getName(), newname) == 0)
 				return (dt.getState() == ConnectionState.PLAYING) ? 1 : 0;
 

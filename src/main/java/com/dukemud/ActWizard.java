@@ -68,6 +68,7 @@ import static com.dukemud.Interpreter.SCMD_SQUELCH;
 import static com.dukemud.Interpreter.SCMD_FREEZE;
 import static com.dukemud.Interpreter.SCMD_THAW;
 import static com.dukemud.Interpreter.SCMD_UNAFFECT;
+import static com.dukemud.Game.game;
 
 /** Port of act.wizard.c: player-level god commands and other goodies. */
 public final class ActWizard {
@@ -171,11 +172,11 @@ public final class ActWizard {
 		if (ch.getLevel() >= LVL_GRGOD)
 			return (location);
 
-		if (Db.world[location].isFlagged(RoomFlag.GODROOM))
+		if (game.world[location].isFlagged(RoomFlag.GODROOM))
 			sendToChar(ch, "You are not godly enough to use that room!\r\n");
-		else if (Db.world[location].isFlagged(RoomFlag.PRIVATE) && world[location].people != null && world[location].people.nextInRoom != null)
+		else if (game.world[location].isFlagged(RoomFlag.PRIVATE) && game.world[location].people != null && game.world[location].people.nextInRoom != null)
 			sendToChar(ch, "There's a private conversation going on in that room.\r\n");
-		else if (Db.world[location].isFlagged(RoomFlag.HOUSE) && House.houseCanEnter(ch, GET_ROOM_VNUM(location)) == 0)
+		else if (game.world[location].isFlagged(RoomFlag.HOUSE) && House.houseCanEnter(ch, GET_ROOM_VNUM(location)) == 0)
 			sendToChar(ch, "That's private property -- no trespassing!\r\n");
 		else
 			return (location);
@@ -264,7 +265,7 @@ public final class ActWizard {
 				return;
 			}
 
-			for (i = descriptorList; i != null; i = i.next)
+			for (i = game.descriptorList; i != null; i = i.next)
 				if (i.getState() == ConnectionState.PLAYING && i.character != null && i.character != ch) {
 					victim = i.character;
 					if (victim.getLevel() >= ch.getLevel())
@@ -329,7 +330,7 @@ public final class ActWizard {
 	public static void doStatRoom(CharData ch) {
 		StringBuilder buf2 = new StringBuilder();
 		ExtraDescrData desc;
-		RoomData rm = world[ch.getInRoom()];
+		RoomData rm = game.world[ch.getInRoom()];
 		int i, found, column;
 		ObjData j;
 		CharData k;
@@ -338,7 +339,7 @@ public final class ActWizard {
 
 		sprinttype(rm.sectorType.value(), SectorType.NAMES, buf2, MAX_STRING_LENGTH);
 		sendToChar(ch, "Zone: [%3d], VNum: [%s%5d%s], RNum: [%5d], Type: %s\r\n",
-			zoneTable[rm.zone].number, CCGRN(ch, cNRM), rm.number,
+			game.zoneTable[rm.zone].number, CCGRN(ch, cNRM), rm.number,
 			CCNRM(ch, cNRM), ch.getInRoom(), buf2);
 
 		sprintbit(rm.flags().bits(), RoomFlag.NAMES, buf2, MAX_STRING_LENGTH);
@@ -445,7 +446,7 @@ public final class ActWizard {
 			j.getWeight(), j.getCost(), j.getRent(), j.getTimer());
 
 		sendToChar(ch, "In room: %d (%s), ", GET_ROOM_VNUM(j.inRoom),
-			j.inRoom == NOWHERE ? "Nowhere" : world[j.inRoom].name);
+			j.inRoom == NOWHERE ? "Nowhere" : game.world[j.inRoom].name);
 
 		/*
 		 * NOTE: In order to make it this far, we must already be able to see the
@@ -641,7 +642,7 @@ public final class ActWizard {
 
 		if (k.isMob())
 			sendToChar(ch, "Mob Spec-Proc: %s, NPC Bare Hand Dam: %dd%d\r\n",
-				(mobIndex[k.getMobRnum()].func != null ? "Exists" : "None"),
+				(game.mobIndex[k.getMobRnum()].func != null ? "Exists" : "None"),
 				k.mobSpecials.damnodice, k.mobSpecials.damsizedice);
 
 		for (i = 0, j = k.carrying; j != null; j = j.nextContent, i++)
@@ -768,7 +769,7 @@ public final class ActWizard {
 				doStatObject(ch, object);
 			else if ((victim = getCharVis(ch, name[0], number, FIND_CHAR_ROOM)) != null)
 				doStatCharacter(ch, victim);
-			else if ((object = getObjInListVis(ch, name[0], number, world[ch.getInRoom()].contents)) != null)
+			else if ((object = getObjInListVis(ch, name[0], number, game.world[ch.getInRoom()].contents)) != null)
 				doStatObject(ch, object);
 			else if ((victim = getCharVis(ch, name[0], number, FIND_CHAR_WORLD)) != null)
 				doStatCharacter(ch, victim);
@@ -880,9 +881,9 @@ public final class ActWizard {
 			sendToChar(ch, "You can't do that, the body is already in use!\r\n");
 		else if ((ch.getLevel() < LVL_IMPL) && !victim.isNpc())
 			sendToChar(ch, "You aren't holy enough to use a mortal's body.\r\n");
-		else if (ch.getLevel() < LVL_GRGOD && Db.world[victim.getInRoom()].isFlagged(RoomFlag.GODROOM))
+		else if (ch.getLevel() < LVL_GRGOD && game.world[victim.getInRoom()].isFlagged(RoomFlag.GODROOM))
 			sendToChar(ch, "You are not godly enough to use that room!\r\n");
-		else if (ch.getLevel() < LVL_GRGOD && Db.world[victim.getInRoom()].isFlagged(RoomFlag.HOUSE)
+		else if (ch.getLevel() < LVL_GRGOD && game.world[victim.getInRoom()].isFlagged(RoomFlag.HOUSE)
 				&& House.houseCanEnter(ch, GET_ROOM_VNUM(victim.getInRoom())) == 0)
 			sendToChar(ch, "That's private property -- no trespassing!\r\n");
 		else {
@@ -1040,7 +1041,7 @@ public final class ActWizard {
 					}
 				}
 				extractChar(vict);
-			} else if ((obj = getObjInListVis(ch, buf.toString(), null, world[ch.getInRoom()].contents)) != null) {
+			} else if ((obj = getObjInListVis(ch, buf.toString(), null, game.world[ch.getInRoom()].contents)) != null) {
 				act("$n destroys $p.", FALSE, ch, obj, null, TO_ROOM);
 				extractObj(obj);
 			} else {
@@ -1056,7 +1057,7 @@ public final class ActWizard {
 				FALSE, ch, null, null, TO_ROOM);
 			Comm.sendToRoom(ch.getInRoom(), "The world seems a little cleaner.\r\n");
 
-			for (vict = world[ch.getInRoom()].people; vict != null; vict = vict.nextInRoom) {
+			for (vict = game.world[ch.getInRoom()].people; vict != null; vict = vict.nextInRoom) {
 				if (!vict.isNpc())
 					continue;
 
@@ -1074,8 +1075,8 @@ public final class ActWizard {
 			}
 
 			/* Clear the ground. */
-			while (world[ch.getInRoom()].contents != null)
-				extractObj(world[ch.getInRoom()].contents);
+			while (game.world[ch.getInRoom()].contents != null)
+				extractObj(game.world[ch.getInRoom()].contents);
 		}
 	}
 
@@ -1262,7 +1263,7 @@ public final class ActWizard {
 	public static void performImmortInvis(CharData ch, int level) {
 		CharData tch;
 
-		for (tch = world[ch.getInRoom()].people; tch != null; tch = tch.nextInRoom) {
+		for (tch = game.world[ch.getInRoom()].people; tch != null; tch = tch.nextInRoom) {
 			if (tch == ch)
 				continue;
 			if (tch.getLevel() >= ch.getInvisLevel() && tch.getLevel() < level)
@@ -1312,7 +1313,7 @@ public final class ActWizard {
 		if (argument.isEmpty())
 			sendToChar(ch, "That must be a mistake...\r\n");
 		else {
-			for (pt = descriptorList; pt != null; pt = pt.next)
+			for (pt = game.descriptorList; pt != null; pt = pt.next)
 				if (pt.getState() == ConnectionState.PLAYING && pt.character != null && pt.character != ch)
 					sendToChar(pt.character, "%s\r\n", argument);
 
@@ -1353,7 +1354,7 @@ public final class ActWizard {
 			sendToChar(ch, "Usage: DC <user number> (type USERS for a list)\r\n");
 			return;
 		}
-		for (d = descriptorList; d != null && d.descNum != numToDc; d = d.next)
+		for (d = game.descriptorList; d != null && d.descNum != numToDc; d = d.next)
 			;
 
 		if (d == null) {
@@ -1413,12 +1414,12 @@ public final class ActWizard {
 				sendToChar(ch, "Invalid wizlock value.\r\n");
 				return;
 			}
-			circleRestrict = value;
+			game.circleRestrict = value;
 			when = "now";
 		} else
 			when = "currently";
 
-		switch (circleRestrict) {
+		switch (game.circleRestrict) {
 		case 0:
 			sendToChar(ch, "The game is %s completely open.\r\n", when);
 			break;
@@ -1426,7 +1427,7 @@ public final class ActWizard {
 			sendToChar(ch, "The game is %s closed to new players.\r\n", when);
 			break;
 		default:
-			sendToChar(ch, "Only level %d and above may enter the game %s.\r\n", circleRestrict, when);
+			sendToChar(ch, "Only level %d and above may enter the game %s.\r\n", game.circleRestrict, when);
 			break;
 		}
 	}
@@ -1439,7 +1440,7 @@ public final class ActWizard {
 		if (subcmd == SCMD_DATE)
 			mytime = time(0);
 		else
-			mytime = bootTime;
+			mytime = game.bootTime;
 
 		tmstr = asctime(mytime);
 		tmstr = tmstr.substring(0, tmstr.length() - 1);
@@ -1447,7 +1448,7 @@ public final class ActWizard {
 		if (subcmd == SCMD_DATE)
 			sendToChar(ch, "Current machine time: %s\r\n", tmstr);
 		else {
-			mytime = time(0) - bootTime;
+			mytime = time(0) - game.bootTime;
 			d = (int) (mytime / 86400);
 			h = (int) ((mytime / 3600) % 24);
 			m = (int) ((mytime / 60) % 60);
@@ -1508,7 +1509,7 @@ public final class ActWizard {
 			mudlog(NRM, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s forced room %d to %s",
 				ch.getName(), GET_ROOM_VNUM(ch.getInRoom()), toForce);
 
-			for (vict = world[ch.getInRoom()].people; vict != null; vict = nextForce) {
+			for (vict = game.world[ch.getInRoom()].people; vict != null; vict = nextForce) {
 				nextForce = vict.nextInRoom;
 				if (!vict.isNpc() && vict.getLevel() >= ch.getLevel())
 					continue;
@@ -1519,7 +1520,7 @@ public final class ActWizard {
 			sendToChar(ch, "%s", OK);
 			mudlog(NRM, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s forced all to %s", ch.getName(), toForce);
 
-			for (i = descriptorList; i != null; i = nextDesc) {
+			for (i = game.descriptorList; i != null; i = nextDesc) {
 				nextDesc = i.next;
 
 				if (i.getState() != ConnectionState.PLAYING || (vict = i.character) == null || (!vict.isNpc() && vict.getLevel() >= ch.getLevel()))
@@ -1565,7 +1566,7 @@ public final class ActWizard {
 
 		case '@':
 			sendToChar(ch, "God channel status:\r\n");
-			for (d = descriptorList; d != null; d = d.next) {
+			for (d = game.descriptorList; d != null; d = d.next) {
 				if (d.getState() != ConnectionState.PLAYING || d.character.getLevel() < LVL_IMMORT)
 					continue;
 				if (!ch.canSee(d.character))
@@ -1603,7 +1604,7 @@ public final class ActWizard {
 			buf2 = strlcpyCopy(Printf.format("Someone: %s%s\r\n", emote ? "<--- " : "", argument), bufsize);
 		}
 
-		for (d = descriptorList; d != null; d = d.next) {
+		for (d = game.descriptorList; d != null; d = d.next) {
 			if ((d.getState() == ConnectionState.PLAYING) && (d.character.getLevel() >= level) &&
 			    (!d.character.isPrefFlagged(PrefFlag.NOWIZ)) &&
 			    (!d.character.isPlayerFlagged(PlayerFlag.WRITING, PlayerFlag.MAILING))
@@ -1632,23 +1633,23 @@ public final class ActWizard {
 			return;
 		}
 		if (arg.charAt(0) == '*') {
-			for (i = 0; i <= topOfZoneTable; i++)
+			for (i = 0; i <= game.topOfZoneTable; i++)
 				resetZone(i);
 			sendToChar(ch, "Reset world.\r\n");
 			mudlog(NRM, MAX(LVL_GRGOD, ch.getInvisLevel()), TRUE, "(GC) %s reset entire world.", ch.getName());
 			return;
 		} else if (arg.charAt(0) == '.')
-			i = world[ch.getInRoom()].zone;
+			i = game.world[ch.getInRoom()].zone;
 		else {
 			j = atoi(arg.toString());
-			for (i = 0; i <= topOfZoneTable; i++)
-				if (zoneTable[i].number == j)
+			for (i = 0; i <= game.topOfZoneTable; i++)
+				if (game.zoneTable[i].number == j)
 					break;
 		}
-		if (i <= topOfZoneTable) {
+		if (i <= game.topOfZoneTable) {
 			resetZone(i);
-			sendToChar(ch, "Reset zone %d (#%d): %s.\r\n", i, zoneTable[i].number, zoneTable[i].name);
-			mudlog(NRM, MAX(LVL_GRGOD, ch.getInvisLevel()), TRUE, "(GC) %s reset zone %d (%s)", ch.getName(), i, zoneTable[i].name);
+			sendToChar(ch, "Reset zone %d (#%d): %s.\r\n", i, game.zoneTable[i].number, game.zoneTable[i].name);
+			mudlog(NRM, MAX(LVL_GRGOD, ch.getInvisLevel()), TRUE, "(GC) %s reset zone %d (%s)", ch.getName(), i, game.zoneTable[i].name);
 		} else
 			sendToChar(ch, "Invalid zone number.\r\n");
 	}
@@ -1762,10 +1763,10 @@ public final class ActWizard {
 	/* FIXME: overflow possible */
 	public static String printZoneToBuf(int zone) {
 		return Printf.format("%3d %-30.30s Age: %3d; Reset: %3d (%1d); Range: %5d-%5d\r\n",
-			zoneTable[zone].number, zoneTable[zone].name,
-			zoneTable[zone].age, zoneTable[zone].lifespan,
-			zoneTable[zone].resetMode,
-			zoneTable[zone].bot, zoneTable[zone].top);
+			game.zoneTable[zone].number, game.zoneTable[zone].name,
+			game.zoneTable[zone].age, game.zoneTable[zone].lifespan,
+			game.zoneTable[zone].resetMode,
+			game.zoneTable[zone].bot, game.zoneTable[zone].top);
 	}
 
 	/* snprintf(buf + len, size - len, ...) into a StringBuilder: the (possibly truncated) text is
@@ -1843,18 +1844,18 @@ public final class ActWizard {
 		case 1:
 			/* tightened up by JE 4/6/93 */
 			if (self)
-				buf.append(printZoneToBuf(world[ch.getInRoom()].zone));
+				buf.append(printZoneToBuf(game.world[ch.getInRoom()].zone));
 			else if (!value.isEmpty() && isNumber(value) != 0) {
-				for (zvn = atoi(value), zrn = 0; zrn <= topOfZoneTable && zoneTable[zrn].number != zvn; zrn++)	/* C tests zone_table[top+1] first: same result */
+				for (zvn = atoi(value), zrn = 0; zrn <= game.topOfZoneTable && game.zoneTable[zrn].number != zvn; zrn++)	/* C tests zone_table[top+1] first: same result */
 					;
-				if (zrn <= topOfZoneTable)
+				if (zrn <= game.topOfZoneTable)
 					buf.append(printZoneToBuf(zrn));
 				else {
 					sendToChar(ch, "That is not a valid zone.\r\n");
 					return;
 				}
 			} else
-				for (len = zrn = 0; zrn <= topOfZoneTable; zrn++) {
+				for (len = zrn = 0; zrn <= game.topOfZoneTable; zrn++) {
 					nlen = snprintfAt(buf, len, SIZEOF_BUF, printZoneToBuf(zrn));
 					if (len + nlen >= SIZEOF_BUF)
 						break;
@@ -1900,7 +1901,7 @@ public final class ActWizard {
 			j = 0;
 			k = 0;
 			con = 0;
-			for (vict = characterList; vict != null; vict = vict.next) {
+			for (vict = game.characterList; vict != null; vict = vict.next) {
 				if (vict.isNpc())
 					j++;
 				else if (ch.canSee(vict)) {
@@ -1909,7 +1910,7 @@ public final class ActWizard {
 						con++;
 				}
 			}
-			for (obj = objectList; obj != null; obj = obj.next)
+			for (obj = game.objectList; obj != null; obj = obj.next)
 				k++;
 			sendToChar(ch,
 				"Current stats:\r\n"
@@ -1921,10 +1922,10 @@ public final class ActWizard {
 				+ "  %5d large bufs\r\n"
 				+ "  %5d buf switches     %5d overflows\r\n",
 				i, con,
-				topOfPTable + 1,
-				j, topOfMobt + 1,
-				k, topOfObjt + 1,
-				topOfWorld + 1, topOfZoneTable + 1,
+				game.topOfPTable + 1,
+				j, game.topOfMobt + 1,
+				k, game.topOfObjt + 1,
+				game.topOfWorld + 1, game.topOfZoneTable + 1,
 				Comm.bufLargecount,
 				Comm.bufSwitches, Comm.bufOverflows
 				);
@@ -1934,10 +1935,10 @@ public final class ActWizard {
 		case 5:
 			buf.append("Errant Rooms\r\n------------\r\n");
 			len = buf.length();
-			for (i = 0, k = 0; i <= topOfWorld; i++)
+			for (i = 0, k = 0; i <= game.topOfWorld; i++)
 				for (Direction dir : Direction.values())
-					if (world[i].exit(dir) != null && world[i].exit(dir).toRoom == 0) {
-						nlen = snprintfAt(buf, len, SIZEOF_BUF, Printf.format("%2d: [%5d] %s\r\n", ++k, GET_ROOM_VNUM(i), world[i].name));
+					if (game.world[i].exit(dir) != null && game.world[i].exit(dir).toRoom == 0) {
+						nlen = snprintfAt(buf, len, SIZEOF_BUF, Printf.format("%2d: [%5d] %s\r\n", ++k, GET_ROOM_VNUM(i), game.world[i].name));
 						if (len + nlen >= SIZEOF_BUF)
 							break;
 						len += nlen;
@@ -1949,9 +1950,9 @@ public final class ActWizard {
 		case 6:
 			buf.append("Death Traps\r\n-----------\r\n");
 			len = buf.length();
-			for (i = 0, j = 0; i <= topOfWorld; i++)
-				if (Db.world[i].isFlagged(RoomFlag.DEATH)) {
-					nlen = snprintfAt(buf, len, SIZEOF_BUF, Printf.format("%2d: [%5d] %s\r\n", ++j, GET_ROOM_VNUM(i), world[i].name));
+			for (i = 0, j = 0; i <= game.topOfWorld; i++)
+				if (game.world[i].isFlagged(RoomFlag.DEATH)) {
+					nlen = snprintfAt(buf, len, SIZEOF_BUF, Printf.format("%2d: [%5d] %s\r\n", ++j, GET_ROOM_VNUM(i), game.world[i].name));
 					if (len + nlen >= SIZEOF_BUF)
 						break;
 					len += nlen;
@@ -1963,9 +1964,9 @@ public final class ActWizard {
 		case 7:
 			buf.append("Godrooms\r\n--------------------------\r\n");
 			len = buf.length();
-			for (i = 0, j = 0; i <= topOfWorld; i++)
-				if (Db.world[i].isFlagged(RoomFlag.GODROOM)) {
-					nlen = snprintfAt(buf, len, SIZEOF_BUF, Printf.format("%2d: [%5d] %s\r\n", ++j, GET_ROOM_VNUM(i), world[i].name));
+			for (i = 0, j = 0; i <= game.topOfWorld; i++)
+				if (game.world[i].isFlagged(RoomFlag.GODROOM)) {
+					nlen = snprintfAt(buf, len, SIZEOF_BUF, Printf.format("%2d: [%5d] %s\r\n", ++j, GET_ROOM_VNUM(i), game.world[i].name));
 					if (len + nlen >= SIZEOF_BUF)
 						break;
 					len += nlen;
@@ -1987,7 +1988,7 @@ public final class ActWizard {
 		case 10:
 			i = 0;
 			sendToChar(ch, "People currently snooping:\r\n--------------------------\r\n");
-			for (d = descriptorList; d != null; d = d.next) {
+			for (d = game.descriptorList; d != null; d = d.next) {
 				if (d.snooping == null || d.character == null)
 					continue;
 				if (d.getState() != ConnectionState.PLAYING || ch.getLevel() < d.character.getLevel())
@@ -2529,8 +2530,8 @@ public final class ActWizard {
 				charToStore(vict, tmpStore);
 				byte[] raw = new byte[CharFileU.SIZE];
 				tmpStore.write(java.nio.ByteBuffer.wrap(raw).order(java.nio.ByteOrder.LITTLE_ENDIAN), 0);
-				playerFl.fseek((long) (playerI) * CharFileU.SIZE, CFile.SEEK_SET);
-				playerFl.fwrite(raw, 0, CharFileU.SIZE);
+				game.playerFl.fseek((long) (playerI) * CharFileU.SIZE, CFile.SEEK_SET);
+				game.playerFl.fwrite(raw, 0, CharFileU.SIZE);
 				sendToChar(ch, "Saved in file.\r\n");
 			}
 		}

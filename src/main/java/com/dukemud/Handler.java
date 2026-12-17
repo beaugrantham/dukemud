@@ -41,6 +41,7 @@ import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Spells.*;
 import static com.dukemud.Db.*;
+import static com.dukemud.Game.game;
 
 /**
  * Port of CircleMUD 3.1 handler.h / handler.c.
@@ -383,10 +384,10 @@ public final class Handler {
 		if (ch.getEq(WearPosition.LIGHT) != null)
 			if ((ch.getEq(WearPosition.LIGHT)).getType() == ItemType.LIGHT)
 				if ((ch.getEq(WearPosition.LIGHT)).getVal(2) != 0)	/* Light is ON */
-					world[ch.getInRoom()].light--;
+					game.world[ch.getInRoom()].light--;
 
 		/* REMOVE_FROM_LIST(ch, world[IN_ROOM(ch)].people, next_in_room); */
-		RoomData rm = world[ch.getInRoom()];
+		RoomData rm = game.world[ch.getInRoom()];
 		if (ch == rm.people)
 			rm.people = ch.nextInRoom;
 		else {
@@ -402,18 +403,18 @@ public final class Handler {
 
 	/* place a character in a room */
 	public static void charToRoom(CharData ch, int room) {
-		if (ch == null || room == NOWHERE || room > topOfWorld)
+		if (ch == null || room == NOWHERE || room > game.topOfWorld)
 			log("SYSERR: Illegal value(s) passed to char_to_room. (Room: %d/%d Ch: %p",
-				room, topOfWorld, ch);
+				room, game.topOfWorld, ch);
 		else {
-			ch.nextInRoom = world[room].people;
-			world[room].people = ch;
+			ch.nextInRoom = game.world[room].people;
+			game.world[room].people = ch;
 			ch.setInRoom(room);
 
 			if (ch.getEq(WearPosition.LIGHT) != null)
 				if ((ch.getEq(WearPosition.LIGHT)).getType() == ItemType.LIGHT)
 					if ((ch.getEq(WearPosition.LIGHT)).getVal(2) != 0)	/* Light ON */
-						world[room].light++;
+						game.world[room].light++;
 
 			/* Stop fighting now, if we left. */
 			if (ch.getFighting() != null && ch.getInRoom() != (ch.getFighting()).getInRoom()) {
@@ -550,7 +551,7 @@ public final class Handler {
 		if (ch.getInRoom() != NOWHERE) {
 			if (pos == WearPosition.LIGHT && obj.getType() == ItemType.LIGHT)
 				if (obj.getVal(2) != 0)	/* if light is ON */
-					world[ch.getInRoom()].light++;
+					game.world[ch.getInRoom()].light++;
 		} else
 			log("SYSERR: ch.getInRoom() = NOWHERE when equipping char %s.", ch.getName());
 
@@ -581,7 +582,7 @@ public final class Handler {
 		if (ch.getInRoom() != NOWHERE) {
 			if (pos == WearPosition.LIGHT && obj.getType() == ItemType.LIGHT)
 				if (obj.getVal(2) != 0)	/* if light is ON */
-					world[ch.getInRoom()].light--;
+					game.world[ch.getInRoom()].light--;
 		} else
 			log("SYSERR: ch.getInRoom() = NOWHERE when unequipping char %s.", ch.getName());
 
@@ -638,7 +639,7 @@ public final class Handler {
 	public static ObjData getObjNum(int nr) {
 		ObjData i;
 
-		for (i = objectList; i != null; i = i.next)
+		for (i = game.objectList; i != null; i = i.next)
 			if (i.getRnum() == nr)
 				return i;
 
@@ -658,7 +659,7 @@ public final class Handler {
 		if (number.value == 0)
 			return null;
 
-		for (i = world[room].people; i != null && number.value != 0; i = i.nextInRoom)
+		for (i = game.world[room].people; i != null && number.value != 0; i = i.nextInRoom)
 			if (isname(name, i.player.name) != 0)
 				if (--number.value == 0)
 					return i;
@@ -670,7 +671,7 @@ public final class Handler {
 	public static CharData getCharNum(int nr) {
 		CharData i;
 
-		for (i = characterList; i != null; i = i.next)
+		for (i = game.characterList; i != null; i = i.next)
 			if (i.getMobRnum() == nr)
 				return i;
 
@@ -679,16 +680,16 @@ public final class Handler {
 
 	/* put an object in a room */
 	public static void objToRoom(ObjData object, int room) {
-		if (object == null || room == NOWHERE || room > topOfWorld)
+		if (object == null || room == NOWHERE || room > game.topOfWorld)
 			log("SYSERR: Illegal value(s) passed to obj_to_room. (Room #%d/%d, obj %p)",
-				room, topOfWorld, object);
+				room, game.topOfWorld, object);
 		else {
-			object.nextContent = world[room].contents;
-			world[room].contents = object;
+			object.nextContent = game.world[room].contents;
+			game.world[room].contents = object;
 			object.inRoom = room;
 			object.carriedBy = null;
-			if (Db.world[room].isFlagged(RoomFlag.HOUSE))
-				Db.world[room].setFlag(RoomFlag.HOUSE_CRASH);
+			if (game.world[room].isFlagged(RoomFlag.HOUSE))
+				game.world[room].setFlag(RoomFlag.HOUSE_CRASH);
 		}
 	}
 
@@ -703,7 +704,7 @@ public final class Handler {
 		}
 
 		/* REMOVE_FROM_LIST(object, world[IN_ROOM(object)].contents, next_content); */
-		RoomData rm = world[object.inRoom];
+		RoomData rm = game.world[object.inRoom];
 		if (object == rm.contents)
 			rm.contents = object.nextContent;
 		else {
@@ -714,8 +715,8 @@ public final class Handler {
 				temp.nextContent = object.nextContent;
 		}
 
-		if (Db.world[object.inRoom].isFlagged(RoomFlag.HOUSE))
-			Db.world[object.inRoom].setFlag(RoomFlag.HOUSE_CRASH);
+		if (game.world[object.inRoom].isFlagged(RoomFlag.HOUSE))
+			game.world[object.inRoom].setFlag(RoomFlag.HOUSE_CRASH);
 		object.inRoom = NOWHERE;
 		object.nextContent = null;
 	}
@@ -804,10 +805,10 @@ public final class Handler {
 			extractObj(obj.contains);
 
 		/* REMOVE_FROM_LIST(obj, object_list, next); */
-		if (obj == objectList)
-			objectList = obj.next;
+		if (obj == game.objectList)
+			game.objectList = obj.next;
 		else {
-			temp = objectList;
+			temp = game.objectList;
 			while (temp != null && temp.next != obj)
 				temp = temp.next;
 			if (temp != null)
@@ -815,7 +816,7 @@ public final class Handler {
 		}
 
 		if (obj.getRnum() != NOTHING)
-			objIndex[obj.getRnum()].number--;
+			game.objIndex[obj.getRnum()].number--;
 		freeObj(obj);
 	}
 
@@ -842,7 +843,7 @@ public final class Handler {
 					} else if (i == 0) {
 						Comm.sendToChar(ch, "Your light sputters out and dies.\r\n");
 						Comm.act("$n's light sputters out and dies.", FALSE, ch, null, null, Comm.TO_ROOM);
-						world[ch.getInRoom()].light--;
+						game.world[ch.getInRoom()].light--;
 					}
 				}
 
@@ -873,7 +874,7 @@ public final class Handler {
 		 * we're checking below this loop to the proper value.
 		 */
 		if (!ch.isNpc() && ch.desc == null) {
-			for (d = descriptorList; d != null; d = d.next)
+			for (d = game.descriptorList; d != null; d = d.next)
 				if (d.original == ch) {
 					ActWizard.doReturn(d.character, null, null, 0);
 					break;
@@ -899,7 +900,7 @@ public final class Handler {
 				 * for being link-dead, so we want ConnectionState.CLOSE to clean everything up.
 				 * If we're here, we know it's a player so no IS_NPC check required.
 				 */
-				for (d = descriptorList; d != null; d = d.next) {
+				for (d = game.descriptorList; d != null; d = d.next) {
 					if (d == ch.desc)
 						continue;
 					if (d.character != null && ch.getIdnum() == d.character.getIdnum())
@@ -936,7 +937,7 @@ public final class Handler {
 				Fight.stopFighting(k);
 		}
 		/* we can't forget the hunters either... */
-		for (temp = characterList; temp != null; temp = temp.next)
+		for (temp = game.characterList; temp != null; temp = temp.next)
 			if (temp.getHunting() == ch)
 				temp.setHunting(null);
 
@@ -944,7 +945,7 @@ public final class Handler {
 
 		if (ch.isNpc()) {
 			if (ch.getMobRnum() != NOTHING)	/* prototyped */
-				mobIndex[ch.getMobRnum()].number--;
+				game.mobIndex[ch.getMobRnum()].number--;
 			MobAct.clearMemory(ch);
 		} else {
 			saveChar(ch);
@@ -994,7 +995,7 @@ public final class Handler {
 		if (extractionsPending < 0)
 			log("SYSERR: Negative (%d) extractions pending.", extractionsPending);
 
-		for (vict = characterList, prevVict = null; vict != null && extractionsPending != 0; vict = nextVict) {
+		for (vict = game.characterList, prevVict = null; vict != null && extractionsPending != 0; vict = nextVict) {
 			nextVict = vict.next;
 
 			if (vict.isMobFlagged(MobFlag.NOTDEADYET))
@@ -1013,7 +1014,7 @@ public final class Handler {
 			if (prevVict != null)
 				prevVict.next = nextVict;
 			else
-				characterList = nextVict;
+				game.characterList = nextVict;
 		}
 
 		if (extractionsPending > 0)
@@ -1036,7 +1037,7 @@ public final class Handler {
 			name = nm.get();
 		}
 
-		for (i = characterList; i != null; i = i.next) {
+		for (i = game.characterList; i != null; i = i.next) {
 			if (i.isNpc())
 				continue;
 			if (inroom == FIND_CHAR_ROOM && i.getInRoom() != ch.getInRoom())
@@ -1070,7 +1071,7 @@ public final class Handler {
 		if (number.value == 0)
 			return getPlayerVis(ch, name, null, FIND_CHAR_ROOM);
 
-		for (i = world[ch.getInRoom()].people; i != null && number.value != 0; i = i.nextInRoom)
+		for (i = game.world[ch.getInRoom()].people; i != null && number.value != 0; i = i.nextInRoom)
 			if (isname(name, i.player.name) != 0)
 				if (ch.canSee(i))
 					if (--number.value == 0)
@@ -1094,7 +1095,7 @@ public final class Handler {
 		if (number.value == 0)
 			return getPlayerVis(ch, name, null, 0);
 
-		for (i = characterList; i != null && number.value != 0; i = i.next) {
+		for (i = game.characterList; i != null && number.value != 0; i = i.next) {
 			if (ch.getInRoom() == i.getInRoom())
 				continue;
 			if (isname(name, i.player.name) == 0)
@@ -1157,11 +1158,11 @@ public final class Handler {
 			return i;
 
 		/* scan room */
-		if ((i = getObjInListVis(ch, name, number, world[ch.getInRoom()].contents)) != null)
+		if ((i = getObjInListVis(ch, name, number, game.world[ch.getInRoom()].contents)) != null)
 			return i;
 
 		/* ok.. no luck yet. scan the entire obj list   */
-		for (i = objectList; i != null && number.value != 0; i = i.next)
+		for (i = game.objectList; i != null && number.value != 0; i = i.next)
 			if (isname(name, i.name) != 0)
 				if (ch.canSeeObj(i))
 					if (--number.value == 0)
@@ -1358,7 +1359,7 @@ public final class Handler {
 		}
 
 		if (IS_SET(bitvector, FIND_OBJ_ROOM)) {
-			if ((tarObj[0] = getObjInListVis(ch, name, number, world[ch.getInRoom()].contents)) != null)
+			if ((tarObj[0] = getObjInListVis(ch, name, number, game.world[ch.getInRoom()].contents)) != null)
 				return FIND_OBJ_ROOM;
 		}
 

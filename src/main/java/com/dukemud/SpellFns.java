@@ -34,6 +34,7 @@ import static com.dukemud.Comm.sendToChar;
 import static com.dukemud.Comm.TO_CHAR;
 import static com.dukemud.Comm.TO_ROOM;
 import static com.dukemud.Comm.TO_VICT;
+import static com.dukemud.Game.game;
 
 /**
  * Port of CircleMUD 3.1 spells.c ("manual spells").
@@ -78,7 +79,7 @@ public final class SpellFns {
 
 		act("$n disappears.", TRUE, victim, null, null, TO_ROOM);
 		Handler.charFromRoom(victim);
-		Handler.charToRoom(victim, Db.rMortalStartRoom);
+		Handler.charToRoom(victim, game.rMortalStartRoom);
 		act("$n appears in the middle of the room.", TRUE, victim, null, null, TO_ROOM);
 		ActInformative.lookAtRoom(victim, 0);
 	}
@@ -90,8 +91,8 @@ public final class SpellFns {
 			return;
 
 		do {
-			toRoom = randNumber(0, Db.topOfWorld);
-		} while (Db.world[toRoom].isFlagged(RoomFlag.PRIVATE, RoomFlag.DEATH, RoomFlag.GODROOM));
+			toRoom = randNumber(0, game.topOfWorld);
+		} while (game.world[toRoom].isFlagged(RoomFlag.PRIVATE, RoomFlag.DEATH, RoomFlag.GODROOM));
 
 		act("$n slowly fades out of existence and is gone.",
 				FALSE, victim, null, null, TO_ROOM);
@@ -125,11 +126,11 @@ public final class SpellFns {
 				sendToChar(victim, "%s just tried to summon you to: %s.\r\n" +
 						"%s failed because you have summon protection on.\r\n" +
 						"Type NOSUMMON to allow other players to summon you.\r\n",
-						ch.getName(), Db.world[ch.getInRoom()].name,
+						ch.getName(), game.world[ch.getInRoom()].name,
 						(ch.player.sex == Sex.MALE) ? "He" : "She");
 
 				sendToChar(ch, "You failed because %s has summon protection on.\r\n", victim.getName());
-				mudlog(BRF, LVL_IMMORT, TRUE, "%s failed summoning %s to %s.", ch.getName(), victim.getName(), Db.world[ch.getInRoom()].name);
+				mudlog(BRF, LVL_IMMORT, TRUE, "%s failed summoning %s to %s.", ch.getName(), victim.getName(), game.world[ch.getInRoom()].name);
 				return;
 			}
 		}
@@ -164,7 +165,7 @@ public final class SpellFns {
 		name = Handler.fname(obj.name);
 		j = level / 2;
 
-		for (i = Db.objectList; i != null && (j > 0); i = i.next) {
+		for (i = game.objectList; i != null && (j > 0); i = i.next) {
 			if (Handler.isname(name, i.name) == 0)
 				continue;
 
@@ -174,7 +175,7 @@ public final class SpellFns {
 			if (i.carriedBy != null)
 				sendToChar(ch, " is being carried by %s.\r\n", i.carriedBy.pers(ch));
 			else if (i.inRoom != NOWHERE)
-				sendToChar(ch, " is in %s.\r\n", Db.world[i.inRoom].name);
+				sendToChar(ch, " is in %s.\r\n", game.world[i.inRoom].name);
 			else if (i.inObj != null)
 				sendToChar(ch, " is in %s.\r\n", i.inObj.shortDescription);
 			else if (i.wornBy != null)

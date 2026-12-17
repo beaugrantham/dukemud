@@ -23,6 +23,7 @@ import com.dukemud.type.RoomFlag;
 import static com.dukemud.Structs.*;
 import static com.dukemud.Spells.*;
 import static com.dukemud.Utils.*;
+import static com.dukemud.Game.game;
 
 /**
  * Port of CircleMUD 3.1 spell_parser.c.
@@ -501,7 +502,7 @@ public final class SpellParser {
 		buf1 = Printf.format(format, skillName(spellnum));
 		buf2 = Printf.format(format, buf.toString());
 
-		for (i = Db.world[ch.getInRoom()].people; i != null; i = i.nextInRoom) {
+		for (i = game.world[ch.getInRoom()].people; i != null; i = i.nextInRoom) {
 			if (i == ch || i == tch || i.desc == null || !i.isAwake())
 				continue;
 			if (ch.getCharClass() == i.getCharClass())
@@ -533,12 +534,12 @@ public final class SpellParser {
 
 		SpellInfoType SINFO = spellInfo[spellnum];
 
-		if (Db.world[caster.getInRoom()].isFlagged(RoomFlag.NOMAGIC)) {
+		if (game.world[caster.getInRoom()].isFlagged(RoomFlag.NOMAGIC)) {
 			Comm.sendToChar(caster, "Your magic fizzles out and dies.\r\n");
 			Comm.act("$n's magic fizzles out and dies.", FALSE, caster, null, null, Comm.TO_ROOM);
 			return 0;
 		}
-		if (Db.world[caster.getInRoom()].isFlagged(RoomFlag.PEACEFUL) &&
+		if (game.world[caster.getInRoom()].isFlagged(RoomFlag.PEACEFUL) &&
 				(SINFO.violent != 0 || IS_SET(SINFO.routines, MAG_DAMAGE))) {
 			Comm.sendToChar(caster, "A flash of white light fills the room, dispelling your violent magic!\r\n");
 			Comm.act("White light from no particular source suddenly fills the room, then vanishes.", FALSE, caster, null, null, Comm.TO_ROOM);
@@ -659,12 +660,12 @@ public final class SpellParser {
 				 * Solution: We special case the area/mass spells here.
 				 */
 				if (HAS_SPELL_ROUTINE(obj.getVal(3), MAG_MASSES | MAG_AREAS)) {
-					for (i = 0, tch[0] = Db.world[ch.getInRoom()].people; tch[0] != null; tch[0] = tch[0].nextInRoom)
+					for (i = 0, tch[0] = game.world[ch.getInRoom()].people; tch[0] != null; tch[0] = tch[0].nextInRoom)
 						i++;
 					while (i-- > 0)
 						callMagic(ch, null, null, obj.getVal(3), k, CAST_STAFF);
 				} else {
-					for (tch[0] = Db.world[ch.getInRoom()].people; tch[0] != null; tch[0] = nextTch) {
+					for (tch[0] = game.world[ch.getInRoom()].people; tch[0] != null; tch[0] = nextTch) {
 						nextTch = tch[0].nextInRoom;
 						if (ch != tch[0])
 							callMagic(ch, tch[0], null, obj.getVal(3), k, CAST_STAFF);
@@ -911,7 +912,7 @@ public final class SpellParser {
 					}
 			}
 			if (!target && IS_SET(SINFO.targets, TAR_OBJ_ROOM))
-				if ((tobj = Handler.getObjInListVis(ch, t, null, Db.world[ch.getInRoom()].contents)) != null)
+				if ((tobj = Handler.getObjInListVis(ch, t, null, game.world[ch.getInRoom()].contents)) != null)
 					target = true;
 
 			if (!target && IS_SET(SINFO.targets, TAR_OBJ_WORLD))

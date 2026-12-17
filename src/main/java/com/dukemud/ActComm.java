@@ -27,6 +27,7 @@ import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Handler.*;
 import static com.dukemud.Screen.*;
+import static com.dukemud.Game.game;
 
 /** Port of act.comm.c: player-level communication commands. */
 public final class ActComm {
@@ -107,13 +108,13 @@ public final class ActComm {
 			Comm.sendToChar(ch, "You try to tell yourself something.\r\n");
 		else if (!ch.isNpc() && ch.isPrefFlagged(PrefFlag.NOTELL))
 			Comm.sendToChar(ch, "You can't tell other people while you have notell on.\r\n");
-		else if (Db.world[ch.getInRoom()].isFlagged(RoomFlag.SOUNDPROOF))
+		else if (game.world[ch.getInRoom()].isFlagged(RoomFlag.SOUNDPROOF))
 			Comm.sendToChar(ch, "The walls seem to absorb your words.\r\n");
 		else if (!vict.isNpc() && vict.desc == null)	/* linkless */
 			Comm.act("$E's linkless at the moment.", FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
 		else if (vict.isPlayerFlagged(PlayerFlag.WRITING))
 			Comm.act("$E's writing a message right now; try again later.", FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
-		else if ((!vict.isNpc() && vict.isPrefFlagged(PrefFlag.NOTELL)) || Db.world[vict.getInRoom()].isFlagged(RoomFlag.SOUNDPROOF))
+		else if ((!vict.isNpc() && vict.isPrefFlagged(PrefFlag.NOTELL)) || game.world[vict.getInRoom()].isFlagged(RoomFlag.SOUNDPROOF))
 			Comm.act("$E can't hear you.", FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
 		else
 			return true;
@@ -142,7 +143,7 @@ public final class ActComm {
 	}
 
 	public static void doReply(CharData ch, String argument, Command cmd, int subcmd) {
-		CharData tch = Db.characterList;
+		CharData tch = game.characterList;
 
 		if (ch.isNpc())
 			return;
@@ -300,7 +301,7 @@ public final class ActComm {
 			String buf = "\007\007*$n* " + buf2;
 			if (Utils.strCmp(arg.toString(), "all") == 0) {
 				if (ch.getLevel() > LVL_GOD) {
-					for (d = Db.descriptorList; d != null; d = d.next)
+					for (d = game.descriptorList; d != null; d = d.next)
 						if (d.getState() == ConnectionState.PLAYING && d.character != null)
 							Comm.act(buf, FALSE, ch, null, d.character, Comm.TO_VICT);
 				} else
@@ -358,7 +359,7 @@ public final class ActComm {
 			Comm.sendToChar(ch, "%s", comMsgs[subcmd][0]);
 			return;
 		}
-		if (Db.world[ch.getInRoom()].isFlagged(RoomFlag.SOUNDPROOF)) {
+		if (game.world[ch.getInRoom()].isFlagged(RoomFlag.SOUNDPROOF)) {
 			Comm.sendToChar(ch, "The walls seem to absorb your words.\r\n");
 			return;
 		}
@@ -399,14 +400,14 @@ public final class ActComm {
 		String buf1 = "$n " + comMsgs[subcmd][1] + "s, '" + argument + "'";
 
 		/* now send all the strings out */
-		for (i = Db.descriptorList; i != null; i = i.next) {
+		for (i = game.descriptorList; i != null; i = i.next) {
 			if (i.getState() == ConnectionState.PLAYING && i != ch.desc && i.character != null &&
 					!(channels[subcmd] != null && i.character.isPrefFlagged(channels[subcmd])) &&
 					!i.character.isPlayerFlagged(PlayerFlag.WRITING) &&
-					!Db.world[i.character.getInRoom()].isFlagged(RoomFlag.SOUNDPROOF)) {
+					!game.world[i.character.getInRoom()].isFlagged(RoomFlag.SOUNDPROOF)) {
 
 				if (subcmd == Interpreter.SCMD_SHOUT &&
-						((Db.world[ch.getInRoom()].zone != Db.world[i.character.getInRoom()].zone) ||
+						((game.world[ch.getInRoom()].zone != game.world[i.character.getInRoom()].zone) ||
 						!i.character.isAwake()))
 					continue;
 
@@ -446,7 +447,7 @@ public final class ActComm {
 			else
 				buf = argument;
 
-			for (i = Db.descriptorList; i != null; i = i.next)
+			for (i = game.descriptorList; i != null; i = i.next)
 				if (i.getState() == ConnectionState.PLAYING && i != ch.desc && i.character.isPrefFlagged(PrefFlag.QUEST))
 					Comm.act(buf, 0, ch, null, i.character, Comm.TO_VICT | Comm.TO_SLEEP);
 		}

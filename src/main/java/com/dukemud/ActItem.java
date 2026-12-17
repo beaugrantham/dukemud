@@ -28,6 +28,7 @@ import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Handler.*;
 import static com.dukemud.Spells.*;
+import static com.dukemud.Game.game;
 
 /** Port of act.item.c: object handling routines -- get/drop and container handling. */
 public final class ActItem {
@@ -267,7 +268,7 @@ public final class ActItem {
 		String arg = a.v;
 
 		if (dotmode == FIND_INDIV) {
-			if ((obj = getObjInListVis(ch, arg, null, Db.world[ch.getInRoom()].contents)) == null)
+			if ((obj = getObjInListVis(ch, arg, null, game.world[ch.getInRoom()].contents)) == null)
 				Comm.sendToChar(ch, "You don't see %s %s here.\r\n", AN(arg), arg);
 			else {
 				ObjData objNext;
@@ -282,7 +283,7 @@ public final class ActItem {
 				Comm.sendToChar(ch, "Get all of what?\r\n");
 				return;
 			}
-			for (obj = Db.world[ch.getInRoom()].contents; obj != null; obj = nextObj) {
+			for (obj = game.world[ch.getInRoom()].contents; obj != null; obj = nextObj) {
 				nextObj = obj.nextContent;
 				if (ch.canSeeObj(obj) &&
 						(dotmode == FIND_ALL || isname(arg, obj.name) != 0)) {
@@ -355,7 +356,7 @@ public final class ActItem {
 							Comm.act("$p is not a container.", FALSE, ch, cont, null, Comm.TO_CHAR);
 						}
 					}
-				for (cont = Db.world[ch.getInRoom()].contents; cont != null; cont = cont.nextContent)
+				for (cont = game.world[ch.getInRoom()].contents; cont != null; cont = cont.nextContent)
 					if (ch.canSeeObj(cont) &&
 							(contDotmode == FIND_ALL || isname(arg2, cont.name) != 0)) {
 						if (cont.getType() == ItemType.CONTAINER) {
@@ -780,7 +781,7 @@ public final class ActItem {
 			return;
 		}
 		if ((temp = getObjInListVis(ch, arg, null, ch.carrying)) == null) {
-			if ((temp = getObjInListVis(ch, arg, null, Db.world[ch.getInRoom()].contents)) == null) {
+			if ((temp = getObjInListVis(ch, arg, null, game.world[ch.getInRoom()].contents)) == null) {
 				Comm.sendToChar(ch, "You can't find it!\r\n");
 				return;
 			} else
@@ -979,7 +980,7 @@ public final class ActItem {
 				Comm.act("What do you want to fill $p from?", FALSE, ch, toObj, null, Comm.TO_CHAR);
 				return;
 			}
-			if ((fromObj = getObjInListVis(ch, arg2, null, Db.world[ch.getInRoom()].contents)) == null) {
+			if ((fromObj = getObjInListVis(ch, arg2, null, game.world[ch.getInRoom()].contents)) == null) {
 				Comm.sendToChar(ch, "There doesn't seem to be %s %s here.\r\n", AN(arg2), arg2);
 				return;
 			}

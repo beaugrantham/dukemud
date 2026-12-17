@@ -31,6 +31,7 @@ import com.dukemud.type.Sex;
 import com.dukemud.type.WearPosition;
 
 import static com.dukemud.Structs.*;
+import static com.dukemud.Game.game;
 
 /* ================== Structure for player/non-player ===================== */
 public class CharData {
@@ -350,7 +351,7 @@ public class CharData {
 	/* ---- Computed helpers ---- */
 
 	/** C: IS_MOB (an NPC with a valid rnum) */
-	public boolean isMob() { return isNpc() && getMobRnum() <= Db.topOfMobt && getMobRnum() != NOBODY; }
+	public boolean isMob() { return isNpc() && getMobRnum() <= game.topOfMobt && getMobRnum() != NOBODY; }
 	/** C: GET_AGE */
 	public int getAge() { return Utils.age(this).year; }
 	/** C: GET_REAL_LEVEL (the original's level while switched) */
@@ -374,11 +375,11 @@ public class CharData {
 		if (i == MAX_SKILLS + 1) sv.PADDING0 = value; else sv.skills[i] = value;
 	}
 	/** C: GET_MOB_SPEC */
-	public Special getMobSpec() { return isMob() ? Db.mobIndex[nr].func : null; }
+	public Special getMobSpec() { return isMob() ? game.mobIndex[nr].func : null; }
 	/** C: GET_MOB_RNUM */
 	public int getMobRnum() { return nr; }
 	/** C: GET_MOB_VNUM */
-	public int getMobVnum() { return isMob() ? Db.mobIndex[getMobRnum()].vnum : NOBODY; }
+	public int getMobVnum() { return isMob() ? game.mobIndex[getMobRnum()].vnum : NOBODY; }
 	/** C: GET_DEFAULT_POS */
 	public Position getDefaultPos() { return mobSpecials.defaultPos; }
 	/** C: GET_DEFAULT_POS (assigned) */
@@ -447,7 +448,7 @@ public class CharData {
 	/** C: PERS: this character's name as seen by viewer */
 	public String pers(CharData viewer) { return viewer.canSee(this) ? getName() : "someone"; }
 	/** C: EXIT */
-	public RoomDirectionData exit(Direction door) { return Db.world[getInRoom()].exit(door); }
+	public RoomDirectionData exit(Direction door) { return game.world[getInRoom()].exit(door); }
 	/** C: CAN_GO */
 	public boolean canGo(Direction door) {
 		return exit(door) != null && (exit(door).toRoom != NOWHERE) && !exit(door).isFlagged(ExitFlag.CLOSED);
@@ -463,5 +464,5 @@ public class CharData {
 	/** C: IS_WARRIOR */
 	public boolean isWarrior() { return !isNpc() && getCharClass() == CharClass.WARRIOR; }
 	/** C: OUTSIDE */
-	public boolean outside() { return !Db.world[getInRoom()].isFlagged(RoomFlag.INDOORS); }
+	public boolean outside() { return !game.world[getInRoom()].isFlagged(RoomFlag.INDOORS); }
 }

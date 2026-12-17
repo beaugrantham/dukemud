@@ -35,6 +35,7 @@ import static com.dukemud.Interpreter.SCMD_UNLOCK;
 import static com.dukemud.Interpreter.SCMD_OPEN;
 import static com.dukemud.Interpreter.SCMD_CLOSE;
 import static com.dukemud.Interpreter.SCMD_LOCK;
+import static com.dukemud.Game.game;
 
 /**
  * Port of castle.c: special procedures for the King's Castle area.
@@ -80,10 +81,10 @@ public final class Castle {
 			rmr = Db.realMobile(vmv);
 
 		if (rmr == NOBODY) {
-			if (Db.miniMud == 0)
+			if (game.miniMud == 0)
 				log("SYSERR: assign_kings_castle(): can't find mob #%d.", vmv);
 		} else
-			Db.mobIndex[rmr].func = specproc;
+			game.mobIndex[rmr].func = specproc;
 	}
 
 	public static int castleVirtual(int offset) {
@@ -92,7 +93,7 @@ public final class Castle {
 		if ((zon = Db.realZone(zKINGSC)) == NOWHERE)
 			return NOBODY;
 
-		return Db.zoneTable[zon].bot + offset;
+		return game.zoneTable[zon].bot + offset;
 	}
 
 	public static int castleRealRoom(int roomoffset) {
@@ -101,7 +102,7 @@ public final class Castle {
 		if ((zon = Db.realZone(zKINGSC)) == NOWHERE)
 			return NOWHERE;
 
-		return Db.realRoom(Db.zoneTable[zon].bot + roomoffset);
+		return Db.realRoom(game.zoneTable[zon].bot + roomoffset);
 	}
 
 	/*
@@ -201,7 +202,7 @@ public final class Castle {
 	public static CharData findNpcByName(CharData chAtChar, String pszName, int iLen) {
 		CharData ch;
 
-		for (ch = Db.world[chAtChar.getInRoom()].people; ch != null; ch = ch.nextInRoom)
+		for (ch = game.world[chAtChar.getInRoom()].people; ch != null; ch = ch.nextInRoom)
 			if (ch.isNpc() && strncmp0(pszName, ch.player.shortDescr, iLen))
 				return (ch);
 
@@ -217,7 +218,7 @@ public final class Castle {
 	public static CharData findGuard(CharData chAtChar) {
 		CharData ch;
 
-		for (ch = Db.world[chAtChar.getInRoom()].people; ch != null; ch = ch.nextInRoom)
+		for (ch = game.world[chAtChar.getInRoom()].people; ch != null; ch = ch.nextInRoom)
 			if (ch.getFighting() == null && memberOfRoyalGuard(ch) != 0)
 				return (ch);
 
@@ -235,7 +236,7 @@ public final class Castle {
 		CharData ch;
 		int iNum_bad_guys = 0, iVictim;
 
-		for (ch = Db.world[chAtChar.getInRoom()].people; ch != null; ch = ch.nextInRoom)
+		for (ch = game.world[chAtChar.getInRoom()].people; ch != null; ch = ch.nextInRoom)
 			if (ch.getFighting() != null && memberOfStaff(ch.getFighting()) != 0)
 				iNum_bad_guys++;
 
@@ -248,7 +249,7 @@ public final class Castle {
 
 		iNum_bad_guys = 0;
 
-		for (ch = Db.world[chAtChar.getInRoom()].people; ch != null; ch = ch.nextInRoom) {
+		for (ch = game.world[chAtChar.getInRoom()].people; ch != null; ch = ch.nextInRoom) {
 			if (ch.getFighting() == null)
 				continue;
 
@@ -291,7 +292,7 @@ public final class Castle {
 	public static int doNpcRescue(CharData chHero, CharData chVictim) {
 		CharData chBadGuy;
 
-		for (chBadGuy = Db.world[chHero.getInRoom()].people;
+		for (chBadGuy = game.world[chHero.getInRoom()].people;
 				chBadGuy != null && (chBadGuy.getFighting() != chVictim);
 				chBadGuy = chBadGuy.nextInRoom)
 			;
@@ -419,15 +420,15 @@ public final class Castle {
 
 	public static final Special kingWelmar = (ch, me, cmd, argument) -> {
 		if (!kingMove) {
-			if (Db.timeInfo.hours == 8 && ch.getInRoom() == castleRealRoom(51)) {
+			if (game.timeInfo.hours == 8 && ch.getInRoom() == castleRealRoom(51)) {
 				kingMove = true;
 				kingPath = kingThronePath;
 				kingPathIndex = 0;
-			} else if (Db.timeInfo.hours == 21 && ch.getInRoom() == castleRealRoom(17)) {
+			} else if (game.timeInfo.hours == 21 && ch.getInRoom() == castleRealRoom(17)) {
 				kingMove = true;
 				kingPath = kingBedroomPath;
 				kingPathIndex = 0;
-			} else if (Db.timeInfo.hours == 12 && ch.getInRoom() == castleRealRoom(17)) {
+			} else if (game.timeInfo.hours == 12 && ch.getInRoom() == castleRealRoom(17)) {
 				kingMove = true;
 				kingPath = kingMonologPath;
 				kingPathIndex = 0;
@@ -655,7 +656,7 @@ public final class Castle {
 		if (cmd != null || !ch.isAwake() || ch.getPos() == Position.FIGHTING)
 			return (FALSE);
 
-		for (i = Db.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
+		for (i = game.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
 			if (isTrash(i) == 0)
 				continue;
 

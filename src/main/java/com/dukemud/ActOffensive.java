@@ -26,6 +26,7 @@ import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Handler.*;
 import static com.dukemud.Spells.*;
+import static com.dukemud.Game.game;
 
 /** Port of act.offensive.c: player-level commands of an offensive nature. */
 public final class ActOffensive {
@@ -54,7 +55,7 @@ public final class ActOffensive {
 			if (helpee.getFighting() != null)
 				opponent = helpee.getFighting();
 			else
-				for (opponent = Db.world[ch.getInRoom()].people;
+				for (opponent = game.world[ch.getInRoom()].people;
 						opponent != null && (opponent.getFighting() != helpee);
 						opponent = opponent.nextInRoom)
 					;
@@ -251,7 +252,7 @@ public final class ActOffensive {
 		for (i = 0; i < 6; i++) {
 			attempt = Direction.fromValue(Utils.randNumber(0, Structs.NUM_OF_DIRS - 1));	/* Select a random direction */
 			if (ch.canGo(attempt) &&
-					!Db.world[ch.exit(attempt).toRoom].isFlagged(RoomFlag.DEATH)) {
+					!game.world[ch.exit(attempt).toRoom].isFlagged(RoomFlag.DEATH)) {
 				Comm.act("$n panics, and attempts to flee!", Utils.TRUE, ch, null, null, Comm.TO_ROOM);
 				wasFighting = ch.getFighting();
 				if (ActMovement.doSimpleMove(ch, attempt, Utils.TRUE) != 0) {
@@ -281,7 +282,7 @@ public final class ActOffensive {
 			Comm.sendToChar(ch, "You have no idea how.\r\n");
 			return;
 		}
-		if (Db.world[ch.getInRoom()].isFlagged(RoomFlag.PEACEFUL)) {
+		if (game.world[ch.getInRoom()].isFlagged(RoomFlag.PEACEFUL)) {
 			Comm.sendToChar(ch, "This room just has such a peaceful, easy feeling...\r\n");
 			return;
 		}
@@ -350,7 +351,7 @@ public final class ActOffensive {
 			Comm.sendToChar(ch, "How can you rescue someone you are trying to kill?\r\n");
 			return;
 		}
-		for (tmpCh = Db.world[ch.getInRoom()].people; tmpCh != null &&
+		for (tmpCh = game.world[ch.getInRoom()].people; tmpCh != null &&
 				(tmpCh.getFighting() != vict); tmpCh = tmpCh.nextInRoom)
 			;
 

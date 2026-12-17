@@ -32,6 +32,7 @@ import com.dukemud.type.PrefFlag;
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Db.*;
+import static com.dukemud.Game.game;
 
 /**
  * Port of CircleMUD 3.1 comm.h / comm.c.
@@ -594,10 +595,10 @@ public final class Comm {
 		DescriptorData temp;
 
 		/* REMOVE_FROM_LIST(d, descriptor_list, next); */
-		if (d == descriptorList)
-			descriptorList = d.next;
+		if (d == game.descriptorList)
+			game.descriptorList = d.next;
 		else {
-			temp = descriptorList;
+			temp = game.descriptorList;
 			while (temp != null && temp.next != d)
 				temp = temp.next;
 			if (temp != null)
@@ -646,7 +647,7 @@ public final class Comm {
 	public static void checkIdlePasswords() {
 		DescriptorData d, nextD;
 
-		for (d = descriptorList; d != null; d = nextD) {
+		for (d = game.descriptorList; d != null; d = nextD) {
 			nextD = d.next;
 			if (d.getState() != ConnectionState.PASSWORD && d.getState() != ConnectionState.GET_NAME)
 				continue;
@@ -673,7 +674,7 @@ public final class Comm {
 		if (messg == null)
 			return;
 
-		for (i = descriptorList; i != null; i = i.next) {
+		for (i = game.descriptorList; i != null; i = i.next) {
 			if (i.getState() != ConnectionState.PLAYING)
 				continue;
 
@@ -687,7 +688,7 @@ public final class Comm {
 		if (messg == null || messg.isEmpty())
 			return;
 
-		for (i = descriptorList; i != null; i = i.next) {
+		for (i = game.descriptorList; i != null; i = i.next) {
 			if (i.getState() != ConnectionState.PLAYING || i.character == null)
 				continue;
 			if (!i.character.isAwake() || !i.character.outside())
@@ -703,7 +704,7 @@ public final class Comm {
 		if (messg == null)
 			return;
 
-		for (i = world[room].people; i != null; i = i.nextInRoom) {
+		for (i = game.world[room].people; i != null; i = i.nextInRoom) {
 			if (i.desc == null)
 				continue;
 
@@ -866,9 +867,9 @@ public final class Comm {
 		/* ASSUMPTION: at this point we know type must be TO_NOTVICT or TO_ROOM */
 
 		if (ch != null && ch.getInRoom() != NOWHERE)
-			to = world[ch.getInRoom()].people;
+			to = game.world[ch.getInRoom()].people;
 		else if (obj != null && obj.inRoom != NOWHERE)
-			to = world[obj.inRoom].people;
+			to = game.world[obj.inRoom].people;
 		else {
 			log("SYSERR: no valid target to act()!");
 			return;
@@ -934,8 +935,8 @@ public final class Comm {
 				}
 				break;
 			case 'm':
-				miniMud = 1;
-				noRentCheck = 1;
+				game.miniMud = 1;
+				game.noRentCheck = 1;
 				System.out.println("Running in minimized mode & with no rent check.");
 				break;
 			case 'c':
@@ -943,11 +944,11 @@ public final class Comm {
 				System.out.println("Syntax check mode enabled.");
 				break;
 			case 'q':
-				noRentCheck = 1;
+				game.noRentCheck = 1;
 				System.out.println("Quick boot mode -- rent check supressed.");
 				break;
 			case 'r':
-				circleRestrict = 1;
+				game.circleRestrict = 1;
 				System.out.println("Restricting game -- no new players allowed.");
 				break;
 			case 's':
@@ -1026,7 +1027,7 @@ public final class Comm {
 		int socketsConnected = 0, socketsPlaying = 0;
 		DescriptorData d;
 
-		for (d = descriptorList; d != null; d = d.next) {
+		for (d = game.descriptorList; d != null; d = d.next) {
 			socketsConnected++;
 			if (d.getState() == ConnectionState.PLAYING)
 				socketsPlaying++;
@@ -1136,18 +1137,18 @@ public final class Comm {
 		ObjSave.crashSaveAll();
 
 		log("Closing all sockets.");
-		while (descriptorList != null)
-			closeSocket(descriptorList);
+		while (game.descriptorList != null)
+			closeSocket(game.descriptorList);
 
 		try {
 			motherDesc.close();
 		} catch (java.io.IOException e) {
 			/* CLOSE_SOCKET */
 		}
-		playerFl.fclose();
+		game.playerFl.fclose();
 
 		log("Saving current MUD time.");
-		saveMudTime(timeInfo);
+		saveMudTime(game.timeInfo);
 
 		if (circleReboot != 0) {
 			log("Rebooting.");
@@ -1216,7 +1217,7 @@ public final class Comm {
 		while (circleShutdown == 0) {
 
 			/* Sleep if we don't have any connections */
-			if (descriptorList == null) {
+			if (game.descriptorList == null) {
 				log("No connections.  Going to sleep.");
 				tics++;	/* not in C: sleeping is not a stall (C's idle-from-boot watchdog would abort) */
 				try {
@@ -1271,14 +1272,14 @@ public final class Comm {
 			newDescriptorIfPending();
 
 			/* Process descriptors with input pending */
-			for (d = descriptorList; d != null; d = nextD) {
+			for (d = game.descriptorList; d != null; d = nextD) {
 				nextD = d.next;
 				if (processInput(d) < 0)
 					closeSocket(d);
 			}
 
 			/* Process commands we just read from process_input */
-			for (d = descriptorList; d != null; d = nextD) {
+			for (d = game.descriptorList; d != null; d = nextD) {
 				nextD = d.next;
 
 				/*
@@ -1327,7 +1328,7 @@ public final class Comm {
 			}
 
 			/* Send queued output out to the operating system (ultimately to user). */
-			for (d = descriptorList; d != null; d = nextD) {
+			for (d = game.descriptorList; d != null; d = nextD) {
 				nextD = d.next;
 				if (d.output.length() != 0) {
 					/* Output for this player is ready. */
@@ -1339,7 +1340,7 @@ public final class Comm {
 			}
 
 			/* Print prompts for other descriptors who had no other output */
-			for (d = descriptorList; d != null; d = d.next) {
+			for (d = game.descriptorList; d != null; d = d.next) {
 				if (d.hasPrompt == 0 && d.bufptr == 0) {
 					writeToDescriptor(d, makePrompt(d));
 					d.hasPrompt = TRUE;
@@ -1347,7 +1348,7 @@ public final class Comm {
 			}
 
 			/* Kick out folks in the ConnectionState.CLOSE or ConnectionState.DISCONNECT state */
-			for (d = descriptorList; d != null; d = nextD) {
+			for (d = game.descriptorList; d != null; d = nextD) {
 				nextD = d.next;
 				if (d.getState() == ConnectionState.CLOSE || d.getState() == ConnectionState.DISCONNECT)
 					closeSocket(d);
@@ -1385,7 +1386,7 @@ public final class Comm {
 				emergencyUnban = FALSE;
 				mudlog(BRF, LVL_IMMORT, TRUE, "Received SIGUSR2 - completely unrestricting game (emergent)");
 				Ban.banList = null; Ban.numInvalid = 0;
-				circleRestrict = 0;
+				game.circleRestrict = 0;
 			}
 
 			/* Roll pulse over after 10 hours */
@@ -1415,7 +1416,7 @@ public final class Comm {
 			Weather.weatherAndTime(1);
 			Magic.affectUpdate();
 			Limits.pointUpdate();
-			playerFl.fflush();
+			game.playerFl.fflush();
 		}
 
 		if (Config.autoSave != 0 && (pulse % PULSE_AUTOSAVE) == 0) {	/* 1 minute */
@@ -1430,7 +1431,7 @@ public final class Comm {
 			recordUsage();
 
 		if ((pulse % PULSE_TIMESAVE) == 0)
-			saveMudTime(timeInfo);
+			saveMudTime(game.timeInfo);
 
 		/* Every pulse! Don't want them to stink the place up... */
 		Handler.extractPendingChars();
@@ -1470,7 +1471,7 @@ public final class Comm {
 		}
 
 		/* make sure we have room for it */
-		for (newd = descriptorList; newd != null; newd = newd.next)
+		for (newd = game.descriptorList; newd != null; newd = newd.next)
 			socketsConnected++;
 
 		newd = new DescriptorData();
@@ -1520,10 +1521,10 @@ public final class Comm {
 		newd.descNum = lastDesc;
 
 		/* prepend to list */
-		newd.next = descriptorList;
-		descriptorList = newd;
+		newd.next = game.descriptorList;
+		game.descriptorList = newd;
 
-		writeToOutput(newd, "%s", GREETINGS);
+		writeToOutput(newd, "%s", game.GREETINGS);
 
 		return 0;
 	}

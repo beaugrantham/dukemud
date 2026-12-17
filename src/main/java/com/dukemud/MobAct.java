@@ -25,6 +25,7 @@ import com.dukemud.type.RoomFlag;
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Handler.*;
+import static com.dukemud.Game.game;
 
 /** Port of mobact.c: functions for generating intelligent (?) behavior in mobiles. */
 public final class MobAct {
@@ -40,7 +41,7 @@ public final class MobAct {
 		boolean found;
 		MemoryRec names;
 
-		for (ch = Db.characterList; ch != null; ch = nextCh) {
+		for (ch = game.characterList; ch != null; ch = nextCh) {
 			nextCh = ch.next;
 
 			if (!ch.isMob())
@@ -48,13 +49,13 @@ public final class MobAct {
 
 			/* Examine call for special procedure */
 			if (ch.isMobFlagged(MobFlag.SPEC) && Comm.noSpecials == 0) {
-				if (Db.mobIndex[ch.getMobRnum()].func == null) {
+				if (game.mobIndex[ch.getMobRnum()].func == null) {
 					log("SYSERR: %s (#%d): Attempting to call non-existing mob function.",
 							ch.getName(), ch.getMobVnum());
 					ch.removeMobFlag(MobFlag.SPEC);
 				} else {
 					String actbuf = "";
-					if (Db.mobIndex[ch.getMobRnum()].func.call(ch, ch, null, actbuf) != 0)
+					if (game.mobIndex[ch.getMobRnum()].func.call(ch, ch, null, actbuf) != 0)
 						continue;		/* go to next char */
 				}
 			}
@@ -65,10 +66,10 @@ public final class MobAct {
 
 			/* Scavenger (picking up objects) */
 			if (ch.isMobFlagged(MobFlag.SCAVENGER))
-				if (Db.world[ch.getInRoom()].contents != null && randNumber(0, 10) == 0) {
+				if (game.world[ch.getInRoom()].contents != null && randNumber(0, 10) == 0) {
 					max = 1;
 					bestObj = null;
-					for (obj = Db.world[ch.getInRoom()].contents; obj != null; obj = obj.nextContent)
+					for (obj = game.world[ch.getInRoom()].contents; obj != null; obj = obj.nextContent)
 						if (ch.canGetObj(obj) && obj.getCost() > max) {
 							bestObj = obj;
 							max = obj.getCost();
@@ -83,16 +84,16 @@ public final class MobAct {
 			/* Mob Movement */
 			if (!ch.isMobFlagged(MobFlag.SENTINEL) && (ch.getPos() == Position.STANDING) &&
 					((door = Direction.fromValue(randNumber(0, 18))) != null) && ch.canGo(door) &&
-					!Db.world[ch.exit(door).toRoom].isFlagged(RoomFlag.NOMOB, RoomFlag.DEATH) &&
+					!game.world[ch.exit(door).toRoom].isFlagged(RoomFlag.NOMOB, RoomFlag.DEATH) &&
 					(!ch.isMobFlagged(MobFlag.STAY_ZONE) ||
-					(Db.world[ch.exit(door).toRoom].zone == Db.world[ch.getInRoom()].zone))) {
+					(game.world[ch.exit(door).toRoom].zone == game.world[ch.getInRoom()].zone))) {
 				ActMovement.performMove(ch, door, 1);
 			}
 
 			/* Aggressive Mobs */
 			if (ch.isMobFlagged(MobFlag.AGGRESSIVE) || ch.isMobFlagged(MOB_AGGR_TO_ALIGN)) {
 				found = false;
-				for (vict = Db.world[ch.getInRoom()].people; vict != null && !found; vict = vict.nextInRoom) {
+				for (vict = game.world[ch.getInRoom()].people; vict != null && !found; vict = vict.nextInRoom) {
 					if (vict.isNpc() || !ch.canSee(vict) || vict.isPrefFlagged(PrefFlag.NOHASSLE))
 						continue;
 
@@ -117,7 +118,7 @@ public final class MobAct {
 			/* Mob Memory */
 			if (ch.isMobFlagged(MobFlag.MEMORY) && ch.getMemory() != null) {
 				found = false;
-				for (vict = Db.world[ch.getInRoom()].people; vict != null && !found; vict = vict.nextInRoom) {
+				for (vict = game.world[ch.getInRoom()].people; vict != null && !found; vict = vict.nextInRoom) {
 					if (vict.isNpc() || !ch.canSee(vict) || vict.isPrefFlagged(PrefFlag.NOHASSLE))
 						continue;
 
@@ -156,7 +157,7 @@ public final class MobAct {
 			/* Helper Mobs */
 			if (ch.isMobFlagged(MobFlag.HELPER) && !ch.isAffectFlagged(AffectFlag.BLIND, AffectFlag.CHARM)) {
 				found = false;
-				for (vict = Db.world[ch.getInRoom()].people; vict != null && !found; vict = vict.nextInRoom) {
+				for (vict = game.world[ch.getInRoom()].people; vict != null && !found; vict = vict.nextInRoom) {
 					if (ch == vict || !vict.isNpc() || vict.getFighting() == null)
 						continue;
 					if ((vict.getFighting()).isNpc() || ch == vict.getFighting())

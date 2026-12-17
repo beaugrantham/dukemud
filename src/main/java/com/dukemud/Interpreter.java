@@ -33,6 +33,7 @@ import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Sex;
 
 import static com.dukemud.Utils.*;
+import static com.dukemud.Game.game;
 
 /**
  * Port of CircleMUD 3.1 interpreter.h / interpreter.c.
@@ -667,7 +668,7 @@ public final class Interpreter {
 
 		/* special in room? */
 		if (GET_ROOM_SPEC(ch.getInRoom()) != null)
-			if (GET_ROOM_SPEC(ch.getInRoom()).call(ch, Db.world[ch.getInRoom()], cmd, arg) != 0)
+			if (GET_ROOM_SPEC(ch.getInRoom()).call(ch, game.world[ch.getInRoom()], cmd, arg) != 0)
 				return (1);
 
 		/* special in equipment list? */
@@ -683,13 +684,13 @@ public final class Interpreter {
 					return (1);
 
 		/* special in mobile present? */
-		for (k = Db.world[ch.getInRoom()].people; k != null; k = k.nextInRoom)
+		for (k = game.world[ch.getInRoom()].people; k != null; k = k.nextInRoom)
 			if (!k.isMobFlagged(MobFlag.NOTDEADYET))
 				if (k.getMobSpec() != null && k.getMobSpec().call(ch, k, cmd, arg) != 0)
 					return (1);
 
 		/* special in object present? */
-		for (i = Db.world[ch.getInRoom()].contents; i != null; i = i.nextContent)
+		for (i = game.world[ch.getInRoom()].contents; i != null; i = i.nextContent)
 			if (i.getSpec() != null)
 				if (i.getSpec().call(ch, i, cmd, arg) != 0)
 					return (1);
@@ -736,7 +737,7 @@ public final class Interpreter {
 		 * other descriptors controlling a character with the same ID number.
 		 */
 
-		for (k = Db.descriptorList; k != null; k = nextK) {
+		for (k = game.descriptorList; k != null; k = nextK) {
 			nextK = k.next;
 
 			if (k == d)
@@ -784,7 +785,7 @@ public final class Interpreter {
 		 * duplicates, though theoretically none should be able to exist).
 		 */
 
-		for (ch = Db.characterList; ch != null; ch = nextCh) {
+		for (ch = game.characterList; ch != null; ch = nextCh) {
 			nextCh = ch.next;
 
 			if (ch.isNpc())
@@ -935,7 +936,7 @@ public final class Interpreter {
 					d.setState(ConnectionState.CLOSE);
 					return;
 				}
-				if (Db.circleRestrict != 0) {
+				if (game.circleRestrict != 0) {
 					Comm.writeToOutput(d, "Sorry, new players can't be created at the moment.\r\n");
 					mudlog(NRM, Structs.LVL_GOD, TRUE, "Request for new char %s denied from [%s] (wizlock)", d.character.getPcName(), d.host);
 					d.setState(ConnectionState.CLOSE);
@@ -997,7 +998,7 @@ public final class Interpreter {
 					mudlog(NRM, Structs.LVL_GOD, TRUE, "Connection attempt for %s denied from %s", d.character.getName(), d.host);
 					return;
 				}
-				if (d.character.getLevel() < Db.circleRestrict) {
+				if (d.character.getLevel() < game.circleRestrict) {
 					Comm.writeToOutput(d, "The game is temporarily restricted.. try again later.\r\n");
 					d.setState(ConnectionState.CLOSE);
 					mudlog(NRM, Structs.LVL_GOD, TRUE, "Request for login denied for %s [%s] (wizlock)", d.character.getName(), d.host);
@@ -1008,9 +1009,9 @@ public final class Interpreter {
 					return;
 
 				if (d.character.getLevel() >= Structs.LVL_IMMORT)
-					Comm.writeToOutput(d, "%s", Db.imotd);
+					Comm.writeToOutput(d, "%s", game.imotd);
 				else
-					Comm.writeToOutput(d, "%s", Db.motd);
+					Comm.writeToOutput(d, "%s", game.motd);
 
 				mudlog(BRF, MAX(Structs.LVL_IMMORT, d.character.getInvisLevel()), TRUE, "%s [%s] has connected.", d.character.getName(), d.host);
 
@@ -1101,7 +1102,7 @@ public final class Interpreter {
 			/* Now GET_NAME() will work properly. */
 			Db.initChar(d.character);
 			Db.saveChar(d.character);
-			Comm.writeToOutput(d, "%s\r\n*** PRESS RETURN: ", Db.motd);
+			Comm.writeToOutput(d, "%s\r\n*** PRESS RETURN: ", game.motd);
 			d.setState(ConnectionState.RMOTD);
 
 			mudlog(NRM, Structs.LVL_IMMORT, TRUE, "%s [%s] new player.", d.character.getName(), d.host);
@@ -1138,17 +1139,17 @@ public final class Interpreter {
 				/* If char was saved with NOWHERE, or real_room above failed... */
 				if (loadRoom == Structs.NOWHERE) {
 					if (d.character.getLevel() >= Structs.LVL_IMMORT)
-						loadRoom = Db.rImmortStartRoom;
+						loadRoom = game.rImmortStartRoom;
 					else
-						loadRoom = Db.rMortalStartRoom;
+						loadRoom = game.rMortalStartRoom;
 				}
 
 				if (d.character.isPlayerFlagged(PlayerFlag.FROZEN))
-					loadRoom = Db.rFrozenStartRoom;
+					loadRoom = game.rFrozenStartRoom;
 
 				Comm.sendToChar(d.character, "%s", Config.WELC_MESSG);
-				d.character.next = Db.characterList;
-				Db.characterList = d.character;
+				d.character.next = game.characterList;
+				game.characterList = d.character;
 				Handler.charToRoom(d.character, loadRoom);
 				loadResult = ObjSave.crashLoad(d.character);
 
@@ -1188,7 +1189,7 @@ public final class Interpreter {
 				break;
 
 			case '3':
-				Modify.pageString(d, Db.background, 0);
+				Modify.pageString(d, game.background, 0);
 				d.setState(ConnectionState.RMOTD);
 				break;
 

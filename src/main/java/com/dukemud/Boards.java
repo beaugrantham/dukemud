@@ -37,6 +37,7 @@ import static com.dukemud.Comm.TO_ROOM;
 import static com.dukemud.Interpreter.*;
 import static com.dukemud.Modify.pageString;
 import static com.dukemud.Modify.stringWrite;
+import static com.dukemud.Game.game;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -169,7 +170,7 @@ public final class Boards {
 		ObjData obj;
 		int i;
 
-		for (obj = world[ch.getInRoom()].contents; obj != null; obj = obj.nextContent)
+		for (obj = game.world[ch.getInRoom()].contents; obj != null; obj = obj.nextContent)
 			for (i = 0; i < NUM_OF_BOARDS; i++)
 				if (BOARD_RNUM(i) == obj.getRnum())
 					return (i);
@@ -466,7 +467,7 @@ public final class Boards {
 			log("SYSERR: The board is seriously screwed up. (Room #%d)", GET_ROOM_VNUM(ch.getInRoom()));
 			return (1);
 		}
-		for (d = descriptorList; d != null; d = d.next)
+		for (d = game.descriptorList; d != null; d = d.next)
 			if (d.getState() == ConnectionState.PLAYING && d.str == msgStorage[slotNum]) {
 				sendToChar(ch, "At least wait until the author is finished before removing it!\r\n");
 				return (1);

@@ -29,6 +29,7 @@ import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Handler.*;
 import static com.dukemud.Constants.*;
+import static com.dukemud.Game.game;
 
 /** Port of act.movement.c: movement commands, door handling, and sleep/rest/etc state. */
 public final class ActMovement {
@@ -105,14 +106,14 @@ public final class ActMovement {
 
 			return 0;
 		}
-		if (Db.world[ch.getInRoom()].isFlagged(RoomFlag.ATRIUM)) {
+		if (game.world[ch.getInRoom()].isFlagged(RoomFlag.ATRIUM)) {
 			if (House.houseCanEnter(ch, GET_ROOM_VNUM(ch.exit(dir).toRoom)) == 0) {
 				Comm.sendToChar(ch, "That's private property -- no trespassing!\r\n");
 				return 0;
 			}
 		}
-		if (Db.world[ch.exit(dir).toRoom].isFlagged(RoomFlag.TUNNEL) &&
-				numPcInRoom(Db.world[ch.exit(dir).toRoom]) >= Config.tunnelSize) {
+		if (game.world[ch.exit(dir).toRoom].isFlagged(RoomFlag.TUNNEL) &&
+				numPcInRoom(game.world[ch.exit(dir).toRoom]) >= Config.tunnelSize) {
 			if (Config.tunnelSize > 1)
 				Comm.sendToChar(ch, "There isn't enough room for you to go there!\r\n");
 			else
@@ -120,7 +121,7 @@ public final class ActMovement {
 			return 0;
 		}
 		/* Mortals and low level gods cannot enter greater god rooms. */
-		if (Db.world[ch.exit(dir).toRoom].isFlagged(RoomFlag.GODROOM) &&
+		if (game.world[ch.exit(dir).toRoom].isFlagged(RoomFlag.GODROOM) &&
 				ch.getLevel() < LVL_GRGOD) {
 			Comm.sendToChar(ch, "You aren't godly enough to use that room!\r\n");
 			return 0;
@@ -136,7 +137,7 @@ public final class ActMovement {
 		}
 		wasIn = ch.getInRoom();
 		charFromRoom(ch);
-		charToRoom(ch, Db.world[wasIn].exit(dir).toRoom);
+		charToRoom(ch, game.world[wasIn].exit(dir).toRoom);
 
 		if (!ch.isAffectFlagged(AffectFlag.SNEAK))
 			Comm.act("$n has arrived.", TRUE, ch, null, null, Comm.TO_ROOM);
@@ -144,7 +145,7 @@ public final class ActMovement {
 		if (ch.desc != null)
 			ActInformative.lookAtRoom(ch, 0);
 
-		if (Db.world[ch.getInRoom()].isFlagged(RoomFlag.DEATH) && ch.getLevel() < LVL_IMMORT) {
+		if (game.world[ch.getInRoom()].isFlagged(RoomFlag.DEATH) && ch.getLevel() < LVL_IMMORT) {
 			logDeathTrap(ch);
 			Fight.deathCry(ch);
 			extractChar(ch);
@@ -272,7 +273,7 @@ public final class ActMovement {
 	};
 
 	/* EXITN, OPEN_DOOR, CLOSE_DOOR, LOCK_DOOR, UNLOCK_DOOR, TOGGLE_LOCK macros */
-	private static RoomDirectionData EXITN(int room, Direction door) { return Db.world[room].exit(door); }
+	private static RoomDirectionData EXITN(int room, Direction door) { return game.world[room].exit(door); }
 
 	private static void OPEN_DOOR(int room, ObjData obj, Direction door) {
 		if (obj != null)
@@ -316,7 +317,7 @@ public final class ActMovement {
 
 		buf = Printf.format("$n %ss ", cmdDoor[scmd]);
 		if (obj == null && ((otherRoom = ch.exit(door).toRoom) != NOWHERE))
-			if ((back = Db.world[otherRoom].exit(door.opposite())) != null)
+			if ((back = game.world[otherRoom].exit(door.opposite())) != null)
 				if (back.toRoom != ch.getInRoom())
 					back = null;
 
@@ -476,7 +477,7 @@ public final class ActMovement {
 							return;
 						}
 			Comm.sendToChar(ch, "There is no %s here.\r\n", buf);
-		} else if (Db.world[ch.getInRoom()].isFlagged(RoomFlag.INDOORS))
+		} else if (game.world[ch.getInRoom()].isFlagged(RoomFlag.INDOORS))
 			Comm.sendToChar(ch, "You are already indoors.\r\n");
 		else {
 			/* try to locate an entrance */
@@ -484,7 +485,7 @@ public final class ActMovement {
 				if (ch.exit(door) != null)
 					if (ch.exit(door).toRoom != NOWHERE)
 						if (!ch.exit(door).isFlagged(ExitFlag.CLOSED) &&
-								Db.world[ch.exit(door).toRoom].isFlagged(RoomFlag.INDOORS)) {
+								game.world[ch.exit(door).toRoom].isFlagged(RoomFlag.INDOORS)) {
 							performMove(ch, door, 1);
 							return;
 						}
@@ -500,7 +501,7 @@ public final class ActMovement {
 				if (ch.exit(door) != null)
 					if (ch.exit(door).toRoom != NOWHERE)
 						if (!ch.exit(door).isFlagged(ExitFlag.CLOSED) &&
-								!Db.world[ch.exit(door).toRoom].isFlagged(RoomFlag.INDOORS)) {
+								!game.world[ch.exit(door).toRoom].isFlagged(RoomFlag.INDOORS)) {
 							performMove(ch, door, 1);
 							return;
 						}

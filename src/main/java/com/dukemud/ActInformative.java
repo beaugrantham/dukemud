@@ -32,6 +32,7 @@ import static com.dukemud.Utils.*;
 import static com.dukemud.Screen.*;
 import static com.dukemud.Handler.*;
 import static com.dukemud.Constants.*;
+import static com.dukemud.Game.game;
 
 /** Port of act.informative.c. */
 public final class ActInformative {
@@ -320,10 +321,10 @@ public final class ActInformative {
 
 			if (ch.getLevel() >= LVL_IMMORT)
 				Comm.sendToChar(ch, "%-5s - [%5d] %s\r\n", door.displayName(), GET_ROOM_VNUM(ch.exit(door).toRoom),
-						Db.world[ch.exit(door).toRoom].name);
+						game.world[ch.exit(door).toRoom].name);
 			else
 				Comm.sendToChar(ch, "%-5s - %s\r\n", door.displayName(), IS_DARK(ch.exit(door).toRoom) &&
-						!ch.canSeeInDark() ? "Too dark to tell." : Db.world[ch.exit(door).toRoom].name);
+						!ch.canSeeInDark() ? "Too dark to tell." : game.world[ch.exit(door).toRoom].name);
 		}
 
 		if (len == 0)
@@ -344,16 +345,16 @@ public final class ActInformative {
 		Comm.sendToChar(ch, "%s", CCCYN(ch, cNRM));
 		if (!ch.isNpc() && ch.isPrefFlagged(PrefFlag.ROOMFLAGS)) {
 			StringBuilder buf = new StringBuilder();
-			sprintbit(Db.world[ch.getInRoom()].flags().bits(), RoomFlag.NAMES, buf, MAX_STRING_LENGTH);
-			Comm.sendToChar(ch, "[%5d] %s [ %s]", GET_ROOM_VNUM(ch.getInRoom()), Db.world[ch.getInRoom()].name, buf);
+			sprintbit(game.world[ch.getInRoom()].flags().bits(), RoomFlag.NAMES, buf, MAX_STRING_LENGTH);
+			Comm.sendToChar(ch, "[%5d] %s [ %s]", GET_ROOM_VNUM(ch.getInRoom()), game.world[ch.getInRoom()].name, buf);
 		} else
-			Comm.sendToChar(ch, "%s", Db.world[ch.getInRoom()].name);
+			Comm.sendToChar(ch, "%s", game.world[ch.getInRoom()].name);
 
 		Comm.sendToChar(ch, "%s\r\n", CCNRM(ch, cNRM));
 
 		if ((!ch.isNpc() && !ch.isPrefFlagged(PrefFlag.BRIEF)) || ignoreBrief != 0 ||
-				Db.world[ch.getInRoom()].isFlagged(RoomFlag.DEATH))
-			Comm.sendToChar(ch, "%s", Db.world[ch.getInRoom()].description);
+				game.world[ch.getInRoom()].isFlagged(RoomFlag.DEATH))
+			Comm.sendToChar(ch, "%s", game.world[ch.getInRoom()].description);
 
 		/* autoexits */
 		if (!ch.isNpc() && ch.isPrefFlagged(PrefFlag.AUTOEXIT))
@@ -361,9 +362,9 @@ public final class ActInformative {
 
 		/* now list characters & objects */
 		Comm.sendToChar(ch, "%s", CCGRN(ch, cNRM));
-		listObjToChar(Db.world[ch.getInRoom()].contents, ch, SHOW_OBJ_LONG, FALSE);
+		listObjToChar(game.world[ch.getInRoom()].contents, ch, SHOW_OBJ_LONG, FALSE);
 		Comm.sendToChar(ch, "%s", CCYEL(ch, cNRM));
-		listCharToChar(Db.world[ch.getInRoom()].people, ch);
+		listCharToChar(game.world[ch.getInRoom()].people, ch);
 		Comm.sendToChar(ch, "%s", CCNRM(ch, cNRM));
 	}
 
@@ -491,7 +492,7 @@ public final class ActInformative {
 		arg = argh[0];
 
 		/* Does the argument match an extra desc in the room? */
-		if ((desc = findExdesc(arg, Db.world[ch.getInRoom()].exDescription)) != null && ++i == fnum) {
+		if ((desc = findExdesc(arg, game.world[ch.getInRoom()].exDescription)) != null && ++i == fnum) {
 			Modify.pageString(ch.desc, desc, FALSE);
 			return;
 		}
@@ -514,7 +515,7 @@ public final class ActInformative {
 		}
 
 		/* Does the argument match an extra desc of an object in the room? */
-		for (obj = Db.world[ch.getInRoom()].contents; obj != null && !found; obj = obj.nextContent)
+		for (obj = game.world[ch.getInRoom()].contents; obj != null && !found; obj = obj.nextContent)
 			if (ch.canSeeObj(obj))
 				if ((desc = findExdesc(arg, obj.exDescription)) != null && ++i == fnum) {
 					Comm.sendToChar(ch, "%s", desc);
@@ -545,7 +546,7 @@ public final class ActInformative {
 			Comm.sendToChar(ch, "You can't see a damned thing, you're blind!\r\n");
 		else if (IS_DARK(ch.getInRoom()) && !ch.canSeeInDark()) {
 			Comm.sendToChar(ch, "It is pitch black...\r\n");
-			listCharToChar(Db.world[ch.getInRoom()].people, ch);	/* glowing red eyes */
+			listCharToChar(game.world[ch.getInRoom()].people, ch);	/* glowing red eyes */
 		} else {
 			StringBuilder arg = new StringBuilder(), arg2 = new StringBuilder();
 
@@ -747,14 +748,14 @@ public final class ActInformative {
 		int weekday, day;
 
 		/* day in [1..35] */
-		day = Db.timeInfo.day + 1;
+		day = game.timeInfo.day + 1;
 
 		/* 35 days in a month, 7 days a week */
-		weekday = ((35 * Db.timeInfo.month) + day) % 7;
+		weekday = ((35 * game.timeInfo.month) + day) % 7;
 
 		Comm.sendToChar(ch, "It is %d o'clock %s, on %s.\r\n",
-				(Db.timeInfo.hours % 12 == 0) ? 12 : (Db.timeInfo.hours % 12),
-				Db.timeInfo.hours >= 12 ? "pm" : "am", weekdays[weekday]);
+				(game.timeInfo.hours % 12 == 0) ? 12 : (game.timeInfo.hours % 12),
+				game.timeInfo.hours >= 12 ? "pm" : "am", weekdays[weekday]);
 
 		/*
 		 * Peter Ajamian <peter@PAJAMIAN.DHS.ORG> supplied the following as a fix
@@ -781,7 +782,7 @@ public final class ActInformative {
 		}
 
 		Comm.sendToChar(ch, "The %d%s Day of the %s, Year %d.\r\n",
-				day, suf, monthName[Db.timeInfo.month], Db.timeInfo.year);
+				day, suf, monthName[game.timeInfo.month], game.timeInfo.year);
 	}
 
 	public static void doWeather(CharData ch, String argument, Command cmd, int subcmd) {
@@ -793,15 +794,15 @@ public final class ActInformative {
 		};
 
 		if (ch.outside()) {
-			Comm.sendToChar(ch, "The sky is %s and %s.\r\n", skyLook[Db.weatherInfo.sky],
-					Db.weatherInfo.change >= 0 ? "you feel a warm wind from south" :
+			Comm.sendToChar(ch, "The sky is %s and %s.\r\n", skyLook[game.weatherInfo.sky],
+					game.weatherInfo.change >= 0 ? "you feel a warm wind from south" :
 					"your foot tells you bad weather is due");
 			if (ch.getLevel() >= LVL_GOD)
 				Comm.sendToChar(ch, "Pressure: %d (change: %d), Sky: %d (%s)\r\n",
-						Db.weatherInfo.pressure,
-						Db.weatherInfo.change,
-						Db.weatherInfo.sky,
-						skyLook[Db.weatherInfo.sky]);
+						game.weatherInfo.pressure,
+						game.weatherInfo.change,
+						game.weatherInfo.sky,
+						skyLook[game.weatherInfo.sky]);
 		} else
 			Comm.sendToChar(ch, "You have no feeling about the weather at all.\r\n");
 	}
@@ -815,16 +816,16 @@ public final class ActInformative {
 		argument = Interpreter.skipSpaces(argument);
 
 		if (argument.isEmpty()) {
-			Modify.pageString(ch.desc, Db.help, 0);
+			Modify.pageString(ch.desc, game.help, 0);
 			return;
 		}
-		if (Db.helpTable == null) {
+		if (game.helpTable == null) {
 			Comm.sendToChar(ch, "No help available.\r\n");
 			return;
 		}
 
 		bot = 0;
-		top = Db.topOfHelpt;
+		top = game.topOfHelpt;
 		minlen = argument.length();
 
 		for (;;) {
@@ -833,12 +834,12 @@ public final class ActInformative {
 			if (bot > top) {
 				Comm.sendToChar(ch, "There is no help on that word.\r\n");
 				return;
-			} else if ((chk = strnCmp(argument, Db.helpTable[mid].keyword, minlen)) == 0) {
+			} else if ((chk = strnCmp(argument, game.helpTable[mid].keyword, minlen)) == 0) {
 				/* trace backwards to find first matching entry. Thanks Jeff Fink! */
 				while ((mid > 0) &&
-						((chk = strnCmp(argument, Db.helpTable[mid - 1].keyword, minlen)) == 0))
+						((chk = strnCmp(argument, game.helpTable[mid - 1].keyword, minlen)) == 0))
 					mid--;
-				Modify.pageString(ch.desc, Db.helpTable[mid].entry, 0);
+				Modify.pageString(ch.desc, game.helpTable[mid].entry, 0);
 				return;
 			} else {
 				if (chk > 0)
@@ -934,7 +935,7 @@ public final class ActInformative {
 
 		Comm.sendToChar(ch, "Players\r\n-------\r\n");
 
-		for (d = Db.descriptorList; d != null; d = d.next) {
+		for (d = game.descriptorList; d != null; d = d.next) {
 			if (d.getState() != ConnectionState.PLAYING)
 				continue;
 
@@ -953,7 +954,7 @@ public final class ActInformative {
 				continue;
 			if (questwho != 0 && !tch.isPrefFlagged(PrefFlag.QUEST))
 				continue;
-			if (localwho != 0 && Db.world[ch.getInRoom()].zone != Db.world[tch.getInRoom()].zone)
+			if (localwho != 0 && game.world[ch.getInRoom()].zone != game.world[tch.getInRoom()].zone)
 				continue;
 			if (whoRoom != 0 && (tch.getInRoom() != ch.getInRoom()))
 				continue;
@@ -1083,7 +1084,7 @@ public final class ActInformative {
 				"Num Class   Name         State          Idl Login@   Site\r\n"
 				+ "--- ------- ------------ -------------- --- -------- ------------------------\r\n");
 
-		for (d = Db.descriptorList; d != null; d = d.next) {
+		for (d = game.descriptorList; d != null; d = d.next) {
 			if (d.getState() != ConnectionState.PLAYING && playing != 0)
 				continue;
 			if (d.getState() == ConnectionState.PLAYING && deadweight != 0)
@@ -1159,31 +1160,31 @@ public final class ActInformative {
 	public static void doGenPs(CharData ch, String argument, Command cmd, int subcmd) {
 		switch (subcmd) {
 		case Interpreter.SCMD_CREDITS:
-			Modify.pageString(ch.desc, Db.credits, 0);
+			Modify.pageString(ch.desc, game.credits, 0);
 			break;
 		case Interpreter.SCMD_NEWS:
-			Modify.pageString(ch.desc, Db.news, 0);
+			Modify.pageString(ch.desc, game.news, 0);
 			break;
 		case Interpreter.SCMD_INFO:
-			Modify.pageString(ch.desc, Db.info, 0);
+			Modify.pageString(ch.desc, game.info, 0);
 			break;
 		case Interpreter.SCMD_WIZLIST:
-			Modify.pageString(ch.desc, Db.wizlist, 0);
+			Modify.pageString(ch.desc, game.wizlist, 0);
 			break;
 		case Interpreter.SCMD_IMMLIST:
-			Modify.pageString(ch.desc, Db.immlist, 0);
+			Modify.pageString(ch.desc, game.immlist, 0);
 			break;
 		case Interpreter.SCMD_HANDBOOK:
-			Modify.pageString(ch.desc, Db.handbook, 0);
+			Modify.pageString(ch.desc, game.handbook, 0);
 			break;
 		case Interpreter.SCMD_POLICIES:
-			Modify.pageString(ch.desc, Db.policies, 0);
+			Modify.pageString(ch.desc, game.policies, 0);
 			break;
 		case Interpreter.SCMD_MOTD:
-			Modify.pageString(ch.desc, Db.motd, 0);
+			Modify.pageString(ch.desc, game.motd, 0);
 			break;
 		case Interpreter.SCMD_IMOTD:
-			Modify.pageString(ch.desc, Db.imotd, 0);
+			Modify.pageString(ch.desc, game.imotd, 0);
 			break;
 		case Interpreter.SCMD_CLEAR:
 			Comm.sendToChar(ch, "\033[H\033[J");
@@ -1206,26 +1207,26 @@ public final class ActInformative {
 
 		if (arg.isEmpty()) {
 			Comm.sendToChar(ch, "Players in your Zone\r\n--------------------\r\n");
-			for (d = Db.descriptorList; d != null; d = d.next) {
+			for (d = game.descriptorList; d != null; d = d.next) {
 				if (d.getState() != ConnectionState.PLAYING || d.character == ch)
 					continue;
 				if ((i = (d.original != null ? d.original : d.character)) == null)
 					continue;
 				if (i.getInRoom() == NOWHERE || !ch.canSee(i))
 					continue;
-				if (Db.world[ch.getInRoom()].zone != Db.world[i.getInRoom()].zone)
+				if (game.world[ch.getInRoom()].zone != game.world[i.getInRoom()].zone)
 					continue;
-				Comm.sendToChar(ch, "%-20s - %s\r\n", i.getName(), Db.world[i.getInRoom()].name);
+				Comm.sendToChar(ch, "%-20s - %s\r\n", i.getName(), game.world[i.getInRoom()].name);
 			}
 		} else {			/* print only FIRST char, not all. */
-			for (i = Db.characterList; i != null; i = i.next) {
+			for (i = game.characterList; i != null; i = i.next) {
 				if (i.getInRoom() == NOWHERE || i == ch)
 					continue;
-				if (!ch.canSee(i) || Db.world[i.getInRoom()].zone != Db.world[ch.getInRoom()].zone)
+				if (!ch.canSee(i) || game.world[i.getInRoom()].zone != game.world[ch.getInRoom()].zone)
 					continue;
 				if (isname(arg, i.player.name) == 0)
 					continue;
-				Comm.sendToChar(ch, "%-25s - %s\r\n", i.getName(), Db.world[i.getInRoom()].name);
+				Comm.sendToChar(ch, "%-25s - %s\r\n", i.getName(), game.world[i.getInRoom()].name);
 				return;
 			}
 			Comm.sendToChar(ch, "Nobody around by that name.\r\n");
@@ -1239,7 +1240,7 @@ public final class ActInformative {
 			Comm.sendToChar(ch, "%33s", " - ");
 
 		if (obj.inRoom != NOWHERE)
-			Comm.sendToChar(ch, "[%5d] %s\r\n", GET_ROOM_VNUM(obj.inRoom), Db.world[obj.inRoom].name);
+			Comm.sendToChar(ch, "[%5d] %s\r\n", GET_ROOM_VNUM(obj.inRoom), game.world[obj.inRoom].name);
 		else if (obj.carriedBy != null)
 			Comm.sendToChar(ch, "carried by %s\r\n", obj.carriedBy.pers(ch));
 		else if (obj.wornBy != null)
@@ -1260,26 +1261,26 @@ public final class ActInformative {
 
 		if (arg.isEmpty()) {
 			Comm.sendToChar(ch, "Players\r\n-------\r\n");
-			for (d = Db.descriptorList; d != null; d = d.next)
+			for (d = game.descriptorList; d != null; d = d.next)
 				if (d.getState() == ConnectionState.PLAYING) {
 					i = (d.original != null ? d.original : d.character);
 					if (i != null && ch.canSee(i) && (i.getInRoom() != NOWHERE)) {
 						if (d.original != null)
 							Comm.sendToChar(ch, "%-20s - [%5d] %s (in %s)\r\n",
 									i.getName(), GET_ROOM_VNUM(d.character.getInRoom()),
-									Db.world[d.character.getInRoom()].name, d.character.getName());
+									game.world[d.character.getInRoom()].name, d.character.getName());
 						else
-							Comm.sendToChar(ch, "%-20s - [%5d] %s\r\n", i.getName(), GET_ROOM_VNUM(i.getInRoom()), Db.world[i.getInRoom()].name);
+							Comm.sendToChar(ch, "%-20s - [%5d] %s\r\n", i.getName(), GET_ROOM_VNUM(i.getInRoom()), game.world[i.getInRoom()].name);
 					}
 				}
 		} else {
-			for (i = Db.characterList; i != null; i = i.next)
+			for (i = game.characterList; i != null; i = i.next)
 				if (ch.canSee(i) && i.getInRoom() != NOWHERE && isname(arg, i.player.name) != 0) {
 					found = 1;
 					Comm.sendToChar(ch, "M%3d. %-25s - [%5d] %s\r\n", ++num, i.getName(),
-							GET_ROOM_VNUM(i.getInRoom()), Db.world[i.getInRoom()].name);
+							GET_ROOM_VNUM(i.getInRoom()), game.world[i.getInRoom()].name);
 				}
-			for (num = 0, k = Db.objectList; k != null; k = k.next)
+			for (num = 0, k = game.objectList; k != null; k = k.next)
 				if (ch.canSeeObj(k) && isname(arg, k.name) != 0) {
 					found = 1;
 					printObjectLocation(++num, k, ch, TRUE);

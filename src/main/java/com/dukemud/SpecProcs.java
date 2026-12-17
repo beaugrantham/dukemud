@@ -40,6 +40,7 @@ import static com.dukemud.Interpreter.SCMD_UNLOCK;
 import static com.dukemud.Interpreter.SCMD_OPEN;
 import static com.dukemud.Interpreter.SCMD_CLOSE;
 import static com.dukemud.Interpreter.SCMD_LOCK;
+import static com.dukemud.Game.game;
 
 /** Port of spec_procs.c: sort_spells, how_good, list_skills and the special procedures. */
 public final class SpecProcs {
@@ -174,7 +175,7 @@ public final class SpecProcs {
 		ObjData k;
 		int value = 0;
 
-		for (k = Db.world[ch.getInRoom()].contents; k != null; k = Db.world[ch.getInRoom()].contents) {
+		for (k = game.world[ch.getInRoom()].contents; k != null; k = game.world[ch.getInRoom()].contents) {
 			act("$p vanishes in a puff of smoke!", FALSE, null, k, null, TO_ROOM);
 			extractObj(k);
 		}
@@ -184,7 +185,7 @@ public final class SpecProcs {
 
 		ActItem.doDrop(ch, argument, cmd, SCMD_DROP);
 
-		for (k = Db.world[ch.getInRoom()].contents; k != null; k = Db.world[ch.getInRoom()].contents) {
+		for (k = game.world[ch.getInRoom()].contents; k != null; k = game.world[ch.getInRoom()].contents) {
 			act("$p vanishes in a puff of smoke!", FALSE, null, k, null, TO_ROOM);
 			value += MAX(1, MIN(50, k.getCost() / 10));
 			extractObj(k);
@@ -212,11 +213,11 @@ public final class SpecProcs {
 
 	public static final Special mayor = (ch, me, cmd, argument) -> {
 		if (!mayorMove) {
-			if (Db.timeInfo.hours == 6) {
+			if (game.timeInfo.hours == 6) {
 				mayorMove = true;
 				mayorPath = mayorOpenPath;
 				mayorPathIndex = 0;
-			} else if (Db.timeInfo.hours == 20) {
+			} else if (game.timeInfo.hours == 20) {
 				mayorMove = true;
 				mayorPath = mayorClosePath;
 				mayorPathIndex = 0;
@@ -340,7 +341,7 @@ public final class SpecProcs {
 		if (cmd != null || ch.getPos() != Position.STANDING)
 			return (FALSE);
 
-		for (cons = Db.world[ch.getInRoom()].people; cons != null; cons = cons.nextInRoom)
+		for (cons = game.world[ch.getInRoom()].people; cons != null; cons = cons.nextInRoom)
 			if (!cons.isNpc() && cons.getLevel() < LVL_IMMORT && randNumber(0, 4) == 0) {
 				npcSteal(ch, cons);
 				return (TRUE);
@@ -356,7 +357,7 @@ public final class SpecProcs {
 			return (FALSE);
 
 		/* pseudo-randomly choose someone in the room who is fighting me */
-		for (vict = Db.world[ch.getInRoom()].people; vict != null; vict = vict.nextInRoom)
+		for (vict = game.world[ch.getInRoom()].people; vict != null; vict = vict.nextInRoom)
 			if (vict.getFighting() == ch && randNumber(0, 4) == 0)
 				break;
 
@@ -479,7 +480,7 @@ public final class SpecProcs {
 		if (cmd != null || !ch.isAwake())
 			return (FALSE);
 
-		for (i = Db.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
+		for (i = game.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
 			if (!i.isCorpse())
 				continue;
 
@@ -502,7 +503,7 @@ public final class SpecProcs {
 		if (cmd != null || !ch.isAwake())
 			return (FALSE);
 
-		for (i = Db.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
+		for (i = game.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
 			if (!i.canWear(ObjWearFlag.TAKE))
 				continue;
 			if (i.getType() != ItemType.DRINKCON && i.getCost() >= 15)
@@ -529,7 +530,7 @@ public final class SpecProcs {
 		minCha = 6;
 		spittle = evil = null;
 
-		for (tch = Db.world[ch.getInRoom()].people; tch != null; tch = tch.nextInRoom) {
+		for (tch = game.world[ch.getInRoom()].people; tch != null; tch = tch.nextInRoom) {
 			if (!ch.canSee(tch))
 				continue;
 
@@ -590,7 +591,7 @@ public final class SpecProcs {
 
 		if (Command.is(cmd, "list")) {
 			sendToChar(ch, "Available pets are:\r\n");
-			for (pet = Db.world[petRoom].people; pet != null; pet = pet.nextInRoom) {
+			for (pet = game.world[petRoom].people; pet != null; pet = pet.nextInRoom) {
 				/* No, you can't have the Implementor as a pet if he's in there. */
 				if (!pet.isNpc())
 					continue;

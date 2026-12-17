@@ -18,6 +18,7 @@ package com.dukemud;
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Interpreter.*;
+import static com.dukemud.Game.game;
 
 /**
  * Port of olc.c: online creation.
@@ -134,7 +135,7 @@ public final class Olc {
 				Comm.sendToChar(ch, "(Using current room %d)\r\n", vnum);
 			}
 
-			olcTarg = Db.world[rnum];
+			olcTarg = game.world[rnum];
 			break;
 		case OLC_MOB:
 			argument = oneArgument(argument, arg);
@@ -146,7 +147,7 @@ public final class Olc {
 			if ((rnum = Db.realMobile(vnum)) == NOBODY)
 				Comm.sendToChar(ch, "No such mobile vnum.\r\n");
 			else
-				olcTarg = Db.mobProto[rnum];
+				olcTarg = game.mobProto[rnum];
 			break;
 		case OLC_OBJ:
 			argument = oneArgument(argument, arg);
@@ -158,7 +159,7 @@ public final class Olc {
 			if ((rnum = Db.realObject(vnum)) == NOTHING)
 				Comm.sendToChar(ch, "No object with vnum %d.\r\n", vnum);
 			else
-				olcTarg = Db.objProto[rnum];
+				olcTarg = game.objProto[rnum];
 			break;
 		default:
 			Comm.sendToChar(ch, "Usage: olc {.|set|show|obj|mob|room} [args]\r\n");

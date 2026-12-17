@@ -23,6 +23,7 @@ import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.ObjWearFlag;
 
 import static com.dukemud.Structs.*;
+import static com.dukemud.Game.game;
 
 /* ================== Memory Structure for Objects ================== */
 public class ObjData {
@@ -119,11 +120,11 @@ public class ObjData {
 	 * If using unsigned types, the top array index will catch everything.
 	 * If using signed types, NOTHING will catch the majority of bad accesses.
 	 */
-	public boolean hasValidRnum() { return getRnum() <= Db.topOfObjt && getRnum() != NOTHING; }
+	public boolean hasValidRnum() { return getRnum() <= game.topOfObjt && getRnum() != NOTHING; }
 	/** C: GET_OBJ_VNUM */
-	public int getVnum() { return hasValidRnum() ? Db.objIndex[getRnum()].vnum : NOTHING; }
+	public int getVnum() { return hasValidRnum() ? game.objIndex[getRnum()].vnum : NOTHING; }
 	/** C: GET_OBJ_SPEC */
-	public Special getSpec() { return hasValidRnum() ? Db.objIndex[getRnum()].func : null; }
+	public Special getSpec() { return hasValidRnum() ? game.objIndex[getRnum()].func : null; }
 	/** C: IS_CORPSE */
 	public boolean isCorpse() { return getType() == ItemType.CONTAINER && getVal(3) == 1; }
 

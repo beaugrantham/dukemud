@@ -20,6 +20,7 @@ import com.dukemud.type.RoomFlag;
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Db.*;
+import static com.dukemud.Game.game;
 
 /** Port of spec_assign.c: functions to assign function pointers to objs/mobs/rooms. */
 public final class SpecAssign {
@@ -34,8 +35,8 @@ public final class SpecAssign {
 		int rnum;
 
 		if ((rnum = realMobile(mob)) != NOBODY)
-			mobIndex[rnum].func = fname;
-		else if (miniMud == 0)
+			game.mobIndex[rnum].func = fname;
+		else if (game.miniMud == 0)
 			log("SYSERR: Attempt to assign spec to non-existant mob #%d", mob);
 	}
 
@@ -43,8 +44,8 @@ public final class SpecAssign {
 		int rnum;
 
 		if ((rnum = realObject(obj)) != NOTHING)
-			objIndex[rnum].func = fname;
-		else if (miniMud == 0)
+			game.objIndex[rnum].func = fname;
+		else if (game.miniMud == 0)
 			log("SYSERR: Attempt to assign spec to non-existant obj #%d", obj);
 	}
 
@@ -52,8 +53,8 @@ public final class SpecAssign {
 		int rnum;
 
 		if ((rnum = realRoom(room)) != NOWHERE)
-			world[rnum].func = fname;
-		else if (miniMud == 0)
+			game.world[rnum].func = fname;
+		else if (game.miniMud == 0)
 			log("SYSERR: Attempt to assign spec to non-existant room #%d", room);
 	}
 
@@ -275,8 +276,8 @@ public final class SpecAssign {
 		ASSIGNROOM(3031, SpecProcs.petShops);
 
 		if (Config.dtsAreDumps != 0)
-			for (i = 0; i <= topOfWorld; i++)
-				if (Db.world[i].isFlagged(RoomFlag.DEATH))
-					world[i].func = SpecProcs.dump;
+			for (i = 0; i <= game.topOfWorld; i++)
+				if (game.world[i].isFlagged(RoomFlag.DEATH))
+					game.world[i].func = SpecProcs.dump;
 	}
 }

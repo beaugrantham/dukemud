@@ -23,6 +23,7 @@ import com.dukemud.type.RoomFlag;
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Handler.*;
+import static com.dukemud.Game.game;
 
 /** Port of graph.c: various graph algorithms (breadth-first search for track and hunting). */
 public final class Graph {
@@ -38,18 +39,18 @@ public final class Graph {
 	private static BfsQueueStruct queueHead = null, queueTail = null;
 
 	/* Utility macros */
-	private static void MARK(int room) { Db.world[room].setFlag(RoomFlag.BFS_MARK); }
-	private static void UNMARK(int room) { Db.world[room].removeFlag(RoomFlag.BFS_MARK); }
-	private static boolean IS_MARKED(int room) { return Db.world[room].isFlagged(RoomFlag.BFS_MARK); }
-	private static int TOROOM(int x, Direction y) { return Db.world[x].exit(y).toRoom; }
-	private static boolean IS_CLOSED(int x, Direction y) { return Db.world[x].exit(y).isFlagged(ExitFlag.CLOSED); }
+	private static void MARK(int room) { game.world[room].setFlag(RoomFlag.BFS_MARK); }
+	private static void UNMARK(int room) { game.world[room].removeFlag(RoomFlag.BFS_MARK); }
+	private static boolean IS_MARKED(int room) { return game.world[room].isFlagged(RoomFlag.BFS_MARK); }
+	private static int TOROOM(int x, Direction y) { return game.world[x].exit(y).toRoom; }
+	private static boolean IS_CLOSED(int x, Direction y) { return game.world[x].exit(y).isFlagged(ExitFlag.CLOSED); }
 
 	public static int VALID_EDGE(int x, Direction y) {
-		if (Db.world[x].exit(y) == null || TOROOM(x, y) == NOWHERE)
+		if (game.world[x].exit(y) == null || TOROOM(x, y) == NOWHERE)
 			return 0;
 		if (Config.trackThroughDoors == FALSE && IS_CLOSED(x, y))
 			return 0;
-		if (Db.world[TOROOM(x, y)].isFlagged(RoomFlag.NOTRACK) || IS_MARKED(TOROOM(x, y)))
+		if (game.world[TOROOM(x, y)].isFlagged(RoomFlag.NOTRACK) || IS_MARKED(TOROOM(x, y)))
 			return 0;
 
 		return 1;
@@ -91,7 +92,7 @@ public final class Graph {
 		int currDir;
 		int currRoom;
 
-		if (src == NOWHERE || target == NOWHERE || src > Db.topOfWorld || target > Db.topOfWorld) {
+		if (src == NOWHERE || target == NOWHERE || src > game.topOfWorld || target > game.topOfWorld) {
 			Utils.log("SYSERR: Illegal value %d or %d passed to find_first_step. (%s)", src, target, "graph.c");
 			return (BFS_ERROR);
 		}
@@ -99,7 +100,7 @@ public final class Graph {
 			return (BFS_ALREADY_THERE);
 
 		/* clear marks first, some OLC systems will save the mark. */
-		for (currRoom = 0; currRoom <= Db.topOfWorld; currRoom++)
+		for (currRoom = 0; currRoom <= game.topOfWorld; currRoom++)
 			UNMARK(currRoom);
 
 		MARK(src);
@@ -200,7 +201,7 @@ public final class Graph {
 			return;
 
 		/* make sure the char still exists */
-		for (found = false, tmp = Db.characterList; tmp != null && !found; tmp = tmp.next)
+		for (found = false, tmp = game.characterList; tmp != null && !found; tmp = tmp.next)
 			if (ch.getHunting() == tmp)
 				found = true;
 

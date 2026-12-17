@@ -28,6 +28,7 @@ import java.nio.ByteBuffer;
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Handler.*;
+import static com.dukemud.Game.game;
 
 /**
  * Port of CircleMUD 3.1 objsave.c: saving and loading of rent / crash files.
@@ -320,9 +321,9 @@ public final class ObjSave {
 	public static void updateObjFile() {
 		int i;
 
-		for (i = 0; i <= Db.topOfPTable; i++)
-			if (!Db.playerTable[i].name.isEmpty())
-				crashCleanFile(Db.playerTable[i].name);
+		for (i = 0; i <= game.topOfPTable; i++)
+			if (!game.playerTable[i].name.isEmpty())
+				crashCleanFile(game.playerTable[i].name);
 	}
 
 	public static void crashListrent(CharData ch, String name) {
@@ -1090,7 +1091,7 @@ public final class ObjSave {
 
 	public static void crashSaveAll() {
 		DescriptorData d;
-		for (d = Db.descriptorList; d != null; d = d.next) {
+		for (d = game.descriptorList; d != null; d = d.next) {
 			if ((d.getState() == ConnectionState.PLAYING) && !d.character.isNpc()) {
 				if (d.character.isPlayerFlagged(PlayerFlag.CRASH)) {
 					crashCrashsave(d.character);

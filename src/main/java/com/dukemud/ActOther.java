@@ -29,6 +29,7 @@ import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Handler.*;
 import static com.dukemud.Spells.*;
+import static com.dukemud.Game.game;
 
 /** Port of act.other.c: miscellaneous player-level commands. */
 public final class ActOther {
@@ -60,7 +61,7 @@ public final class ActOther {
 				ObjSave.crashRentsave(ch, 0);
 
 			/* If someone is quitting in their house, let them load back here. */
-			if (!ch.isPlayerFlagged(PlayerFlag.LOADROOM) && Db.world[ch.getInRoom()].isFlagged(RoomFlag.HOUSE))
+			if (!ch.isPlayerFlagged(PlayerFlag.LOADROOM) && game.world[ch.getInRoom()].isFlagged(RoomFlag.HOUSE))
 				ch.setLoadRoom(GET_ROOM_VNUM(ch.getInRoom()));
 
 			extractChar(ch);		/* Char is saved before extracting. */
@@ -91,7 +92,7 @@ public final class ActOther {
 		Alias.writeAliases(ch);
 		Db.saveChar(ch);
 		ObjSave.crashCrashsave(ch);
-		if (Db.world[ch.getInRoom()].isFlagged(RoomFlag.HOUSE_CRASH))
+		if (game.world[ch.getInRoom()].isFlagged(RoomFlag.HOUSE_CRASH))
 			House.houseCrashsave(GET_ROOM_VNUM(ch.getInRoom()));
 	}
 
@@ -157,7 +158,7 @@ public final class ActOther {
 			Comm.sendToChar(ch, "You have no idea how to do that.\r\n");
 			return;
 		}
-		if (Db.world[ch.getInRoom()].isFlagged(RoomFlag.PEACEFUL)) {
+		if (game.world[ch.getInRoom()].isFlagged(RoomFlag.PEACEFUL)) {
 			Comm.sendToChar(ch, "This room just has such a peaceful, easy feeling...\r\n");
 			return;
 		}

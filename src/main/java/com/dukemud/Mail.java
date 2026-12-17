@@ -39,6 +39,7 @@ import static com.dukemud.Comm.sendToChar;
 import static com.dukemud.Comm.TO_VICT;
 import static com.dukemud.Comm.TO_ROOM;
 import static com.dukemud.Interpreter.oneArgument;
+import static com.dukemud.Game.game;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -265,12 +266,12 @@ public final class Mail {
 
 		if ((filepos % BLOCK_SIZE) != 0) {
 			log("SYSERR: Mail system -- fatal error #2!!! (invalid file position %d)", filepos);
-			noMail = TRUE;
+			game.noMail = TRUE;
 			return;
 		}
 		if ((mailFile = CFile.fopen(MAIL_FILE, "r+b")) == null) {
 			log("SYSERR: Unable to open mail file '%s'.", MAIL_FILE);
-			noMail = TRUE;
+			game.noMail = TRUE;
 			return;
 		}
 		mailFile.fseek(filepos, CFile.SEEK_SET);
@@ -296,12 +297,12 @@ public final class Mail {
 
 		if ((filepos % BLOCK_SIZE) != 0) {
 			log("SYSERR: Mail system -- fatal error #3!!! (invalid filepos read %d)", filepos);
-			noMail = TRUE;
+			game.noMail = TRUE;
 			return 0;
 		}
 		if ((mailFile = CFile.fopen(MAIL_FILE, "r+b")) == null) {
 			log("SYSERR: Unable to open mail file '%s'.", MAIL_FILE);
-			noMail = TRUE;
+			game.noMail = TRUE;
 			return 0;
 		}
 
@@ -547,7 +548,7 @@ public final class Mail {
 
 		if (header.blockType != HEADER_BLOCK) {
 			log("SYSERR: Oh dear. (Header block %d != %d)", header.blockType, HEADER_BLOCK);
-			noMail = TRUE;
+			game.noMail = TRUE;
 			log("SYSERR: Mail system disabled!  -- Error #9. (Invalid header block.)");
 			return (null);
 		}
@@ -605,7 +606,7 @@ public final class Mail {
 		if (!(Command.is(cmd, "mail") || Command.is(cmd, "check") || Command.is(cmd, "receive")))
 			return (0);
 
-		if (noMail != 0) {
+		if (game.noMail != 0) {
 			sendToChar(ch, "Sorry, the mail system is having technical difficulties.\r\n");
 			return (0);
 		}

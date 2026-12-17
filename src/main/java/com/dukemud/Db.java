@@ -42,6 +42,7 @@ import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Constants.*;
 import static com.dukemud.Interpreter.*;
+import static com.dukemud.Game.game;
 
 /**
  * Port of CircleMUD 3.1 db.h / db.c.
@@ -206,60 +207,7 @@ public final class Db {
 *  declarations of most of the 'global' variables                         *
 **************************************************************************/
 
-	public static RoomData[] world = null;		/* array of rooms		 */
-	public static int topOfWorld = 0;		/* ref to top element of world	 */
-
-	public static CharData characterList = null;	/* global linked list of chars	 */
-
-	public static IndexData[] mobIndex;		/* index table for mobile file	 */
-	public static CharData[] mobProto;		/* prototypes for mobs		 */
-	public static int topOfMobt = 0;		/* top of mobile index table	 */
-
-	public static ObjData objectList = null;	/* global linked list of objs	 */
-	public static IndexData[] objIndex;		/* index table for object file	 */
-	public static ObjData[] objProto;		/* prototypes for objs		 */
-	public static int topOfObjt = 0;		/* top of object index table	 */
-
-	public static ZoneData[] zoneTable;		/* zone table			 */
-	public static int topOfZoneTable = 0;	/* top element of zone tab	 */
-	public static MessageList[] fightMessages = new MessageList[MAX_MESSAGES];	/* fighting messages	 */
-
-	public static PlayerIndexElement[] playerTable = null;	/* index to plr file	 */
-	public static CFile playerFl = null;		/* file desc of player file	 */
-	public static int topOfPTable = 0;		/* ref to top of table		 */
-	public static long topIdnum = 0;		/* highest idnum in use		 */
-
-	public static int noMail = 0;			/* mail disabled?		 */
-	public static int miniMud = 0;			/* mini-mud mode?		 */
-	public static int noRentCheck = 0;		/* skip rent check on boot?	 */
-	public static long bootTime = 0;		/* time of mud boot		 */
-	public static int circleRestrict = 0;		/* level of game restriction	 */
-	public static int rMortalStartRoom;		/* rnum of mortal start room	 */
-	public static int rImmortStartRoom;		/* rnum of immort start room	 */
-	public static int rFrozenStartRoom;		/* rnum of frozen start room	 */
-
-	public static String credits = null;		/* game credits			 */
-	public static String news = null;		/* mud news			 */
-	public static String motd = null;		/* message of the day - mortals */
-	public static String imotd = null;		/* message of the day - immorts */
-	public static String GREETINGS = null;		/* opening credits screen	*/
-	public static String help = null;		/* help screen			 */
-	public static String info = null;		/* info page			 */
-	public static String wizlist = null;		/* list of higher gods		 */
-	public static String immlist = null;		/* list of peon gods		 */
-	public static String background = null;		/* background story		 */
-	public static String handbook = null;		/* handbook for new immortals	 */
-	public static String policies = null;		/* policies page		 */
-
-	public static HelpIndexElement[] helpTable = null;	/* the help table	 */
-	public static int topOfHelpt = 0;		/* top of help index table	 */
-
-	public static TimeInfoData timeInfo = new TimeInfoData();	/* the infomation about the time    */
-	public static WeatherData weatherInfo = new WeatherData();	/* the infomation about the weather */
-	public static PlayerSpecialData dummyMob = new PlayerSpecialData();	/* dummy spec area for mobs	*/
-	public static ResetQType resetQ = new ResetQType();	/* queue of zones to be reset	 */
-
-	public static DescriptorData descriptorList;	/* master desc list (db.h extern; defined in comm.c) */
+	/* The global variables declared here in C are the fields of GameState (see Game.game). */
 
 	/* the C "static" locals of parse_room(), parse_mobile(), parse_object() and load_zones() */
 	private static int parseRoomRoomNr = 0, parseRoomZone = 0;
@@ -298,13 +246,13 @@ public final class Db {
 
 	/* this is necessary for the autowiz system */
 	public static void rebootWizlists() {
-		fileToStringAlloc(WIZLIST_FILE, StrRef.of(() -> wizlist, v -> wizlist = v));
-		fileToStringAlloc(IMMLIST_FILE, StrRef.of(() -> immlist, v -> immlist = v));
+		fileToStringAlloc(WIZLIST_FILE, StrRef.of(() -> game.wizlist, v -> game.wizlist = v));
+		fileToStringAlloc(IMMLIST_FILE, StrRef.of(() -> game.immlist, v -> game.immlist = v));
 	}
 
 	/* Wipe out all the loaded text files, for shutting down. */
 	public static void freeTextFiles() {
-		wizlist = immlist = news = credits = motd = imotd = help = info = policies = handbook = background = GREETINGS = null;
+		game.wizlist = game.immlist = game.news = game.credits = game.motd = game.imotd = game.help = game.info = game.policies = game.handbook = game.background = game.GREETINGS = null;
 	}
 
 	public static void bootWorld() {
@@ -349,19 +297,19 @@ public final class Db {
 		resetTime();
 
 		log("Reading news, credits, help, bground, info & motds.");
-		fileToStringAlloc(NEWS_FILE, StrRef.of(() -> news, v -> news = v));
-		fileToStringAlloc(CREDITS_FILE, StrRef.of(() -> credits, v -> credits = v));
-		fileToStringAlloc(MOTD_FILE, StrRef.of(() -> motd, v -> motd = v));
-		fileToStringAlloc(IMOTD_FILE, StrRef.of(() -> imotd, v -> imotd = v));
-		fileToStringAlloc(HELP_PAGE_FILE, StrRef.of(() -> help, v -> help = v));
-		fileToStringAlloc(INFO_FILE, StrRef.of(() -> info, v -> info = v));
-		fileToStringAlloc(WIZLIST_FILE, StrRef.of(() -> wizlist, v -> wizlist = v));
-		fileToStringAlloc(IMMLIST_FILE, StrRef.of(() -> immlist, v -> immlist = v));
-		fileToStringAlloc(POLICIES_FILE, StrRef.of(() -> policies, v -> policies = v));
-		fileToStringAlloc(HANDBOOK_FILE, StrRef.of(() -> handbook, v -> handbook = v));
-		fileToStringAlloc(BACKGROUND_FILE, StrRef.of(() -> background, v -> background = v));
-		if (fileToStringAlloc(GREETINGS_FILE, StrRef.of(() -> GREETINGS, v -> GREETINGS = v)) == 0)
-			GREETINGS = pruneCrlf(GREETINGS);
+		fileToStringAlloc(NEWS_FILE, StrRef.of(() -> game.news, v -> game.news = v));
+		fileToStringAlloc(CREDITS_FILE, StrRef.of(() -> game.credits, v -> game.credits = v));
+		fileToStringAlloc(MOTD_FILE, StrRef.of(() -> game.motd, v -> game.motd = v));
+		fileToStringAlloc(IMOTD_FILE, StrRef.of(() -> game.imotd, v -> game.imotd = v));
+		fileToStringAlloc(HELP_PAGE_FILE, StrRef.of(() -> game.help, v -> game.help = v));
+		fileToStringAlloc(INFO_FILE, StrRef.of(() -> game.info, v -> game.info = v));
+		fileToStringAlloc(WIZLIST_FILE, StrRef.of(() -> game.wizlist, v -> game.wizlist = v));
+		fileToStringAlloc(IMMLIST_FILE, StrRef.of(() -> game.immlist, v -> game.immlist = v));
+		fileToStringAlloc(POLICIES_FILE, StrRef.of(() -> game.policies, v -> game.policies = v));
+		fileToStringAlloc(HANDBOOK_FILE, StrRef.of(() -> game.handbook, v -> game.handbook = v));
+		fileToStringAlloc(BACKGROUND_FILE, StrRef.of(() -> game.background, v -> game.background = v));
+		if (fileToStringAlloc(GREETINGS_FILE, StrRef.of(() -> game.GREETINGS, v -> game.GREETINGS = v)) == 0)
+			game.GREETINGS = pruneCrlf(game.GREETINGS);
 
 		log("Loading spell definitions.");
 		SpellParser.magAssignSpells();
@@ -400,33 +348,33 @@ public final class Db {
 		log("Booting mail system.");
 		if (Mail.scanFile() == 0) {
 			log("    Mail boot failed -- Mail system disabled");
-			noMail = 1;
+			game.noMail = 1;
 		}
 		log("Reading banned site and invalid-name list.");
 		Ban.loadBanned();
 		Ban.readInvalidList();
 
-		if (noRentCheck == 0) {
+		if (game.noRentCheck == 0) {
 			log("Deleting timed-out crash and rent files:");
 			ObjSave.updateObjFile();
 			log("   Done.");
 		}
 
 		/* Moved here so the object limit code works. -gg 6/24/98 */
-		if (miniMud == 0) {
+		if (game.miniMud == 0) {
 			log("Booting houses.");
 			House.houseBoot();
 		}
 
-		for (i = 0; i <= topOfZoneTable; i++) {
-			log("Resetting #%d: %s (rooms %d-%d).", zoneTable[i].number,
-				zoneTable[i].name, zoneTable[i].bot, zoneTable[i].top);
+		for (i = 0; i <= game.topOfZoneTable; i++) {
+			log("Resetting #%d: %s (rooms %d-%d).", game.zoneTable[i].number,
+				game.zoneTable[i].name, game.zoneTable[i].bot, game.zoneTable[i].top);
 			resetZone(i);
 		}
 
-		resetQ.head = resetQ.tail = null;
+		game.resetQ.head = game.resetQ.tail = null;
 
-		bootTime = time(0);
+		game.bootTime = time(0);
 
 		log("Boot db -- DONE.");
 	}
@@ -447,38 +395,38 @@ public final class Db {
 		if (beginningOfTime == 0)
 			beginningOfTime = 650336715L;
 
-		timeInfo = mudTimePassed(time(0), beginningOfTime);
+		game.timeInfo = mudTimePassed(time(0), beginningOfTime);
 
-		if (timeInfo.hours <= 4)
-			weatherInfo.sunlight = SUN_DARK;
-		else if (timeInfo.hours == 5)
-			weatherInfo.sunlight = SUN_RISE;
-		else if (timeInfo.hours <= 20)
-			weatherInfo.sunlight = SUN_LIGHT;
-		else if (timeInfo.hours == 21)
-			weatherInfo.sunlight = SUN_SET;
+		if (game.timeInfo.hours <= 4)
+			game.weatherInfo.sunlight = SUN_DARK;
+		else if (game.timeInfo.hours == 5)
+			game.weatherInfo.sunlight = SUN_RISE;
+		else if (game.timeInfo.hours <= 20)
+			game.weatherInfo.sunlight = SUN_LIGHT;
+		else if (game.timeInfo.hours == 21)
+			game.weatherInfo.sunlight = SUN_SET;
 		else
-			weatherInfo.sunlight = SUN_DARK;
+			game.weatherInfo.sunlight = SUN_DARK;
 
-		log("   Current Gametime: %dH %dD %dM %dY.", timeInfo.hours,
-			timeInfo.day, timeInfo.month, timeInfo.year);
+		log("   Current Gametime: %dH %dD %dM %dY.", game.timeInfo.hours,
+			game.timeInfo.day, game.timeInfo.month, game.timeInfo.year);
 
-		weatherInfo.pressure = 960;
-		if ((timeInfo.month >= 7) && (timeInfo.month <= 12))
-			weatherInfo.pressure += dice(1, 50);
+		game.weatherInfo.pressure = 960;
+		if ((game.timeInfo.month >= 7) && (game.timeInfo.month <= 12))
+			game.weatherInfo.pressure += dice(1, 50);
 		else
-			weatherInfo.pressure += dice(1, 80);
+			game.weatherInfo.pressure += dice(1, 80);
 
-		weatherInfo.change = 0;
+		game.weatherInfo.change = 0;
 
-		if (weatherInfo.pressure <= 980)
-			weatherInfo.sky = SKY_LIGHTNING;
-		else if (weatherInfo.pressure <= 1000)
-			weatherInfo.sky = SKY_RAINING;
-		else if (weatherInfo.pressure <= 1020)
-			weatherInfo.sky = SKY_CLOUDY;
+		if (game.weatherInfo.pressure <= 980)
+			game.weatherInfo.sky = SKY_LIGHTNING;
+		else if (game.weatherInfo.pressure <= 1000)
+			game.weatherInfo.sky = SKY_RAINING;
+		else if (game.weatherInfo.pressure <= 1020)
+			game.weatherInfo.sky = SKY_CLOUDY;
 		else
-			weatherInfo.sky = SKY_CLOUDLESS;
+			game.weatherInfo.sky = SKY_CLOUDLESS;
 	}
 
 	/* Write the time in 'when' to the MUD-time file. */
@@ -494,11 +442,11 @@ public final class Db {
 	}
 
 	public static void freePlayerIndex() {
-		if (playerTable == null)
+		if (game.playerTable == null)
 			return;
 
-		playerTable = null;
-		topOfPTable = 0;
+		game.playerTable = null;
+		game.topOfPTable = 0;
 	}
 
 	/* generate index table for the player file */
@@ -506,54 +454,54 @@ public final class Db {
 		int nr = -1;
 		long size, recs;
 
-		if ((playerFl = CFile.fopen(PLAYER_FILE, "r+b")) == null) {
+		if ((game.playerFl = CFile.fopen(PLAYER_FILE, "r+b")) == null) {
 			if (!CFile.strerrorLast.equals("No such file or directory")) {
 				System.err.println("SYSERR: fatal error opening playerfile: " + CFile.strerrorLast);
 				exit(1);
 			} else {
 				log("No playerfile.  Creating a new one.");
 				touch(PLAYER_FILE);
-				if ((playerFl = CFile.fopen(PLAYER_FILE, "r+b")) == null) {
+				if ((game.playerFl = CFile.fopen(PLAYER_FILE, "r+b")) == null) {
 					System.err.println("SYSERR: fatal error opening playerfile: " + CFile.strerrorLast);
 					exit(1);
 				}
 			}
 		}
 
-		playerFl.fseek(0L, CFile.SEEK_END);
-		size = playerFl.ftell();
-		playerFl.rewind();
+		game.playerFl.fseek(0L, CFile.SEEK_END);
+		size = game.playerFl.ftell();
+		game.playerFl.rewind();
 		if (size % CharFileU.SIZE != 0)
 			log("\007WARNING:  PLAYERFILE IS PROBABLY CORRUPT!");
 		recs = size / CharFileU.SIZE;
 		if (recs != 0) {
 			log("   %ld players in database.", recs);
-			playerTable = new PlayerIndexElement[(int) recs];
+			game.playerTable = new PlayerIndexElement[(int) recs];
 		} else {
-			playerTable = null;
-			topOfPTable = -1;
+			game.playerTable = null;
+			game.topOfPTable = -1;
 			return;
 		}
 
 		byte[] raw = new byte[CharFileU.SIZE];
 		for (;;) {
-			int got = playerFl.fread(raw, 0, CharFileU.SIZE);
+			int got = game.playerFl.fread(raw, 0, CharFileU.SIZE);
 			if (got < CharFileU.SIZE)	/* feof(player_fl) */
 				break;
 			CharFileU dummy = CharFileU.read(java.nio.ByteBuffer.wrap(raw).order(java.nio.ByteOrder.LITTLE_ENDIAN), 0);
 
 			/* new record */
 			nr++;
-			playerTable[nr] = new PlayerIndexElement();
+			game.playerTable[nr] = new PlayerIndexElement();
 			StringBuilder lc = new StringBuilder();
 			for (int i = 0; i < dummy.name.length(); i++)
 				lc.append(LOWER(dummy.name.charAt(i)));
-			playerTable[nr].name = lc.toString();
-			playerTable[nr].id = dummy.charSpecialsSaved.idnum;
-			topIdnum = MAX((int) topIdnum, (int) dummy.charSpecialsSaved.idnum);
+			game.playerTable[nr].name = lc.toString();
+			game.playerTable[nr].id = dummy.charSpecialsSaved.idnum;
+			game.topIdnum = MAX((int) game.topIdnum, (int) dummy.charSpecialsSaved.idnum);
 		}
 
-		topOfPTable = nr;
+		game.topOfPTable = nr;
 	}
 
 	/*
@@ -645,7 +593,7 @@ public final class Db {
 			exit(1);
 		}
 
-		if (miniMud != 0)
+		if (game.miniMud != 0)
 			indexFilename = MINDEX_FILE;
 		else
 			indexFilename = INDEX_FILE;
@@ -692,33 +640,33 @@ public final class Db {
 		 */
 		switch (mode) {
 		case DB_BOOT_WLD:
-			world = newRooms(recCount);
+			game.world = newRooms(recCount);
 			size[0] = SIZEOF_ROOM_DATA * recCount;
 			log("   %d rooms, %d bytes.", recCount, size[0]);
 			break;
 		case DB_BOOT_MOB:
-			mobProto = newChars(recCount);
-			mobIndex = newIndex(recCount);
+			game.mobProto = newChars(recCount);
+			game.mobIndex = newIndex(recCount);
 			size[0] = SIZEOF_INDEX_DATA * recCount;
 			size[1] = SIZEOF_CHAR_DATA * recCount;
 			log("   %d mobs, %d bytes in index, %d bytes in prototypes.", recCount, size[0], size[1]);
 			break;
 		case DB_BOOT_OBJ:
-			objProto = newObjs(recCount);
-			objIndex = newIndex(recCount);
+			game.objProto = newObjs(recCount);
+			game.objIndex = newIndex(recCount);
 			size[0] = SIZEOF_INDEX_DATA * recCount;
 			size[1] = SIZEOF_OBJ_DATA * recCount;
 			log("   %d objs, %d bytes in index, %d bytes in prototypes.", recCount, size[0], size[1]);
 			break;
 		case DB_BOOT_ZON:
-			zoneTable = new ZoneData[recCount];
-			for (int k = 0; k < recCount; k++) zoneTable[k] = new ZoneData();
+			game.zoneTable = new ZoneData[recCount];
+			for (int k = 0; k < recCount; k++) game.zoneTable[k] = new ZoneData();
 			size[0] = SIZEOF_ZONE_DATA * recCount;
 			log("   %d zones, %d bytes.", recCount, size[0]);
 			break;
 		case DB_BOOT_HLP:
-			helpTable = new HelpIndexElement[recCount];
-			for (int k = 0; k < recCount; k++) helpTable[k] = new HelpIndexElement();
+			game.helpTable = new HelpIndexElement[recCount];
+			for (int k = 0; k < recCount; k++) game.helpTable[k] = new HelpIndexElement();
 			size[0] = SIZEOF_HELP_INDEX_ELEMENT * recCount;
 			log("   %d entries, %d bytes.", recCount, size[0]);
 			break;
@@ -762,8 +710,8 @@ public final class Db {
 		if (mode == DB_BOOT_HLP) {
 			/* qsort(help_table, top_of_helpt, sizeof(struct help_index_element), hsort);
 			 * (C's qsort is not stable; this one is.  Duplicated keywords keep file order.) */
-			java.util.Arrays.sort(helpTable, 0, topOfHelpt, (x, y) -> hsort(x, y));
-			topOfHelpt--;
+			java.util.Arrays.sort(game.helpTable, 0, game.topOfHelpt, (x, y) -> hsort(x, y));
+			game.topOfHelpt--;
 		}
 	}
 
@@ -863,16 +811,16 @@ public final class Db {
 		/* This really had better fit or there are other problems. */
 		buf2 = Printf.format("room #%d", virtualNr);
 
-		if (virtualNr < zoneTable[parseRoomZone].bot) {
+		if (virtualNr < game.zoneTable[parseRoomZone].bot) {
 			log("SYSERR: Room #%d is below zone %d.", virtualNr, parseRoomZone);
 			exit(1);
 		}
-		while (virtualNr > zoneTable[parseRoomZone].top)
-			if (++parseRoomZone > topOfZoneTable) {
+		while (virtualNr > game.zoneTable[parseRoomZone].top)
+			if (++parseRoomZone > game.topOfZoneTable) {
 				log("SYSERR: Room %d is outside of any zone.", virtualNr);
 				exit(1);
 			}
-		RoomData room = world[parseRoomRoomNr];
+		RoomData room = game.world[parseRoomRoomNr];
 		room.zone = parseRoomZone;
 		room.number = virtualNr;
 		room.name = freadString(fl, buf2);
@@ -928,7 +876,7 @@ public final class Db {
 				room.exDescription = newDescr;
 				break;
 			case 'S':			/* end of room */
-				topOfWorld = parseRoomRoomNr++;
+				game.topOfWorld = parseRoomRoomNr++;
 				return;
 			default:
 				log("%s", buf);
@@ -945,9 +893,9 @@ public final class Db {
 
 		buf2 = Printf.format("room #%d, direction D%d", GET_ROOM_VNUM(room), dir);
 
-		world[room].dirOption[dir] = new RoomDirectionData();
-		world[room].dirOption[dir].generalDescription = freadString(fl, buf2);
-		world[room].dirOption[dir].keyword = freadString(fl, buf2);
+		game.world[room].dirOption[dir] = new RoomDirectionData();
+		game.world[room].dirOption[dir].generalDescription = freadString(fl, buf2);
+		game.world[room].dirOption[dir].keyword = freadString(fl, buf2);
 
 		if (getLine(fl, line) == 0) {
 			log("SYSERR: Format error, %s", buf2);
@@ -960,31 +908,31 @@ public final class Db {
 		}
 		t[0] = r.i(0); t[1] = r.i(1); t[2] = r.i(2);
 		if (t[0] == 1)
-			world[room].dirOption[dir].flags(Flags.of(ExitFlag.ISDOOR));
+			game.world[room].dirOption[dir].flags(Flags.of(ExitFlag.ISDOOR));
 		else if (t[0] == 2)
-			world[room].dirOption[dir].flags(Flags.of(ExitFlag.ISDOOR, ExitFlag.PICKPROOF));
+			game.world[room].dirOption[dir].flags(Flags.of(ExitFlag.ISDOOR, ExitFlag.PICKPROOF));
 		else
-			world[room].dirOption[dir].flags(Flags.none());
+			game.world[room].dirOption[dir].flags(Flags.none());
 
-		world[room].dirOption[dir].key = t[1];
-		world[room].dirOption[dir].toRoom = t[2];
+		game.world[room].dirOption[dir].key = t[1];
+		game.world[room].dirOption[dir].toRoom = t[2];
 	}
 
 	/* make sure the start rooms exist & resolve their vnums to rnums */
 	public static void checkStartRooms() {
-		if ((rMortalStartRoom = realRoom(Config.mortalStartRoom)) == NOWHERE) {
+		if ((game.rMortalStartRoom = realRoom(Config.mortalStartRoom)) == NOWHERE) {
 			log("SYSERR:  Mortal start room does not exist.  Change in config.c.");
 			exit(1);
 		}
-		if ((rImmortStartRoom = realRoom(Config.immortStartRoom)) == NOWHERE) {
-			if (miniMud == 0)
+		if ((game.rImmortStartRoom = realRoom(Config.immortStartRoom)) == NOWHERE) {
+			if (game.miniMud == 0)
 				log("SYSERR:  Warning: Immort start room does not exist.  Change in config.c.");
-			rImmortStartRoom = rMortalStartRoom;
+			game.rImmortStartRoom = game.rMortalStartRoom;
 		}
-		if ((rFrozenStartRoom = realRoom(Config.frozenStartRoom)) == NOWHERE) {
-			if (miniMud == 0)
+		if ((game.rFrozenStartRoom = realRoom(Config.frozenStartRoom)) == NOWHERE) {
+			if (game.miniMud == 0)
 				log("SYSERR:  Warning: Frozen start room does not exist.  Change in config.c.");
-			rFrozenStartRoom = rMortalStartRoom;
+			game.rFrozenStartRoom = game.rMortalStartRoom;
 		}
 	}
 
@@ -992,12 +940,12 @@ public final class Db {
 	public static void renumWorld() {
 		int room, door;
 
-		for (room = 0; room <= topOfWorld; room++)
+		for (room = 0; room <= game.topOfWorld; room++)
 			for (door = 0; door < NUM_OF_DIRS; door++)
-				if (world[room].dirOption[door] != null)
-					if (world[room].dirOption[door].toRoom != NOWHERE)
-						world[room].dirOption[door].toRoom =
-							realRoom(world[room].dirOption[door].toRoom);
+				if (game.world[room].dirOption[door] != null)
+					if (game.world[room].dirOption[door].toRoom != NOWHERE)
+						game.world[room].dirOption[door].toRoom =
+							realRoom(game.world[room].dirOption[door].toRoom);
 	}
 
 	/*
@@ -1017,9 +965,9 @@ public final class Db {
 		int zone;
 		String buf;
 
-		for (zone = 0; zone <= topOfZoneTable; zone++)
-			for (cmdNo = 0; zoneTable[zone].cmd[cmdNo].command != 'S'; cmdNo++) {
-				ResetCom ZCMD = zoneTable[zone].cmd[cmdNo];
+		for (zone = 0; zone <= game.topOfZoneTable; zone++)
+			for (cmdNo = 0; game.zoneTable[zone].cmd[cmdNo].command != 'S'; cmdNo++) {
+				ResetCom ZCMD = game.zoneTable[zone].cmd[cmdNo];
 				a = b = c = 0;
 				olda = ZCMD.arg1;
 				oldb = ZCMD.arg2;
@@ -1053,7 +1001,7 @@ public final class Db {
 					break;
 				}
 				if (a == NOWHERE || b == NOWHERE || c == NOWHERE) {
-					if (miniMud == 0) {
+					if (game.miniMud == 0) {
 						buf = Printf.format("Invalid vnum %d, cmd disabled",
 							a == NOWHERE ? olda : b == NOWHERE ? oldb : oldc);
 						logZoneError(zone, cmdNo, buf);
@@ -1067,7 +1015,7 @@ public final class Db {
 		int j;
 		int[] t = new int[10];
 		StringBuilder line = new StringBuilder();
-		CharData mp = mobProto[i];
+		CharData mp = game.mobProto[i];
 
 		mp.realAbils.str = 11;
 		mp.realAbils.intel = 11;
@@ -1178,42 +1126,42 @@ public final class Db {
 		/* CASE(test): if (value && !matched && !str_cmp(keyword, test) && (matched = TRUE)) */
 		if (value != null && !matched && strCmp(keyword, "BareHandAttack") == 0 && (matched = true)) {
 			numArg = RANGE(0, 99, numArg);
-			mobProto[i].mobSpecials.attackType = numArg;
+			game.mobProto[i].mobSpecials.attackType = numArg;
 		}
 
 		if (value != null && !matched && strCmp(keyword, "Str") == 0 && (matched = true)) {
 			numArg = RANGE(3, 25, numArg);
-			mobProto[i].realAbils.str = numArg;
+			game.mobProto[i].realAbils.str = numArg;
 		}
 
 		if (value != null && !matched && strCmp(keyword, "StrAdd") == 0 && (matched = true)) {
 			numArg = RANGE(0, 100, numArg);
-			mobProto[i].realAbils.strAdd = numArg;
+			game.mobProto[i].realAbils.strAdd = numArg;
 		}
 
 		if (value != null && !matched && strCmp(keyword, "Int") == 0 && (matched = true)) {
 			numArg = RANGE(3, 25, numArg);
-			mobProto[i].realAbils.intel = numArg;
+			game.mobProto[i].realAbils.intel = numArg;
 		}
 
 		if (value != null && !matched && strCmp(keyword, "Wis") == 0 && (matched = true)) {
 			numArg = RANGE(3, 25, numArg);
-			mobProto[i].realAbils.wis = numArg;
+			game.mobProto[i].realAbils.wis = numArg;
 		}
 
 		if (value != null && !matched && strCmp(keyword, "Dex") == 0 && (matched = true)) {
 			numArg = RANGE(3, 25, numArg);
-			mobProto[i].realAbils.dex = numArg;
+			game.mobProto[i].realAbils.dex = numArg;
 		}
 
 		if (value != null && !matched && strCmp(keyword, "Con") == 0 && (matched = true)) {
 			numArg = RANGE(3, 25, numArg);
-			mobProto[i].realAbils.con = numArg;
+			game.mobProto[i].realAbils.con = numArg;
 		}
 
 		if (value != null && !matched && strCmp(keyword, "Cha") == 0 && (matched = true)) {
 			numArg = RANGE(3, 25, numArg);
-			mobProto[i].realAbils.cha = numArg;
+			game.mobProto[i].realAbils.cha = numArg;
 		}
 
 		if (!matched) {
@@ -1264,11 +1212,11 @@ public final class Db {
 		char letter;
 		String f1, f2, buf2;
 		int[] t = new int[10];
-		CharData mp = mobProto[i];
+		CharData mp = game.mobProto[i];
 
-		mobIndex[i].vnum = nr;
-		mobIndex[i].number = 0;
-		mobIndex[i].func = null;
+		game.mobIndex[i].vnum = nr;
+		game.mobIndex[i].number = 0;
+		game.mobIndex[i].func = null;
 
 		clearChar(mp);
 
@@ -1277,7 +1225,7 @@ public final class Db {
 		 * The only reason we have every mob in the game share this copy of the
 		 * structure is to save newbie coders from themselves. -gg 2/25/98
 		 */
-		mp.playerSpecials = dummyMob;
+		mp.playerSpecials = game.dummyMob;
 		buf2 = Printf.format("mob vnum %d", nr);
 
 		/***** String data *****/
@@ -1345,7 +1293,7 @@ public final class Db {
 		mp.nr = i;
 		mp.desc = null;
 
-		topOfMobt = i++;
+		game.topOfMobt = i++;
 		parseMobileI = i;
 	}
 
@@ -1365,11 +1313,11 @@ public final class Db {
 		String tmpptr;
 		String f1, f2, buf2;
 		ExtraDescrData newDescr;
-		ObjData op = objProto[i];
+		ObjData op = game.objProto[i];
 
-		objIndex[i].vnum = nr;
-		objIndex[i].number = 0;
-		objIndex[i].func = null;
+		game.objIndex[i].vnum = nr;
+		game.objIndex[i].number = 0;
+		game.objIndex[i].func = null;
 
 		clearObject(op);
 		op.itemNumber = i;
@@ -1491,7 +1439,7 @@ public final class Db {
 			case '$':
 			case '#':
 				checkObject(op);
-				topOfObjt = i++;
+				game.topOfObjt = i++;
 				parseObjectI = i;
 				parseObjectLine = line.toString();
 				return line.toString();
@@ -1508,7 +1456,7 @@ public final class Db {
 		int cmdNo, numOfCmds = 0, lineNum = 0, tmp, error;
 		StringBuilder buf = new StringBuilder();
 		String ptr, zname, buf2;
-		ZoneData Z = zoneTable[zone];
+		ZoneData Z = game.zoneTable[zone];
 
 		zname = strlcpyCopy(zonename, READ_SIZE);
 
@@ -1618,7 +1566,7 @@ public final class Db {
 			exit(1);
 		}
 
-		topOfZoneTable = zone++;
+		game.topOfZoneTable = zone++;
 		loadZonesZone = zone;
 	}
 
@@ -1634,11 +1582,11 @@ public final class Db {
 	}
 
 	public static void freeHelp() {
-		if (helpTable == null)
+		if (game.helpTable == null)
 			return;
 
-		helpTable = null;
-		topOfHelpt = 0;
+		game.helpTable = null;
+		game.topOfHelpt = 0;
 	}
 
 	public static void loadHelp(CFile fl) {
@@ -1696,7 +1644,7 @@ public final class Db {
 				el.duplicate = duplicate;
 				el.entry = elEntry;
 				el.keyword = nextKey.toString();
-				helpTable[topOfHelpt++] = el;
+				game.helpTable[game.topOfHelpt++] = el;
 				duplicate++;
 				scan = oneWord(scan, nextKey);
 			}
@@ -1782,17 +1730,17 @@ public final class Db {
 		int bot, top, mid;
 
 		bot = 0;
-		top = topOfWorld;
+		top = game.topOfWorld;
 
 		/* perform binary search on world-table */
 		for (;;) {
 			mid = (bot + top) / 2;
 
-			if (world[mid].number == vnum)
+			if (game.world[mid].number == vnum)
 				return mid;
 			if (bot >= top)
 				return NOWHERE;
-			if (world[mid].number > vnum)
+			if (game.world[mid].number > vnum)
 				top = mid - 1;
 			else
 				bot = mid + 1;
@@ -1804,17 +1752,17 @@ public final class Db {
 		int bot, top, mid;
 
 		bot = 0;
-		top = topOfMobt;
+		top = game.topOfMobt;
 
 		/* perform binary search on mob-table */
 		for (;;) {
 			mid = (bot + top) / 2;
 
-			if (mobIndex[mid].vnum == vnum)
+			if (game.mobIndex[mid].vnum == vnum)
 				return mid;
 			if (bot >= top)
 				return NOBODY;
-			if (mobIndex[mid].vnum > vnum)
+			if (game.mobIndex[mid].vnum > vnum)
 				top = mid - 1;
 			else
 				bot = mid + 1;
@@ -1826,17 +1774,17 @@ public final class Db {
 		int bot, top, mid;
 
 		bot = 0;
-		top = topOfObjt;
+		top = game.topOfObjt;
 
 		/* perform binary search on obj-table */
 		for (;;) {
 			mid = (bot + top) / 2;
 
-			if (objIndex[mid].vnum == vnum)
+			if (game.objIndex[mid].vnum == vnum)
 				return mid;
 			if (bot >= top)
 				return NOTHING;
-			if (objIndex[mid].vnum > vnum)
+			if (game.objIndex[mid].vnum > vnum)
 				top = mid - 1;
 			else
 				bot = mid + 1;
@@ -1848,17 +1796,17 @@ public final class Db {
 		int bot, top, mid;
 
 		bot = 0;
-		top = topOfZoneTable;
+		top = game.topOfZoneTable;
 
 		/* perform binary search on zone-table */
 		for (;;) {
 			mid = (bot + top) / 2;
 
-			if (zoneTable[mid].number == vnum)
+			if (game.zoneTable[mid].number == vnum)
 				return mid;
 			if (bot >= top)
 				return NOWHERE;
-			if (zoneTable[mid].number > vnum)
+			if (game.zoneTable[mid].number > vnum)
 				top = mid - 1;
 			else
 				bot = mid + 1;
@@ -1866,10 +1814,10 @@ public final class Db {
 	}
 
 	public static void logZoneError(int zone, int cmdNo, String message) {
-		ResetCom ZCMD = zoneTable[zone].cmd[cmdNo];
+		ResetCom ZCMD = game.zoneTable[zone].cmd[cmdNo];
 		mudlog(NRM, LVL_GOD, TRUE, "SYSERR: zone file: %s", message);
 		mudlog(NRM, LVL_GOD, TRUE, "SYSERR: ...offending cmd: '%c' cmd in zone #%d, line %d",
-			ZCMD.command, zoneTable[zone].number, ZCMD.line);
+			ZCMD.command, game.zoneTable[zone].number, ZCMD.line);
 	}
 
 	/*
@@ -2037,7 +1985,7 @@ public final class Db {
 		StringBuilder temp = new StringBuilder();
 		DescriptorData inUse;
 
-		for (inUse = descriptorList; inUse != null; inUse = inUse.next)
+		for (inUse = game.descriptorList; inUse != null; inUse = inUse.next)
 			if (inUse.showstrVector != null && inUse.showstrVector[0] == buf.get())
 				return -1;
 
@@ -2045,7 +1993,7 @@ public final class Db {
 		if (fileToString(name, temp) < 0)
 			return -1;
 
-		for (inUse = descriptorList; inUse != null; inUse = inUse.next) {
+		for (inUse = game.descriptorList; inUse != null; inUse = inUse.next) {
 			if (inUse.showstrCount == 0 || inUse.showstrVector[0] != buf.get())
 				continue;
 
@@ -2100,9 +2048,9 @@ public final class Db {
 	public static int vnumMobile(String searchname, CharData ch) {
 		int nr, found = 0;
 
-		for (nr = 0; nr <= topOfMobt; nr++)
-			if (Handler.isname(searchname, mobProto[nr].player.name) != 0)
-				Comm.sendToChar(ch, "%3d. [%5d] %s\r\n", ++found, mobIndex[nr].vnum, mobProto[nr].player.shortDescr);
+		for (nr = 0; nr <= game.topOfMobt; nr++)
+			if (Handler.isname(searchname, game.mobProto[nr].player.name) != 0)
+				Comm.sendToChar(ch, "%3d. [%5d] %s\r\n", ++found, game.mobIndex[nr].vnum, game.mobProto[nr].player.shortDescr);
 
 		return found;
 	}
@@ -2110,9 +2058,9 @@ public final class Db {
 	public static int vnumObject(String searchname, CharData ch) {
 		int nr, found = 0;
 
-		for (nr = 0; nr <= topOfObjt; nr++)
-			if (Handler.isname(searchname, objProto[nr].name) != 0)
-				Comm.sendToChar(ch, "%3d. [%5d] %s\r\n", ++found, objIndex[nr].vnum, objProto[nr].shortDescription);
+		for (nr = 0; nr <= game.topOfObjt; nr++)
+			if (Handler.isname(searchname, game.objProto[nr].name) != 0)
+				Comm.sendToChar(ch, "%3d. [%5d] %s\r\n", ++found, game.objIndex[nr].vnum, game.objProto[nr].shortDescription);
 
 		return found;
 	}
@@ -2121,8 +2069,8 @@ public final class Db {
 	public static CharData createChar() {
 		CharData ch = new CharData();
 		clearChar(ch);
-		ch.next = characterList;
-		characterList = ch;
+		ch.next = game.characterList;
+		game.characterList = ch;
 
 		return ch;
 	}
@@ -2159,9 +2107,9 @@ public final class Db {
 		 * *mob = mob_proto[i]: C copies the whole struct, so nested structs
 		 * (player, points, abilities, specials) are copied by value.
 		 */
-		copyChar(mob, mobProto[i]);
-		mob.next = characterList;
-		characterList = mob;
+		copyChar(mob, game.mobProto[i]);
+		mob.next = game.characterList;
+		game.characterList = mob;
 
 		if (mob.points.maxHit == 0) {
 			mob.points.maxHit = dice(mob.points.hit, mob.points.mana) +
@@ -2177,7 +2125,7 @@ public final class Db {
 		mob.player.time.played = 0;
 		mob.player.time.logon = time(0);
 
-		mobIndex[i].number++;
+		game.mobIndex[i].number++;
 
 		return mob;
 	}
@@ -2207,8 +2155,8 @@ public final class Db {
 	public static ObjData createObj() {
 		ObjData obj = new ObjData();
 		clearObject(obj);
-		obj.next = objectList;
-		objectList = obj;
+		obj.next = game.objectList;
+		game.objectList = obj;
 
 		return obj;
 	}
@@ -2218,7 +2166,7 @@ public final class Db {
 		ObjData obj;
 		int i = type == VIRTUAL ? realObject(nr) : nr;
 
-		if (i == NOTHING || i > topOfObjt) {
+		if (i == NOTHING || i > game.topOfObjt) {
 			log("Object (%c) %d does not exist in database.", type == VIRTUAL ? 'V' : 'R', nr);
 			return null;
 		}
@@ -2226,20 +2174,20 @@ public final class Db {
 		obj = new ObjData();
 		clearObject(obj);
 		/* *obj = obj_proto[i]: value copy of obj_flags and affected[] */
-		structAssign(obj, objProto[i]);
+		structAssign(obj, game.objProto[i]);
 		obj.objFlags = new ObjFlagData();
-		structAssign(obj.objFlags, objProto[i].objFlags);
-		obj.objFlags.value = objProto[i].objFlags.value.clone();
+		structAssign(obj.objFlags, game.objProto[i].objFlags);
+		obj.objFlags.value = game.objProto[i].objFlags.value.clone();
 		obj.affected = new ObjAffectedType[MAX_OBJ_AFFECT];
 		for (int k = 0; k < MAX_OBJ_AFFECT; k++) {
 			obj.affected[k] = new ObjAffectedType();
-			obj.affected[k].location = objProto[i].affected[k].location;
-			obj.affected[k].modifier = objProto[i].affected[k].modifier;
+			obj.affected[k].location = game.objProto[i].affected[k].location;
+			obj.affected[k].modifier = game.objProto[i].affected[k].modifier;
 		}
-		obj.next = objectList;
-		objectList = obj;
+		obj.next = game.objectList;
+		game.objectList = obj;
 
-		objIndex[i].number++;
+		game.objIndex[i].number++;
 
 		return obj;
 	}
@@ -2263,13 +2211,13 @@ public final class Db {
 			zoneUpdateTimer = 0;
 
 			/* since one minute has passed, increment zone ages */
-			for (i = 0; i <= topOfZoneTable; i++) {
-				if (zoneTable[i].age < zoneTable[i].lifespan &&
-					zoneTable[i].resetMode != 0)
-					zoneTable[i].age++;
+			for (i = 0; i <= game.topOfZoneTable; i++) {
+				if (game.zoneTable[i].age < game.zoneTable[i].lifespan &&
+					game.zoneTable[i].resetMode != 0)
+					game.zoneTable[i].age++;
 
-				if (zoneTable[i].age >= zoneTable[i].lifespan &&
-					zoneTable[i].age < ZO_DEAD && zoneTable[i].resetMode != 0) {
+				if (game.zoneTable[i].age >= game.zoneTable[i].lifespan &&
+					game.zoneTable[i].age < ZO_DEAD && game.zoneTable[i].resetMode != 0) {
 					/* enqueue zone */
 
 					updateU = new ResetQElement();
@@ -2277,35 +2225,35 @@ public final class Db {
 					updateU.zoneToReset = i;
 					updateU.next = null;
 
-					if (resetQ.head == null)
-						resetQ.head = resetQ.tail = updateU;
+					if (game.resetQ.head == null)
+						game.resetQ.head = game.resetQ.tail = updateU;
 					else {
-						resetQ.tail.next = updateU;
-						resetQ.tail = updateU;
+						game.resetQ.tail.next = updateU;
+						game.resetQ.tail = updateU;
 					}
 
-					zoneTable[i].age = ZO_DEAD;
+					game.zoneTable[i].age = ZO_DEAD;
 				}
 			}
 		}	/* end - one minute has passed */
 
 		/* dequeue zones (if possible) and reset */
 		/* this code is executed every 10 seconds (i.e. PULSE_ZONE) */
-		for (updateU = resetQ.head; updateU != null; updateU = updateU.next)
-			if (zoneTable[updateU.zoneToReset].resetMode == 2 ||
+		for (updateU = game.resetQ.head; updateU != null; updateU = updateU.next)
+			if (game.zoneTable[updateU.zoneToReset].resetMode == 2 ||
 				isEmpty(updateU.zoneToReset) != 0) {
 				resetZone(updateU.zoneToReset);
-				mudlog(CMP, LVL_GOD, FALSE, "Auto zone reset: %s", zoneTable[updateU.zoneToReset].name);
+				mudlog(CMP, LVL_GOD, FALSE, "Auto zone reset: %s", game.zoneTable[updateU.zoneToReset].name);
 				/* dequeue */
-				if (updateU == resetQ.head)
-					resetQ.head = resetQ.head.next;
+				if (updateU == game.resetQ.head)
+					game.resetQ.head = game.resetQ.head.next;
 				else {
-					for (temp = resetQ.head; temp.next != updateU;
+					for (temp = game.resetQ.head; temp.next != updateU;
 						temp = temp.next)
 						;
 
 					if (updateU.next == null)
-						resetQ.tail = temp;
+						game.resetQ.tail = temp;
 
 					temp.next = updateU.next;
 				}
@@ -2321,7 +2269,7 @@ public final class Db {
 		ObjData obj, objTo;
 		ResetCom ZCMD;
 
-		for (cmdNo = 0; (ZCMD = zoneTable[zone].cmd[cmdNo]).command != 'S'; cmdNo++) {
+		for (cmdNo = 0; (ZCMD = game.zoneTable[zone].cmd[cmdNo]).command != 'S'; cmdNo++) {
 
 			if (ZCMD.ifFlag && lastCmd == 0)
 				continue;
@@ -2337,7 +2285,7 @@ public final class Db {
 				break;
 
 			case 'M':			/* read a mobile */
-				if (mobIndex[ZCMD.arg1].number < ZCMD.arg2) {
+				if (game.mobIndex[ZCMD.arg1].number < ZCMD.arg2) {
 					mob = readMobile(ZCMD.arg1, REAL);
 					Handler.charToRoom(mob, ZCMD.arg3);
 					lastCmd = 1;
@@ -2346,7 +2294,7 @@ public final class Db {
 				break;
 
 			case 'O':			/* read an object */
-				if (objIndex[ZCMD.arg1].number < ZCMD.arg2) {
+				if (game.objIndex[ZCMD.arg1].number < ZCMD.arg2) {
 					if (ZCMD.arg3 != NOWHERE) {
 						obj = readObject(ZCMD.arg1, REAL);
 						Handler.objToRoom(obj, ZCMD.arg3);
@@ -2361,7 +2309,7 @@ public final class Db {
 				break;
 
 			case 'P':			/* object to object */
-				if (objIndex[ZCMD.arg1].number < ZCMD.arg2) {
+				if (game.objIndex[ZCMD.arg1].number < ZCMD.arg2) {
 					obj = readObject(ZCMD.arg1, REAL);
 					if ((objTo = Handler.getObjNum(ZCMD.arg3)) == null) {
 						logZoneError(zone, cmdNo, "target obj not found, command disabled");
@@ -2382,7 +2330,7 @@ public final class Db {
 					ZCMD.command = '*';
 					break;
 				}
-				if (objIndex[ZCMD.arg1].number < ZCMD.arg2) {
+				if (game.objIndex[ZCMD.arg1].number < ZCMD.arg2) {
 					obj = readObject(ZCMD.arg1, REAL);
 					Handler.objToChar(obj, mob);
 					lastCmd = 1;
@@ -2397,7 +2345,7 @@ public final class Db {
 					ZCMD.command = '*';
 					break;
 				}
-				if (objIndex[ZCMD.arg1].number < ZCMD.arg2) {
+				if (game.objIndex[ZCMD.arg1].number < ZCMD.arg2) {
 					if (ZCMD.arg3 < 0 || ZCMD.arg3 >= NUM_WEARS) {
 						logZoneError(zone, cmdNo, "invalid equipment pos number");
 						lastCmd = 0;
@@ -2411,19 +2359,19 @@ public final class Db {
 				break;
 
 			case 'R': /* rem obj from room */
-				if ((obj = Handler.getObjInListNum(ZCMD.arg2, world[ZCMD.arg1].contents)) != null)
+				if ((obj = Handler.getObjInListNum(ZCMD.arg2, game.world[ZCMD.arg1].contents)) != null)
 					Handler.extractObj(obj);
 				lastCmd = 1;
 				break;
 
 			case 'D':			/* set state of door */
 				if (ZCMD.arg2 < 0 || ZCMD.arg2 >= NUM_OF_DIRS ||
-					(world[ZCMD.arg1].dirOption[ZCMD.arg2] == null)) {
+					(game.world[ZCMD.arg1].dirOption[ZCMD.arg2] == null)) {
 					logZoneError(zone, cmdNo, "door does not exist, command disabled");
 					lastCmd = 0;
 					ZCMD.command = '*';
 				} else {
-					RoomDirectionData dd = world[ZCMD.arg1].dirOption[ZCMD.arg2];
+					RoomDirectionData dd = game.world[ZCMD.arg1].dirOption[ZCMD.arg2];
 					switch (ZCMD.arg3) {
 					case 0:
 						dd.removeFlag(ExitFlag.LOCKED);
@@ -2450,21 +2398,21 @@ public final class Db {
 			}
 		}
 
-		zoneTable[zone].age = 0;
+		game.zoneTable[zone].age = 0;
 	}
 
 	/* for use in reset_zone; return TRUE if zone 'nr' is free of PC's  */
 	public static int isEmpty(int zoneNr) {
 		DescriptorData i;
 
-		for (i = descriptorList; i != null; i = i.next) {
+		for (i = game.descriptorList; i != null; i = i.next) {
 			if (i.getState() != ConnectionState.PLAYING)
 				continue;
 			if (i.character.getInRoom() == NOWHERE)
 				continue;
 			if (i.character.getLevel() >= LVL_IMMORT)
 				continue;
-			if (world[i.character.getInRoom()].zone != zoneNr)
+			if (game.world[i.character.getInRoom()].zone != zoneNr)
 				continue;
 
 			return 0;
@@ -2494,8 +2442,8 @@ public final class Db {
 	public static long getPtableByName(String name) {
 		int i;
 
-		for (i = 0; i <= topOfPTable; i++)
-			if (strCmp(playerTable[i].name, name) == 0)
+		for (i = 0; i <= game.topOfPTable; i++)
+			if (strCmp(game.playerTable[i].name, name) == 0)
 				return i;
 
 		return -1;
@@ -2504,9 +2452,9 @@ public final class Db {
 	public static long getIdByName(String name) {
 		int i;
 
-		for (i = 0; i <= topOfPTable; i++)
-			if (strCmp(playerTable[i].name, name) == 0)
-				return playerTable[i].id;
+		for (i = 0; i <= game.topOfPTable; i++)
+			if (strCmp(game.playerTable[i].name, name) == 0)
+				return game.playerTable[i].id;
 
 		return -1;
 	}
@@ -2514,9 +2462,9 @@ public final class Db {
 	public static String getNameById(long id) {
 		int i;
 
-		for (i = 0; i <= topOfPTable; i++)
-			if (playerTable[i].id == id)
-				return playerTable[i].name;
+		for (i = 0; i <= game.topOfPTable; i++)
+			if (game.playerTable[i].id == id)
+				return game.playerTable[i].name;
 
 		return null;
 	}
@@ -2526,9 +2474,9 @@ public final class Db {
 		int playerI;
 
 		if ((playerI = (int) getPtableByName(name)) >= 0) {
-			playerFl.fseek((long) playerI * CharFileU.SIZE, CFile.SEEK_SET);
+			game.playerFl.fseek((long) playerI * CharFileU.SIZE, CFile.SEEK_SET);
 			byte[] raw = new byte[CharFileU.SIZE];
-			playerFl.fread(raw, 0, CharFileU.SIZE);
+			game.playerFl.fread(raw, 0, CharFileU.SIZE);
 			copyCharFileU(charElement, CharFileU.read(java.nio.ByteBuffer.wrap(raw).order(java.nio.ByteOrder.LITTLE_ENDIAN), 0));
 			return playerI;
 		} else
@@ -2559,8 +2507,8 @@ public final class Db {
 
 		byte[] raw = new byte[CharFileU.SIZE];
 		st.write(java.nio.ByteBuffer.wrap(raw).order(java.nio.ByteOrder.LITTLE_ENDIAN), 0);
-		playerFl.fseek((long) ch.getPfilepos() * CharFileU.SIZE, CFile.SEEK_SET);
-		playerFl.fwrite(raw, 0, CharFileU.SIZE);
+		game.playerFl.fseek((long) ch.getPfilepos() * CharFileU.SIZE, CFile.SEEK_SET);
+		game.playerFl.fwrite(raw, 0, CharFileU.SIZE);
 	}
 
 	/* a value copy of a flat struct (arrays cloned) -- C struct assignment */
@@ -2758,23 +2706,23 @@ public final class Db {
 	public static int createEntry(String name) {
 		int i, pos;
 
-		if (topOfPTable == -1) {	/* no table */
-			playerTable = new PlayerIndexElement[1];
-			playerTable[0] = new PlayerIndexElement();
-			pos = topOfPTable = 0;
+		if (game.topOfPTable == -1) {	/* no table */
+			game.playerTable = new PlayerIndexElement[1];
+			game.playerTable[0] = new PlayerIndexElement();
+			pos = game.topOfPTable = 0;
 		} else if ((pos = (int) getPtableByName(name)) == -1) {	/* new name */
-			i = ++topOfPTable + 1;
+			i = ++game.topOfPTable + 1;
 
-			playerTable = java.util.Arrays.copyOf(playerTable, i);
-			playerTable[i - 1] = new PlayerIndexElement();
-			pos = topOfPTable;
+			game.playerTable = java.util.Arrays.copyOf(game.playerTable, i);
+			game.playerTable[i - 1] = new PlayerIndexElement();
+			pos = game.topOfPTable;
 		}
 
 		/* copy lowercase equivalent of name to table field */
 		StringBuilder lc = new StringBuilder();
 		for (i = 0; i < name.length(); i++)
 			lc.append(LOWER(name.charAt(i)));
-		playerTable[pos].name = lc.toString();
+		game.playerTable[pos].name = lc.toString();
 
 		return pos;
 	}
@@ -2788,7 +2736,7 @@ public final class Db {
 			ch.playerSpecials = new PlayerSpecialData();
 
 		/* *** if this is our first player --- he be God *** */
-		if (topOfPTable == 0) {
+		if (game.topOfPTable == 0) {
 			ch.setLevel(LVL_IMPL);
 			ch.setExp(7000000);
 
@@ -2833,8 +2781,8 @@ public final class Db {
 		}
 
 		if ((i = (int) getPtableByName(ch.getName())) != -1) {
-			ch.setIdnum(++topIdnum);
-			playerTable[i].id = ch.getIdnum();
+			ch.setIdnum(++game.topIdnum);
+			game.playerTable[i].id = ch.getIdnum();
 		} else
 			log("SYSERR: init_char: Character '%s' not found in player table.", ch.getName());
 
@@ -2871,46 +2819,46 @@ public final class Db {
 		String a = arg.toString();
 
 		if (strCmp(a, "all") == 0 || (a.length() > 0 && a.charAt(0) == '*')) {
-			if (fileToStringAlloc(GREETINGS_FILE, StrRef.of(() -> GREETINGS, v -> GREETINGS = v)) == 0)
-				GREETINGS = pruneCrlf(GREETINGS);
-			fileToStringAlloc(WIZLIST_FILE, StrRef.of(() -> wizlist, v -> wizlist = v));
-			fileToStringAlloc(IMMLIST_FILE, StrRef.of(() -> immlist, v -> immlist = v));
-			fileToStringAlloc(NEWS_FILE, StrRef.of(() -> news, v -> news = v));
-			fileToStringAlloc(CREDITS_FILE, StrRef.of(() -> credits, v -> credits = v));
-			fileToStringAlloc(MOTD_FILE, StrRef.of(() -> motd, v -> motd = v));
-			fileToStringAlloc(IMOTD_FILE, StrRef.of(() -> imotd, v -> imotd = v));
-			fileToStringAlloc(HELP_PAGE_FILE, StrRef.of(() -> help, v -> help = v));
-			fileToStringAlloc(INFO_FILE, StrRef.of(() -> info, v -> info = v));
-			fileToStringAlloc(POLICIES_FILE, StrRef.of(() -> policies, v -> policies = v));
-			fileToStringAlloc(HANDBOOK_FILE, StrRef.of(() -> handbook, v -> handbook = v));
-			fileToStringAlloc(BACKGROUND_FILE, StrRef.of(() -> background, v -> background = v));
+			if (fileToStringAlloc(GREETINGS_FILE, StrRef.of(() -> game.GREETINGS, v -> game.GREETINGS = v)) == 0)
+				game.GREETINGS = pruneCrlf(game.GREETINGS);
+			fileToStringAlloc(WIZLIST_FILE, StrRef.of(() -> game.wizlist, v -> game.wizlist = v));
+			fileToStringAlloc(IMMLIST_FILE, StrRef.of(() -> game.immlist, v -> game.immlist = v));
+			fileToStringAlloc(NEWS_FILE, StrRef.of(() -> game.news, v -> game.news = v));
+			fileToStringAlloc(CREDITS_FILE, StrRef.of(() -> game.credits, v -> game.credits = v));
+			fileToStringAlloc(MOTD_FILE, StrRef.of(() -> game.motd, v -> game.motd = v));
+			fileToStringAlloc(IMOTD_FILE, StrRef.of(() -> game.imotd, v -> game.imotd = v));
+			fileToStringAlloc(HELP_PAGE_FILE, StrRef.of(() -> game.help, v -> game.help = v));
+			fileToStringAlloc(INFO_FILE, StrRef.of(() -> game.info, v -> game.info = v));
+			fileToStringAlloc(POLICIES_FILE, StrRef.of(() -> game.policies, v -> game.policies = v));
+			fileToStringAlloc(HANDBOOK_FILE, StrRef.of(() -> game.handbook, v -> game.handbook = v));
+			fileToStringAlloc(BACKGROUND_FILE, StrRef.of(() -> game.background, v -> game.background = v));
 		} else if (strCmp(a, "wizlist") == 0)
-			fileToStringAlloc(WIZLIST_FILE, StrRef.of(() -> wizlist, v -> wizlist = v));
+			fileToStringAlloc(WIZLIST_FILE, StrRef.of(() -> game.wizlist, v -> game.wizlist = v));
 		else if (strCmp(a, "immlist") == 0)
-			fileToStringAlloc(IMMLIST_FILE, StrRef.of(() -> immlist, v -> immlist = v));
+			fileToStringAlloc(IMMLIST_FILE, StrRef.of(() -> game.immlist, v -> game.immlist = v));
 		else if (strCmp(a, "news") == 0)
-			fileToStringAlloc(NEWS_FILE, StrRef.of(() -> news, v -> news = v));
+			fileToStringAlloc(NEWS_FILE, StrRef.of(() -> game.news, v -> game.news = v));
 		else if (strCmp(a, "credits") == 0)
-			fileToStringAlloc(CREDITS_FILE, StrRef.of(() -> credits, v -> credits = v));
+			fileToStringAlloc(CREDITS_FILE, StrRef.of(() -> game.credits, v -> game.credits = v));
 		else if (strCmp(a, "motd") == 0)
-			fileToStringAlloc(MOTD_FILE, StrRef.of(() -> motd, v -> motd = v));
+			fileToStringAlloc(MOTD_FILE, StrRef.of(() -> game.motd, v -> game.motd = v));
 		else if (strCmp(a, "imotd") == 0)
-			fileToStringAlloc(IMOTD_FILE, StrRef.of(() -> imotd, v -> imotd = v));
+			fileToStringAlloc(IMOTD_FILE, StrRef.of(() -> game.imotd, v -> game.imotd = v));
 		else if (strCmp(a, "help") == 0)
-			fileToStringAlloc(HELP_PAGE_FILE, StrRef.of(() -> help, v -> help = v));
+			fileToStringAlloc(HELP_PAGE_FILE, StrRef.of(() -> game.help, v -> game.help = v));
 		else if (strCmp(a, "info") == 0)
-			fileToStringAlloc(INFO_FILE, StrRef.of(() -> info, v -> info = v));
+			fileToStringAlloc(INFO_FILE, StrRef.of(() -> game.info, v -> game.info = v));
 		else if (strCmp(a, "policy") == 0)
-			fileToStringAlloc(POLICIES_FILE, StrRef.of(() -> policies, v -> policies = v));
+			fileToStringAlloc(POLICIES_FILE, StrRef.of(() -> game.policies, v -> game.policies = v));
 		else if (strCmp(a, "handbook") == 0)
-			fileToStringAlloc(HANDBOOK_FILE, StrRef.of(() -> handbook, v -> handbook = v));
+			fileToStringAlloc(HANDBOOK_FILE, StrRef.of(() -> game.handbook, v -> game.handbook = v));
 		else if (strCmp(a, "background") == 0)
-			fileToStringAlloc(BACKGROUND_FILE, StrRef.of(() -> background, v -> background = v));
+			fileToStringAlloc(BACKGROUND_FILE, StrRef.of(() -> game.background, v -> game.background = v));
 		else if (strCmp(a, "greetings") == 0) {
-			if (fileToStringAlloc(GREETINGS_FILE, StrRef.of(() -> GREETINGS, v -> GREETINGS = v)) == 0)
-				GREETINGS = pruneCrlf(GREETINGS);
+			if (fileToStringAlloc(GREETINGS_FILE, StrRef.of(() -> game.GREETINGS, v -> game.GREETINGS = v)) == 0)
+				game.GREETINGS = pruneCrlf(game.GREETINGS);
 		} else if (strCmp(a, "xhelp") == 0) {
-			if (helpTable != null)
+			if (game.helpTable != null)
 				freeHelp();
 			indexBoot(DB_BOOT_HLP);
 		} else {

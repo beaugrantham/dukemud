@@ -40,6 +40,7 @@ import static com.dukemud.Comm.TO_CHAR;
 import static com.dukemud.Comm.TO_ROOM;
 import static com.dukemud.Interpreter.isNumber;
 import static com.dukemud.Interpreter.oneArgument;
+import static com.dukemud.Game.game;
 
 /**
  * Port of CircleMUD 3.1 shop.c and shop.h: shopkeepers: loading config files, spec procs.
@@ -261,12 +262,12 @@ public final class Shop {
 	public static int isOpen(CharData keeper, int shopNr, int msg) {
 		String buf = "";
 
-		if (SHOP_OPEN1(shopNr) > timeInfo.hours)
+		if (SHOP_OPEN1(shopNr) > game.timeInfo.hours)
 			buf = MSG_NOT_OPEN_YET;
-		else if (SHOP_CLOSE1(shopNr) < timeInfo.hours) {
-			if (SHOP_OPEN2(shopNr) > timeInfo.hours)
+		else if (SHOP_CLOSE1(shopNr) < game.timeInfo.hours) {
+			if (SHOP_OPEN2(shopNr) > game.timeInfo.hours)
 				buf = MSG_NOT_REOPEN_YET;
-			else if (SHOP_CLOSE2(shopNr) < timeInfo.hours)
+			else if (SHOP_CLOSE2(shopNr) < game.timeInfo.hours)
 				buf = MSG_CLOSED_FOR_DAY;
 		}
 		if (buf.isEmpty())
@@ -433,7 +434,7 @@ public final class Shop {
 			return (FALSE);
 
 		for (counter = 0; SHOP_PRODUCT(shopNr, counter) != NOTHING; counter++)
-			if (sameObj(item, objProto[SHOP_PRODUCT(shopNr, counter)]) != 0)
+			if (sameObj(item, game.objProto[SHOP_PRODUCT(shopNr, counter)]) != 0)
 				return (TRUE);
 		return (FALSE);
 	}
@@ -746,7 +747,7 @@ public final class Shop {
 		if (shopProducing(obj, shopNr) != 0) {
 			temp = obj.getRnum();
 			extractObj(obj);
-			return (objProto[temp]);
+			return (game.objProto[temp]);
 		}
 		SHOP_SORT(shopNr, SHOP_SORT(shopNr) + 1);
 		loop = keeper.carrying;
@@ -1047,7 +1048,7 @@ public final class Shop {
 	public static boolean okDamageShopkeeper(CharData ch, CharData victim) {
 		int sindex;
 
-		if (!victim.isMob() || mobIndex[victim.getMobRnum()].func != shopKeeper)
+		if (!victim.isMob() || game.mobIndex[victim.getMobRnum()].func != shopKeeper)
 			return (true);
 
 		/* Prevent "invincible" shopkeepers if they're charmed. */
@@ -1318,10 +1319,10 @@ public final class Shop {
 				continue;
 
 			/* Having SHOP_FUNC() as 'shop_keeper' will cause infinite recursion. */
-			if (mobIndex[SHOP_KEEPER(cindex)].func != null && mobIndex[SHOP_KEEPER(cindex)].func != shopKeeper)
-				shopIndex[cindex].func = mobIndex[SHOP_KEEPER(cindex)].func;
+			if (game.mobIndex[SHOP_KEEPER(cindex)].func != null && game.mobIndex[SHOP_KEEPER(cindex)].func != shopKeeper)
+				shopIndex[cindex].func = game.mobIndex[SHOP_KEEPER(cindex)].func;
 
-			mobIndex[SHOP_KEEPER(cindex)].func = shopKeeper;
+			game.mobIndex[SHOP_KEEPER(cindex)].func = shopKeeper;
 		}
 	}
 
@@ -1383,7 +1384,7 @@ public final class Shop {
 			if (SHOP_KEEPER(shopNr) == NOBODY)
 				buf1 = "<NONE>";
 			else
-				buf1 = Printf.format("%6d", mobIndex[SHOP_KEEPER(shopNr)].vnum);
+				buf1 = Printf.format("%6d", game.mobIndex[SHOP_KEEPER(shopNr)].vnum);
 
 			String line = sn(Printf.format("%3d   %6d   %6d    %s   %3.2f   %3.2f    %s\r\n",
 				shopNr + 1, SHOP_NUM(shopNr), SHOP_ROOM(shopNr, 0), buf1,
@@ -1418,7 +1419,7 @@ public final class Shop {
 			}
 
 			if ((temp = realRoom(SHOP_ROOM(shopNr, sindex))) != NOWHERE)
-				buf1 = Printf.format("%s (#%d)", world[temp].name, GET_ROOM_VNUM(temp));
+				buf1 = Printf.format("%s (#%d)", game.world[temp].name, GET_ROOM_VNUM(temp));
 			else
 				buf1 = Printf.format("<UNKNOWN> (#%d)", SHOP_ROOM(shopNr, sindex));
 			linelen = buf1.length();
@@ -1441,8 +1442,8 @@ public final class Shop {
 		sendToChar(ch, "\r\nShopkeeper: ");
 		if (SHOP_KEEPER(shopNr) != NOBODY) {
 			sendToChar(ch, "%s (#%d), Special Function: %s\r\n",
-				(mobProto[SHOP_KEEPER(shopNr)]).getName(),
-				mobIndex[SHOP_KEEPER(shopNr)].vnum,
+				(game.mobProto[SHOP_KEEPER(shopNr)]).getName(),
+				game.mobIndex[SHOP_KEEPER(shopNr)].vnum,
 				YESNO(SHOP_FUNC(shopNr) != null));
 
 			if ((k = getCharNum(SHOP_KEEPER(shopNr))) != null)
@@ -1464,8 +1465,8 @@ public final class Shop {
 				column += 2;
 			}
 			buf1 = Printf.format("%s (#%d)",
-				objProto[SHOP_PRODUCT(shopNr, sindex)].shortDescription,
-				objIndex[SHOP_PRODUCT(shopNr, sindex)].vnum);
+				game.objProto[SHOP_PRODUCT(shopNr, sindex)].shortDescription,
+				game.objIndex[SHOP_PRODUCT(shopNr, sindex)].vnum);
 			linelen = buf1.length();
 			buf1 = sn(buf1, 128);
 

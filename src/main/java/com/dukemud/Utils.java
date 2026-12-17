@@ -45,6 +45,7 @@ import java.io.PrintStream;
 import java.time.ZonedDateTime;
 
 import static com.dukemud.Structs.*;
+import static com.dukemud.Game.game;
 
 /**
  * Port of CircleMUD 3.1 utils.h (macros and constants) and the parts of
@@ -230,7 +231,7 @@ public final class Utils {
 
 	/* log a death trap hit */
 	public static void logDeathTrap(CharData ch) {
-		mudlog(BRF, LVL_IMMORT, TRUE, "%s hit death trap #%d (%s)", ch.getName(), GET_ROOM_VNUM(ch.getInRoom()), Db.world[ch.getInRoom()].name);
+		mudlog(BRF, LVL_IMMORT, TRUE, "%s hit death trap #%d (%s)", ch.getName(), GET_ROOM_VNUM(ch.getInRoom()), game.world[ch.getInRoom()].name);
 	}
 
 	/* the "touch" command, essentially. */
@@ -268,7 +269,7 @@ public final class Utils {
 			msg = msg.substring(0, MAX_STRING_LENGTH - 6 - 1);
 		buf = "[ " + msg + " ]\r\n";
 
-		for (i = Db.descriptorList; i != null; i = i.next) {
+		for (i = game.descriptorList; i != null; i = i.next) {
 			if (i.getState() != ConnectionState.PLAYING || i.character.isNpc()) /* switch */
 				continue;
 			if (i.character.getLevel() < level)
@@ -711,7 +712,7 @@ public final class Utils {
 	 * call site in the stack trace taken inside this method (0 = this method).
 	 */
 	static PlayerSpecialData checkPlayerSpecial(CharData ch, String var, int callerDepth) {
-		if (ch.playerSpecials == Db.dummyMob) {
+		if (ch.playerSpecials == game.dummyMob) {
 			StackTraceElement e = new Throwable().getStackTrace()[callerDepth];
 			log("SYSERR: Mob using '" + var + "' at " + e.getFileName() + ":" + e.getLineNumber() + ".");
 		}
@@ -730,32 +731,32 @@ public final class Utils {
 
 /* room utils ************************************************************/
 
-	public static SectorType SECT(int room) { return VALID_ROOM_RNUM(room) ? Db.world[room].sectorType : SectorType.INSIDE; }
+	public static SectorType SECT(int room) { return VALID_ROOM_RNUM(room) ? game.world[room].sectorType : SectorType.INSIDE; }
 
 	public static boolean IS_DARK(int room) { return roomIsDark(room); }
 	public static boolean IS_LIGHT(int room) { return !IS_DARK(room); }
 
-	public static boolean VALID_ROOM_RNUM(int rnum) { return rnum != NOWHERE && rnum <= Db.topOfWorld; }
-	public static int GET_ROOM_VNUM(int rnum) { return VALID_ROOM_RNUM(rnum) ? Db.world[rnum].number : NOWHERE; }
-	public static Special GET_ROOM_SPEC(int room) { return VALID_ROOM_RNUM(room) ? Db.world[room].func : null; }
+	public static boolean VALID_ROOM_RNUM(int rnum) { return rnum != NOWHERE && rnum <= game.topOfWorld; }
+	public static int GET_ROOM_VNUM(int rnum) { return VALID_ROOM_RNUM(rnum) ? game.world[rnum].number : NOWHERE; }
+	public static Special GET_ROOM_SPEC(int room) { return VALID_ROOM_RNUM(room) ? game.world[room].func : null; }
 
 	/* utils.c: room_is_dark() */
 	public static boolean roomIsDark(int room) {
 		if (!VALID_ROOM_RNUM(room)) {
-			log("room_is_dark: Invalid room rnum %d. (0-%d)", room, Db.topOfWorld);
+			log("room_is_dark: Invalid room rnum %d. (0-%d)", room, game.topOfWorld);
 			return false;
 		}
 
-		if (Db.world[room].light != 0)
+		if (game.world[room].light != 0)
 			return false;
 
-		if (Db.world[room].isFlagged(RoomFlag.DARK))
+		if (game.world[room].isFlagged(RoomFlag.DARK))
 			return true;
 
 		if (SECT(room) == SectorType.INSIDE || SECT(room) == SectorType.CITY)
 			return false;
 
-		if (Db.weatherInfo.sunlight == SUN_SET || Db.weatherInfo.sunlight == SUN_DARK)
+		if (game.weatherInfo.sunlight == SUN_SET || game.weatherInfo.sunlight == SUN_DARK)
 			return true;
 
 		return false;
