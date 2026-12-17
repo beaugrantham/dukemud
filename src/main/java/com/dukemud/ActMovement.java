@@ -15,7 +15,9 @@
 
 package com.dukemud;
 
+import com.dukemud.type.ContainerFlag;
 import com.dukemud.type.Direction;
+import com.dukemud.type.ExitFlag;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
 import com.dukemud.type.SectorType;
@@ -157,7 +159,7 @@ public final class ActMovement {
 			return 0;
 		else if (EXIT(ch, dir) == null || EXIT(ch, dir).toRoom == NOWHERE)
 			Comm.sendToChar(ch, "Alas, you cannot go that way...\r\n");
-		else if (EXIT_FLAGGED(EXIT(ch, dir), EX_CLOSED)) {
+		else if (EXIT(ch, dir).isFlagged(ExitFlag.CLOSED)) {
 			if (EXIT(ch, dir).keyword != null)
 				Comm.sendToChar(ch, "The %s seems to be closed.\r\n", fname(EXIT(ch, dir).keyword));
 			else
@@ -272,37 +274,37 @@ public final class ActMovement {
 
 	private static void OPEN_DOOR(int room, ObjData obj, Direction door) {
 		if (obj != null)
-			GET_OBJ_VAL(obj, 1, REMOVE_BIT(GET_OBJ_VAL(obj, 1), CONT_CLOSED));
+			obj.removeContainerFlag(ContainerFlag.CLOSED);
 		else
-			EXITN(room, door).exitInfo = REMOVE_BIT(EXITN(room, door).exitInfo, EX_CLOSED);
+			EXITN(room, door).removeFlag(ExitFlag.CLOSED);
 	}
 
 	private static void CLOSE_DOOR(int room, ObjData obj, Direction door) {
 		if (obj != null)
-			GET_OBJ_VAL(obj, 1, SET_BIT(GET_OBJ_VAL(obj, 1), CONT_CLOSED));
+			obj.setContainerFlag(ContainerFlag.CLOSED);
 		else
-			EXITN(room, door).exitInfo = SET_BIT(EXITN(room, door).exitInfo, EX_CLOSED);
+			EXITN(room, door).setFlag(ExitFlag.CLOSED);
 	}
 
 	private static void LOCK_DOOR(int room, ObjData obj, Direction door) {
 		if (obj != null)
-			GET_OBJ_VAL(obj, 1, SET_BIT(GET_OBJ_VAL(obj, 1), CONT_LOCKED));
+			obj.setContainerFlag(ContainerFlag.LOCKED);
 		else
-			EXITN(room, door).exitInfo = SET_BIT(EXITN(room, door).exitInfo, EX_LOCKED);
+			EXITN(room, door).setFlag(ExitFlag.LOCKED);
 	}
 
 	private static void UNLOCK_DOOR(int room, ObjData obj, Direction door) {
 		if (obj != null)
-			GET_OBJ_VAL(obj, 1, REMOVE_BIT(GET_OBJ_VAL(obj, 1), CONT_LOCKED));
+			obj.removeContainerFlag(ContainerFlag.LOCKED);
 		else
-			EXITN(room, door).exitInfo = REMOVE_BIT(EXITN(room, door).exitInfo, EX_LOCKED);
+			EXITN(room, door).removeFlag(ExitFlag.LOCKED);
 	}
 
 	private static void TOGGLE_LOCK(int room, ObjData obj, Direction door) {
 		if (obj != null)
-			GET_OBJ_VAL(obj, 1, TOGGLE_BIT(GET_OBJ_VAL(obj, 1), CONT_LOCKED));
+			obj.toggleContainerFlag(ContainerFlag.LOCKED);
 		else
-			EXITN(room, door).exitInfo = TOGGLE_BIT(EXITN(room, door).exitInfo, EX_LOCKED);
+			EXITN(room, door).toggleFlag(ExitFlag.LOCKED);
 	}
 
 	public static void doDoorcmd(CharData ch, ObjData obj, Direction door, int scmd) {
@@ -390,26 +392,26 @@ public final class ActMovement {
 
 	private static boolean DOOR_IS_OPENABLE(CharData ch, ObjData obj, Direction door) {
 		return obj != null ?
-				((GET_OBJ_TYPE(obj) == ItemType.CONTAINER) && OBJVAL_FLAGGED(obj, CONT_CLOSEABLE)) :
-				(EXIT_FLAGGED(EXIT(ch, door), EX_ISDOOR));
+				((GET_OBJ_TYPE(obj) == ItemType.CONTAINER) && obj.isContainerFlagged(ContainerFlag.CLOSEABLE)) :
+				(EXIT(ch, door).isFlagged(ExitFlag.ISDOOR));
 	}
 
 	private static boolean DOOR_IS_OPEN(CharData ch, ObjData obj, Direction door) {
 		return obj != null ?
-				(!OBJVAL_FLAGGED(obj, CONT_CLOSED)) :
-				(!EXIT_FLAGGED(EXIT(ch, door), EX_CLOSED));
+				(!obj.isContainerFlagged(ContainerFlag.CLOSED)) :
+				(!EXIT(ch, door).isFlagged(ExitFlag.CLOSED));
 	}
 
 	private static boolean DOOR_IS_UNLOCKED(CharData ch, ObjData obj, Direction door) {
 		return obj != null ?
-				(!OBJVAL_FLAGGED(obj, CONT_LOCKED)) :
-				(!EXIT_FLAGGED(EXIT(ch, door), EX_LOCKED));
+				(!obj.isContainerFlagged(ContainerFlag.LOCKED)) :
+				(!EXIT(ch, door).isFlagged(ExitFlag.LOCKED));
 	}
 
 	private static boolean DOOR_IS_PICKPROOF(CharData ch, ObjData obj, Direction door) {
 		return obj != null ?
-				(OBJVAL_FLAGGED(obj, CONT_PICKPROOF)) :
-				(EXIT_FLAGGED(EXIT(ch, door), EX_PICKPROOF));
+				(obj.isContainerFlagged(ContainerFlag.PICKPROOF)) :
+				(EXIT(ch, door).isFlagged(ExitFlag.PICKPROOF));
 	}
 
 	private static boolean DOOR_IS_CLOSED(CharData ch, ObjData obj, Direction door) { return !DOOR_IS_OPEN(ch, obj, door); }
@@ -479,7 +481,7 @@ public final class ActMovement {
 			for (Direction door : Direction.values())
 				if (EXIT(ch, door) != null)
 					if (EXIT(ch, door).toRoom != NOWHERE)
-						if (!EXIT_FLAGGED(EXIT(ch, door), EX_CLOSED) &&
+						if (!EXIT(ch, door).isFlagged(ExitFlag.CLOSED) &&
 								ROOM_FLAGGED(EXIT(ch, door).toRoom, ROOM_INDOORS)) {
 							performMove(ch, door, 1);
 							return;
@@ -495,7 +497,7 @@ public final class ActMovement {
 			for (Direction door : Direction.values())
 				if (EXIT(ch, door) != null)
 					if (EXIT(ch, door).toRoom != NOWHERE)
-						if (!EXIT_FLAGGED(EXIT(ch, door), EX_CLOSED) &&
+						if (!EXIT(ch, door).isFlagged(ExitFlag.CLOSED) &&
 								!ROOM_FLAGGED(EXIT(ch, door).toRoom, ROOM_INDOORS)) {
 							performMove(ch, door, 1);
 							return;

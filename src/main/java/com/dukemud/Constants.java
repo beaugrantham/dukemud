@@ -48,14 +48,6 @@ public final class Constants {
 		"\n"
 	};
 
-	public static final String[] exitBits = {
-		"DOOR",
-		"CLOSED",
-		"LOCKED",
-		"PICKPROOF",
-		"\n"
-	};
-
 
 	public static final String[] playerBits = {
 		"KILLER",
@@ -217,14 +209,6 @@ public final class Constants {
 		"\n"
 	};
 
-
-	public static final String[] containerBits = {
-		"CLOSEABLE",
-		"PICKPROOF",
-		"CLOSED",
-		"LOCKED",
-		"\n"
-	};
 
 	public static final String[] drinks = {
 		"water",

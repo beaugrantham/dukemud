@@ -16,6 +16,7 @@
 package com.dukemud;
 
 import com.dukemud.type.Direction;
+import com.dukemud.type.ExitFlag;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
@@ -39,7 +40,7 @@ public final class Graph {
 	private static void UNMARK(int room) { ROOM_FLAGS(room, REMOVE_BIT(ROOM_FLAGS(room), ROOM_BFS_MARK)); }
 	private static boolean IS_MARKED(int room) { return ROOM_FLAGGED(room, ROOM_BFS_MARK); }
 	private static int TOROOM(int x, Direction y) { return Db.world[x].exit(y).toRoom; }
-	private static boolean IS_CLOSED(int x, Direction y) { return EXIT_FLAGGED(Db.world[x].exit(y), EX_CLOSED); }
+	private static boolean IS_CLOSED(int x, Direction y) { return Db.world[x].exit(y).isFlagged(ExitFlag.CLOSED); }
 
 	public static int VALID_EDGE(int x, Direction y) {
 		if (Db.world[x].exit(y) == null || TOROOM(x, y) == NOWHERE)

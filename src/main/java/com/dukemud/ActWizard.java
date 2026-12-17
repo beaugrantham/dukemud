@@ -18,7 +18,9 @@ package com.dukemud;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.ConnectionState;
+import com.dukemud.type.ContainerFlag;
 import com.dukemud.type.Direction;
+import com.dukemud.type.ExitFlag;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
 import com.dukemud.type.SectorType;
@@ -390,7 +392,7 @@ public final class ActWizard {
 			else
 				buf1 = strlcpyCopy(Printf.format("%s%5d%s", CCCYN(ch, cNRM), GET_ROOM_VNUM(exit.toRoom), CCNRM(ch, cNRM)), 128);
 
-			sprintbit(exit.exitInfo, exitBits, buf2, MAX_STRING_LENGTH);
+			sprintbit(exit.flags().bits(), ExitFlag.NAMES, buf2, MAX_STRING_LENGTH);
 
 			sendToChar(ch, "Exit %s%-5s%s:  To: [%s], Key: [%5d], Keywrd: %s, Type: %s\r\n%s",
 				CCCYN(ch, cNRM), dir.displayName(), CCNRM(ch, cNRM), buf1, exit.key,
@@ -476,7 +478,7 @@ public final class ActWizard {
 			sendToChar(ch, "Spell: %d, - Hitpoints: %d\r\n", GET_OBJ_VAL(j, 0), GET_OBJ_VAL(j, 1));
 			break;
 		case CONTAINER:
-			sprintbit(GET_OBJ_VAL(j, 1), containerBits, buf, MAX_STRING_LENGTH);
+			sprintbit(j.containerFlags().bits(), ContainerFlag.NAMES, buf, MAX_STRING_LENGTH);
 			sendToChar(ch, "Weight capacity: %d, Lock Type: %s, Key Num: %d, Corpse: %s\r\n",
 				GET_OBJ_VAL(j, 0), buf, GET_OBJ_VAL(j, 2),
 				YESNO(GET_OBJ_VAL(j, 3)));

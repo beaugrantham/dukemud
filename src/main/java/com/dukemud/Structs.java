@@ -18,7 +18,10 @@ package com.dukemud;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.ConnectionState;
+import com.dukemud.type.ContainerFlag;
 import com.dukemud.type.Direction;
+import com.dukemud.type.ExitFlag;
+import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
 import com.dukemud.type.SectorType;
@@ -95,10 +98,6 @@ public final class Structs {
 	public static final int ROOM_BFS_MARK = (1 << 15);	/* (R) breath-first srch mrk	*/
 
 /* Exit info: used in room_data.dir_option.exit_info */
-	public static final int EX_ISDOOR = (1 << 0);	/* Exit is a door		*/
-	public static final int EX_CLOSED = (1 << 1);	/* The door is closed	*/
-	public static final int EX_LOCKED = (1 << 2);	/* The door is locked	*/
-	public static final int EX_PICKPROOF = (1 << 3);	/* Lock can't be picked	*/
 
 /* char and mob-related defines *****************************************/
 
@@ -245,10 +244,6 @@ public final class Structs {
 	public static final int ITEM_NOSELL = (1 << 16);	/* Shopkeepers won't touch it	*/
 
 /* Container flags - value[1] */
-	public static final int CONT_CLOSEABLE = (1 << 0);	/* Container can be closed	*/
-	public static final int CONT_PICKPROOF = (1 << 1);	/* Container is pickproof	*/
-	public static final int CONT_CLOSED = (1 << 2);	/* Container is closed		*/
-	public static final int CONT_LOCKED = (1 << 3);	/* Container is locked		*/
 
 /* Some different kind of liquids for use in values of drink containers */
 	public static final int LIQ_WATER = 0;	
@@ -510,6 +505,15 @@ public final class Structs {
 			for (int i = 0; i < MAX_OBJ_AFFECT; i++)
 				affected[i] = new ObjAffectedType();
 		}
+
+		/* container flags: kept in value[1] of a container (CONT_*) */
+		public Flags<ContainerFlag> containerFlags() { return Flags.fromBits(objFlags.value[1]); }
+		public void containerFlags(Flags<ContainerFlag> f) { objFlags.value[1] = (int) f.bits(); }
+		/** True if any of the flags is set. */
+		public boolean isContainerFlagged(ContainerFlag... f) { return containerFlags().hasAny(f); }
+		public void setContainerFlag(ContainerFlag... f) { containerFlags(containerFlags().with(f)); }
+		public void removeContainerFlag(ContainerFlag... f) { containerFlags(containerFlags().without(f)); }
+		public void toggleContainerFlag(ContainerFlag f) { containerFlags(containerFlags().toggled(f)); }
 	}
 /* ======================================================================= */
 
@@ -630,9 +634,17 @@ public final class Structs {
 
 		public String keyword;			/* for open/close			*/
 
-		public int exitInfo;			/* Exit info			*/
+		public int exitInfo;			/* Exit info (raw bitvector, see flags())	*/
 		public int key;				/* Key's number (-1 for no key)		*/
 		public int toRoom;			/* Where direction leads (NOWHERE)	*/
+
+		public Flags<ExitFlag> flags() { return Flags.fromBits(exitInfo); }
+		public void flags(Flags<ExitFlag> f) { exitInfo = (int) f.bits(); }
+		/** True if any of the flags is set. */
+		public boolean isFlagged(ExitFlag... f) { return flags().hasAny(f); }
+		public void setFlag(ExitFlag... f) { flags(flags().with(f)); }
+		public void removeFlag(ExitFlag... f) { flags(flags().without(f)); }
+		public void toggleFlag(ExitFlag f) { flags(flags().toggled(f)); }
 	}
 
 /* ================== Memory Structure for room ======================= */

@@ -28,6 +28,7 @@ package com.dukemud;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.Direction;
+import com.dukemud.type.ExitFlag;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
 import com.dukemud.type.SectorType;
@@ -728,9 +729,7 @@ public final class Utils {
 	public static boolean AFF_FLAGGED(CharData ch, long flag) { return IS_SET(AFF_FLAGS(ch), flag); }
 	public static boolean PRF_FLAGGED(CharData ch, long flag) { return IS_SET(PRF_FLAGS(ch), flag); }
 	public static boolean ROOM_FLAGGED(int loc, long flag) { return IS_SET(ROOM_FLAGS(loc), flag); }
-	public static boolean EXIT_FLAGGED(RoomDirectionData exit, long flag) { return IS_SET(exit.exitInfo, flag); }
 	public static boolean OBJAFF_FLAGGED(ObjData obj, long flag) { return IS_SET(GET_OBJ_AFFECT(obj), flag); }
-	public static boolean OBJVAL_FLAGGED(ObjData obj, long flag) { return IS_SET(GET_OBJ_VAL(obj, 1), flag); }
 	public static boolean OBJWEAR_FLAGGED(ObjData obj, long flag) { return IS_SET(GET_OBJ_WEAR(obj), flag); }
 	public static boolean OBJ_FLAGGED(ObjData obj, long flag) { return IS_SET(GET_OBJ_EXTRA(obj), flag); }
 	/* HAS_SPELL_ROUTINE(spl, flag) is added with spell_parser.c */
@@ -1089,7 +1088,7 @@ public final class Utils {
 	public static RoomDirectionData EXIT(CharData ch, Direction door) { return Db.world[IN_ROOM(ch)].exit(door); }
 
 	public static boolean CAN_GO(CharData ch, Direction door) {
-		return EXIT(ch, door) != null && (EXIT(ch, door).toRoom != NOWHERE) && !IS_SET(EXIT(ch, door).exitInfo, EX_CLOSED);
+		return EXIT(ch, door) != null && (EXIT(ch, door).toRoom != NOWHERE) && !EXIT(ch, door).isFlagged(ExitFlag.CLOSED);
 	}
 
 	public static String CLASS_ABBR(CharData ch) { return IS_NPC(ch) ? "--" : PlayerClass.classAbbrevs[GET_CLASS(ch).value()]; }

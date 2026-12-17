@@ -16,6 +16,7 @@
 package com.dukemud;
 
 import com.dukemud.type.ApplyType;
+import com.dukemud.type.ContainerFlag;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.WearPosition;
 
@@ -105,7 +106,7 @@ public final class ActItem {
 				Comm.sendToChar(ch, "You don't see %s %s here.\r\n", AN(thecont.v), thecont.v);
 			else if (GET_OBJ_TYPE(cont) != ItemType.CONTAINER)
 				Comm.act("$p is not a container.", FALSE, ch, cont, null, Comm.TO_CHAR);
-			else if (OBJVAL_FLAGGED(cont, CONT_CLOSED))
+			else if (cont.isContainerFlagged(ContainerFlag.CLOSED))
 				Comm.sendToChar(ch, "You'd better open it first!\r\n");
 			else {
 				if (objDotmode == FIND_INDIV) {	/* put <obj> <container> */
@@ -203,7 +204,7 @@ public final class ActItem {
 		objDotmode = a.dots();
 		String arg = a.v;
 
-		if (OBJVAL_FLAGGED(cont, CONT_CLOSED))
+		if (cont.isContainerFlagged(ContainerFlag.CLOSED))
 			Comm.act("$p is closed.", FALSE, ch, cont, null, Comm.TO_CHAR);
 		else if (objDotmode == FIND_INDIV) {
 			if ((obj = getObjInListVis(ch, arg, null, cont.contains)) == null) {

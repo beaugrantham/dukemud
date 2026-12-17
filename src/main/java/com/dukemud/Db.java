@@ -28,6 +28,8 @@ package com.dukemud;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.ConnectionState;
+import com.dukemud.type.ExitFlag;
+import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
 import com.dukemud.type.SectorType;
@@ -956,11 +958,11 @@ public final class Db {
 		}
 		t[0] = r.i(0); t[1] = r.i(1); t[2] = r.i(2);
 		if (t[0] == 1)
-			world[room].dirOption[dir].exitInfo = EX_ISDOOR;
+			world[room].dirOption[dir].flags(Flags.of(ExitFlag.ISDOOR));
 		else if (t[0] == 2)
-			world[room].dirOption[dir].exitInfo = EX_ISDOOR | EX_PICKPROOF;
+			world[room].dirOption[dir].flags(Flags.of(ExitFlag.ISDOOR, ExitFlag.PICKPROOF));
 		else
-			world[room].dirOption[dir].exitInfo = 0;
+			world[room].dirOption[dir].flags(Flags.none());
 
 		world[room].dirOption[dir].key = t[1];
 		world[room].dirOption[dir].toRoom = t[2];
@@ -2422,16 +2424,16 @@ public final class Db {
 					RoomDirectionData dd = world[ZCMD.arg1].dirOption[ZCMD.arg2];
 					switch (ZCMD.arg3) {
 					case 0:
-						dd.exitInfo = REMOVE_BIT(dd.exitInfo, EX_LOCKED);
-						dd.exitInfo = REMOVE_BIT(dd.exitInfo, EX_CLOSED);
+						dd.removeFlag(ExitFlag.LOCKED);
+						dd.removeFlag(ExitFlag.CLOSED);
 						break;
 					case 1:
-						dd.exitInfo = SET_BIT(dd.exitInfo, EX_CLOSED);
-						dd.exitInfo = REMOVE_BIT(dd.exitInfo, EX_LOCKED);
+						dd.setFlag(ExitFlag.CLOSED);
+						dd.removeFlag(ExitFlag.LOCKED);
 						break;
 					case 2:
-						dd.exitInfo = SET_BIT(dd.exitInfo, EX_LOCKED);
-						dd.exitInfo = SET_BIT(dd.exitInfo, EX_CLOSED);
+						dd.setFlag(ExitFlag.LOCKED);
+						dd.setFlag(ExitFlag.CLOSED);
 						break;
 					}
 				}

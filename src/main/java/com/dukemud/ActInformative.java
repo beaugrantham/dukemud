@@ -16,7 +16,9 @@
 package com.dukemud;
 
 import com.dukemud.type.ConnectionState;
+import com.dukemud.type.ContainerFlag;
 import com.dukemud.type.Direction;
+import com.dukemud.type.ExitFlag;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
 
@@ -284,7 +286,7 @@ public final class ActInformative {
 		for (Direction door : Direction.values()) {
 			if (EXIT(ch, door) == null || EXIT(ch, door).toRoom == NOWHERE)
 				continue;
-			if (EXIT_FLAGGED(EXIT(ch, door), EX_CLOSED))
+			if (EXIT(ch, door).isFlagged(ExitFlag.CLOSED))
 				continue;
 
 			Comm.sendToChar(ch, "%c ", LOWER(door.displayName().charAt(0)));
@@ -307,7 +309,7 @@ public final class ActInformative {
 		for (Direction door : Direction.values()) {
 			if (EXIT(ch, door) == null || EXIT(ch, door).toRoom == NOWHERE)
 				continue;
-			if (EXIT_FLAGGED(EXIT(ch, door), EX_CLOSED))
+			if (EXIT(ch, door).isFlagged(ExitFlag.CLOSED))
 				continue;
 
 			len++;
@@ -368,9 +370,9 @@ public final class ActInformative {
 			else
 				Comm.sendToChar(ch, "You see nothing special.\r\n");
 
-			if (EXIT_FLAGGED(EXIT(ch, dir), EX_CLOSED) && EXIT(ch, dir).keyword != null)
+			if (EXIT(ch, dir).isFlagged(ExitFlag.CLOSED) && EXIT(ch, dir).keyword != null)
 				Comm.sendToChar(ch, "The %s is closed.\r\n", fname(EXIT(ch, dir).keyword));
-			else if (EXIT_FLAGGED(EXIT(ch, dir), EX_ISDOOR) && EXIT(ch, dir).keyword != null)
+			else if (EXIT(ch, dir).isFlagged(ExitFlag.ISDOOR) && EXIT(ch, dir).keyword != null)
 				Comm.sendToChar(ch, "The %s is open.\r\n", fname(EXIT(ch, dir).keyword));
 		} else
 			Comm.sendToChar(ch, "Nothing special there...\r\n");
@@ -392,7 +394,7 @@ public final class ActInformative {
 			Comm.sendToChar(ch, "There's nothing inside that!\r\n");
 		else {
 			if (GET_OBJ_TYPE(obj[0]) == ItemType.CONTAINER) {
-				if (OBJVAL_FLAGGED(obj[0], CONT_CLOSED))
+				if (obj[0].isContainerFlagged(ContainerFlag.CLOSED))
 					Comm.sendToChar(ch, "It is closed.\r\n");
 				else {
 					Comm.sendToChar(ch, "%s", fname(obj[0].name));
