@@ -783,32 +783,6 @@ public final class Utils {
 	public static int GET_SAVE(CharData ch, int i) { return ch.charSpecials.saved.applySavingThrow[i]; }
 	public static void GET_SAVE(CharData ch, int i, int value) { ch.charSpecials.saved.applySavingThrow[i] = value; }
 
-	public static int GET_COND(CharData ch, int i) { return CHECK_PLAYER_SPECIAL(ch, "saved.conditions[i]").saved.conditions[i]; }
-	public static void GET_COND(CharData ch, int i, int value) { CHECK_PLAYER_SPECIAL(ch, "saved.conditions[i]").saved.conditions[i] = value; }
-	public static int GET_LOADROOM(CharData ch) { return CHECK_PLAYER_SPECIAL(ch, "saved.load_room").saved.loadRoom; }
-	public static void GET_LOADROOM(CharData ch, int value) { CHECK_PLAYER_SPECIAL(ch, "saved.load_room").saved.loadRoom = value; }
-	public static int GET_PRACTICES(CharData ch) { return CHECK_PLAYER_SPECIAL(ch, "saved.spells_to_learn").saved.spellsToLearn; }
-	public static void GET_PRACTICES(CharData ch, int value) { CHECK_PLAYER_SPECIAL(ch, "saved.spells_to_learn").saved.spellsToLearn = value; }
-	public static int GET_WIMP_LEV(CharData ch) { return CHECK_PLAYER_SPECIAL(ch, "saved.wimp_level").saved.wimpLevel; }
-	public static void GET_WIMP_LEV(CharData ch, int value) { CHECK_PLAYER_SPECIAL(ch, "saved.wimp_level").saved.wimpLevel = value; }
-	public static int GET_FREEZE_LEV(CharData ch) { return CHECK_PLAYER_SPECIAL(ch, "saved.freeze_level").saved.freezeLevel; }
-	public static void GET_FREEZE_LEV(CharData ch, int value) { CHECK_PLAYER_SPECIAL(ch, "saved.freeze_level").saved.freezeLevel = value; }
-	public static int GET_BAD_PWS(CharData ch) { return CHECK_PLAYER_SPECIAL(ch, "saved.bad_pws").saved.badPws; }
-	public static void GET_BAD_PWS(CharData ch, int value) { CHECK_PLAYER_SPECIAL(ch, "saved.bad_pws").saved.badPws = value; }
-	public static boolean GET_TALK(CharData ch, int i) { return CHECK_PLAYER_SPECIAL(ch, "saved.talks[i]").saved.talks[i]; }
-	public static void GET_TALK(CharData ch, int i, boolean value) { CHECK_PLAYER_SPECIAL(ch, "saved.talks[i]").saved.talks[i] = value; }
-	public static String POOFIN(CharData ch) { return CHECK_PLAYER_SPECIAL(ch, "poofin").poofin; }
-	public static void POOFIN(CharData ch, String value) { CHECK_PLAYER_SPECIAL(ch, "poofin").poofin = value; }
-	public static String POOFOUT(CharData ch) { return CHECK_PLAYER_SPECIAL(ch, "poofout").poofout; }
-	public static void POOFOUT(CharData ch, String value) { CHECK_PLAYER_SPECIAL(ch, "poofout").poofout = value; }
-	public static Object GET_LAST_OLC_TARG(CharData ch) { return CHECK_PLAYER_SPECIAL(ch, "last_olc_targ").lastOlcTarg; }
-	public static void GET_LAST_OLC_TARG(CharData ch, Object value) { CHECK_PLAYER_SPECIAL(ch, "last_olc_targ").lastOlcTarg = value; }
-	public static int GET_LAST_OLC_MODE(CharData ch) { return CHECK_PLAYER_SPECIAL(ch, "last_olc_mode").lastOlcMode; }
-	public static void GET_LAST_OLC_MODE(CharData ch, int value) { CHECK_PLAYER_SPECIAL(ch, "last_olc_mode").lastOlcMode = value; }
-	public static Interpreter.AliasData GET_ALIASES(CharData ch) { return CHECK_PLAYER_SPECIAL(ch, "aliases").aliases; }
-	public static void GET_ALIASES(CharData ch, Interpreter.AliasData value) { CHECK_PLAYER_SPECIAL(ch, "aliases").aliases = value; }
-	public static long GET_LAST_TELL(CharData ch) { return CHECK_PLAYER_SPECIAL(ch, "last_tell").lastTell; }
-	public static void GET_LAST_TELL(CharData ch, long value) { CHECK_PLAYER_SPECIAL(ch, "last_tell").lastTell = value; }
 
 	/*
 	 * SPELL_IDENTIFY (201) is one past the end of skills[MAX_SKILLS + 1]: in C the access lands on

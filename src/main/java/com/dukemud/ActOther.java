@@ -61,7 +61,7 @@ public final class ActOther {
 
 			/* If someone is quitting in their house, let them load back here. */
 			if (!ch.isPlayerFlagged(PlayerFlag.LOADROOM) && Db.world[ch.getInRoom()].isFlagged(RoomFlag.HOUSE))
-				GET_LOADROOM(ch, GET_ROOM_VNUM(ch.getInRoom()));
+				ch.setLoadRoom(GET_ROOM_VNUM(ch.getInRoom()));
 
 			extractChar(ch);		/* Char is saved before extracting. */
 		}
@@ -616,8 +616,8 @@ public final class ActOther {
 		Interpreter.oneArgument(argument, arg);
 
 		if (arg.length() == 0) {
-			if (GET_WIMP_LEV(ch) != 0) {
-				Comm.sendToChar(ch, "Your current wimp level is %d hit points.\r\n", GET_WIMP_LEV(ch));
+			if (ch.getWimpLevel() != 0) {
+				Comm.sendToChar(ch, "Your current wimp level is %d hit points.\r\n", ch.getWimpLevel());
 				return;
 			} else {
 				Comm.sendToChar(ch, "At the moment, you're not a wimp.  (sure, sure...)\r\n");
@@ -634,11 +634,11 @@ public final class ActOther {
 					Comm.sendToChar(ch, "You can't set your wimp level above half your hit points.\r\n");
 				else {
 					Comm.sendToChar(ch, "Okay, you'll wimp out if you drop below %d hit points.\r\n", wimpLev);
-					GET_WIMP_LEV(ch, wimpLev);
+					ch.setWimpLevel(wimpLev);
 				}
 			} else {
 				Comm.sendToChar(ch, "Okay, you'll now tough out fights to the bitter end.\r\n");
-				GET_WIMP_LEV(ch, 0);
+				ch.setWimpLevel(0);
 			}
 		} else
 			Comm.sendToChar(ch, "Specify at how many hit points you want to wimp out at.  (0 to disable)\r\n");

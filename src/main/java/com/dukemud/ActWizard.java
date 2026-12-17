@@ -221,13 +221,13 @@ public final class ActWizard {
 		if ((location = findTargetRoom(ch, argument)) == NOWHERE)
 			return;
 
-		buf = strlcpyCopy(Printf.format("$n %s", POOFOUT(ch) != null ? POOFOUT(ch) : "disappears in a puff of smoke."), MAX_STRING_LENGTH);
+		buf = strlcpyCopy(Printf.format("$n %s", ch.getPoofout() != null ? ch.getPoofout() : "disappears in a puff of smoke."), MAX_STRING_LENGTH);
 		act(buf, TRUE, ch, null, null, TO_ROOM);
 
 		charFromRoom(ch);
 		charToRoom(ch, location);
 
-		buf = strlcpyCopy(Printf.format("$n %s", POOFIN(ch) != null ? POOFIN(ch) : "appears with an ear-splitting bang."), MAX_STRING_LENGTH);
+		buf = strlcpyCopy(Printf.format("$n %s", ch.getPoofin() != null ? ch.getPoofin() : "appears with an ear-splitting bang."), MAX_STRING_LENGTH);
 		act(buf, TRUE, ch, null, null, TO_ROOM);
 
 		ActInformative.lookAtRoom(ch, 0);
@@ -587,8 +587,8 @@ public final class ActWizard {
 				((k.player.time.played % 3600) / 60), age(k).year);
 
 			sendToChar(ch, "Hometown: [%d], Speaks: [%d/%d/%d], (STL[%d]/per[%d]/NSTL[%d])\r\n",
-				k.player.hometown, GET_TALK(k, 0) ? 1 : 0, GET_TALK(k, 1) ? 1 : 0, GET_TALK(k, 2) ? 1 : 0,
-				GET_PRACTICES(k), intApp[k.getInt()].learn,
+				k.player.hometown, k.getTalk(0) ? 1 : 0, k.getTalk(1) ? 1 : 0, k.getTalk(2) ? 1 : 0,
+				k.getPractices(), intApp[k.getInt()].learn,
 				wisApp[k.getWis()].bonus);
 		}
 		sendToChar(ch, "Str: [%s%d/%d%s]  Int: [%s%d%s]  Wis: [%s%d%s]  "
@@ -654,7 +654,7 @@ public final class ActWizard {
 		sendToChar(ch, "eq: %d\r\n", i2);
 
 		if (!k.isNpc())
-			sendToChar(ch, "Hunger: %d, Thirst: %d, Drunk: %d\r\n", GET_COND(k, FULL), GET_COND(k, THIRST), GET_COND(k, DRUNK));
+			sendToChar(ch, "Hunger: %d, Thirst: %d, Drunk: %d\r\n", k.getCond(FULL), k.getCond(THIRST), k.getCond(DRUNK));
 
 		column = sendToChar(ch, "Master is: %s, Followers are:", k.master != null ? k.master.getName() : "<none>");
 		if (k.followers == null)
@@ -1336,9 +1336,9 @@ public final class ActWizard {
 
 		String msg = argument.isEmpty() ? null : argument;
 		if (poofin)
-			POOFIN(ch, msg);
+			ch.setPoofin(msg);
 		else
-			POOFOUT(ch, msg);
+			ch.setPoofout(msg);
 
 		sendToChar(ch, "%s", OK);
 	}
@@ -1715,7 +1715,7 @@ public final class ActWizard {
 					return;
 				}
 				vict.setPlayerFlag(PlayerFlag.FROZEN);
-				GET_FREEZE_LEV(vict, ch.getLevel());
+				vict.setFreezeLevel(ch.getLevel());
 				sendToChar(vict, "A bitter wind suddenly rises and drains every erg of heat from your body!\r\nYou feel frozen!\r\n");
 				sendToChar(ch, "Frozen.\r\n");
 				act("A sudden cold wind conjured from nowhere freezes $n!", FALSE, vict, null, null, TO_ROOM);
@@ -1726,9 +1726,9 @@ public final class ActWizard {
 					sendToChar(ch, "Sorry, your victim is not morbidly encased in ice at the moment.\r\n");
 					return;
 				}
-				if (GET_FREEZE_LEV(vict) > ch.getLevel()) {
+				if (vict.getFreezeLevel() > ch.getLevel()) {
 					sendToChar(ch, "Sorry, a level %d God froze %s... you can't unfreeze %s.\r\n",
-						GET_FREEZE_LEV(vict), vict.getName(), HMHR(vict));
+						vict.getFreezeLevel(), vict.getName(), HMHR(vict));
 					return;
 				}
 				mudlog(BRF, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s un-frozen by %s.", vict.getName(), ch.getName());
@@ -2292,18 +2292,18 @@ public final class ActWizard {
 		case 27:
 		case 28:
 			value = RANGE(0, 100, value);
-			GET_PRACTICES(vict, value);
+			vict.setPractices(value);
 			break;
 		case 29:
 		case 30:
 		case 31:
 			if (strCmp(valArg, "off") == 0) {
-				GET_COND(vict, (mode - 29), -1); /* warning: magic number here */
+				vict.setCond((mode - 29), -1); /* warning: magic number here */
 				sendToChar(ch, "%s's %s now off.\r\n", vict.getName(), setFields[mode].cmd);
 			} else if (isNumber(valArg) != 0) {
 				value = atoi(valArg);
 				value = RANGE(0, 24, value);
-				GET_COND(vict, (mode - 29), value); /* and here too */
+				vict.setCond((mode - 29), value); /* and here too */
 				sendToChar(ch, "%s's %s set to %d.\r\n", vict.getName(), setFields[mode].cmd, value);
 			} else {
 				sendToChar(ch, "Must be 'off' or a value from 0 to 24.\r\n");
@@ -2371,8 +2371,8 @@ public final class ActWizard {
 				rvnum = atoi(valArg);
 				if (realRoom(rvnum) != NOWHERE) {
 					vict.setPlayerFlag(PlayerFlag.LOADROOM);
-					GET_LOADROOM(vict, rvnum);
-					sendToChar(ch, "%s will enter at room #%d.", vict.getName(), GET_LOADROOM(vict));
+					vict.setLoadRoom(rvnum);
+					sendToChar(ch, "%s will enter at room #%d.", vict.getName(), vict.getLoadRoom());
 				} else {
 					sendToChar(ch, "That room does not exist!\r\n");
 					return (0);

@@ -526,7 +526,7 @@ public final class Interpreter {
 
 		if (arg.length() == 0) {	/* no argument specified -- list currently defined aliases */
 			Comm.sendToChar(ch, "Currently defined aliases:\r\n");
-			if ((a = GET_ALIASES(ch)) == null)
+			if ((a = ch.getAliases()) == null)
 				Comm.sendToChar(ch, " None.\r\n");
 			else {
 				while (a != null) {
@@ -536,12 +536,12 @@ public final class Interpreter {
 			}
 		} else {			/* otherwise, add or remove aliases */
 			/* is this an alias we've already defined? */
-			if ((a = findAlias(GET_ALIASES(ch), arg.toString())) != null) {
-				/* REMOVE_FROM_LIST(a, GET_ALIASES(ch), next) */
-				if (a == GET_ALIASES(ch))
-					GET_ALIASES(ch, a.next);
+			if ((a = findAlias(ch.getAliases(), arg.toString())) != null) {
+				/* REMOVE_FROM_LIST(a, ch.getAliases(), next) */
+				if (a == ch.getAliases())
+					ch.setAliases(a.next);
 				else {
-					temp = GET_ALIASES(ch);
+					temp = ch.getAliases();
 					while (temp != null && temp.next != a)
 						temp = temp.next;
 					if (temp != null)
@@ -568,8 +568,8 @@ public final class Interpreter {
 					a.type = ALIAS_COMPLEX;
 				else
 					a.type = ALIAS_SIMPLE;
-				a.next = GET_ALIASES(ch);
-				GET_ALIASES(ch, a);
+				a.next = ch.getAliases();
+				ch.setAliases(a);
 				Comm.sendToChar(ch, "Alias added.\r\n");
 			}
 		}
@@ -656,7 +656,7 @@ public final class Interpreter {
 			return false;
 
 		/* bail out immediately if the guy doesn't have any aliases */
-		if ((tmp = GET_ALIASES(d.character)) == null)
+		if ((tmp = d.character.getAliases()) == null)
 			return false;
 
 		/* find the alias we're supposed to match */
@@ -1005,7 +1005,7 @@ public final class Interpreter {
 			else {
 				if (strncmp(CRYPT(arg, d.character.getPasswd()), d.character.getPasswd(), Structs.MAX_PWD_LENGTH) != 0) {
 					mudlog(BRF, Structs.LVL_GOD, TRUE, "Bad PW: %s [%s]", d.character.getName(), d.host);
-					GET_BAD_PWS(d.character, GET_BAD_PWS(d.character) + 1);
+					d.character.setBadPws(d.character.getBadPws() + 1);
 					Db.saveChar(d.character);
 					if (++d.badPws >= Config.maxBadPws) {	/* 3 strikes and you're out. */
 						Comm.writeToOutput(d, "Wrong password... disconnecting.\r\n");
@@ -1018,8 +1018,8 @@ public final class Interpreter {
 				}
 
 				/* Password was correct. */
-				loadResult = GET_BAD_PWS(d.character);
-				GET_BAD_PWS(d.character, 0);
+				loadResult = d.character.getBadPws();
+				d.character.setBadPws(0);
 				d.badPws = 0;
 
 				if (Ban.isbanned(d) == Db.BAN_SELECT &&
@@ -1051,7 +1051,7 @@ public final class Interpreter {
 							+ "%s%d LOGIN FAILURE%s SINCE LAST SUCCESSFUL LOGIN.%s\r\n",
 							Screen.CCRED(d.character, Screen.cSPR), loadResult,
 							(loadResult > 1) ? "S" : "", Screen.CCNRM(d.character, Screen.cSPR));
-					GET_BAD_PWS(d.character, 0);
+					d.character.setBadPws(0);
 				}
 				Comm.writeToOutput(d, "\r\n*** PRESS RETURN: ");
 				STATE(d, ConnectionState.RMOTD);
@@ -1164,7 +1164,7 @@ public final class Interpreter {
 				 * We have to place the character in a room before equipping them
 				 * or equip_char() will gripe about the person in NOWHERE.
 				 */
-				if ((loadRoom = GET_LOADROOM(d.character)) != Structs.NOWHERE)
+				if ((loadRoom = d.character.getLoadRoom()) != Structs.NOWHERE)
 					loadRoom = Db.realRoom(loadRoom);
 
 				/* If char was saved with NOWHERE, or real_room above failed... */
@@ -1186,7 +1186,7 @@ public final class Interpreter {
 
 				/* Clear their load room if it's not persistant. */
 				if (!d.character.isPlayerFlagged(PlayerFlag.LOADROOM))
-					GET_LOADROOM(d.character, Structs.NOWHERE);
+					d.character.setLoadRoom(Structs.NOWHERE);
 				Db.saveChar(d.character);
 
 				Comm.act("$n has entered the game.", TRUE, d.character, null, null, Comm.TO_ROOM);

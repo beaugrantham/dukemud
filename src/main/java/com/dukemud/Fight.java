@@ -728,8 +728,8 @@ public final class Fight {
 				if (ch != victim && victim.isMobFlagged(MobFlag.WIMPY))
 					ActOffensive.doFlee(victim, null, 0, 0);
 			}
-			if (!victim.isNpc() && GET_WIMP_LEV(victim) != 0 && (victim != ch) &&
-					victim.getHit() < GET_WIMP_LEV(victim) && victim.getHit() > 0) {
+			if (!victim.isNpc() && victim.getWimpLevel() != 0 && (victim != ch) &&
+					victim.getHit() < victim.getWimpLevel() && victim.getHit() > 0) {
 				Comm.sendToChar(victim, "You wimp out, and attempt to flee!\r\n");
 				ActOffensive.doFlee(victim, null, 0, 0);
 			}

@@ -795,13 +795,13 @@ public final class ActItem {
 			Comm.sendToChar(ch, "You have to be holding that to drink from it.\r\n");
 			return;
 		}
-		if ((GET_COND(ch, DRUNK) > 10) && (GET_COND(ch, THIRST) > 0)) {
+		if ((ch.getCond(DRUNK) > 10) && (ch.getCond(THIRST) > 0)) {
 			/* The pig is drunk */
 			Comm.sendToChar(ch, "You can't seem to get close enough to your mouth.\r\n");
 			Comm.act("$n tries to drink but misses $s mouth!", TRUE, ch, null, null, Comm.TO_ROOM);
 			return;
 		}
-		if ((GET_COND(ch, FULL) > 20) && (GET_COND(ch, THIRST) > 0)) {
+		if ((ch.getCond(FULL) > 20) && (ch.getCond(THIRST) > 0)) {
 			Comm.sendToChar(ch, "Your stomach can't contain anymore!\r\n");
 			return;
 		}
@@ -816,7 +816,7 @@ public final class ActItem {
 			Comm.sendToChar(ch, "You drink the %s.\r\n", Constants.drinks[GET_OBJ_VAL(temp, 2)]);
 
 			if (Constants.drinkAff[GET_OBJ_VAL(temp, 2)][DRUNK] > 0)
-				amount = (25 - GET_COND(ch, THIRST)) / Constants.drinkAff[GET_OBJ_VAL(temp, 2)][DRUNK];
+				amount = (25 - ch.getCond(THIRST)) / Constants.drinkAff[GET_OBJ_VAL(temp, 2)][DRUNK];
 			else
 				amount = randNumber(3, 10);
 
@@ -837,13 +837,13 @@ public final class ActItem {
 		Limits.gainCondition(ch, FULL,   Constants.drinkAff[GET_OBJ_VAL(temp, 2)][FULL]   * amount / 4);
 		Limits.gainCondition(ch, THIRST, Constants.drinkAff[GET_OBJ_VAL(temp, 2)][THIRST] * amount / 4);
 
-		if (GET_COND(ch, DRUNK) > 10)
+		if (ch.getCond(DRUNK) > 10)
 			Comm.sendToChar(ch, "You feel drunk.\r\n");
 
-		if (GET_COND(ch, THIRST) > 20)
+		if (ch.getCond(THIRST) > 20)
 			Comm.sendToChar(ch, "You don't feel thirsty any more.\r\n");
 
-		if (GET_COND(ch, FULL) > 20)
+		if (ch.getCond(FULL) > 20)
 			Comm.sendToChar(ch, "You are full.\r\n");
 
 		if (GET_OBJ_VAL(temp, 3) != 0) {	/* The crap was poisoned ! */
@@ -896,7 +896,7 @@ public final class ActItem {
 			Comm.sendToChar(ch, "You can't eat THAT!\r\n");
 			return;
 		}
-		if (GET_COND(ch, FULL) > 20) {/* Stomach full */
+		if (ch.getCond(FULL) > 20) {/* Stomach full */
 			Comm.sendToChar(ch, "You are too full to eat more!\r\n");
 			return;
 		}
@@ -912,7 +912,7 @@ public final class ActItem {
 
 		Limits.gainCondition(ch, FULL, amount);
 
-		if (GET_COND(ch, FULL) > 20)
+		if (ch.getCond(FULL) > 20)
 			Comm.sendToChar(ch, "You are full.\r\n");
 
 		if (GET_OBJ_VAL(food, 3) != 0 && (ch.getLevel() < LVL_IMMORT)) {

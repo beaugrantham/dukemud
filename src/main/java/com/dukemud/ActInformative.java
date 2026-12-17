@@ -706,13 +706,13 @@ public final class ActInformative {
 			break;
 		}
 
-		if (GET_COND(ch, DRUNK) > 10)
+		if (ch.getCond(DRUNK) > 10)
 			Comm.sendToChar(ch, "You are intoxicated.\r\n");
 
-		if (GET_COND(ch, FULL) == 0)
+		if (ch.getCond(FULL) == 0)
 			Comm.sendToChar(ch, "You are hungry.\r\n");
 
-		if (GET_COND(ch, THIRST) == 0)
+		if (ch.getCond(THIRST) == 0)
 			Comm.sendToChar(ch, "You are thirsty.\r\n");
 
 		if (ch.isAffectFlagged(AffectFlag.BLIND))
@@ -1439,10 +1439,10 @@ public final class ActInformative {
 		if (ch.isNpc())
 			return;
 
-		if (GET_WIMP_LEV(ch) == 0)
+		if (ch.getWimpLevel() == 0)
 			buf2 = "OFF";
 		else
-			buf2 = Printf.format("%-3.3d", GET_WIMP_LEV(ch));
+			buf2 = Printf.format("%-3.3d", ch.getWimpLevel());
 
 		if (ch.getLevel() >= LVL_IMMORT) {
 			Comm.sendToChar(ch,

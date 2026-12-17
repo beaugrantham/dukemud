@@ -484,9 +484,9 @@ public final class PlayerClass {
 		ch.setMana(ch.getMaxMana());
 		ch.setMove(ch.getMaxMove());
 
-		Utils.GET_COND(ch, Structs.THIRST, 24);
-		Utils.GET_COND(ch, Structs.FULL, 24);
-		Utils.GET_COND(ch, Structs.DRUNK, 0);
+		ch.setCond(Structs.THIRST, 24);
+		ch.setCond(Structs.FULL, 24);
+		ch.setCond(Structs.DRUNK, 0);
 
 		if (Config.siteokEveryone != 0)
 			ch.setPlayerFlag(PlayerFlag.SITEOK);
@@ -897,13 +897,13 @@ public final class PlayerClass {
 			ch.points.maxMana += addMana;
 
 		if (Utils.IS_MAGIC_USER(ch) || Utils.IS_CLERIC(ch))
-			Utils.GET_PRACTICES(ch, Utils.GET_PRACTICES(ch) + Utils.MAX(2, Constants.wisApp[ch.getWis()].bonus));
+			ch.setPractices(ch.getPractices() + Utils.MAX(2, Constants.wisApp[ch.getWis()].bonus));
 		else
-			Utils.GET_PRACTICES(ch, Utils.GET_PRACTICES(ch) + Utils.MIN(2, Utils.MAX(1, Constants.wisApp[ch.getWis()].bonus)));
+			ch.setPractices(ch.getPractices() + Utils.MIN(2, Utils.MAX(1, Constants.wisApp[ch.getWis()].bonus)));
 
 		if (ch.getLevel() >= Structs.LVL_IMMORT) {
 			for (i = 0; i < 3; i++)
-				Utils.GET_COND(ch, i, -1);
+				ch.setCond(i, -1);
 			ch.setPrefFlag(PrefFlag.HOLYLIGHT);
 		}
 

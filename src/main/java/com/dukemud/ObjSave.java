@@ -1066,7 +1066,7 @@ public final class ObjSave {
 
 			Comm.act("$n helps $N into $S private chamber.", FALSE, ch, null, recep, Comm.TO_NOTVICT);
 
-			GET_LOADROOM(ch, GET_ROOM_VNUM(ch.getInRoom()));
+			ch.setLoadRoom(GET_ROOM_VNUM(ch.getInRoom()));
 			extractChar(ch);	/* It saves. */
 		} else {
 			crashOfferRent(ch, recep, TRUE, mode);

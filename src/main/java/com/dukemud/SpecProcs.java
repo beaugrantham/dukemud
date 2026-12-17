@@ -101,14 +101,14 @@ public final class SpecProcs {
 		int i, sortpos, nlen;
 		StringBuilder buf2 = new StringBuilder();
 
-		if (GET_PRACTICES(ch) == 0) {
+		if (ch.getPractices() == 0) {
 			Comm.sendToChar(ch, "You have no practice sessions remaining.\r\n");
 			return;
 		}
 
 		buf2.append(Printf.format("You have %d practice session%s remaining.\r\n"
-				+ "You know of the following %ss:\r\n", GET_PRACTICES(ch),
-				GET_PRACTICES(ch) == 1 ? "" : "s", SPLSKL(ch)));
+				+ "You know of the following %ss:\r\n", ch.getPractices(),
+				ch.getPractices() == 1 ? "" : "s", SPLSKL(ch)));
 
 		for (sortpos = 1; sortpos <= MAX_SKILLS; sortpos++) {
 			i = spellSortInfo[sortpos];
@@ -142,7 +142,7 @@ public final class SpecProcs {
 			listSkills(ch);
 			return (TRUE);
 		}
-		if (GET_PRACTICES(ch) <= 0) {
+		if (ch.getPractices() <= 0) {
 			sendToChar(ch, "You do not seem to be able to practice now.\r\n");
 			return (TRUE);
 		}
@@ -159,7 +159,7 @@ public final class SpecProcs {
 			return (TRUE);
 		}
 		sendToChar(ch, "You practice for a while...\r\n");
-		GET_PRACTICES(ch, GET_PRACTICES(ch) - 1);
+		ch.setPractices(ch.getPractices() - 1);
 
 		percent = GET_SKILL(ch, skillNum);
 		percent += MIN(MAXGAIN(ch), MAX(MINGAIN(ch), intApp[ch.getInt()].learn));

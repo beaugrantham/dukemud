@@ -99,7 +99,7 @@ public final class ActComm {
 		}
 
 		if (!vict.isNpc() && !ch.isNpc())
-			GET_LAST_TELL(vict, ch.getIdnum());
+			vict.setLastTell(ch.getIdnum());
 	}
 
 	public static boolean isTellOk(CharData ch, CharData vict) {
@@ -149,7 +149,7 @@ public final class ActComm {
 
 		argument = Interpreter.skipSpaces(argument);
 
-		if (GET_LAST_TELL(ch) == NOBODY)
+		if (ch.getLastTell() == NOBODY)
 			Comm.sendToChar(ch, "You have nobody to reply to!\r\n");
 		else if (argument.isEmpty())
 			Comm.sendToChar(ch, "What is your reply?\r\n");
@@ -160,7 +160,7 @@ public final class ActComm {
 			 * a pointer, which is much better because it's safer, plus will still
 			 * work if someone logs out and back in again.
 			 */
-			while (tch != null && (tch.isNpc() || tch.getIdnum() != GET_LAST_TELL(ch)))
+			while (tch != null && (tch.isNpc() || tch.getIdnum() != ch.getLastTell()))
 				tch = tch.next;
 
 			if (tch == null)

@@ -287,4 +287,58 @@ public class CharData {
 	public void setEq(int i, ObjData value) { equipment[i] = value; }
 	/** C: GET_EQ (assigned) */
 	public void setEq(WearPosition i, ObjData value) { equipment[i.value()] = value; }
+
+	/* Player-only data: using it on a mob logs like the C CHECK_PLAYER_SPECIAL (depth 2 = the caller of the accessor). */
+	/** C: GET_COND (player only; using it on a mob is logged) */
+	public int getCond(int i) { return Utils.checkPlayerSpecial(this, "saved.conditions[i]", 2).saved.conditions[i]; }
+	/** C: GET_COND (assigned) */
+	public void setCond(int i, int value) { Utils.checkPlayerSpecial(this, "saved.conditions[i]", 2).saved.conditions[i] = value; }
+	/** C: GET_LOADROOM (player only; using it on a mob is logged) */
+	public int getLoadRoom() { return Utils.checkPlayerSpecial(this, "saved.load_room", 2).saved.loadRoom; }
+	/** C: GET_LOADROOM (assigned) */
+	public void setLoadRoom(int value) { Utils.checkPlayerSpecial(this, "saved.load_room", 2).saved.loadRoom = value; }
+	/** C: GET_PRACTICES (player only; using it on a mob is logged) */
+	public int getPractices() { return Utils.checkPlayerSpecial(this, "saved.spells_to_learn", 2).saved.spellsToLearn; }
+	/** C: GET_PRACTICES (assigned) */
+	public void setPractices(int value) { Utils.checkPlayerSpecial(this, "saved.spells_to_learn", 2).saved.spellsToLearn = value; }
+	/** C: GET_WIMP_LEV (player only; using it on a mob is logged) */
+	public int getWimpLevel() { return Utils.checkPlayerSpecial(this, "saved.wimp_level", 2).saved.wimpLevel; }
+	/** C: GET_WIMP_LEV (assigned) */
+	public void setWimpLevel(int value) { Utils.checkPlayerSpecial(this, "saved.wimp_level", 2).saved.wimpLevel = value; }
+	/** C: GET_FREEZE_LEV (player only; using it on a mob is logged) */
+	public int getFreezeLevel() { return Utils.checkPlayerSpecial(this, "saved.freeze_level", 2).saved.freezeLevel; }
+	/** C: GET_FREEZE_LEV (assigned) */
+	public void setFreezeLevel(int value) { Utils.checkPlayerSpecial(this, "saved.freeze_level", 2).saved.freezeLevel = value; }
+	/** C: GET_BAD_PWS (player only; using it on a mob is logged) */
+	public int getBadPws() { return Utils.checkPlayerSpecial(this, "saved.bad_pws", 2).saved.badPws; }
+	/** C: GET_BAD_PWS (assigned) */
+	public void setBadPws(int value) { Utils.checkPlayerSpecial(this, "saved.bad_pws", 2).saved.badPws = value; }
+	/** C: GET_TALK (player only; using it on a mob is logged) */
+	public boolean getTalk(int i) { return Utils.checkPlayerSpecial(this, "saved.talks[i]", 2).saved.talks[i]; }
+	/** C: GET_TALK (assigned) */
+	public void setTalk(int i, boolean value) { Utils.checkPlayerSpecial(this, "saved.talks[i]", 2).saved.talks[i] = value; }
+	/** C: POOFIN (player only; using it on a mob is logged) */
+	public String getPoofin() { return Utils.checkPlayerSpecial(this, "poofin", 2).poofin; }
+	/** C: POOFIN (assigned) */
+	public void setPoofin(String value) { Utils.checkPlayerSpecial(this, "poofin", 2).poofin = value; }
+	/** C: POOFOUT (player only; using it on a mob is logged) */
+	public String getPoofout() { return Utils.checkPlayerSpecial(this, "poofout", 2).poofout; }
+	/** C: POOFOUT (assigned) */
+	public void setPoofout(String value) { Utils.checkPlayerSpecial(this, "poofout", 2).poofout = value; }
+	/** C: GET_LAST_OLC_TARG (player only; using it on a mob is logged) */
+	public Object getLastOlcTarg() { return Utils.checkPlayerSpecial(this, "last_olc_targ", 2).lastOlcTarg; }
+	/** C: GET_LAST_OLC_TARG (assigned) */
+	public void setLastOlcTarg(Object value) { Utils.checkPlayerSpecial(this, "last_olc_targ", 2).lastOlcTarg = value; }
+	/** C: GET_LAST_OLC_MODE (player only; using it on a mob is logged) */
+	public int getLastOlcMode() { return Utils.checkPlayerSpecial(this, "last_olc_mode", 2).lastOlcMode; }
+	/** C: GET_LAST_OLC_MODE (assigned) */
+	public void setLastOlcMode(int value) { Utils.checkPlayerSpecial(this, "last_olc_mode", 2).lastOlcMode = value; }
+	/** C: GET_ALIASES (player only; using it on a mob is logged) */
+	public Interpreter.AliasData getAliases() { return Utils.checkPlayerSpecial(this, "aliases", 2).aliases; }
+	/** C: GET_ALIASES (assigned) */
+	public void setAliases(Interpreter.AliasData value) { Utils.checkPlayerSpecial(this, "aliases", 2).aliases = value; }
+	/** C: GET_LAST_TELL (player only; using it on a mob is logged) */
+	public long getLastTell() { return Utils.checkPlayerSpecial(this, "last_tell", 2).lastTell; }
+	/** C: GET_LAST_TELL (assigned) */
+	public void setLastTell(long value) { Utils.checkPlayerSpecial(this, "last_tell", 2).lastTell = value; }
 }

@@ -1737,7 +1737,7 @@ public final class Db {
 		if (ch.getMana() <= 0)
 			ch.setMana(1);
 
-		GET_LAST_TELL(ch, NOBODY);
+		ch.setLastTell(NOBODY);
 	}
 
 	/* memset(x, 0, sizeof(*x)): copy every field from a freshly constructed instance */
@@ -2616,9 +2616,9 @@ public final class Db {
 		ch.points = structCopy(st.points);
 		ch.charSpecials.saved = structCopy(st.charSpecialsSaved);
 		ch.playerSpecials.saved = structCopy(st.playerSpecialsSaved);
-		POOFIN(ch, null);
-		POOFOUT(ch, null);
-		GET_LAST_TELL(ch, NOBODY);
+		ch.setPoofin(null);
+		ch.setPoofout(null);
+		ch.setLastTell(NOBODY);
 
 		if (ch.points.maxMana < 100)
 			ch.points.maxMana = 100;
@@ -2814,7 +2814,7 @@ public final class Db {
 		ch.setAc(100);
 
 		for (i = 0; i < MAX_TONGUE; i++)
-			GET_TALK(ch, i, false);
+			ch.setTalk(i, false);
 
 		/*
 		 * make favors for sex -- or in English, we bias the height and weight of the
@@ -2859,9 +2859,9 @@ public final class Db {
 		ch.realAbils.cha = 25;
 
 		for (i = 0; i < 3; i++)
-			GET_COND(ch, i, (ch.getLevel() == LVL_IMPL ? -1 : 24));
+			ch.setCond(i, (ch.getLevel() == LVL_IMPL ? -1 : 24));
 
-		GET_LOADROOM(ch, NOWHERE);
+		ch.setLoadRoom(NOWHERE);
 	}
 
 	public static void doReboot(CharData ch, String argument, int cmd, int subcmd) {

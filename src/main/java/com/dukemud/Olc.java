@@ -109,8 +109,8 @@ public final class Olc {
 			olcSetShow(ch, olcMode, argument);
 			return;
 		case OLC_REPEAT:
-			if ((olcMode = GET_LAST_OLC_MODE(ch)) == 0 ||
-					((olcTarg = GET_LAST_OLC_TARG(ch)) == null)) {
+			if ((olcMode = ch.getLastOlcMode()) == 0 ||
+					((olcTarg = ch.getLastOlcTarg()) == null)) {
 				Comm.sendToChar(ch, "No last OLC operation!\r\n");
 				return;
 			}
@@ -172,8 +172,8 @@ public final class Olc {
 			Comm.sendToChar(ch, "You can't modify that.\r\n");
 			return;
 		}
-		GET_LAST_OLC_MODE(ch, olcMode);
-		GET_LAST_OLC_TARG(ch, olcTarg);
+		ch.setLastOlcMode(olcMode);
+		ch.setLastOlcTarg(olcTarg);
 
 		olcCh = ch;
 		olcInterpreter(olcTarg, olcMode, argument);

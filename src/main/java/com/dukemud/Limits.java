@@ -134,17 +134,17 @@ public final class Limits {
 	public static void gainCondition(CharData ch, int condition, int value) {
 		boolean intoxicated;
 
-		if (ch.isNpc() || GET_COND(ch, condition) == -1)	/* No change */
+		if (ch.isNpc() || ch.getCond(condition) == -1)	/* No change */
 			return;
 
-		intoxicated = (GET_COND(ch, DRUNK) > 0);
+		intoxicated = (ch.getCond(DRUNK) > 0);
 
-		GET_COND(ch, condition, GET_COND(ch, condition) + value);
+		ch.setCond(condition, ch.getCond(condition) + value);
 
-		GET_COND(ch, condition, Math.max(0, GET_COND(ch, condition)));
-		GET_COND(ch, condition, Math.min(24, GET_COND(ch, condition)));
+		ch.setCond(condition, Math.max(0, ch.getCond(condition)));
+		ch.setCond(condition, Math.min(24, ch.getCond(condition)));
 
-		if (GET_COND(ch, condition) != 0 || ch.isPlayerFlagged(PlayerFlag.WRITING))
+		if (ch.getCond(condition) != 0 || ch.isPlayerFlagged(PlayerFlag.WRITING))
 			return;
 
 		switch (condition) {
@@ -210,7 +210,7 @@ public final class Limits {
 			if (IS_MAGIC_USER(ch) || IS_CLERIC(ch))
 				gain *= 2;
 
-			if ((GET_COND(ch, FULL) == 0) || (GET_COND(ch, THIRST) == 0))
+			if ((ch.getCond(FULL) == 0) || (ch.getCond(THIRST) == 0))
 				gain /= 4;
 		}
 
@@ -246,7 +246,7 @@ public final class Limits {
 			if (IS_MAGIC_USER(ch) || IS_CLERIC(ch))
 				gain /= 2;	/* Ouch. */
 
-			if ((GET_COND(ch, FULL) == 0) || (GET_COND(ch, THIRST) == 0))
+			if ((ch.getCond(FULL) == 0) || (ch.getCond(THIRST) == 0))
 				gain /= 4;
 		}
 
@@ -279,7 +279,7 @@ public final class Limits {
 				break;
 			}
 
-			if ((GET_COND(ch, FULL) == 0) || (GET_COND(ch, THIRST) == 0))
+			if ((ch.getCond(FULL) == 0) || (ch.getCond(THIRST) == 0))
 				gain /= 4;
 		}
 

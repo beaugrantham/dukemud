@@ -31,7 +31,7 @@ public final class Alias {
 		getFilename(fn, MAX_STRING_LENGTH, ALIAS_FILE, ch.getName());
 		CFile.remove(fn.toString());
 
-		if (GET_ALIASES(ch) == null)
+		if (ch.getAliases() == null)
 			return;
 
 		if ((file = CFile.fopen(fn.toString(), "w")) == null) {
@@ -39,7 +39,7 @@ public final class Alias {
 			return;
 		}
 
-		for (temp = GET_ALIASES(ch); temp != null; temp = temp.next) {
+		for (temp = ch.getAliases(); temp != null; temp = temp.next) {
 			int aliaslen = temp.alias.length();
 			int repllen = temp.replacement.length() - 1;
 
@@ -70,8 +70,8 @@ public final class Alias {
 			return;
 		}
 
-		GET_ALIASES(ch, new Interpreter.AliasData());
-		t2 = GET_ALIASES(ch);
+		ch.setAliases(new Interpreter.AliasData());
+		t2 = ch.getAliases();
 
 		for (;;) {
 			String s;
@@ -107,7 +107,7 @@ public final class Alias {
 			if (prev != null)
 				prev.next = null;
 			else
-				GET_ALIASES(ch, null);	/* C leaves a dangling pointer here; it can't be used safely */
+				ch.setAliases(null);	/* C leaves a dangling pointer here; it can't be used safely */
 		}
 		file.fclose();
 	}
