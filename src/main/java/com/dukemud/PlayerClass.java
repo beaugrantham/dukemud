@@ -52,7 +52,7 @@ public final class PlayerClass {
 	 * invalid_class is used by handler.c to determine if a piece of equipment is
 	 * usable by a particular class, based on the ITEM_ANTI_{class} bitvectors.
 	 */
-	public static int invalidClass(Structs.CharData ch, Structs.ObjData obj) {
+	public static int invalidClass(CharData ch, ObjData obj) {
 		if (obj.isExtraFlagged(ObjExtraFlag.ANTI_MAGIC_USER) && Utils.IS_MAGIC_USER(ch))
 			return Utils.TRUE;
 

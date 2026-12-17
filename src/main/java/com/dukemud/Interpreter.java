@@ -58,7 +58,7 @@ public final class Interpreter {
 	 * An ACMD in Java is a static method matching this interface.
 	 */
 	public interface Acmd {
-		void call(Structs.CharData ch, String argument, int cmd, int subcmd);
+		void call(CharData ch, String argument, int cmd, int subcmd);
 	}
 
 	/* ACMD(do_move) is declared here in C; its body is in act.movement.c */
@@ -426,7 +426,7 @@ public final class Interpreter {
 	 * It makes sure you are the proper level and position to execute the command,
 	 * then calls the appropriate function.
 	 */
-	public static void commandInterpreter(Structs.CharData ch, String argument) {
+	public static void commandInterpreter(CharData ch, String argument) {
 		int cmd, length;
 		String line;
 		StringBuilder arg = new StringBuilder();
@@ -514,7 +514,7 @@ public final class Interpreter {
 	}
 
 	/* The interface to the outside world: do_alias */
-	public static void doAlias(Structs.CharData ch, String argument, int cmd, int subcmd) {
+	public static void doAlias(CharData ch, String argument, int cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 		String repl;
 		AliasData a, temp;
@@ -646,7 +646,7 @@ public final class Interpreter {
 	 *   true  (1): String was _not_ modified in place; rather, the expanded aliases
 	 *      have been placed at the front of the character's input queue.
 	 */
-	public static boolean performAlias(Structs.DescriptorData d, StringBuilder orig) {
+	public static boolean performAlias(DescriptorData d, StringBuilder orig) {
 		StringBuilder firstArg = new StringBuilder();
 		String ptr;
 		AliasData a, tmp;
@@ -692,9 +692,9 @@ public final class Interpreter {
 		return (-1);
 	}
 
-	public static int special(Structs.CharData ch, int cmd, String arg) {
-		Structs.ObjData i;
-		Structs.CharData k;
+	public static int special(CharData ch, int cmd, String arg) {
+		ObjData i;
+		CharData k;
 		int j;
 
 		/* special in room? */
@@ -756,9 +756,9 @@ public final class Interpreter {
 	public static final int UNSWITCH	= 3;
 
 	/* This function seems a bit over-extended. */
-	public static int performDupeCheck(Structs.DescriptorData d) {
-		Structs.DescriptorData k, nextK;
-		Structs.CharData target = null, ch, nextCh;
+	public static int performDupeCheck(DescriptorData d) {
+		DescriptorData k, nextK;
+		CharData target = null, ch, nextCh;
 		int mode = 0;
 
 		long id = GET_IDNUM(d.character);
@@ -884,7 +884,7 @@ public final class Interpreter {
 	}
 
 	/* deal with newcomers and other non-playing sockets */
-	public static void nanny(Structs.DescriptorData d, String arg) {
+	public static void nanny(DescriptorData d, String arg) {
 		int loadResult;	/* Overloaded variable */
 
 		arg = skipSpaces(arg);
@@ -892,7 +892,7 @@ public final class Interpreter {
 		switch (STATE(d)) {
 		case GET_NAME:		/* wait for input of name */
 			if (d.character == null) {
-				d.character = new Structs.CharData();
+				d.character = new CharData();
 				Db.clearChar(d.character);
 				d.character.playerSpecials = new Structs.PlayerSpecialData();
 				d.character.desc = d;
@@ -924,7 +924,7 @@ public final class Interpreter {
 							Comm.writeToOutput(d, "Invalid name, please try another.\r\nName: ");
 							return;
 						}
-						d.character = new Structs.CharData();
+						d.character = new CharData();
 						Db.clearChar(d.character);
 						d.character.playerSpecials = new Structs.PlayerSpecialData();
 						d.character.desc = d;
@@ -1213,7 +1213,7 @@ public final class Interpreter {
 				}
 				Comm.writeToOutput(d, "Enter the new text you'd like others to see when they look at you.\r\n"
 						+ "Terminate with a '@' on a new line.\r\n");
-				final Structs.CharData fch = d.character;
+				final CharData fch = d.character;
 				d.str = Structs.StrRef.of(() -> fch.player.description, v -> fch.player.description = v);
 				d.maxStr = Structs.EXDSCR_LENGTH;
 				STATE(d, ConnectionState.EXDESC);

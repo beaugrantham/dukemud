@@ -18,20 +18,10 @@ package com.dukemud;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.CharClass;
-import com.dukemud.type.ConnectionState;
-import com.dukemud.type.ContainerFlag;
-import com.dukemud.type.Direction;
 import com.dukemud.type.ExitFlag;
 import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
-import com.dukemud.type.MobFlag;
-import com.dukemud.type.ObjExtraFlag;
-import com.dukemud.type.ObjWearFlag;
-import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
-import com.dukemud.type.PrefFlag;
-import com.dukemud.type.RoomFlag;
-import com.dukemud.type.SectorType;
 import com.dukemud.type.Sex;
 
 import java.nio.ByteBuffer;
@@ -41,9 +31,9 @@ import java.nio.charset.StandardCharsets;
 /**
  * Port of CircleMUD 3.1 structs.h.
  *
- * Constants are public static final ints with the original names.  C structs
- * are nested static classes (so that "structs.h" is still one file), with the
- * original field names.
+ * Constants are public static final ints with the original names.  Most C
+ * structs are nested static classes with the original field names; CharData,
+ * ObjData, RoomData and DescriptorData are top-level classes in this package.
  */
 public final class Structs {
 	private Structs() {}
@@ -81,15 +71,6 @@ public final class Structs {
  */
 	public static final int CIRCLE_UNSIGNED_INDEX = 0;	/* 0 = signed, 1 = unsigned */
 
-/* room-related defines *************************************************/
-
-/* The cardinal directions: used as index to room_data.dir_option[] */
-
-/* Room flags: used in room_data.room_flags */
-/* WARNING: In the world files, NEVER set the bits marked "R" ("Reserved") */
-
-/* Exit info: used in room_data.dir_option.exit_info */
-
 /* char and mob-related defines *****************************************/
 
 /* PC classes */
@@ -103,25 +84,10 @@ public final class Structs {
 	public static final int CLASS_DRAGON = 4;	
 	public static final int CLASS_GIANT = 5;	
 
-/* Player flags: used by char_data.char_specials.act */
-
-/* Mobile flags: used by char_data.char_specials.act */
-
-/* Preference flags: used by char_data.player_specials.pref */
-
-/* Affect bits: used in char_data.char_specials.saved.affected_by */
-/* WARNING: In the world files, NEVER set the bits marked "R" ("Reserved") */
-
 /* Character equipment positions: used as index for char_data.equipment[] */
 	public static final int NUM_WEARS = 18;	/* This must be the # of eq positions!! */
 
 /* object-related defines ********************************************/
-
-/* Take/Wear flags: used by obj_data.obj_flags.wear_flags */
-
-/* Extra object flags: used by obj_data.obj_flags.extra_flags */
-
-/* Container flags - value[1] */
 
 /* Some different kind of liquids for use in values of drink containers */
 	public static final int LIQ_WATER = 0;	
@@ -356,68 +322,6 @@ public final class Structs {
 		public int modifier;			/* How much it changes by              */
 	}
 
-/* ================== Memory Structure for Objects ================== */
-	public static class ObjData {
-		public int itemNumber;			/* Where in data-base			*/
-		public int inRoom;			/* In what room -1 when conta/carr	*/
-
-		public ObjFlagData objFlags = new ObjFlagData();	/* Object information               */
-		public ObjAffectedType[] affected = new ObjAffectedType[MAX_OBJ_AFFECT];	/* affects */
-
-		public String name;			/* Title of object :get etc.        */
-		public String description;		/* When in room                     */
-		public String shortDescription;	/* when worn/carry/in cont.         */
-		public String actionDescription;	/* What to write when used          */
-		public ExtraDescrData exDescription;	/* extra descriptions     */
-		public CharData carriedBy;		/* Carried by :NULL in room/conta   */
-		public CharData wornBy;		/* Worn by?			      */
-		public int wornOn;			/* Worn where?			      */
-
-		public ObjData inObj;			/* In what object NULL when none    */
-		public ObjData contains;		/* Contains objects                 */
-
-		public ObjData nextContent;		/* For 'contains' lists             */
-		public ObjData next;			/* For the object list              */
-
-		public ObjData() {
-			for (int i = 0; i < MAX_OBJ_AFFECT; i++)
-				affected[i] = new ObjAffectedType();
-		}
-
-		/* container flags: kept in value[1] of a container (CONT_*) */
-		public Flags<ContainerFlag> containerFlags() { return Flags.fromBits(objFlags.value[1]); }
-		public void containerFlags(Flags<ContainerFlag> f) { objFlags.value[1] = (int) f.bits(); }
-		/** True if any of the flags is set. */
-		public boolean isContainerFlagged(ContainerFlag... f) { return containerFlags().hasAny(f); }
-		public void setContainerFlag(ContainerFlag... f) { containerFlags(containerFlags().with(f)); }
-		public void removeContainerFlag(ContainerFlag... f) { containerFlags(containerFlags().without(f)); }
-		public void toggleContainerFlag(ContainerFlag f) { containerFlags(containerFlags().toggled(f)); }
-
-		/* extra flags: obj_flags.extra_flags (ITEM_GLOW ...) */
-		public Flags<ObjExtraFlag> extraFlags() { return Flags.fromBits(objFlags.extraFlags); }
-		public void extraFlags(Flags<ObjExtraFlag> f) { objFlags.extraFlags = (int) f.bits(); }
-		/** True if any of the flags is set. */
-		public boolean isExtraFlagged(ObjExtraFlag... f) { return extraFlags().hasAny(f); }
-		public void setExtraFlag(ObjExtraFlag... f) { extraFlags(extraFlags().with(f)); }
-		public void removeExtraFlag(ObjExtraFlag... f) { extraFlags(extraFlags().without(f)); }
-		public void toggleExtraFlag(ObjExtraFlag f) { extraFlags(extraFlags().toggled(f)); }
-
-		/* wear flags: obj_flags.wear_flags (ITEM_WEAR_TAKE ...) */
-		public Flags<ObjWearFlag> wearFlags() { return Flags.fromBits(objFlags.wearFlags); }
-		public void wearFlags(Flags<ObjWearFlag> f) { objFlags.wearFlags = (int) f.bits(); }
-		/** True if the object can be worn in any of the given ways (C CAN_WEAR). */
-		public boolean canWear(ObjWearFlag... f) { return wearFlags().hasAny(f); }
-		public void setWearFlag(ObjWearFlag... f) { wearFlags(wearFlags().with(f)); }
-		public void removeWearFlag(ObjWearFlag... f) { wearFlags(wearFlags().without(f)); }
-		public void toggleWearFlag(ObjWearFlag f) { wearFlags(wearFlags().toggled(f)); }
-
-		/* affect flags: obj_flags.bitvector (AFF_*), applied to the wearer */
-		public Flags<AffectFlag> affectFlags() { return Flags.fromBits(objFlags.bitvector); }
-		public void affectFlags(Flags<AffectFlag> f) { objFlags.bitvector = f.bits(); }
-		public boolean isAffectFlagged(AffectFlag... f) { return affectFlags().hasAny(f); }
-	}
-/* ======================================================================= */
-
 /* ====================== File Element for Objects ======================= */
 /*                 BEWARE: Changing it will ruin rent files		   */
 /* 64-bit Linux layout: 56 bytes                                            */
@@ -547,34 +451,6 @@ public final class Structs {
 		public void removeFlag(ExitFlag... f) { flags(flags().without(f)); }
 		public void toggleFlag(ExitFlag f) { flags(flags().toggled(f)); }
 	}
-
-/* ================== Memory Structure for room ======================= */
-	public static class RoomData {
-		public int number;			/* Rooms number	(vnum)		      */
-		public int zone;			/* Room zone (for resetting)          */
-		public SectorType sectorType = SectorType.INSIDE;			/* sector type (move/hide)            */
-		public String name;			/* Rooms name 'You are ...'           */
-		public String description;		/* Shown when entered                 */
-		public ExtraDescrData exDescription;	/* for examine/look       */
-		public RoomDirectionData[] dirOption = new RoomDirectionData[NUM_OF_DIRS]; /* Directions */
-		public RoomDirectionData exit(Direction d) { return dirOption[d.value()]; }
-		public int roomFlags;			/* DEATH,DARK ... etc (raw bitvector, see flags()) */
-
-		public int light;			/* Number of lightsources in room     */
-		public Special func;
-
-		public ObjData contents;		/* List of items in room              */
-		public CharData people;			/* List of NPC / PC in room           */
-
-		public Flags<RoomFlag> flags() { return Flags.fromBits(roomFlags); }
-		public void flags(Flags<RoomFlag> f) { roomFlags = (int) f.bits(); }
-		/** True if any of the flags is set. */
-		public boolean isFlagged(RoomFlag... f) { return flags().hasAny(f); }
-		public void setFlag(RoomFlag... f) { flags(flags().with(f)); }
-		public void removeFlag(RoomFlag... f) { flags(flags().without(f)); }
-		public void toggleFlag(RoomFlag f) { flags(flags().toggled(f)); }
-	}
-/* ====================================================================== */
 
 /* char-related structures ************************************************/
 
@@ -967,80 +843,6 @@ public final class Structs {
 		public FollowType next;
 	}
 
-/* ================== Structure for player/non-player ===================== */
-	public static class CharData {
-		public int pfilepos;			/* playerfile pos		  */
-		public int nr;				/* Mob's rnum			  */
-		public int inRoom;			/* Location (real room number)	  */
-		public int wasInRoom;			/* location for linkdead people  */
-		public int wait;			/* wait for how many loops	  */
-
-		public CharPlayerData player = new CharPlayerData();	/* Normal data                   */
-		public CharAbilityData realAbils = new CharAbilityData();	/* Abilities without modifiers   */
-		public CharAbilityData affAbils = new CharAbilityData();	/* Abils with spells/stones/etc  */
-		public CharPointData points = new CharPointData();	/* Points                        */
-		public CharSpecialData charSpecials = new CharSpecialData();	/* PC/NPC specials	  */
-		public PlayerSpecialData playerSpecials;	/* PC specials		  */
-		public MobSpecialData mobSpecials = new MobSpecialData();	/* NPC specials		  */
-
-		public AffectedType affected;		/* affected by what spells       */
-		public ObjData[] equipment = new ObjData[NUM_WEARS];	/* Equipment array               */
-
-		public ObjData carrying;		/* Head of list                  */
-		public DescriptorData desc;		/* NULL for mobiles              */
-
-		public CharData nextInRoom;		/* For room->people - list         */
-		public CharData next;			/* For either monster or ppl-list  */
-		public CharData nextFighting;		/* For fighting list               */
-
-		public FollowType followers;		/* List of chars followers       */
-		public CharData master;			/* Who is char following?        */
-
-		/* The one 64-bit "act" word holds the mob flags for an NPC and the player flags for a PC. */
-		/** True if this character is a mob (C IS_NPC: the ISNPC bit of the act word). */
-		public boolean isNpc() { return (charSpecials.saved.act & MobFlag.ISNPC.mask()) != 0; }
-
-		public Flags<MobFlag> mobFlags() { return Flags.fromBits(charSpecials.saved.act); }
-		public void mobFlags(Flags<MobFlag> f) { charSpecials.saved.act = f.bits(); }
-		/** True for a mob with any of the flags set (C MOB_FLAGGED: false for a player). */
-		public boolean isMobFlagged(MobFlag... f) { return isNpc() && mobFlags().hasAny(f); }
-		/** Like the C macros, the setters do not check isNpc(). */
-		public void setMobFlag(MobFlag... f) { mobFlags(mobFlags().with(f)); }
-		public void removeMobFlag(MobFlag... f) { mobFlags(mobFlags().without(f)); }
-		public void toggleMobFlag(MobFlag f) { mobFlags(mobFlags().toggled(f)); }
-
-		public Flags<PlayerFlag> playerFlags() { return Flags.fromBits(charSpecials.saved.act); }
-		public void playerFlags(Flags<PlayerFlag> f) { charSpecials.saved.act = f.bits(); }
-		/** True for a player with any of the flags set (C PLR_FLAGGED: false for a mob). */
-		public boolean isPlayerFlagged(PlayerFlag... f) { return !isNpc() && playerFlags().hasAny(f); }
-		public void setPlayerFlag(PlayerFlag... f) { playerFlags(playerFlags().with(f)); }
-		public void removePlayerFlag(PlayerFlag... f) { playerFlags(playerFlags().without(f)); }
-		public void togglePlayerFlag(PlayerFlag f) { playerFlags(playerFlags().toggled(f)); }
-
-		/*
-		 * Preference flags live in player_specials.saved.pref; like the C macro, using them on a mob is logged.
-		 * Each method reads the storage through prefSaved() directly so the log names the real call site.
-		 */
-		private PlayerSpecialDataSaved prefSaved() { return Utils.checkPlayerSpecial(this, "ch.player_specials.saved.pref", 3).saved; }
-		public Flags<PrefFlag> prefFlags() { return Flags.fromBits(prefSaved().pref); }
-		public void prefFlags(Flags<PrefFlag> f) { prefSaved().pref = f.bits(); }
-		/** True if any of the flags is set (C PRF_FLAGGED). */
-		public boolean isPrefFlagged(PrefFlag... f) { return Flags.<PrefFlag>fromBits(prefSaved().pref).hasAny(f); }
-		public void setPrefFlag(PrefFlag... f) { PlayerSpecialDataSaved s = prefSaved(); s.pref = Flags.<PrefFlag>fromBits(s.pref).with(f).bits(); }
-		public void removePrefFlag(PrefFlag... f) { PlayerSpecialDataSaved s = prefSaved(); s.pref = Flags.<PrefFlag>fromBits(s.pref).without(f).bits(); }
-		public void togglePrefFlag(PrefFlag f) { PlayerSpecialDataSaved s = prefSaved(); s.pref = Flags.<PrefFlag>fromBits(s.pref).toggled(f).bits(); }
-
-		/* Affect flags: charSpecials.saved.affectedBy */
-		public Flags<AffectFlag> affectFlags() { return Flags.fromBits(charSpecials.saved.affectedBy); }
-		public void affectFlags(Flags<AffectFlag> f) { charSpecials.saved.affectedBy = f.bits(); }
-		/** True if any of the flags is set (C AFF_FLAGGED / IS_AFFECTED). */
-		public boolean isAffectFlagged(AffectFlag... f) { return affectFlags().hasAny(f); }
-		public void setAffectFlag(AffectFlag... f) { affectFlags(affectFlags().with(f)); }
-		public void removeAffectFlag(AffectFlag... f) { affectFlags(affectFlags().without(f)); }
-		public void toggleAffectFlag(AffectFlag f) { affectFlags(affectFlags().toggled(f)); }
-	}
-/* ====================================================================== */
-
 /* ==================== File Structure for Player ======================= */
 /*             BEWARE: Changing it will ruin the playerfile		  */
 /* 64-bit Linux layout: 1608 bytes per record                                */
@@ -1141,39 +943,6 @@ public final class Structs {
 	public static class TxtQ {
 		public TxtBlock head;
 		public TxtBlock tail;
-	}
-
-	public static class DescriptorData {
-		public int descriptor;			/* file descriptor for socket (socket_t)	*/
-		public java.nio.channels.SocketChannel channel;	/* Java: the socket behind 'descriptor'	*/
-		public String host;			/* hostname				*/
-		public int badPws;			/* number of bad pw attemps this login	*/
-		public int idleTics;			/* tics idle at password prompt		*/
-		public ConnectionState connected = ConnectionState.PLAYING;			/* mode of 'connectedness'		*/
-		public int descNum;			/* unique num assigned to desc		*/
-		public long loginTime;			/* when the person connected		*/
-		public String showstrHead;		/* for keeping track of an internal str	*/
-		public String[] showstrVector;		/* for paging through texts		*/
-		public int showstrCount;		/* number of pages to page through	*/
-		public int showstrPage;		/* which page are we currently showing?	*/
-		public StrRef str;			/* for the modify-str system		*/
-		public long maxStr;			/*		-			*/
-		public long mailTo;			/* name for mail system			*/
-		public int hasPrompt;			/* is the user at a prompt?             */
-		public StringBuilder inbuf = new StringBuilder();	/* buffer for raw input (C char[MAX_RAW_INPUT_LENGTH])	*/
-		public String lastInput = "";	/* the last input		*/
-				public StringBuilder output = new StringBuilder();	/* the current output buffer (C char*)	*/
-		public String[] history;		/* History of commands, for ! mostly.	*/
-		public int historyPos;			/* Circular array position.		*/
-		public int bufptr;			/* ptr to end of current output		*/
-		public int bufspace;			/* space left in the output buffer	*/
-		public TxtBlock largeOutbuf;		/* ptr to large buffer, if we need it */
-		public TxtQ input = new TxtQ();		/* q of unprocessed input		*/
-		public CharData character;		/* linked to char			*/
-		public CharData original;		/* original char if switched		*/
-		public DescriptorData snooping;		/* Who is this char snooping		*/
-		public DescriptorData snoopBy;		/* And who is snooping this char	*/
-		public DescriptorData next;		/* link to next descriptor		*/
 	}
 
 /* other miscellaneous structures ***************************************/

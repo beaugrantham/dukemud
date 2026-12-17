@@ -1,0 +1,97 @@
+// Original CircleMUD notices, preserved as required by the CircleMUD and DikuMUD licenses (see LICENSE).
+// This file is a Java port of the CircleMUD 3.1 source file(s): structs.h
+// and remains subject to the CircleMUD and DikuMUD licenses.
+//
+// /* ************************************************************************
+// *   File: structs.h                                     Part of CircleMUD *
+// *  Usage: header file for central structures and contstants               *
+// *                                                                         *
+// *  All rights reserved.  See license.doc for complete information.        *
+// *                                                                         *
+// *  Copyright (C) 1993, 94 by the Trustees of the Johns Hopkins University *
+// *  CircleMUD is based on DikuMUD, Copyright (C) 1990, 1991.               *
+// ************************************************************************ */
+//
+
+package com.dukemud;
+
+import com.dukemud.type.AffectFlag;
+import com.dukemud.type.Flags;
+import com.dukemud.type.MobFlag;
+import com.dukemud.type.PlayerFlag;
+import com.dukemud.type.PrefFlag;
+
+import static com.dukemud.Structs.*;
+
+/* ================== Structure for player/non-player ===================== */
+public class CharData {
+	public int pfilepos;			/* playerfile pos		  */
+	public int nr;				/* Mob's rnum			  */
+	public int inRoom;			/* Location (real room number)	  */
+	public int wasInRoom;			/* location for linkdead people  */
+	public int wait;			/* wait for how many loops	  */
+
+	public CharPlayerData player = new CharPlayerData();	/* Normal data                   */
+	public CharAbilityData realAbils = new CharAbilityData();	/* Abilities without modifiers   */
+	public CharAbilityData affAbils = new CharAbilityData();	/* Abils with spells/stones/etc  */
+	public CharPointData points = new CharPointData();	/* Points                        */
+	public CharSpecialData charSpecials = new CharSpecialData();	/* PC/NPC specials	  */
+	public PlayerSpecialData playerSpecials;	/* PC specials		  */
+	public MobSpecialData mobSpecials = new MobSpecialData();	/* NPC specials		  */
+
+	public AffectedType affected;		/* affected by what spells       */
+	public ObjData[] equipment = new ObjData[NUM_WEARS];	/* Equipment array               */
+
+	public ObjData carrying;		/* Head of list                  */
+	public DescriptorData desc;		/* NULL for mobiles              */
+
+	public CharData nextInRoom;		/* For room->people - list         */
+	public CharData next;			/* For either monster or ppl-list  */
+	public CharData nextFighting;		/* For fighting list               */
+
+	public FollowType followers;		/* List of chars followers       */
+	public CharData master;			/* Who is char following?        */
+
+	/* The one 64-bit "act" word holds the mob flags for an NPC and the player flags for a PC. */
+	/** True if this character is a mob (C IS_NPC: the ISNPC bit of the act word). */
+	public boolean isNpc() { return (charSpecials.saved.act & MobFlag.ISNPC.mask()) != 0; }
+
+	public Flags<MobFlag> mobFlags() { return Flags.fromBits(charSpecials.saved.act); }
+	public void mobFlags(Flags<MobFlag> f) { charSpecials.saved.act = f.bits(); }
+	/** True for a mob with any of the flags set (C MOB_FLAGGED: false for a player). */
+	public boolean isMobFlagged(MobFlag... f) { return isNpc() && mobFlags().hasAny(f); }
+	/** Like the C macros, the setters do not check isNpc(). */
+	public void setMobFlag(MobFlag... f) { mobFlags(mobFlags().with(f)); }
+	public void removeMobFlag(MobFlag... f) { mobFlags(mobFlags().without(f)); }
+	public void toggleMobFlag(MobFlag f) { mobFlags(mobFlags().toggled(f)); }
+
+	public Flags<PlayerFlag> playerFlags() { return Flags.fromBits(charSpecials.saved.act); }
+	public void playerFlags(Flags<PlayerFlag> f) { charSpecials.saved.act = f.bits(); }
+	/** True for a player with any of the flags set (C PLR_FLAGGED: false for a mob). */
+	public boolean isPlayerFlagged(PlayerFlag... f) { return !isNpc() && playerFlags().hasAny(f); }
+	public void setPlayerFlag(PlayerFlag... f) { playerFlags(playerFlags().with(f)); }
+	public void removePlayerFlag(PlayerFlag... f) { playerFlags(playerFlags().without(f)); }
+	public void togglePlayerFlag(PlayerFlag f) { playerFlags(playerFlags().toggled(f)); }
+
+	/*
+	 * Preference flags live in player_specials.saved.pref; like the C macro, using them on a mob is logged.
+	 * Each method reads the storage through prefSaved() directly so the log names the real call site.
+	 */
+	private PlayerSpecialDataSaved prefSaved() { return Utils.checkPlayerSpecial(this, "ch.player_specials.saved.pref", 3).saved; }
+	public Flags<PrefFlag> prefFlags() { return Flags.fromBits(prefSaved().pref); }
+	public void prefFlags(Flags<PrefFlag> f) { prefSaved().pref = f.bits(); }
+	/** True if any of the flags is set (C PRF_FLAGGED). */
+	public boolean isPrefFlagged(PrefFlag... f) { return Flags.<PrefFlag>fromBits(prefSaved().pref).hasAny(f); }
+	public void setPrefFlag(PrefFlag... f) { PlayerSpecialDataSaved s = prefSaved(); s.pref = Flags.<PrefFlag>fromBits(s.pref).with(f).bits(); }
+	public void removePrefFlag(PrefFlag... f) { PlayerSpecialDataSaved s = prefSaved(); s.pref = Flags.<PrefFlag>fromBits(s.pref).without(f).bits(); }
+	public void togglePrefFlag(PrefFlag f) { PlayerSpecialDataSaved s = prefSaved(); s.pref = Flags.<PrefFlag>fromBits(s.pref).toggled(f).bits(); }
+
+	/* Affect flags: charSpecials.saved.affectedBy */
+	public Flags<AffectFlag> affectFlags() { return Flags.fromBits(charSpecials.saved.affectedBy); }
+	public void affectFlags(Flags<AffectFlag> f) { charSpecials.saved.affectedBy = f.bits(); }
+	/** True if any of the flags is set (C AFF_FLAGGED / IS_AFFECTED). */
+	public boolean isAffectFlagged(AffectFlag... f) { return affectFlags().hasAny(f); }
+	public void setAffectFlag(AffectFlag... f) { affectFlags(affectFlags().with(f)); }
+	public void removeAffectFlag(AffectFlag... f) { affectFlags(affectFlags().without(f)); }
+	public void toggleAffectFlag(AffectFlag f) { affectFlags(affectFlags().toggled(f)); }
+}
