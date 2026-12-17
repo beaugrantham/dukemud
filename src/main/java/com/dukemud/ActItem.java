@@ -23,6 +23,7 @@ import com.dukemud.type.ItemType;
 import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.ObjWearFlag;
 import com.dukemud.type.WearPosition;
+import com.dukemud.type.Liquid;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
@@ -724,7 +725,7 @@ public final class ActItem {
 		if (obj == null || (obj.getType() != ItemType.DRINKCON && obj.getType() != ItemType.FOUNTAIN))
 			return;
 
-		liqname = Constants.drinknames[obj.getVal(2)];
+		liqname = obj.getLiquid().keyword();
 		if (isname(liqname, obj.name) == 0) {
 			log("SYSERR: Can't remove liquid '%s' from '%s' (%d) item.", liqname, obj.name, obj.itemNumber);
 			return;
@@ -755,11 +756,11 @@ public final class ActItem {
 		obj.name = newName.toString();
 	}
 
-	public static void nameToDrinkcon(ObjData obj, int type) {
+	public static void nameToDrinkcon(ObjData obj, Liquid type) {
 		if (obj == null || (obj.getType() != ItemType.DRINKCON && obj.getType() != ItemType.FOUNTAIN))
 			return;
 
-		obj.name = obj.name + " " + Constants.drinknames[type];
+		obj.name = obj.name + " " + type.keyword();
 	}
 
 	public static void doDrink(CharData ch, String argument, Command cmd, int subcmd) {
@@ -811,19 +812,19 @@ public final class ActItem {
 			return;
 		}
 		if (subcmd == Interpreter.SCMD_DRINK) {
-			String buf = "$n drinks " + Constants.drinks[temp.getVal(2)] + " from $p.";
+			String buf = "$n drinks " + temp.getLiquid().displayName() + " from $p.";
 			Comm.act(buf, TRUE, ch, temp, null, Comm.TO_ROOM);
 
-			Comm.sendToChar(ch, "You drink the %s.\r\n", Constants.drinks[temp.getVal(2)]);
+			Comm.sendToChar(ch, "You drink the %s.\r\n", temp.getLiquid().displayName());
 
-			if (Constants.drinkAff[temp.getVal(2)][DRUNK] > 0)
-				amount = (25 - ch.getCond(THIRST)) / Constants.drinkAff[temp.getVal(2)][DRUNK];
+			if (temp.getLiquid().drunk() > 0)
+				amount = (25 - ch.getCond(THIRST)) / temp.getLiquid().drunk();
 			else
 				amount = randNumber(3, 10);
 
 		} else {
 			Comm.act("$n sips from $p.", TRUE, ch, temp, null, Comm.TO_ROOM);
-			Comm.sendToChar(ch, "It tastes like %s.\r\n", Constants.drinks[temp.getVal(2)]);
+			Comm.sendToChar(ch, "It tastes like %s.\r\n", temp.getLiquid().displayName());
 			amount = 1;
 		}
 
@@ -834,9 +835,9 @@ public final class ActItem {
 
 		weightChangeObject(temp, -weight);	/* Subtract amount */
 
-		Limits.gainCondition(ch, DRUNK,  Constants.drinkAff[temp.getVal(2)][DRUNK]  * amount / 4);
-		Limits.gainCondition(ch, FULL,   Constants.drinkAff[temp.getVal(2)][FULL]   * amount / 4);
-		Limits.gainCondition(ch, THIRST, Constants.drinkAff[temp.getVal(2)][THIRST] * amount / 4);
+		Limits.gainCondition(ch, DRUNK,  temp.getLiquid().drunk()  * amount / 4);
+		Limits.gainCondition(ch, FULL,   temp.getLiquid().full()   * amount / 4);
+		Limits.gainCondition(ch, THIRST, temp.getLiquid().thirst() * amount / 4);
 
 		if (ch.getCond(DRUNK) > 10)
 			Comm.sendToChar(ch, "You feel drunk.\r\n");
@@ -1035,7 +1036,7 @@ public final class ActItem {
 			return;
 		}
 		if (subcmd == Interpreter.SCMD_POUR)
-			Comm.sendToChar(ch, "You pour the %s into the %s.", Constants.drinks[fromObj.getVal(2)], arg2);
+			Comm.sendToChar(ch, "You pour the %s into the %s.", fromObj.getLiquid().displayName(), arg2);
 
 		if (subcmd == Interpreter.SCMD_FILL) {
 			Comm.act("You gently fill $p from $P.", FALSE, ch, toObj, fromObj, Comm.TO_CHAR);
@@ -1043,7 +1044,7 @@ public final class ActItem {
 		}
 		/* New alias */
 		if (toObj.getVal(1) == 0)
-			nameToDrinkcon(toObj, fromObj.getVal(2));
+			nameToDrinkcon(toObj, fromObj.getLiquid());
 
 		/* First same type liq. */
 		toObj.setVal(2, fromObj.getVal(2));

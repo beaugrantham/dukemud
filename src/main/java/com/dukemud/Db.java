@@ -37,6 +37,9 @@ import com.dukemud.type.Position;
 import com.dukemud.type.SectorType;
 import com.dukemud.type.Sex;
 import com.dukemud.type.WearPosition;
+import com.dukemud.type.Sunlight;
+import com.dukemud.type.Sky;
+import com.dukemud.type.Liquid;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
@@ -393,15 +396,15 @@ public final class Db {
 		game.timeInfo = mudTimePassed(time(0), beginningOfTime);
 
 		if (game.timeInfo.hours <= 4)
-			game.weatherInfo.sunlight = SUN_DARK;
+			game.weatherInfo.sunlight = Sunlight.DARK;
 		else if (game.timeInfo.hours == 5)
-			game.weatherInfo.sunlight = SUN_RISE;
+			game.weatherInfo.sunlight = Sunlight.RISE;
 		else if (game.timeInfo.hours <= 20)
-			game.weatherInfo.sunlight = SUN_LIGHT;
+			game.weatherInfo.sunlight = Sunlight.LIGHT;
 		else if (game.timeInfo.hours == 21)
-			game.weatherInfo.sunlight = SUN_SET;
+			game.weatherInfo.sunlight = Sunlight.SET;
 		else
-			game.weatherInfo.sunlight = SUN_DARK;
+			game.weatherInfo.sunlight = Sunlight.DARK;
 
 		log("   Current Gametime: %dH %dD %dM %dY.", game.timeInfo.hours,
 			game.timeInfo.day, game.timeInfo.month, game.timeInfo.year);
@@ -415,13 +418,13 @@ public final class Db {
 		game.weatherInfo.change = 0;
 
 		if (game.weatherInfo.pressure <= 980)
-			game.weatherInfo.sky = SKY_LIGHTNING;
+			game.weatherInfo.sky = Sky.LIGHTNING;
 		else if (game.weatherInfo.pressure <= 1000)
-			game.weatherInfo.sky = SKY_RAINING;
+			game.weatherInfo.sky = Sky.RAINING;
 		else if (game.weatherInfo.pressure <= 1020)
-			game.weatherInfo.sky = SKY_CLOUDY;
+			game.weatherInfo.sky = Sky.CLOUDY;
 		else
-			game.weatherInfo.sky = SKY_CLOUDLESS;
+			game.weatherInfo.sky = Sky.CLOUDLESS;
 	}
 
 	/* Write the time in 'when' to the MUD-time file. */
@@ -1843,7 +1846,7 @@ public final class Db {
 			int space = obj.name.lastIndexOf(' ');
 			String onealias = strlcpyCopy(space >= 0 ? obj.name.substring(space + 1) : obj.name, MAX_INPUT_LENGTH);
 
-			if (searchBlock(onealias, drinknames, TRUE) < 0 && (error = true))
+			if (searchBlock(onealias, Liquid.KEYWORDS, TRUE) < 0 && (error = true))
 				log("SYSERR: Object #%d (%s) doesn't have drink type as last alias. (%s)",
 					obj.getVnum(), obj.shortDescription, obj.name);
 		}

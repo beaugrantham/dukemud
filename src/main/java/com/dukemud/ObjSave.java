@@ -22,6 +22,7 @@ import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.ObjWearFlag;
 import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.WearPosition;
+import com.dukemud.type.RentCode;
 
 import java.nio.ByteBuffer;
 
@@ -257,7 +258,7 @@ public final class ObjSave {
 		if (rent == null)
 			return (0);
 
-		if (rent.rentcode == RENT_CRASH)
+		if (rent.code() == RentCode.CRASH)
 			crashDeleteFile(ch.getName());
 
 		return (1);
@@ -285,20 +286,20 @@ public final class ObjSave {
 		if (rent == null)
 			return (0);
 
-		if ((rent.rentcode == RENT_CRASH) ||
-				(rent.rentcode == RENT_FORCED) || (rent.rentcode == RENT_TIMEDOUT)) {
+		if ((rent.code() == RentCode.CRASH) ||
+				(rent.code() == RentCode.FORCED) || (rent.code() == RentCode.TIMEDOUT)) {
 			if (rent.time < time(0) - ((long) Config.crashFileTimeout * SECS_PER_REAL_DAY)) {
 				String filetype;
 
 				crashDeleteFile(name);
-				switch (rent.rentcode) {
-				case RENT_CRASH:
+				switch (rent.code()) {
+				case CRASH:
 					filetype = "crash";
 					break;
-				case RENT_FORCED:
+				case FORCED:
 					filetype = "forced rent";
 					break;
-				case RENT_TIMEDOUT:
+				case TIMEDOUT:
 					filetype = "idlesave";
 					break;
 				default:
@@ -309,7 +310,7 @@ public final class ObjSave {
 				return (1);
 			}
 			/* Must retrieve rented items w/in 30 days */
-		} else if (rent.rentcode == RENT_RENTED)
+		} else if (rent.code() == RentCode.RENTED)
 			if (rent.time < time(0) - ((long) Config.rentFileTimeout * SECS_PER_REAL_DAY)) {
 				crashDeleteFile(name);
 				log("    Deleting %s's rent file.", name);
@@ -349,18 +350,18 @@ public final class ObjSave {
 		}
 
 		Comm.sendToChar(ch, "%s\r\n", filename);
-		switch (rent.rentcode) {
-		case RENT_RENTED:
+		switch (rent.code()) {
+		case RENTED:
 			Comm.sendToChar(ch, "Rent\r\n");
 			break;
-		case RENT_CRASH:
+		case CRASH:
 			Comm.sendToChar(ch, "Crash\r\n");
 			break;
-		case RENT_CRYO:
+		case CRYO:
 			Comm.sendToChar(ch, "Cryo\r\n");
 			break;
-		case RENT_TIMEDOUT:
-		case RENT_FORCED:
+		case TIMEDOUT:
+		case FORCED:
 			Comm.sendToChar(ch, "TimedOut\r\n");
 			break;
 		default:
@@ -402,7 +403,8 @@ public final class ObjSave {
 		StringBuilder filename = new StringBuilder();
 		ObjFileElem object;
 		RentInfo rent;
-		int cost, origRentCode, numObjs = 0, j;
+		int cost, numObjs = 0, j;
+		RentCode origRentCode;
 		float numOfDays;
 		/* AutoEQ addition. */
 		ObjData obj, obj2;
@@ -439,7 +441,7 @@ public final class ObjSave {
 			return (1);
 		}
 
-		if (rent.rentcode == RENT_RENTED || rent.rentcode == RENT_TIMEDOUT) {
+		if (rent.code() == RentCode.RENTED || rent.code() == RentCode.TIMEDOUT) {
 			numOfDays = (float) (time(0) - rent.time) / SECS_PER_REAL_DAY;
 			cost = (int) (rent.netCostPerDiem * numOfDays);
 			if (cost > ch.getGold() + ch.getBankGold()) {
@@ -453,18 +455,18 @@ public final class ObjSave {
 				Db.saveChar(ch);
 			}
 		}
-		switch (origRentCode = rent.rentcode) {
-		case RENT_RENTED:
+		switch (origRentCode = rent.code()) {
+		case RENTED:
 			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s un-renting and entering game.", ch.getName());
 			break;
-		case RENT_CRASH:
+		case CRASH:
 			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s retrieving crash-saved items and entering game.", ch.getName());
 			break;
-		case RENT_CRYO:
+		case CRYO:
 			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s un-cryo'ing and entering game.", ch.getName());
 			break;
-		case RENT_FORCED:
-		case RENT_TIMEDOUT:
+		case FORCED:
+		case TIMEDOUT:
 			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s retrieving force-saved items and entering game.", ch.getName());
 			break;
 		default:
@@ -584,14 +586,14 @@ public final class ObjSave {
 				ch.getName(), ch.getLevel(), numObjs, numObjs != 1 ? "s" : "", Config.maxObjSave);
 
 		/* turn this into a crash file by re-writing the control block */
-		rent.rentcode = RENT_CRASH;
+		rent.setCode(RentCode.CRASH);
 		rent.time = (int) time(0);
 		fl.rewind();
 		crashWriteRentcode(ch, fl, rent);
 
 		fl.fclose();
 
-		if ((origRentCode == RENT_RENTED) || (origRentCode == RENT_CRYO))
+		if ((origRentCode == RentCode.RENTED) || (origRentCode == RentCode.CRYO))
 			return (0);
 		else
 			return (1);
@@ -702,7 +704,7 @@ public final class ObjSave {
 		if ((fp = CFile.fopen(buf.toString(), "wb")) == null)
 			return;
 
-		rent.rentcode = RENT_CRASH;
+		rent.setCode(RentCode.CRASH);
 		rent.time = (int) time(0);
 		if (crashWriteRentcode(ch, fp, rent) == 0) {
 			fp.fclose();
@@ -779,7 +781,7 @@ public final class ObjSave {
 		}
 		rent.netCostPerDiem = cost.value;
 
-		rent.rentcode = RENT_TIMEDOUT;
+		rent.setCode(RentCode.TIMEDOUT);
 		rent.time = (int) time(0);
 		rent.gold = ch.getGold();
 		rent.account = ch.getBankGold();
@@ -824,7 +826,7 @@ public final class ObjSave {
 		crashExtractNorents(ch.carrying);
 
 		rent.netCostPerDiem = cost;
-		rent.rentcode = RENT_RENTED;
+		rent.setCode(RentCode.RENTED);
 		rent.time = (int) time(0);
 		rent.gold = ch.getGold();
 		rent.account = ch.getBankGold();
@@ -869,7 +871,7 @@ public final class ObjSave {
 
 		ch.setGold(MAX(0, ch.getGold() - cost));
 
-		rent.rentcode = RENT_CRYO;
+		rent.setCode(RentCode.CRYO);
 		rent.time = (int) time(0);
 		rent.gold = ch.getGold();
 		rent.account = ch.getBankGold();

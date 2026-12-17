@@ -897,7 +897,7 @@ public final class Shop {
 		switch (obj.getType()) {
 		case DRINKCON:
 			if (obj.getVal(1) != 0)
-				itemname = sn(Printf.format("%s of %s", obj.shortDescription, drinks[obj.getVal(2)]), 128);
+				itemname = sn(Printf.format("%s of %s", obj.shortDescription, obj.getLiquid().displayName()), 128);
 			else
 				itemname = sn(obj.shortDescription, 128);
 			break;

@@ -18,6 +18,8 @@ package com.dukemud;
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
 import static com.dukemud.Game.game;
+import com.dukemud.type.Sunlight;
+import com.dukemud.type.Sky;
 
 /** Port of CircleMUD 3.1 weather.c. */
 public final class Weather {
@@ -39,19 +41,19 @@ public final class Weather {
 		if (mode != 0) {
 			switch (timeInfo.hours) {
 			case 5:
-				game.weatherInfo.sunlight = SUN_RISE;
+				game.weatherInfo.sunlight = Sunlight.RISE;
 				Comm.sendToOutdoor("The sun rises in the east.\r\n");
 				break;
 			case 6:
-				game.weatherInfo.sunlight = SUN_LIGHT;
+				game.weatherInfo.sunlight = Sunlight.LIGHT;
 				Comm.sendToOutdoor("The day has begun.\r\n");
 				break;
 			case 21:
-				game.weatherInfo.sunlight = SUN_SET;
+				game.weatherInfo.sunlight = Sunlight.SET;
 				Comm.sendToOutdoor("The sun slowly disappears in the west.\r\n");
 				break;
 			case 22:
-				game.weatherInfo.sunlight = SUN_DARK;
+				game.weatherInfo.sunlight = Sunlight.DARK;
 				Comm.sendToOutdoor("The night has begun.\r\n");
 				break;
 			default:
@@ -96,14 +98,14 @@ public final class Weather {
 		change = 0;
 
 		switch (game.weatherInfo.sky) {
-		case SKY_CLOUDLESS:
+		case CLOUDLESS:
 			if (game.weatherInfo.pressure < 990)
 				change = 1;
 			else if (game.weatherInfo.pressure < 1010)
 				if (dice(1, 4) == 1)
 					change = 1;
 			break;
-		case SKY_CLOUDY:
+		case CLOUDY:
 			if (game.weatherInfo.pressure < 970)
 				change = 2;
 			else if (game.weatherInfo.pressure < 990) {
@@ -116,7 +118,7 @@ public final class Weather {
 					change = 3;
 
 			break;
-		case SKY_RAINING:
+		case RAINING:
 			if (game.weatherInfo.pressure < 970) {
 				if (dice(1, 4) == 1)
 					change = 4;
@@ -129,7 +131,7 @@ public final class Weather {
 					change = 5;
 
 			break;
-		case SKY_LIGHTNING:
+		case LIGHTNING:
 			if (game.weatherInfo.pressure > 1010)
 				change = 6;
 			else if (game.weatherInfo.pressure > 990)
@@ -139,7 +141,7 @@ public final class Weather {
 			break;
 		default:
 			change = 0;
-			game.weatherInfo.sky = SKY_CLOUDLESS;
+			game.weatherInfo.sky = Sky.CLOUDLESS;
 			break;
 		}
 
@@ -148,27 +150,27 @@ public final class Weather {
 			break;
 		case 1:
 			Comm.sendToOutdoor("The sky starts to get cloudy.\r\n");
-			game.weatherInfo.sky = SKY_CLOUDY;
+			game.weatherInfo.sky = Sky.CLOUDY;
 			break;
 		case 2:
 			Comm.sendToOutdoor("It starts to rain.\r\n");
-			game.weatherInfo.sky = SKY_RAINING;
+			game.weatherInfo.sky = Sky.RAINING;
 			break;
 		case 3:
 			Comm.sendToOutdoor("The clouds disappear.\r\n");
-			game.weatherInfo.sky = SKY_CLOUDLESS;
+			game.weatherInfo.sky = Sky.CLOUDLESS;
 			break;
 		case 4:
 			Comm.sendToOutdoor("Lightning starts to show in the sky.\r\n");
-			game.weatherInfo.sky = SKY_LIGHTNING;
+			game.weatherInfo.sky = Sky.LIGHTNING;
 			break;
 		case 5:
 			Comm.sendToOutdoor("The rain stops.\r\n");
-			game.weatherInfo.sky = SKY_CLOUDY;
+			game.weatherInfo.sky = Sky.CLOUDY;
 			break;
 		case 6:
 			Comm.sendToOutdoor("The lightning stops.\r\n");
-			game.weatherInfo.sky = SKY_RAINING;
+			game.weatherInfo.sky = Sky.RAINING;
 			break;
 		default:
 			break;

@@ -25,6 +25,7 @@ import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.PrefFlag;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.Sex;
+import com.dukemud.type.Liquid;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Spells.*;
@@ -54,18 +55,18 @@ public final class SpellFns {
 		/* level = MAX(MIN(level, LVL_IMPL), 1);	 - not used */
 
 		if (obj.getType() == ItemType.DRINKCON) {
-			if ((obj.getVal(2) != LIQ_WATER) && (obj.getVal(1) != 0)) {
+			if ((obj.getLiquid() != Liquid.WATER) && (obj.getVal(1) != 0)) {
 				ActItem.nameFromDrinkcon(obj);
-				obj.setVal(2, LIQ_SLIME);
-				ActItem.nameToDrinkcon(obj, LIQ_SLIME);
+				obj.setLiquid(Liquid.SLIME);
+				ActItem.nameToDrinkcon(obj, Liquid.SLIME);
 			} else {
 				water = Math.max(obj.getVal(0) - obj.getVal(1), 0);
 				if (water > 0) {
 					if (obj.getVal(1) >= 0)
 						ActItem.nameFromDrinkcon(obj);
-					obj.setVal(2, LIQ_WATER);
+					obj.setLiquid(Liquid.WATER);
 					obj.setVal(1, obj.getVal(1) + water);
-					ActItem.nameToDrinkcon(obj, LIQ_WATER);
+					ActItem.nameToDrinkcon(obj, Liquid.WATER);
 					ActItem.weightChangeObject(obj, water);
 					act("$p is filled.", FALSE, ch, obj, null, TO_CHAR);
 				}

@@ -22,7 +22,10 @@ import com.dukemud.type.ExitFlag;
 import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.Position;
+import com.dukemud.type.RentCode;
 import com.dukemud.type.Sex;
+import com.dukemud.type.Sky;
+import com.dukemud.type.Sunlight;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -89,50 +92,12 @@ public final class Structs {
 
 /* object-related defines ********************************************/
 
-/* Some different kind of liquids for use in values of drink containers */
-	public static final int LIQ_WATER = 0;	
-	public static final int LIQ_BEER = 1;	
-	public static final int LIQ_WINE = 2;	
-	public static final int LIQ_ALE = 3;	
-	public static final int LIQ_DARKALE = 4;	
-	public static final int LIQ_WHISKY = 5;	
-	public static final int LIQ_LEMONADE = 6;	
-	public static final int LIQ_FIREBRT = 7;	
-	public static final int LIQ_LOCALSPC = 8;	
-	public static final int LIQ_SLIME = 9;	
-	public static final int LIQ_MILK = 10;	
-	public static final int LIQ_TEA = 11;	
-	public static final int LIQ_COFFE = 12;	
-	public static final int LIQ_BLOOD = 13;	
-	public static final int LIQ_SALTWATER = 14;	
-	public static final int LIQ_CLEARWATER = 15;	
-
 /* other miscellaneous defines *******************************************/
 
 /* Player conditions */
 	public static final int DRUNK = 0;	
 	public static final int FULL = 1;	
 	public static final int THIRST = 2;	
-
-/* Sun state for weather_data */
-	public static final int SUN_DARK = 0;	
-	public static final int SUN_RISE = 1;	
-	public static final int SUN_LIGHT = 2;	
-	public static final int SUN_SET = 3;	
-
-/* Sky conditions for weather_data */
-	public static final int SKY_CLOUDLESS = 0;	
-	public static final int SKY_CLOUDY = 1;	
-	public static final int SKY_RAINING = 2;	
-	public static final int SKY_LIGHTNING = 3;	
-
-/* Rent codes */
-	public static final int RENT_UNDEF = 0;	
-	public static final int RENT_CRASH = 1;	
-	public static final int RENT_RENTED = 2;	
-	public static final int RENT_CRYO = 3;	
-	public static final int RENT_FORCED = 4;	
-	public static final int RENT_TIMEDOUT = 5;	
 
 /* other #defined constants **********************************************/
 
@@ -380,7 +345,7 @@ public final class Structs {
 		public static final int SIZE = 56;
 
 		public int time;
-		public int rentcode;
+		public int rentcode;	/* the number as stored in the file; see code() */
 		public int netCostPerDiem;
 		public int gold;
 		public int account;
@@ -393,6 +358,11 @@ public final class Structs {
 		public int spare5;
 		public int spare6;
 		public int spare7;
+
+		/** The rent code; a number in the file that is not a rent code reads as UNDEF (C: rentcode). */
+		public RentCode code() { return RentCode.fromValue(rentcode); }
+
+		public void setCode(RentCode c) { rentcode = c.value(); }
 
 		public static RentInfo read(ByteBuffer b, int o) {
 			RentInfo r = new RentInfo();
@@ -1023,8 +993,8 @@ public final class Structs {
 	public static class WeatherData {
 		public int pressure;	/* How is the pressure ( Mb ) */
 		public int change;	/* How fast and what way does it change. */
-		public int sky;		/* How is the sky. */
-		public int sunlight;	/* And how much sun. */
+		public Sky sky = Sky.CLOUDLESS;		/* How is the sky. */
+		public Sunlight sunlight = Sunlight.DARK;	/* And how much sun. */
 	}
 
 /*

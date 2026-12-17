@@ -21,6 +21,7 @@ import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.ObjWearFlag;
+import com.dukemud.type.Liquid;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Game.game;
@@ -103,6 +104,10 @@ public class ObjData {
 	public int getVal(int i) { return objFlags.value[i]; }
 	/** C: GET_OBJ_VAL (assigned) */
 	public void setVal(int i, int value) { objFlags.value[i] = value; }
+	/** The liquid of a drink container or fountain (C: GET_OBJ_VAL(obj, 2)) */
+	public Liquid getLiquid() { return Liquid.fromValue(objFlags.value[2]); }
+	/** C: GET_OBJ_VAL(obj, 2) (assigned) of a drink container or fountain */
+	public void setLiquid(Liquid liquid) { objFlags.value[2] = liquid.value(); }
 	/** C: GET_OBJ_WEIGHT */
 	public int getWeight() { return objFlags.weight; }
 	/** C: GET_OBJ_WEIGHT (assigned) */

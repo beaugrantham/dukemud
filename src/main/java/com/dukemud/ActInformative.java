@@ -26,6 +26,7 @@ import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.PrefFlag;
 import com.dukemud.type.RoomFlag;
+import com.dukemud.type.Liquid;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
@@ -426,7 +427,7 @@ public final class ActInformative {
 					} else {
 						StringBuilder buf2 = new StringBuilder();
 						amt = (obj[0].getVal(1) * 3) / obj[0].getVal(0);
-						sprinttype(obj[0].getVal(2), colorLiquid, buf2, MAX_STRING_LENGTH);
+						sprinttype(obj[0].getVal(2), Liquid.COLORS, buf2, MAX_STRING_LENGTH);
 						Comm.sendToChar(ch, "It's %sfull of a %s liquid.\r\n", fullness[amt], buf2);
 					}
 				}
@@ -794,7 +795,7 @@ public final class ActInformative {
 		};
 
 		if (ch.outside()) {
-			Comm.sendToChar(ch, "The sky is %s and %s.\r\n", skyLook[game.weatherInfo.sky],
+			Comm.sendToChar(ch, "The sky is %s and %s.\r\n", skyLook[game.weatherInfo.sky.value()],
 					game.weatherInfo.change >= 0 ? "you feel a warm wind from south" :
 					"your foot tells you bad weather is due");
 			if (ch.getLevel() >= LVL_GOD)
@@ -802,7 +803,7 @@ public final class ActInformative {
 						game.weatherInfo.pressure,
 						game.weatherInfo.change,
 						game.weatherInfo.sky,
-						skyLook[game.weatherInfo.sky]);
+						skyLook[game.weatherInfo.sky.value()]);
 		} else
 			Comm.sendToChar(ch, "You have no feeling about the weather at all.\r\n");
 	}

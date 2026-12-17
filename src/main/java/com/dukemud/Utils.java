@@ -31,6 +31,7 @@ import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.PrefFlag;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.SectorType;
+import com.dukemud.type.Sunlight;
 
 import java.time.ZonedDateTime;
 
@@ -745,7 +746,7 @@ public final class Utils {
 		if (SECT(room) == SectorType.INSIDE || SECT(room) == SectorType.CITY)
 			return false;
 
-		if (game.weatherInfo.sunlight == SUN_SET || game.weatherInfo.sunlight == SUN_DARK)
+		if (game.weatherInfo.sunlight == Sunlight.SET || game.weatherInfo.sunlight == Sunlight.DARK)
 			return true;
 
 		return false;

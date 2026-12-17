@@ -32,6 +32,7 @@ import com.dukemud.type.PrefFlag;
 import com.dukemud.type.RoomFlag;
 import com.dukemud.type.SectorType;
 import com.dukemud.type.Sex;
+import com.dukemud.type.Liquid;
 
 import static com.dukemud.Structs.*;
 import static com.dukemud.Utils.*;
@@ -493,7 +494,7 @@ public final class ActWizard {
 			break;
 		case DRINKCON:
 		case FOUNTAIN:
-			sprinttype(j.getVal(2), drinks, buf, MAX_STRING_LENGTH);
+			sprinttype(j.getVal(2), Liquid.NAMES, buf, MAX_STRING_LENGTH);
 			sendToChar(ch, "Capacity: %d, Contains: %d, Poisoned: %s, Liquid: %s\r\n",
 				j.getVal(0), j.getVal(1), YESNO(j.getVal(3)), buf);
 			break;
