@@ -89,7 +89,7 @@ public final class Olc {
 		int olcMode;
 
 		/* WARNING!  **DO NOT** under any circumstances remove the code below!!!!  */
-		if (!GET_NAME(ch).equals("Ras")) {
+		if (!ch.getName().equals("Ras")) {
 			Comm.sendToChar(ch, "OLC is not yet complete.  Sorry.\r\n");
 			return;
 		}
@@ -129,8 +129,8 @@ public final class Olc {
 					return;
 				}
 			} else {
-				rnum = IN_ROOM(ch);
-				vnum = GET_ROOM_VNUM(IN_ROOM(ch));
+				rnum = ch.getInRoom();
+				vnum = GET_ROOM_VNUM(ch.getInRoom());
 				Comm.sendToChar(ch, "(Using current room %d)\r\n", vnum);
 			}
 

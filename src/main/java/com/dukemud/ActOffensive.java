@@ -35,7 +35,7 @@ public final class ActOffensive {
 		StringBuilder arg = new StringBuilder();
 		CharData helpee, opponent;
 
-		if (FIGHTING(ch) != null) {
+		if (ch.getFighting() != null) {
 			Comm.sendToChar(ch, "You're already fighting!  How can you assist someone else?\r\n");
 			return;
 		}
@@ -51,11 +51,11 @@ public final class ActOffensive {
 			/*
 			 * Hit the same enemy the person you're helping is.
 			 */
-			if (FIGHTING(helpee) != null)
-				opponent = FIGHTING(helpee);
+			if (helpee.getFighting() != null)
+				opponent = helpee.getFighting();
 			else
-				for (opponent = Db.world[IN_ROOM(ch)].people;
-						opponent != null && (FIGHTING(opponent) != helpee);
+				for (opponent = Db.world[ch.getInRoom()].people;
+						opponent != null && (opponent.getFighting() != helpee);
 						opponent = opponent.nextInRoom)
 					;
 
@@ -63,7 +63,7 @@ public final class ActOffensive {
 				Comm.act("But nobody is fighting $M!", FALSE, ch, null, helpee, Comm.TO_CHAR);
 			else if (!CAN_SEE(ch, opponent))
 				Comm.act("You can't see who is fighting $M!", FALSE, ch, null, helpee, Comm.TO_CHAR);
-			else if (Config.pkAllowed == 0 && !IS_NPC(opponent))	/* prevent accidental pkill */
+			else if (Config.pkAllowed == 0 && !opponent.isNpc())	/* prevent accidental pkill */
 				Comm.act("Use 'murder' if you really want to attack $N.", FALSE,
 						ch, null, opponent, Comm.TO_CHAR);
 			else {
@@ -92,7 +92,7 @@ public final class ActOffensive {
 			Comm.act("$N is just such a good friend, you simply can't hit $M.", FALSE, ch, null, vict, Comm.TO_CHAR);
 		else {
 			if (Config.pkAllowed == 0) {
-				if (!IS_NPC(vict) && !IS_NPC(ch)) {
+				if (!vict.isNpc() && !ch.isNpc()) {
 					if (subcmd != Interpreter.SCMD_MURDER) {
 						Comm.sendToChar(ch, "Use 'murder' to hit another player.\r\n");
 						return;
@@ -100,10 +100,10 @@ public final class ActOffensive {
 						Fight.checkKiller(ch, vict);
 					}
 				}
-				if (ch.isAffectFlagged(AffectFlag.CHARM) && !IS_NPC(ch.master) && !IS_NPC(vict))
+				if (ch.isAffectFlagged(AffectFlag.CHARM) && !ch.master.isNpc() && !vict.isNpc())
 					return;			/* you can't order a charmed pet to attack a player */
 			}
-			if ((GET_POS(ch) == Position.STANDING) && (vict != FIGHTING(ch))) {
+			if ((ch.getPos() == Position.STANDING) && (vict != ch.getFighting())) {
 				Fight.hit(ch, vict, TYPE_UNDEFINED);
 				WAIT_STATE(ch, PULSE_VIOLENCE + 2);
 			} else
@@ -115,7 +115,7 @@ public final class ActOffensive {
 		StringBuilder arg = new StringBuilder();
 		CharData vict;
 
-		if (GET_LEVEL(ch) < LVL_IMPL || IS_NPC(ch)) {
+		if (ch.getLevel() < LVL_IMPL || ch.isNpc()) {
 			doHit(ch, argument, cmd, subcmd);
 			return;
 		}
@@ -142,7 +142,7 @@ public final class ActOffensive {
 		CharData vict;
 		int percent, prob;
 
-		if (IS_NPC(ch) || GET_SKILL(ch, SKILL_BACKSTAB) == 0) {
+		if (ch.isNpc() || GET_SKILL(ch, SKILL_BACKSTAB) == 0) {
 			Comm.sendToChar(ch, "You have no idea how to do that.\r\n");
 			return;
 		}
@@ -157,15 +157,15 @@ public final class ActOffensive {
 			Comm.sendToChar(ch, "How can you sneak up on yourself?\r\n");
 			return;
 		}
-		if (GET_EQ(ch, WearPosition.WIELD) == null) {
+		if (ch.getEq(WearPosition.WIELD) == null) {
 			Comm.sendToChar(ch, "You need to wield a weapon to make it a success.\r\n");
 			return;
 		}
-		if (GET_OBJ_VAL(GET_EQ(ch, WearPosition.WIELD), 3) != TYPE_PIERCE - TYPE_HIT) {
+		if (GET_OBJ_VAL(ch.getEq(WearPosition.WIELD), 3) != TYPE_PIERCE - TYPE_HIT) {
 			Comm.sendToChar(ch, "Only piercing weapons can be used for backstabbing.\r\n");
 			return;
 		}
-		if (FIGHTING(vict) != null) {
+		if (vict.getFighting() != null) {
 			Comm.sendToChar(ch, "You can't backstab a fighting person -- they're too alert!\r\n");
 			return;
 		}
@@ -224,7 +224,7 @@ public final class ActOffensive {
 				Comm.act(buf, FALSE, ch, null, null, Comm.TO_ROOM);
 
 				for (k = ch.followers; k != null; k = k.next) {
-					if (IN_ROOM(ch) == IN_ROOM(k.follower))
+					if (ch.getInRoom() == k.follower.getInRoom())
 						if (k.follower.isAffectFlagged(AffectFlag.CHARM)) {
 							found = true;
 							Interpreter.commandInterpreter(k.follower, message.toString());
@@ -243,7 +243,7 @@ public final class ActOffensive {
 		Direction attempt;
 		CharData wasFighting;
 
-		if (Utils.GET_POS(ch).isBelow(Position.FIGHTING)) {
+		if (ch.getPos().isBelow(Position.FIGHTING)) {
 			Comm.sendToChar(ch, "You are in pretty bad shape, unable to flee!\r\n");
 			return;
 		}
@@ -253,12 +253,12 @@ public final class ActOffensive {
 			if (Utils.CAN_GO(ch, attempt) &&
 					!Db.world[Utils.EXIT(ch, attempt).toRoom].isFlagged(RoomFlag.DEATH)) {
 				Comm.act("$n panics, and attempts to flee!", Utils.TRUE, ch, null, null, Comm.TO_ROOM);
-				wasFighting = Utils.FIGHTING(ch);
+				wasFighting = ch.getFighting();
 				if (ActMovement.doSimpleMove(ch, attempt, Utils.TRUE) != 0) {
 					Comm.sendToChar(ch, "You flee head over heels.\r\n");
-					if (wasFighting != null && !Utils.IS_NPC(ch)) {
+					if (wasFighting != null && !ch.isNpc()) {
 						loss = wasFighting.getMaxHit() - wasFighting.getHit();
-						loss *= Utils.GET_LEVEL(wasFighting);
+						loss *= wasFighting.getLevel();
 						Limits.gainExp(ch, -loss);
 					}
 				} else {
@@ -277,21 +277,21 @@ public final class ActOffensive {
 
 		Interpreter.oneArgument(argument, arg);
 
-		if (IS_NPC(ch) || GET_SKILL(ch, SKILL_BASH) == 0) {
+		if (ch.isNpc() || GET_SKILL(ch, SKILL_BASH) == 0) {
 			Comm.sendToChar(ch, "You have no idea how.\r\n");
 			return;
 		}
-		if (Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.PEACEFUL)) {
+		if (Db.world[ch.getInRoom()].isFlagged(RoomFlag.PEACEFUL)) {
 			Comm.sendToChar(ch, "This room just has such a peaceful, easy feeling...\r\n");
 			return;
 		}
-		if (GET_EQ(ch, WearPosition.WIELD) == null) {
+		if (ch.getEq(WearPosition.WIELD) == null) {
 			Comm.sendToChar(ch, "You need to wield a weapon to make it a success.\r\n");
 			return;
 		}
 		if ((vict = getCharVis(ch, arg.toString(), null, FIND_CHAR_ROOM)) == null) {
-			if (FIGHTING(ch) != null && IN_ROOM(ch) == IN_ROOM(FIGHTING(ch))) {
-				vict = FIGHTING(ch);
+			if (ch.getFighting() != null && ch.getInRoom() == (ch.getFighting()).getInRoom()) {
+				vict = ch.getFighting();
 			} else {
 				Comm.sendToChar(ch, "Bash who?\r\n");
 				return;
@@ -309,7 +309,7 @@ public final class ActOffensive {
 
 		if (percent > prob) {
 			Fight.damage(ch, vict, 0, SKILL_BASH);
-			GET_POS(ch, Position.SITTING);
+			ch.setPos(Position.SITTING);
 		} else {
 			/*
 			 * If we bash a player and they wimp out, they will move to the previous
@@ -319,8 +319,8 @@ public final class ActOffensive {
 			 */
 			if (Fight.damage(ch, vict, 1, SKILL_BASH) > 0) {	/* -1 = dead, 0 = miss */
 				WAIT_STATE(vict, PULSE_VIOLENCE);
-				if (IN_ROOM(ch) == IN_ROOM(vict))
-					GET_POS(vict, Position.SITTING);
+				if (ch.getInRoom() == vict.getInRoom())
+					vict.setPos(Position.SITTING);
 			}
 		}
 		WAIT_STATE(ch, PULSE_VIOLENCE * 2);
@@ -331,7 +331,7 @@ public final class ActOffensive {
 		CharData vict, tmpCh;
 		int percent, prob;
 
-		if (IS_NPC(ch) || GET_SKILL(ch, SKILL_RESCUE) == 0) {
+		if (ch.isNpc() || GET_SKILL(ch, SKILL_RESCUE) == 0) {
 			Comm.sendToChar(ch, "You have no idea how to do that.\r\n");
 			return;
 		}
@@ -346,12 +346,12 @@ public final class ActOffensive {
 			Comm.sendToChar(ch, "What about fleeing instead?\r\n");
 			return;
 		}
-		if (FIGHTING(ch) == vict) {
+		if (ch.getFighting() == vict) {
 			Comm.sendToChar(ch, "How can you rescue someone you are trying to kill?\r\n");
 			return;
 		}
-		for (tmpCh = Db.world[IN_ROOM(ch)].people; tmpCh != null &&
-				(FIGHTING(tmpCh) != vict); tmpCh = tmpCh.nextInRoom)
+		for (tmpCh = Db.world[ch.getInRoom()].people; tmpCh != null &&
+				(tmpCh.getFighting() != vict); tmpCh = tmpCh.nextInRoom)
 			;
 
 		if (tmpCh == null) {
@@ -369,11 +369,11 @@ public final class ActOffensive {
 		Comm.act("You are rescued by $N, you are confused!", FALSE, vict, null, ch, Comm.TO_CHAR);
 		Comm.act("$n heroically rescues $N!", FALSE, ch, null, vict, Comm.TO_NOTVICT);
 
-		if (FIGHTING(vict) == tmpCh)
+		if (vict.getFighting() == tmpCh)
 			Fight.stopFighting(vict);
-		if (FIGHTING(tmpCh) != null)
+		if (tmpCh.getFighting() != null)
 			Fight.stopFighting(tmpCh);
-		if (FIGHTING(ch) != null)
+		if (ch.getFighting() != null)
 			Fight.stopFighting(ch);
 
 		Fight.setFighting(ch, tmpCh);
@@ -387,15 +387,15 @@ public final class ActOffensive {
 		CharData vict;
 		int percent, prob;
 
-		if (IS_NPC(ch) || GET_SKILL(ch, SKILL_KICK) == 0) {
+		if (ch.isNpc() || GET_SKILL(ch, SKILL_KICK) == 0) {
 			Comm.sendToChar(ch, "You have no idea how.\r\n");
 			return;
 		}
 		Interpreter.oneArgument(argument, arg);
 
 		if ((vict = getCharVis(ch, arg.toString(), null, FIND_CHAR_ROOM)) == null) {
-			if (FIGHTING(ch) != null && IN_ROOM(ch) == IN_ROOM(FIGHTING(ch))) {
-				vict = FIGHTING(ch);
+			if (ch.getFighting() != null && ch.getInRoom() == (ch.getFighting()).getInRoom()) {
+				vict = ch.getFighting();
 			} else {
 				Comm.sendToChar(ch, "Kick who?\r\n");
 				return;
@@ -412,7 +412,7 @@ public final class ActOffensive {
 		if (percent > prob) {
 			Fight.damage(ch, vict, 0, SKILL_KICK);
 		} else
-			Fight.damage(ch, vict, GET_LEVEL(ch) / 2, SKILL_KICK);
+			Fight.damage(ch, vict, ch.getLevel() / 2, SKILL_KICK);
 
 		WAIT_STATE(ch, PULSE_VIOLENCE * 3);
 	}

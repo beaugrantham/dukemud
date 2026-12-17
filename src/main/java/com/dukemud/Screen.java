@@ -41,7 +41,7 @@ public final class Screen {
 	public static final int cCMP = 3;
 
 	public static int _clrlevel(CharData ch) {
-		return !IS_NPC(ch) ? (ch.isPrefFlagged(PrefFlag.COLOR_1) ? 1 : 0) + (ch.isPrefFlagged(PrefFlag.COLOR_2) ? 2 : 0) : 0;
+		return !ch.isNpc() ? (ch.isPrefFlagged(PrefFlag.COLOR_1) ? 1 : 0) + (ch.isPrefFlagged(PrefFlag.COLOR_2) ? 2 : 0) : 0;
 	}
 	public static boolean clr(CharData ch, int lvl) { return _clrlevel(ch) >= lvl; }
 

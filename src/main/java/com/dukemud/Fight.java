@@ -71,7 +71,7 @@ public final class Fight {
 
 		ch.removeAffectFlag(AffectFlag.INVISIBLE, AffectFlag.HIDE);
 
-		if (GET_LEVEL(ch) < LVL_IMMORT)
+		if (ch.getLevel() < LVL_IMMORT)
 			Comm.act("$n slowly fades into existence.", FALSE, ch, null, null, Comm.TO_ROOM);
 		else
 			Comm.act("You feel a strange presence as $n appears, seemingly from nowhere.",
@@ -176,30 +176,30 @@ public final class Fight {
 	}
 
 	public static void updatePos(CharData victim) {
-		if ((victim.getHit() > 0) && (GET_POS(victim).isAbove(Position.STUNNED)))
+		if ((victim.getHit() > 0) && (victim.getPos().isAbove(Position.STUNNED)))
 			return;
 		else if (victim.getHit() > 0)
-			GET_POS(victim, Position.STANDING);
+			victim.setPos(Position.STANDING);
 		else if (victim.getHit() <= -11)
-			GET_POS(victim, Position.DEAD);
+			victim.setPos(Position.DEAD);
 		else if (victim.getHit() <= -6)
-			GET_POS(victim, Position.MORTALLYW);
+			victim.setPos(Position.MORTALLYW);
 		else if (victim.getHit() <= -3)
-			GET_POS(victim, Position.INCAP);
+			victim.setPos(Position.INCAP);
 		else
-			GET_POS(victim, Position.STUNNED);
+			victim.setPos(Position.STUNNED);
 	}
 
 	public static void checkKiller(CharData ch, CharData vict) {
 		if (vict.isPlayerFlagged(PlayerFlag.KILLER) || vict.isPlayerFlagged(PlayerFlag.THIEF))
 			return;
-		if (ch.isPlayerFlagged(PlayerFlag.KILLER) || IS_NPC(ch) || IS_NPC(vict) || ch == vict)
+		if (ch.isPlayerFlagged(PlayerFlag.KILLER) || ch.isNpc() || vict.isNpc() || ch == vict)
 			return;
 
 		ch.setPlayerFlag(PlayerFlag.KILLER);
 		Comm.sendToChar(ch, "If you want to be a PLAYER KILLER, so be it...\r\n");
 		mudlog(BRF, LVL_IMMORT, TRUE, "PC Killer bit set on %s for initiating attack on %s at %s.",
-				GET_NAME(ch), GET_NAME(vict), Db.world[IN_ROOM(vict)].name);
+				ch.getName(), vict.getName(), Db.world[vict.getInRoom()].name);
 	}
 
 	/* start one char fighting another (yes, it is horrible, I know... )  */
@@ -207,7 +207,7 @@ public final class Fight {
 		if (ch == vict)
 			return;
 
-		if (FIGHTING(ch) != null) {
+		if (ch.getFighting() != null) {
 			coreDump();
 			return;
 		}
@@ -218,8 +218,8 @@ public final class Fight {
 		if (ch.isAffectFlagged(AffectFlag.SLEEP))
 			affectFromChar(ch, SPELL_SLEEP);
 
-		FIGHTING(ch, vict);
-		GET_POS(ch, Position.FIGHTING);
+		ch.setFighting(vict);
+		ch.setPos(Position.FIGHTING);
 
 		if (Config.pkAllowed == 0)
 			checkKiller(ch, vict);
@@ -243,8 +243,8 @@ public final class Fight {
 				temp.nextFighting = ch.nextFighting;
 		}
 		ch.nextFighting = null;
-		FIGHTING(ch, null);
-		GET_POS(ch, Position.STANDING);
+		ch.setFighting(null);
+		ch.setPos(Position.STANDING);
 		updatePos(ch);
 	}
 
@@ -260,10 +260,10 @@ public final class Fight {
 		corpse.inRoom = NOWHERE;
 		corpse.name = "corpse";
 
-		buf2 = Printf.format("The corpse of %s is lying here.", GET_NAME(ch));
+		buf2 = Printf.format("The corpse of %s is lying here.", ch.getName());
 		corpse.description = buf2;
 
-		buf2 = Printf.format("the corpse of %s", GET_NAME(ch));
+		buf2 = Printf.format("the corpse of %s", ch.getName());
 		corpse.shortDescription = buf2;
 
 		GET_OBJ_TYPE(corpse, ItemType.CONTAINER);
@@ -271,9 +271,9 @@ public final class Fight {
 		corpse.extraFlags(Flags.of(ObjExtraFlag.NODONATE));
 		GET_OBJ_VAL(corpse, 0, 0);	/* You can't store stuff in a corpse */
 		GET_OBJ_VAL(corpse, 3, 1);	/* corpse identifier */
-		GET_OBJ_WEIGHT(corpse, GET_WEIGHT(ch) + IS_CARRYING_W(ch));
+		GET_OBJ_WEIGHT(corpse, ch.getWeight() + ch.getCarryWeight());
 		GET_OBJ_RENT(corpse, 100000);
-		if (IS_NPC(ch))
+		if (ch.isNpc())
 			GET_OBJ_TIMER(corpse, Config.maxNpcCorpseTime);
 		else
 			GET_OBJ_TIMER(corpse, Config.maxPcCorpseTime);
@@ -286,7 +286,7 @@ public final class Fight {
 
 		/* transfer character's equipment to the corpse */
 		for (i = 0; i < NUM_WEARS; i++)
-			if (GET_EQ(ch, i) != null)
+			if (ch.getEq(i) != null)
 				objToObj(unequipChar(ch, WearPosition.fromValue(i)), corpse);
 
 		/* transfer gold */
@@ -298,17 +298,17 @@ public final class Fight {
 			 * bug. The duplication has been fixed (knock on wood) but the
 			 * test below shall live on, for a while. -gg 3/3/2002
 			 */
-			if (IS_NPC(ch) || ch.desc != null) {
+			if (ch.isNpc() || ch.desc != null) {
 				money = createMoney(ch.getGold());
 				objToObj(money, corpse);
 			}
 			ch.setGold(0);
 		}
 		ch.carrying = null;
-		IS_CARRYING_N(ch, 0);
-		IS_CARRYING_W(ch, 0);
+		ch.setCarryItems(0);
+		ch.setCarryWeight(0);
 
-		objToRoom(corpse, IN_ROOM(ch));
+		objToRoom(corpse, ch.getInRoom());
 	}
 
 	/* When ch kills victim */
@@ -325,11 +325,11 @@ public final class Fight {
 
 		for (Direction door : Direction.values())
 			if (CAN_GO(ch, door))
-				Comm.sendToRoom(Db.world[IN_ROOM(ch)].exit(door).toRoom, "Your blood freezes as you hear someone's death cry.\r\n");
+				Comm.sendToRoom(Db.world[ch.getInRoom()].exit(door).toRoom, "Your blood freezes as you hear someone's death cry.\r\n");
 	}
 
 	public static void rawKill(CharData ch) {
-		if (FIGHTING(ch) != null)
+		if (ch.getFighting() != null)
 			stopFighting(ch);
 
 		while (ch.affected != null)
@@ -343,7 +343,7 @@ public final class Fight {
 
 	public static void die(CharData ch) {
 		Limits.gainExp(ch, -(ch.getExp() / 2));
-		if (!IS_NPC(ch))
+		if (!ch.isNpc())
 			ch.removePlayerFlag(PlayerFlag.KILLER, PlayerFlag.THIEF);
 		rawKill(ch);
 	}
@@ -370,20 +370,20 @@ public final class Fight {
 		if ((k = ch.master) == null)
 			k = ch;
 
-		if (k.isAffectFlagged(AffectFlag.GROUP) && (IN_ROOM(k) == IN_ROOM(ch)))
+		if (k.isAffectFlagged(AffectFlag.GROUP) && (k.getInRoom() == ch.getInRoom()))
 			totMembers = 1;
 		else
 			totMembers = 0;
 
 		for (f = k.followers; f != null; f = f.next)
-			if (f.follower.isAffectFlagged(AffectFlag.GROUP) && IN_ROOM(f.follower) == IN_ROOM(ch))
+			if (f.follower.isAffectFlagged(AffectFlag.GROUP) && f.follower.getInRoom() == ch.getInRoom())
 				totMembers++;
 
 		/* round up to the next highest tot_members */
 		totGain = (victim.getExp() / 3) + totMembers - 1;
 
 		/* prevent illegal xp creation when killing players */
-		if (!IS_NPC(victim))
+		if (!victim.isNpc())
 			totGain = MIN(Config.maxExpLoss * 2 / 3, totGain);
 
 		if (totMembers >= 1)
@@ -391,11 +391,11 @@ public final class Fight {
 		else
 			base = 0;
 
-		if (k.isAffectFlagged(AffectFlag.GROUP) && IN_ROOM(k) == IN_ROOM(ch))
+		if (k.isAffectFlagged(AffectFlag.GROUP) && k.getInRoom() == ch.getInRoom())
 			performGroupGain(k, base, victim);
 
 		for (f = k.followers; f != null; f = f.next)
-			if (f.follower.isAffectFlagged(AffectFlag.GROUP) && IN_ROOM(f.follower) == IN_ROOM(ch))
+			if (f.follower.isAffectFlagged(AffectFlag.GROUP) && f.follower.getInRoom() == ch.getInRoom())
 				performGroupGain(f.follower, base, victim);
 	}
 
@@ -405,10 +405,10 @@ public final class Fight {
 		exp = MIN(Config.maxExpGain, victim.getExp() / 3);
 
 		/* Calculate level-difference bonus */
-		if (IS_NPC(ch))
-			exp += MAX(0, (exp * MIN(4, (GET_LEVEL(victim) - GET_LEVEL(ch)))) / 8);
+		if (ch.isNpc())
+			exp += MAX(0, (exp * MIN(4, (victim.getLevel() - ch.getLevel()))) / 8);
 		else
-			exp += MAX(0, (exp * MIN(8, (GET_LEVEL(victim) - GET_LEVEL(ch)))) / 8);
+			exp += MAX(0, (exp * MIN(8, (victim.getLevel() - ch.getLevel()))) / 8);
 
 		exp = MAX(exp, 1);
 
@@ -542,7 +542,7 @@ public final class Fight {
 		int i, j, nr;
 		MessageType msg;
 
-		ObjData weap = GET_EQ(ch, WearPosition.WIELD);
+		ObjData weap = ch.getEq(WearPosition.WIELD);
 
 		for (i = 0; i < MAX_MESSAGES; i++) {
 			if (Db.fightMessages[i] != null && Db.fightMessages[i].aType == attacktype) {
@@ -550,7 +550,7 @@ public final class Fight {
 				for (j = 1, msg = Db.fightMessages[i].msg; (j < nr) && msg != null; j++)
 					msg = msg.next;
 
-				if (!IS_NPC(vict) && (GET_LEVEL(vict) >= LVL_IMMORT)) {
+				if (!vict.isNpc() && (vict.getLevel() >= LVL_IMMORT)) {
 					Comm.act(msg.godMsg.attackerMsg, FALSE, ch, weap, vict, Comm.TO_CHAR);
 					Comm.act(msg.godMsg.victimMsg, FALSE, ch, weap, vict, Comm.TO_VICT);
 					Comm.act(msg.godMsg.roomMsg, FALSE, ch, weap, vict, Comm.TO_NOTVICT);
@@ -559,7 +559,7 @@ public final class Fight {
 					 * Don't send redundant color codes for TYPE_SUFFERING & other types
 					 * of damage without attacker_msg.
 					 */
-					if (GET_POS(vict) == Position.DEAD) {
+					if (vict.getPos() == Position.DEAD) {
 						if (msg.dieMsg.attackerMsg != null) {
 							Comm.sendToChar(ch, "%s", CCYEL(ch, cCMP));
 							Comm.act(msg.dieMsg.attackerMsg, FALSE, ch, weap, vict, Comm.TO_CHAR);
@@ -610,19 +610,19 @@ public final class Fight {
 	 *	> 0	How much damage done.
 	 */
 	public static int damage(CharData ch, CharData victim, int dam, int attacktype) {
-		if (GET_POS(victim).isAtMost(Position.DEAD)) {
+		if (victim.getPos().isAtMost(Position.DEAD)) {
 			/* This is "normal"-ish now with delayed extraction. -gg 3/15/2001 */
 			if (victim.isPlayerFlagged(PlayerFlag.NOTDEADYET) || victim.isMobFlagged(MobFlag.NOTDEADYET))
 				return -1;
 
 			log("SYSERR: Attempt to damage corpse '%s' in room #%d by '%s'.",
-					GET_NAME(victim), GET_ROOM_VNUM(IN_ROOM(victim)), GET_NAME(ch));
+					victim.getName(), GET_ROOM_VNUM(victim.getInRoom()), ch.getName());
 			die(victim);
 			return -1;			/* -je, 7/7/92 */
 		}
 
 		/* peaceful rooms */
-		if (ch != victim && Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.PEACEFUL)) {
+		if (ch != victim && Db.world[ch.getInRoom()].isFlagged(RoomFlag.PEACEFUL)) {
 			Comm.sendToChar(ch, "This room just has such a peaceful, easy feeling...\r\n");
 			return 0;
 		}
@@ -632,18 +632,18 @@ public final class Fight {
 			return 0;
 
 		/* You can't damage an immortal! */
-		if (!IS_NPC(victim) && (GET_LEVEL(victim) >= LVL_IMMORT))
+		if (!victim.isNpc() && (victim.getLevel() >= LVL_IMMORT))
 			dam = 0;
 
 		if (victim != ch) {
 			/* Start the attacker fighting the victim */
-			if (GET_POS(ch).isAbove(Position.STUNNED) && (FIGHTING(ch) == null))
+			if (ch.getPos().isAbove(Position.STUNNED) && (ch.getFighting() == null))
 				setFighting(ch, victim);
 
 			/* Start the victim fighting the attacker */
-			if (GET_POS(victim).isAbove(Position.STUNNED) && (FIGHTING(victim) == null)) {
+			if (victim.getPos().isAbove(Position.STUNNED) && (victim.getFighting() == null)) {
 				setFighting(victim, ch);
-				if (victim.isMobFlagged(MobFlag.MEMORY) && !IS_NPC(ch))
+				if (victim.isMobFlagged(MobFlag.MEMORY) && !ch.isNpc())
 					MobAct.remember(victim, ch);
 			}
 		}
@@ -673,7 +673,7 @@ public final class Fight {
 
 		/* Gain exp for the hit */
 		if (ch != victim)
-			Limits.gainExp(ch, GET_LEVEL(victim) * dam);
+			Limits.gainExp(ch, victim.getLevel() * dam);
 
 		updatePos(victim);
 
@@ -691,7 +691,7 @@ public final class Fight {
 		if (!IS_WEAPON(attacktype))
 			skillMessage(dam, ch, victim, attacktype);
 		else {
-			if (GET_POS(victim) == Position.DEAD || dam == 0) {
+			if (victim.getPos() == Position.DEAD || dam == 0) {
 				if (skillMessage(dam, ch, victim, attacktype) == 0)
 					damMessage(dam, ch, victim, attacktype);
 			} else {
@@ -700,7 +700,7 @@ public final class Fight {
 		}
 
 		/* Use send_to_char -- act() doesn't send message if you are DEAD. */
-		switch (GET_POS(victim)) {
+		switch (victim.getPos()) {
 		case MORTALLYW:
 			Comm.act("$n is mortally wounded, and will die soon, if not aided.", TRUE, victim, null, null, Comm.TO_ROOM);
 			Comm.sendToChar(victim, "You are mortally wounded, and will die soon, if not aided.\r\n");
@@ -728,7 +728,7 @@ public final class Fight {
 				if (ch != victim && victim.isMobFlagged(MobFlag.WIMPY))
 					ActOffensive.doFlee(victim, null, 0, 0);
 			}
-			if (!IS_NPC(victim) && GET_WIMP_LEV(victim) != 0 && (victim != ch) &&
+			if (!victim.isNpc() && GET_WIMP_LEV(victim) != 0 && (victim != ch) &&
 					victim.getHit() < GET_WIMP_LEV(victim) && victim.getHit() > 0) {
 				Comm.sendToChar(victim, "You wimp out, and attempt to flee!\r\n");
 				ActOffensive.doFlee(victim, null, 0, 0);
@@ -737,31 +737,31 @@ public final class Fight {
 		}
 
 		/* Help out poor linkless people who are attacked */
-		if (!IS_NPC(victim) && victim.desc == null && GET_POS(victim).isAbove(Position.STUNNED)) {
+		if (!victim.isNpc() && victim.desc == null && victim.getPos().isAbove(Position.STUNNED)) {
 			ActOffensive.doFlee(victim, null, 0, 0);
-			if (FIGHTING(victim) == null) {
+			if (victim.getFighting() == null) {
 				Comm.act("$n is rescued by divine forces.", FALSE, victim, null, null, Comm.TO_ROOM);
-				GET_WAS_IN(victim, IN_ROOM(victim));
+				victim.setWasIn(victim.getInRoom());
 				charFromRoom(victim);
 				charToRoom(victim, 0);
 			}
 		}
 
 		/* stop someone from fighting if they're stunned or worse */
-		if (GET_POS(victim).isAtMost(Position.STUNNED) && FIGHTING(victim) != null)
+		if (victim.getPos().isAtMost(Position.STUNNED) && victim.getFighting() != null)
 			stopFighting(victim);
 
 		/* Uh oh.  Victim died. */
-		if (GET_POS(victim) == Position.DEAD) {
-			if (ch != victim && (IS_NPC(victim) || victim.desc != null)) {
+		if (victim.getPos() == Position.DEAD) {
+			if (ch != victim && (victim.isNpc() || victim.desc != null)) {
 				if (ch.isAffectFlagged(AffectFlag.GROUP))
 					groupGain(ch, victim);
 				else
 					soloGain(ch, victim);
 			}
 
-			if (!IS_NPC(victim)) {
-				mudlog(BRF, LVL_IMMORT, TRUE, "%s killed by %s at %s", GET_NAME(victim), GET_NAME(ch), Db.world[IN_ROOM(victim)].name);
+			if (!victim.isNpc()) {
+				mudlog(BRF, LVL_IMMORT, TRUE, "%s killed by %s at %s", victim.getName(), ch.getName(), Db.world[victim.getInRoom()].name);
 				if (ch.isMobFlagged(MobFlag.MEMORY))
 					MobAct.forget(ch, victim);
 			}
@@ -781,8 +781,8 @@ public final class Fight {
 	public static int computeThaco(CharData ch, CharData victim) {
 		int calcThaco;
 
-		if (!IS_NPC(ch))
-			calcThaco = PlayerClass.thaco(GET_CLASS(ch), GET_LEVEL(ch));
+		if (!ch.isNpc())
+			calcThaco = PlayerClass.thaco(ch.getCharClass(), ch.getLevel());
 		else		/* THAC0 for monsters is set in the HitRoll */
 			calcThaco = 20;
 		calcThaco -= strApp[STRENGTH_APPLY_INDEX(ch)].tohit;
@@ -794,12 +794,12 @@ public final class Fight {
 	}
 
 	public static void hit(CharData ch, CharData victim, int type) {
-		ObjData wielded = GET_EQ(ch, WearPosition.WIELD);
+		ObjData wielded = ch.getEq(WearPosition.WIELD);
 		int wType, victimAc, calcThaco, dam, diceroll;
 
 		/* Do some sanity checking, in case someone flees, etc. */
-		if (IN_ROOM(ch) != IN_ROOM(victim)) {
-			if (FIGHTING(ch) != null && FIGHTING(ch) == victim)
+		if (ch.getInRoom() != victim.getInRoom()) {
+			if (ch.getFighting() != null && ch.getFighting() == victim)
 				stopFighting(ch);
 			return;
 		}
@@ -808,7 +808,7 @@ public final class Fight {
 		if (wielded != null && GET_OBJ_TYPE(wielded) == ItemType.WEAPON)
 			wType = GET_OBJ_VAL(wielded, 3) + TYPE_HIT;
 		else {
-			if (IS_NPC(ch) && ch.mobSpecials.attackType != 0)
+			if (ch.isNpc() && ch.mobSpecials.attackType != 0)
 				wType = ch.mobSpecials.attackType + TYPE_HIT;
 			else
 				wType = TYPE_HIT;
@@ -855,7 +855,7 @@ public final class Fight {
 				dam += dice(GET_OBJ_VAL(wielded, 1), GET_OBJ_VAL(wielded, 2));
 			} else {
 				/* If no weapon, add bare hand damage instead */
-				if (IS_NPC(ch))
+				if (ch.isNpc())
 					dam += dice(ch.mobSpecials.damnodice, ch.mobSpecials.damsizedice);
 				else
 					dam += randNumber(0, 2);	/* Max 2 bare hand damage for players */
@@ -874,14 +874,14 @@ public final class Fight {
 			 * Note, this is a hack because it depends on the particular
 			 * values of the POSITION_XXX constants.
 			 */
-			if (GET_POS(victim).isBelow(Position.FIGHTING))
-				dam *= 1 + (Position.FIGHTING.value() - GET_POS(victim).value()) / 3;
+			if (victim.getPos().isBelow(Position.FIGHTING))
+				dam *= 1 + (Position.FIGHTING.value() - victim.getPos().value()) / 3;
 
 			/* at least 1 hp damage min per hit */
 			dam = MAX(1, dam);
 
 			if (type == SKILL_BACKSTAB)
-				damage(ch, victim, dam * PlayerClass.backstabMult(GET_LEVEL(ch)), SKILL_BACKSTAB);
+				damage(ch, victim, dam * PlayerClass.backstabMult(ch.getLevel()), SKILL_BACKSTAB);
 			else
 				damage(ch, victim, dam, wType);
 		}
@@ -894,29 +894,29 @@ public final class Fight {
 		for (ch = combatList; ch != null; ch = nextCombatList) {
 			nextCombatList = ch.nextFighting;
 
-			if (FIGHTING(ch) == null || IN_ROOM(ch) != IN_ROOM(FIGHTING(ch))) {
+			if (ch.getFighting() == null || ch.getInRoom() != (ch.getFighting()).getInRoom()) {
 				stopFighting(ch);
 				continue;
 			}
 
-			if (IS_NPC(ch)) {
+			if (ch.isNpc()) {
 				if (GET_MOB_WAIT(ch) > 0) {
 					GET_MOB_WAIT(ch, GET_MOB_WAIT(ch) - PULSE_VIOLENCE);
 					continue;
 				}
 				GET_MOB_WAIT(ch, 0);
-				if (GET_POS(ch).isBelow(Position.FIGHTING)) {
-					GET_POS(ch, Position.FIGHTING);
+				if (ch.getPos().isBelow(Position.FIGHTING)) {
+					ch.setPos(Position.FIGHTING);
 					Comm.act("$n scrambles to $s feet!", TRUE, ch, null, null, Comm.TO_ROOM);
 				}
 			}
 
-			if (GET_POS(ch).isBelow(Position.FIGHTING)) {
+			if (ch.getPos().isBelow(Position.FIGHTING)) {
 				Comm.sendToChar(ch, "You can't fight while sitting!!\r\n");
 				continue;
 			}
 
-			hit(ch, FIGHTING(ch), TYPE_UNDEFINED);
+			hit(ch, ch.getFighting(), TYPE_UNDEFINED);
 			if (ch.isMobFlagged(MobFlag.SPEC) && GET_MOB_SPEC(ch) != null && !ch.isMobFlagged(MobFlag.NOTDEADYET)) {
 				String actbuf = "";
 				GET_MOB_SPEC(ch).call(ch, ch, 0, actbuf);

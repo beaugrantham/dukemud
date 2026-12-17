@@ -53,10 +53,11 @@ import static com.dukemud.Structs.*;
  *
  * Macro conventions:
  *   - A C macro that is only read becomes a static method with the same name.
- *   - A C macro that is also assigned to (GET_LEVEL(ch) = 5, ch.getHit() -= x,
- *     SET_BIT(ch.playerFlags().bits(), f)) becomes a getter  FOO(ch)  plus a setter
- *     overload  FOO(ch, value):   GET_LEVEL(ch, 5);  ch.setHit(ch.getHit() - x);
- *     PLR_FLAGS(ch, SET_BIT(PLR_FLAGS(ch), f));
+ *   - A C macro that is also assigned to (GET_LEVEL(ch) = 5, GET_HIT(ch) -= x,
+ *     SET_BIT(PLR_FLAGS(ch), f)) becomes a getter  FOO(ch)  plus a setter
+ *     overload  FOO(ch, value):  GET_FOO(ch, 5);  PLR_FLAGS(ch, SET_BIT(PLR_FLAGS(ch), f));
+ *   - Accessor macros on CharData are being migrated to instance methods
+ *     (ch.getLevel(), ch.setHit(v), ch.isNpc(), ...); see PORTING_CONVENTIONS.md.
  *   - Macros used as conditions return boolean.
  */
 public final class Utils {
@@ -229,7 +230,7 @@ public final class Utils {
 
 	/* log a death trap hit */
 	public static void logDeathTrap(CharData ch) {
-		mudlog(BRF, LVL_IMMORT, TRUE, "%s hit death trap #%d (%s)", GET_NAME(ch), GET_ROOM_VNUM(IN_ROOM(ch)), Db.world[IN_ROOM(ch)].name);
+		mudlog(BRF, LVL_IMMORT, TRUE, "%s hit death trap #%d (%s)", ch.getName(), GET_ROOM_VNUM(ch.getInRoom()), Db.world[ch.getInRoom()].name);
 	}
 
 	/* the "touch" command, essentially. */
@@ -268,9 +269,9 @@ public final class Utils {
 		buf = "[ " + msg + " ]\r\n";
 
 		for (i = Db.descriptorList; i != null; i = i.next) {
-			if (STATE(i) != ConnectionState.PLAYING || IS_NPC(i.character)) /* switch */
+			if (STATE(i) != ConnectionState.PLAYING || i.character.isNpc()) /* switch */
 				continue;
-			if (GET_LEVEL(i.character) < level)
+			if (i.character.getLevel() < level)
 				continue;
 			if (i.character.isPlayerFlagged(PlayerFlag.WRITING))
 				continue;
@@ -599,7 +600,7 @@ public final class Utils {
 		CharData ch;
 
 		for (ch = room.people; ch != null; ch = ch.nextInRoom)
-			if (!IS_NPC(ch))
+			if (!ch.isNpc())
 				i++;
 
 		return i;
@@ -723,9 +724,8 @@ public final class Utils {
  * See http://www.circlemud.org/~greerga/todo/todo.009 to eliminate MOB_ISNPC.
  * IS_MOB() acts as a VALID_MOB_RNUM()-like function.
  */
-	public static boolean IS_NPC(CharData ch) { return ch.isNpc(); }
 	public static boolean IS_MOB(CharData ch) {
-		return IS_NPC(ch) && GET_MOB_RNUM(ch) <= Db.topOfMobt && GET_MOB_RNUM(ch) != NOBODY;
+		return ch.isNpc() && GET_MOB_RNUM(ch) <= Db.topOfMobt && GET_MOB_RNUM(ch) != NOBODY;
 	}
 
 	/* HAS_SPELL_ROUTINE(spl, flag) is added with spell_parser.c */
@@ -766,57 +766,20 @@ public final class Utils {
 
 /* char utils ************************************************************/
 
-	public static int IN_ROOM(CharData ch) { return ch.inRoom; }
-	public static void IN_ROOM(CharData ch, int value) { ch.inRoom = value; }
-	public static int GET_WAS_IN(CharData ch) { return ch.wasInRoom; }
-	public static void GET_WAS_IN(CharData ch, int value) { ch.wasInRoom = value; }
 	public static int GET_AGE(CharData ch) { return age(ch).year; }
 
-	public static String GET_PC_NAME(CharData ch) { return ch.player.name; }
-	public static void GET_PC_NAME(CharData ch, String value) { ch.player.name = value; }
-	public static String GET_NAME(CharData ch) { return IS_NPC(ch) ? ch.player.shortDescr : GET_PC_NAME(ch); }
-	public static String GET_TITLE(CharData ch) { return ch.player.title; }
-	public static void GET_TITLE(CharData ch, String value) { ch.player.title = value; }
-	public static int GET_LEVEL(CharData ch) { return ch.player.level; }
-	public static void GET_LEVEL(CharData ch, int value) { ch.player.level = value; }
-	public static String GET_PASSWD(CharData ch) { return ch.player.passwd; }
-	public static void GET_PASSWD(CharData ch, String value) { ch.player.passwd = value; }
-	public static int GET_PFILEPOS(CharData ch) { return ch.pfilepos; }
-	public static void GET_PFILEPOS(CharData ch, int value) { ch.pfilepos = value; }
 
 /*
  * I wonder if this definition of GET_REAL_LEVEL should be the definition
  * of GET_LEVEL?  JE
  */
 	public static int GET_REAL_LEVEL(CharData ch) {
-		return (ch.desc != null && ch.desc.original != null) ? GET_LEVEL(ch.desc.original) : GET_LEVEL(ch);
+		return (ch.desc != null && ch.desc.original != null) ? ch.desc.original.getLevel() : ch.getLevel();
 	}
 
-	public static CharClass GET_CLASS(CharData ch) { return ch.player.chclass; }
-	public static void GET_CLASS(CharData ch, CharClass value) { ch.player.chclass = value; }
-	public static int GET_HOME(CharData ch) { return ch.player.hometown; }
-	public static void GET_HOME(CharData ch, int value) { ch.player.hometown = value; }
-	public static int GET_HEIGHT(CharData ch) { return ch.player.height; }
-	public static void GET_HEIGHT(CharData ch, int value) { ch.player.height = value; }
-	public static int GET_WEIGHT(CharData ch) { return ch.player.weight; }
-	public static void GET_WEIGHT(CharData ch, int value) { ch.player.weight = value; }
-	public static Sex GET_SEX(CharData ch) { return ch.player.sex; }
-	public static void GET_SEX(CharData ch, Sex value) { ch.player.sex = value; }
 
 
 
-	public static Position GET_POS(CharData ch) { return ch.charSpecials.position; }
-	public static void GET_POS(CharData ch, Position value) { ch.charSpecials.position = value; }
-	public static long GET_IDNUM(CharData ch) { return ch.charSpecials.saved.idnum; }
-	public static void GET_IDNUM(CharData ch, long value) { ch.charSpecials.saved.idnum = value; }
-	public static int IS_CARRYING_W(CharData ch) { return ch.charSpecials.carryWeight; }
-	public static void IS_CARRYING_W(CharData ch, int value) { ch.charSpecials.carryWeight = value; }
-	public static int IS_CARRYING_N(CharData ch) { return ch.charSpecials.carryItems; }
-	public static void IS_CARRYING_N(CharData ch, int value) { ch.charSpecials.carryItems = value; }
-	public static CharData FIGHTING(CharData ch) { return ch.charSpecials.fighting; }
-	public static void FIGHTING(CharData ch, CharData value) { ch.charSpecials.fighting = value; }
-	public static CharData HUNTING(CharData ch) { return ch.charSpecials.hunting; }
-	public static void HUNTING(CharData ch, CharData value) { ch.charSpecials.hunting = value; }
 	public static int GET_SAVE(CharData ch, int i) { return ch.charSpecials.saved.applySavingThrow[i]; }
 	public static void GET_SAVE(CharData ch, int i, int value) { ch.charSpecials.saved.applySavingThrow[i] = value; }
 
@@ -861,10 +824,6 @@ public final class Utils {
 	}
 	public static void SET_SKILL(CharData ch, int i, int pct) { GET_SKILL(ch, i, pct); }
 
-	public static ObjData GET_EQ(CharData ch, int i) { return ch.equipment[i]; }
-	public static ObjData GET_EQ(CharData ch, WearPosition i) { return ch.equipment[i.value()]; }
-	public static void GET_EQ(CharData ch, int i, ObjData value) { ch.equipment[i] = value; }
-	public static void GET_EQ(CharData ch, WearPosition i, ObjData value) { ch.equipment[i.value()] = value; }
 
 	public static Special GET_MOB_SPEC(CharData ch) { return IS_MOB(ch) ? Db.mobIndex[ch.nr].func : null; }
 	public static int GET_MOB_RNUM(CharData mob) { return mob.nr; }
@@ -884,21 +843,19 @@ public final class Utils {
 	}
 
 	public static int CAN_CARRY_W(CharData ch) { return Constants.strApp[STRENGTH_APPLY_INDEX(ch)].carryW; }
-	public static int CAN_CARRY_N(CharData ch) { return 5 + (ch.getDex() >> 1) + (GET_LEVEL(ch) >> 1); }
+	public static int CAN_CARRY_N(CharData ch) { return 5 + (ch.getDex() >> 1) + (ch.getLevel() >> 1); }
 	public static boolean CAN_SEE_IN_DARK(CharData ch) {
-		return ch.isAffectFlagged(AffectFlag.INFRAVISION) || (!IS_NPC(ch) && ch.isPrefFlagged(PrefFlag.HOLYLIGHT));
+		return ch.isAffectFlagged(AffectFlag.INFRAVISION) || (!ch.isNpc() && ch.isPrefFlagged(PrefFlag.HOLYLIGHT));
 	}
 
 
 /* These three deprecated. */
-	public static void WAIT_STATE(CharData ch, int cycle) { GET_WAIT_STATE(ch, cycle); }
+	public static void WAIT_STATE(CharData ch, int cycle) { ch.setWaitState(cycle); }
 	public static boolean CHECK_WAIT(CharData ch) { return ch.wait > 0; }
-	public static int GET_MOB_WAIT(CharData ch) { return GET_WAIT_STATE(ch); }
-	public static void GET_MOB_WAIT(CharData ch, int value) { GET_WAIT_STATE(ch, value); }
+	public static int GET_MOB_WAIT(CharData ch) { return ch.getWaitState(); }
+	public static void GET_MOB_WAIT(CharData ch, int value) { ch.setWaitState(value); }
 /* New, preferred macro. */
 
-	public static int GET_WAIT_STATE(CharData ch) { return ch.wait; }
-	public static void GET_WAIT_STATE(CharData ch, int value) { ch.wait = value; }
 
 /* descriptor-based utils ************************************************/
 
@@ -946,9 +903,9 @@ public final class Utils {
 		return (major << 16) + (minor << 8) + patchlevel;
 	}
 
-	public static String HSHR(CharData ch) { return GET_SEX(ch).hisHer(); }
-	public static String HSSH(CharData ch) { return GET_SEX(ch).heShe(); }
-	public static String HMHR(CharData ch) { return GET_SEX(ch).himHer(); }
+	public static String HSHR(CharData ch) { return ch.getSex().hisHer(); }
+	public static String HSSH(CharData ch) { return ch.getSex().heShe(); }
+	public static String HMHR(CharData ch) { return ch.getSex().himHer(); }
 
 	private static boolean startsWithVowel(String s) {
 		return s.isEmpty() || "aeiouAEIOU".indexOf(s.charAt(0)) >= 0;	/* strchr() matches the NUL too */
@@ -959,7 +916,7 @@ public final class Utils {
 /* Various macros building up to CAN_SEE */
 
 	public static boolean LIGHT_OK(CharData sub) {
-		return !sub.isAffectFlagged(AffectFlag.BLIND) && (IS_LIGHT(IN_ROOM(sub)) || sub.isAffectFlagged(AffectFlag.INFRAVISION));
+		return !sub.isAffectFlagged(AffectFlag.BLIND) && (IS_LIGHT(sub.getInRoom()) || sub.isAffectFlagged(AffectFlag.INFRAVISION));
 	}
 
 	public static boolean INVIS_OK(CharData sub, CharData obj) {
@@ -970,7 +927,7 @@ public final class Utils {
 	public static boolean MORT_CAN_SEE(CharData sub, CharData obj) { return LIGHT_OK(sub) && INVIS_OK(sub, obj); }
 
 	public static boolean IMM_CAN_SEE(CharData sub, CharData obj) {
-		return MORT_CAN_SEE(sub, obj) || (!IS_NPC(sub) && sub.isPrefFlagged(PrefFlag.HOLYLIGHT));
+		return MORT_CAN_SEE(sub, obj) || (!sub.isNpc() && sub.isPrefFlagged(PrefFlag.HOLYLIGHT));
 	}
 
 	public static boolean SELF(CharData sub, CharData obj) { return sub == obj; }
@@ -978,7 +935,7 @@ public final class Utils {
 	/* Can subject see character "obj"? */
 	public static boolean CAN_SEE(CharData sub, CharData obj) {
 		return SELF(sub, obj) ||
-			((GET_REAL_LEVEL(sub) >= (IS_NPC(obj) ? 0 : obj.getInvisLevel())) && IMM_CAN_SEE(sub, obj));
+			((GET_REAL_LEVEL(sub) >= (obj.isNpc() ? 0 : obj.getInvisLevel())) && IMM_CAN_SEE(sub, obj));
 	}
 
 /* End of CAN_SEE */
@@ -998,38 +955,38 @@ public final class Utils {
 	}
 
 	public static boolean CAN_SEE_OBJ(CharData sub, ObjData obj) {
-		return MORT_CAN_SEE_OBJ(sub, obj) || (!IS_NPC(sub) && sub.isPrefFlagged(PrefFlag.HOLYLIGHT));
+		return MORT_CAN_SEE_OBJ(sub, obj) || (!sub.isNpc() && sub.isPrefFlagged(PrefFlag.HOLYLIGHT));
 	}
 
 	public static boolean CAN_CARRY_OBJ(CharData ch, ObjData obj) {
-		return ((IS_CARRYING_W(ch) + GET_OBJ_WEIGHT(obj)) <= CAN_CARRY_W(ch)) &&
-			((IS_CARRYING_N(ch) + 1) <= CAN_CARRY_N(ch));
+		return ((ch.getCarryWeight() + GET_OBJ_WEIGHT(obj)) <= CAN_CARRY_W(ch)) &&
+			((ch.getCarryItems() + 1) <= CAN_CARRY_N(ch));
 	}
 
 	public static boolean CAN_GET_OBJ(CharData ch, ObjData obj) {
 		return obj.canWear(ObjWearFlag.TAKE) && CAN_CARRY_OBJ(ch, obj) && CAN_SEE_OBJ(ch, obj);
 	}
 
-	public static String PERS(CharData ch, CharData vict) { return CAN_SEE(vict, ch) ? GET_NAME(ch) : "someone"; }
+	public static String PERS(CharData ch, CharData vict) { return CAN_SEE(vict, ch) ? ch.getName() : "someone"; }
 
 	public static String OBJS(ObjData obj, CharData vict) { return CAN_SEE_OBJ(vict, obj) ? obj.shortDescription : "something"; }
 
 	public static String OBJN(ObjData obj, CharData vict) { return CAN_SEE_OBJ(vict, obj) ? Handler.fname(obj.name) : "something"; }
 
-	public static RoomDirectionData EXIT(CharData ch, Direction door) { return Db.world[IN_ROOM(ch)].exit(door); }
+	public static RoomDirectionData EXIT(CharData ch, Direction door) { return Db.world[ch.getInRoom()].exit(door); }
 
 	public static boolean CAN_GO(CharData ch, Direction door) {
 		return EXIT(ch, door) != null && (EXIT(ch, door).toRoom != NOWHERE) && !EXIT(ch, door).isFlagged(ExitFlag.CLOSED);
 	}
 
-	public static String CLASS_ABBR(CharData ch) { return IS_NPC(ch) ? "--" : PlayerClass.classAbbrevs[GET_CLASS(ch).value()]; }
+	public static String CLASS_ABBR(CharData ch) { return ch.isNpc() ? "--" : PlayerClass.classAbbrevs[ch.getCharClass().value()]; }
 
-	public static boolean IS_MAGIC_USER(CharData ch) { return !IS_NPC(ch) && (GET_CLASS(ch) == CharClass.MAGIC_USER); }
-	public static boolean IS_CLERIC(CharData ch) { return !IS_NPC(ch) && (GET_CLASS(ch) == CharClass.CLERIC); }
-	public static boolean IS_THIEF(CharData ch) { return !IS_NPC(ch) && (GET_CLASS(ch) == CharClass.THIEF); }
-	public static boolean IS_WARRIOR(CharData ch) { return !IS_NPC(ch) && (GET_CLASS(ch) == CharClass.WARRIOR); }
+	public static boolean IS_MAGIC_USER(CharData ch) { return !ch.isNpc() && (ch.getCharClass() == CharClass.MAGIC_USER); }
+	public static boolean IS_CLERIC(CharData ch) { return !ch.isNpc() && (ch.getCharClass() == CharClass.CLERIC); }
+	public static boolean IS_THIEF(CharData ch) { return !ch.isNpc() && (ch.getCharClass() == CharClass.THIEF); }
+	public static boolean IS_WARRIOR(CharData ch) { return !ch.isNpc() && (ch.getCharClass() == CharClass.WARRIOR); }
 
-	public static boolean OUTSIDE(CharData ch) { return !Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.INDOORS); }
+	public static boolean OUTSIDE(CharData ch) { return !Db.world[ch.getInRoom()].isFlagged(RoomFlag.INDOORS); }
 
 /* OS compatibility ******************************************************/
 

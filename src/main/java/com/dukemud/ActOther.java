@@ -35,19 +35,19 @@ public final class ActOther {
 	private ActOther() {}
 
 	public static void doQuit(CharData ch, String argument, int cmd, int subcmd) {
-		if (IS_NPC(ch) || ch.desc == null)
+		if (ch.isNpc() || ch.desc == null)
 			return;
 
-		if (subcmd != Interpreter.SCMD_QUIT && GET_LEVEL(ch) < LVL_IMMORT)
+		if (subcmd != Interpreter.SCMD_QUIT && ch.getLevel() < LVL_IMMORT)
 			Comm.sendToChar(ch, "You have to type quit--no less, to quit!\r\n");
-		else if (GET_POS(ch) == Position.FIGHTING)
+		else if (ch.getPos() == Position.FIGHTING)
 			Comm.sendToChar(ch, "No way!  You're fighting for your life!\r\n");
-		else if (GET_POS(ch).isBelow(Position.STUNNED)) {
+		else if (ch.getPos().isBelow(Position.STUNNED)) {
 			Comm.sendToChar(ch, "You die before your time...\r\n");
 			Fight.die(ch);
 		} else {
 			Comm.act("$n has left the game.", TRUE, ch, null, null, Comm.TO_ROOM);
-			mudlog(NRM, Math.max(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s has quit the game.", GET_NAME(ch));
+			mudlog(NRM, Math.max(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s has quit the game.", ch.getName());
 			Comm.sendToChar(ch, "Goodbye, friend.. Come back soon!\r\n");
 
 			/*  We used to check here for duping attempts, but we may as well
@@ -60,15 +60,15 @@ public final class ActOther {
 				ObjSave.crashRentsave(ch, 0);
 
 			/* If someone is quitting in their house, let them load back here. */
-			if (!ch.isPlayerFlagged(PlayerFlag.LOADROOM) && Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.HOUSE))
-				GET_LOADROOM(ch, GET_ROOM_VNUM(IN_ROOM(ch)));
+			if (!ch.isPlayerFlagged(PlayerFlag.LOADROOM) && Db.world[ch.getInRoom()].isFlagged(RoomFlag.HOUSE))
+				GET_LOADROOM(ch, GET_ROOM_VNUM(ch.getInRoom()));
 
 			extractChar(ch);		/* Char is saved before extracting. */
 		}
 	}
 
 	public static void doSave(CharData ch, String argument, int cmd, int subcmd) {
-		if (IS_NPC(ch) || ch.desc == null)
+		if (ch.isNpc() || ch.desc == null)
 			return;
 
 		/* Only tell the char we're saving if they actually typed "save" */
@@ -80,19 +80,19 @@ public final class ActOther {
 			 * that guest immortals aren't trustworthy. If you've disabled guest
 			 * immortal advances from mortality, you may want < instead of <=.
 			 */
-			if (Config.autoSave != 0 && GET_LEVEL(ch) <= LVL_IMMORT) {
+			if (Config.autoSave != 0 && ch.getLevel() <= LVL_IMMORT) {
 				Comm.sendToChar(ch, "Saving aliases.\r\n");
 				Alias.writeAliases(ch);
 				return;
 			}
-			Comm.sendToChar(ch, "Saving %s and aliases.\r\n", GET_NAME(ch));
+			Comm.sendToChar(ch, "Saving %s and aliases.\r\n", ch.getName());
 		}
 
 		Alias.writeAliases(ch);
 		Db.saveChar(ch);
 		ObjSave.crashCrashsave(ch);
-		if (Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.HOUSE_CRASH))
-			House.houseCrashsave(GET_ROOM_VNUM(IN_ROOM(ch)));
+		if (Db.world[ch.getInRoom()].isFlagged(RoomFlag.HOUSE_CRASH))
+			House.houseCrashsave(GET_ROOM_VNUM(ch.getInRoom()));
 	}
 
 	/* generic function for commands which are normally overridden by
@@ -105,7 +105,7 @@ public final class ActOther {
 		AffectedType af = new AffectedType();
 		int percent;
 
-		if (IS_NPC(ch) || GET_SKILL(ch, SKILL_SNEAK) == 0) {
+		if (ch.isNpc() || GET_SKILL(ch, SKILL_SNEAK) == 0) {
 			Comm.sendToChar(ch, "You have no idea how to do that.\r\n");
 			return;
 		}
@@ -119,7 +119,7 @@ public final class ActOther {
 			return;
 
 		af.type = SKILL_SNEAK;
-		af.duration = GET_LEVEL(ch);
+		af.duration = ch.getLevel();
 		af.modifier = 0;
 		af.location = ApplyType.NONE;
 		af.flags(Flags.of(AffectFlag.SNEAK));
@@ -129,7 +129,7 @@ public final class ActOther {
 	public static void doHide(CharData ch, String argument, int cmd, int subcmd) {
 		int percent;
 
-		if (IS_NPC(ch) || GET_SKILL(ch, SKILL_HIDE) == 0) {
+		if (ch.isNpc() || GET_SKILL(ch, SKILL_HIDE) == 0) {
 			Comm.sendToChar(ch, "You have no idea how to do that.\r\n");
 			return;
 		}
@@ -153,11 +153,11 @@ public final class ActOther {
 		StringBuilder victName = new StringBuilder(), objName = new StringBuilder();
 		int percent, gold, eqPos, pcsteal = 0, ohoh = 0;
 
-		if (IS_NPC(ch) || GET_SKILL(ch, SKILL_STEAL) == 0) {
+		if (ch.isNpc() || GET_SKILL(ch, SKILL_STEAL) == 0) {
 			Comm.sendToChar(ch, "You have no idea how to do that.\r\n");
 			return;
 		}
-		if (Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.PEACEFUL)) {
+		if (Db.world[ch.getInRoom()].isFlagged(RoomFlag.PEACEFUL)) {
 			Comm.sendToChar(ch, "This room just has such a peaceful, easy feeling...\r\n");
 			return;
 		}
@@ -175,17 +175,17 @@ public final class ActOther {
 		/* 101% is a complete failure */
 		percent = randNumber(1, 101) - Constants.dexAppSkill[ch.getDex()].pPocket;
 
-		if (GET_POS(vict).isBelow(Position.SLEEPING))
+		if (vict.getPos().isBelow(Position.SLEEPING))
 			percent = -1;		/* ALWAYS SUCCESS, unless heavy object. */
 
-		if (Config.ptAllowed == 0 && !IS_NPC(vict))
+		if (Config.ptAllowed == 0 && !vict.isNpc())
 			pcsteal = 1;
 
 		if (!vict.isAwake())	/* Easier to steal from sleeping people. */
 			percent -= 50;
 
 		/* NO NO With Imp's and Shopkeepers, and if player thieving is not allowed */
-		if (GET_LEVEL(vict) >= LVL_IMMORT || pcsteal != 0 ||
+		if (vict.getLevel() >= LVL_IMMORT || pcsteal != 0 ||
 				GET_MOB_SPEC(vict) == Shop.shopKeeper)
 			percent = 101;		/* Failure */
 
@@ -194,17 +194,17 @@ public final class ActOther {
 			if ((obj = getObjInListVis(ch, objName.toString(), null, vict.carrying)) == null) {
 
 				for (eqPos = 0; eqPos < NUM_WEARS; eqPos++)
-					if (GET_EQ(vict, eqPos) != null &&
-							(isname(objName.toString(), GET_EQ(vict, eqPos).name) != 0) &&
-							CAN_SEE_OBJ(ch, GET_EQ(vict, eqPos))) {
-						obj = GET_EQ(vict, eqPos);
+					if (vict.getEq(eqPos) != null &&
+							(isname(objName.toString(), vict.getEq(eqPos).name) != 0) &&
+							CAN_SEE_OBJ(ch, vict.getEq(eqPos))) {
+						obj = vict.getEq(eqPos);
 						break;
 					}
 				if (obj == null) {
 					Comm.act("$E hasn't got that item.", FALSE, ch, null, vict, Comm.TO_CHAR);
 					return;
 				} else {			/* It is equipment */
-					if ((GET_POS(vict).isAbove(Position.STUNNED))) {
+					if ((vict.getPos().isAbove(Position.STUNNED))) {
 						Comm.sendToChar(ch, "Steal the equipment now?  Impossible!\r\n");
 						return;
 					} else {
@@ -223,8 +223,8 @@ public final class ActOther {
 					Comm.act("$n tried to steal something from you!", FALSE, ch, null, vict, Comm.TO_VICT);
 					Comm.act("$n tries to steal something from $N.", TRUE, ch, null, vict, Comm.TO_NOTVICT);
 				} else {			/* Steal the item */
-					if (IS_CARRYING_N(ch) + 1 < CAN_CARRY_N(ch)) {
-						if (IS_CARRYING_W(ch) + GET_OBJ_WEIGHT(obj) < CAN_CARRY_W(ch)) {
+					if (ch.getCarryItems() + 1 < CAN_CARRY_N(ch)) {
+						if (ch.getCarryWeight() + GET_OBJ_WEIGHT(obj) < CAN_CARRY_W(ch)) {
 							objFromChar(obj);
 							objToChar(obj, ch);
 							Comm.sendToChar(ch, "Got it!\r\n");
@@ -256,14 +256,14 @@ public final class ActOther {
 			}
 		}
 
-		if (ohoh != 0 && IS_NPC(vict) && vict.isAwake())
+		if (ohoh != 0 && vict.isNpc() && vict.isAwake())
 			Fight.hit(vict, ch, TYPE_UNDEFINED);
 	}
 
 	public static void doPractice(CharData ch, String argument, int cmd, int subcmd) {
 		StringBuilder arg = new StringBuilder();
 
-		if (IS_NPC(ch))
+		if (ch.isNpc())
 			return;
 
 		Interpreter.oneArgument(argument, arg);
@@ -275,7 +275,7 @@ public final class ActOther {
 	}
 
 	public static void doVisible(CharData ch, String argument, int cmd, int subcmd) {
-		if (GET_LEVEL(ch) >= LVL_IMMORT) {
+		if (ch.getLevel() >= LVL_IMMORT) {
 			ActWizard.performImmortVis(ch);
 			return;
 		}
@@ -291,7 +291,7 @@ public final class ActOther {
 		argument = Interpreter.skipSpaces(argument);
 		argument = Interpreter.deleteDoubledollar(argument);
 
-		if (IS_NPC(ch))
+		if (ch.isNpc())
 			Comm.sendToChar(ch, "Your title is fine... go away.\r\n");
 		else if (ch.isPlayerFlagged(PlayerFlag.NOTITLE))
 			Comm.sendToChar(ch, "You can't title yourself -- you shouldn't have abused it!\r\n");
@@ -301,7 +301,7 @@ public final class ActOther {
 			Comm.sendToChar(ch, "Sorry, titles can't be longer than %d characters.\r\n", MAX_TITLE_LENGTH);
 		else {
 			Limits.setTitle(ch, argument);
-			Comm.sendToChar(ch, "Okay, you're now %s %s.\r\n", GET_NAME(ch), GET_TITLE(ch));
+			Comm.sendToChar(ch, "Okay, you're now %s %s.\r\n", ch.getName(), ch.getTitle());
 		}
 	}
 
@@ -332,7 +332,7 @@ public final class ActOther {
 
 			if (k.isAffectFlagged(AffectFlag.GROUP)) {
 				buf = Printf.format("     [%3dH %3dM %3dV] [%2d %s] $N (Head of group)",
-						k.getHit(), k.getMana(), k.getMove(), GET_LEVEL(k), CLASS_ABBR(k));
+						k.getHit(), k.getMana(), k.getMove(), k.getLevel(), CLASS_ABBR(k));
 				Comm.act(buf, FALSE, ch, null, k, Comm.TO_CHAR);
 			}
 
@@ -342,7 +342,7 @@ public final class ActOther {
 
 				buf = Printf.format("     [%3dH %3dM %3dV] [%2d %s] $N", f.follower.getHit(),
 						f.follower.getMana(), f.follower.getMove(),
-						GET_LEVEL(f.follower), CLASS_ABBR(f.follower));
+						f.follower.getLevel(), CLASS_ABBR(f.follower));
 				Comm.act(buf, FALSE, ch, null, f.follower, Comm.TO_CHAR);
 			}
 		}
@@ -478,7 +478,7 @@ public final class ActOther {
 		CharData k;
 		FollowType f;
 
-		if (IS_NPC(ch))
+		if (ch.isNpc())
 			return;
 
 		Interpreter.oneArgument(argument, bufsb);
@@ -495,15 +495,15 @@ public final class ActOther {
 			}
 			k = (ch.master != null ? ch.master : ch);
 
-			if (k.isAffectFlagged(AffectFlag.GROUP) && (IN_ROOM(k) == IN_ROOM(ch)))
+			if (k.isAffectFlagged(AffectFlag.GROUP) && (k.getInRoom() == ch.getInRoom()))
 				num = 1;
 			else
 				num = 0;
 
 			for (f = k.followers; f != null; f = f.next)
 				if (f.follower.isAffectFlagged(AffectFlag.GROUP) &&
-						(!IS_NPC(f.follower)) &&
-						(IN_ROOM(f.follower) == IN_ROOM(ch)))
+						(!f.follower.isNpc()) &&
+						(f.follower.getInRoom() == ch.getInRoom()))
 					num++;
 
 			if (num != 0 && ch.isAffectFlagged(AffectFlag.GROUP)) {
@@ -517,21 +517,21 @@ public final class ActOther {
 			ch.setGold(ch.getGold() - share * (num - 1));
 
 			buf = Printf.format("%s splits %d coins; you receive %d.\r\n",
-					GET_NAME(ch), amount, share);
+					ch.getName(), amount, share);
 			if (rest != 0) {
 				buf += Printf.format("%d coin%s %s not splitable, so %s keeps the money.\r\n", rest,
-						(rest == 1) ? "" : "s", (rest == 1) ? "was" : "were", GET_NAME(ch));
+						(rest == 1) ? "" : "s", (rest == 1) ? "was" : "were", ch.getName());
 			}
-			if (k.isAffectFlagged(AffectFlag.GROUP) && IN_ROOM(k) == IN_ROOM(ch) &&
-					!IS_NPC(k) && k != ch) {
+			if (k.isAffectFlagged(AffectFlag.GROUP) && k.getInRoom() == ch.getInRoom() &&
+					!k.isNpc() && k != ch) {
 				k.setGold(k.getGold() + share);
 				Comm.sendToChar(k, "%s", buf);
 			}
 
 			for (f = k.followers; f != null; f = f.next) {
 				if (f.follower.isAffectFlagged(AffectFlag.GROUP) &&
-						(!IS_NPC(f.follower)) &&
-						(IN_ROOM(f.follower) == IN_ROOM(ch)) &&
+						(!f.follower.isNpc()) &&
+						(f.follower.getInRoom() == ch.getInRoom()) &&
 						f.follower != ch) {
 
 					f.follower.setGold(f.follower.getGold() + share);
@@ -561,7 +561,7 @@ public final class ActOther {
 			Comm.sendToChar(ch, "What do you want to %s?\r\n", Interpreter.CMD_NAME(cmd));
 			return;
 		}
-		magItem = GET_EQ(ch, WearPosition.HOLD);
+		magItem = ch.getEq(WearPosition.HOLD);
 
 		if (magItem == null || isname(arg.toString(), magItem.name) == 0) {
 			switch (subcmd) {
@@ -610,7 +610,7 @@ public final class ActOther {
 		int wimpLev;
 
 		/* 'wimp_level' is a player_special. -gg 2/25/98 */
-		if (IS_NPC(ch))
+		if (ch.isNpc())
 			return;
 
 		Interpreter.oneArgument(argument, arg);
@@ -647,7 +647,7 @@ public final class ActOther {
 	public static void doDisplay(CharData ch, String argument, int cmd, int subcmd) {
 		int i;
 
-		if (IS_NPC(ch)) {
+		if (ch.isNpc()) {
 			Comm.sendToChar(ch, "Mosters don't need displays.  Go away.\r\n");
 			return;
 		}
@@ -720,7 +720,7 @@ public final class ActOther {
 		tmp = Printf.format("%s %s%3d %02d:%02d:%02d %d\n", "Www", MONTHS[now.getMonthValue() - 1],
 				now.getDayOfMonth(), now.getHour(), now.getMinute(), now.getSecond(), now.getYear());
 
-		if (IS_NPC(ch)) {
+		if (ch.isNpc()) {
 			Comm.sendToChar(ch, "Monsters can't have ideas - Go away.\r\n");
 			return;
 		}
@@ -732,7 +732,7 @@ public final class ActOther {
 			Comm.sendToChar(ch, "That must be a mistake...\r\n");
 			return;
 		}
-		mudlog(CMP, LVL_IMMORT, FALSE, "%s %s: %s", GET_NAME(ch), Interpreter.CMD_NAME(cmd), argument);
+		mudlog(CMP, LVL_IMMORT, FALSE, "%s %s: %s", ch.getName(), Interpreter.CMD_NAME(cmd), argument);
 
 		if ((size = CFile.fileSize(filename)) < 0) {
 			System.err.println("SYSERR: Can't stat() file: No such file or directory");
@@ -747,8 +747,8 @@ public final class ActOther {
 			Comm.sendToChar(ch, "Could not open the file.  Sorry.\r\n");
 			return;
 		}
-		fl.fprintf("%-8s (%6.6s) [%5d] %s\n", GET_NAME(ch), tmp.substring(4),
-				GET_ROOM_VNUM(IN_ROOM(ch)), argument);
+		fl.fprintf("%-8s (%6.6s) [%5d] %s\n", ch.getName(), tmp.substring(4),
+				GET_ROOM_VNUM(ch.getInRoom()), argument);
 		fl.fclose();
 		Comm.sendToChar(ch, "Okay.  Thanks!\r\n");
 	}
@@ -802,7 +802,7 @@ public final class ActOther {
 			"Will now track through doors.\r\n"}
 		};
 
-		if (IS_NPC(ch))
+		if (ch.isNpc())
 			return;
 
 		switch (subcmd) {

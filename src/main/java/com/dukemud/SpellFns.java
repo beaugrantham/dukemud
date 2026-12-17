@@ -73,7 +73,7 @@ public final class SpellFns {
 	}
 
 	public static void spellRecall(int level, CharData ch, CharData victim, ObjData obj) {
-		if (victim == null || IS_NPC(victim))
+		if (victim == null || victim.isNpc())
 			return;
 
 		act("$n disappears.", TRUE, victim, null, null, TO_ROOM);
@@ -86,7 +86,7 @@ public final class SpellFns {
 	public static void spellTeleport(int level, CharData ch, CharData victim, ObjData obj) {
 		int toRoom;
 
-		if (victim == null || IS_NPC(victim))
+		if (victim == null || victim.isNpc())
 			return;
 
 		do {
@@ -107,7 +107,7 @@ public final class SpellFns {
 		if (ch == null || victim == null)
 			return;
 
-		if (GET_LEVEL(victim) > Math.min(LVL_IMMORT - 1, level + 3)) {
+		if (victim.getLevel() > Math.min(LVL_IMMORT - 1, level + 3)) {
 			sendToChar(ch, "%s", SUMMON_FAIL);
 			return;
 		}
@@ -120,22 +120,22 @@ public final class SpellFns {
 						FALSE, ch, null, victim, TO_CHAR);
 				return;
 			}
-			if (!IS_NPC(victim) && !victim.isPrefFlagged(PrefFlag.SUMMONABLE) &&
+			if (!victim.isNpc() && !victim.isPrefFlagged(PrefFlag.SUMMONABLE) &&
 					!victim.isPlayerFlagged(PlayerFlag.KILLER)) {
 				sendToChar(victim, "%s just tried to summon you to: %s.\r\n" +
 						"%s failed because you have summon protection on.\r\n" +
 						"Type NOSUMMON to allow other players to summon you.\r\n",
-						GET_NAME(ch), Db.world[IN_ROOM(ch)].name,
+						ch.getName(), Db.world[ch.getInRoom()].name,
 						(ch.player.sex == Sex.MALE) ? "He" : "She");
 
-				sendToChar(ch, "You failed because %s has summon protection on.\r\n", GET_NAME(victim));
-				mudlog(BRF, LVL_IMMORT, TRUE, "%s failed summoning %s to %s.", GET_NAME(ch), GET_NAME(victim), Db.world[IN_ROOM(ch)].name);
+				sendToChar(ch, "You failed because %s has summon protection on.\r\n", victim.getName());
+				mudlog(BRF, LVL_IMMORT, TRUE, "%s failed summoning %s to %s.", ch.getName(), victim.getName(), Db.world[ch.getInRoom()].name);
 				return;
 			}
 		}
 
 		if (victim.isMobFlagged(MobFlag.NOSUMMON) ||
-				(IS_NPC(victim) && Magic.magSavingthrow(victim, SAVING_SPELL, 0) != 0)) {
+				(victim.isNpc() && Magic.magSavingthrow(victim, SAVING_SPELL, 0) != 0)) {
 			sendToChar(ch, "%s", SUMMON_FAIL);
 			return;
 		}
@@ -143,7 +143,7 @@ public final class SpellFns {
 		act("$n disappears suddenly.", TRUE, victim, null, null, TO_ROOM);
 
 		Handler.charFromRoom(victim);
-		Handler.charToRoom(victim, IN_ROOM(ch));
+		Handler.charToRoom(victim, ch.getInRoom());
 
 		act("$n arrives suddenly.", TRUE, victim, null, null, TO_ROOM);
 		act("$n has summoned you!", FALSE, ch, null, victim, TO_VICT);
@@ -197,7 +197,7 @@ public final class SpellFns {
 
 		if (victim == ch)
 			sendToChar(ch, "You like yourself even better!\r\n");
-		else if (!IS_NPC(victim) && !victim.isPrefFlagged(PrefFlag.SUMMONABLE))
+		else if (!victim.isNpc() && !victim.isPrefFlagged(PrefFlag.SUMMONABLE))
 			sendToChar(ch, "You fail because SUMMON protection is on!\r\n");
 		else if (victim.isAffectFlagged(AffectFlag.SANCTUARY))
 			sendToChar(ch, "Your victim is protected by sanctuary!\r\n");
@@ -205,10 +205,10 @@ public final class SpellFns {
 			sendToChar(ch, "Your victim resists!\r\n");
 		else if (ch.isAffectFlagged(AffectFlag.CHARM))
 			sendToChar(ch, "You can't have any followers of your own!\r\n");
-		else if (victim.isAffectFlagged(AffectFlag.CHARM) || level < GET_LEVEL(victim))
+		else if (victim.isAffectFlagged(AffectFlag.CHARM) || level < victim.getLevel())
 			sendToChar(ch, "You fail.\r\n");
 		/* player charming another player - no legal reason for this */
-		else if (Config.pkAllowed == 0 && !IS_NPC(victim))
+		else if (Config.pkAllowed == 0 && !victim.isNpc())
 			sendToChar(ch, "You fail - shouldn't be doing it anyway.\r\n");
 		else if (circleFollow(victim, ch))
 			sendToChar(ch, "Sorry, following in circles can not be allowed.\r\n");
@@ -232,7 +232,7 @@ public final class SpellFns {
 			Handler.affectToChar(victim, af);
 
 			act("Isn't $n just such a nice fellow?", FALSE, ch, null, victim, TO_VICT);
-			if (IS_NPC(victim))
+			if (victim.isNpc())
 				victim.removeMobFlag(MobFlag.SPEC);
 		}
 	}
@@ -321,15 +321,15 @@ public final class SpellFns {
 				}
 			}
 		} else if (victim != null) {		/* victim */
-			sendToChar(ch, "Name: %s\r\n", GET_NAME(victim));
-			if (!IS_NPC(victim)) {
+			sendToChar(ch, "Name: %s\r\n", victim.getName());
+			if (!victim.isNpc()) {
 				/* C calls age() four times; it is pure, so one call is the same. */
 				TimeInfoData a = age(victim);
 				sendToChar(ch, "%s is %d years, %d months, %d days and %d hours old.\r\n",
-						GET_NAME(victim), a.year, a.month, a.day, a.hours);
+						victim.getName(), a.year, a.month, a.day, a.hours);
 			}
-			sendToChar(ch, "Height %d cm, Weight %d pounds\r\n", GET_HEIGHT(victim), GET_WEIGHT(victim));
-			sendToChar(ch, "Level: %d, Hits: %d, Mana: %d\r\n", GET_LEVEL(victim), victim.getHit(), victim.getMana());
+			sendToChar(ch, "Height %d cm, Weight %d pounds\r\n", victim.getHeight(), victim.getWeight());
+			sendToChar(ch, "Level: %d, Hits: %d, Mana: %d\r\n", victim.getLevel(), victim.getHit(), victim.getMana());
 			sendToChar(ch, "AC: %d, Hitroll: %d, Damroll: %d\r\n", Fight.computeArmorClass(victim), victim.getHitroll(), victim.getDamroll());
 			sendToChar(ch, "Str: %d/%d, Int: %d, Wis: %d, Dex: %d, Con: %d, Cha: %d\r\n",
 					victim.getStr(), victim.getAdd(), victim.getInt(),

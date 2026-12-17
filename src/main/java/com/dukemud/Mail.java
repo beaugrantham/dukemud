@@ -600,7 +600,7 @@ public final class Mail {
 
 	/* SPECIAL(postmaster) */
 	public static final Special postmaster = (ch, me, cmd, argument) -> {
-		if (ch.desc == null || IS_NPC(ch))
+		if (ch.desc == null || ch.isNpc())
 			return (0);			/* so mobs don't get caught here */
 
 		if (!(CMD_IS("mail", cmd) || CMD_IS("check", cmd) || CMD_IS("receive", cmd)))
@@ -630,7 +630,7 @@ public final class Mail {
 		String msg;
 		final String[] mailwrite;
 
-		if (GET_LEVEL(ch) < MIN_MAIL_LEVEL) {
+		if (ch.getLevel() < MIN_MAIL_LEVEL) {
 			msg = Printf.format("$n tells you, 'Sorry, you have to be level %d to send mail!'", MIN_MAIL_LEVEL);
 			act(msg, FALSE, mailman, null, ch, TO_VICT);
 			return;
@@ -669,7 +669,7 @@ public final class Mail {
 	}
 
 	public static void postmasterCheckMail(CharData ch, CharData mailman, int cmd, String arg) {
-		if (hasMail(GET_IDNUM(ch)) != 0)
+		if (hasMail(ch.getIdnum()) != 0)
 			act("$n tells you, 'You have mail waiting.'", FALSE, mailman, null, ch, TO_VICT);
 		else
 			act("$n tells you, 'Sorry, you don't have any mail waiting.'", FALSE, mailman, null, ch, TO_VICT);
@@ -679,12 +679,12 @@ public final class Mail {
 		String buf;
 		ObjData obj;
 
-		if (hasMail(GET_IDNUM(ch)) == 0) {
+		if (hasMail(ch.getIdnum()) == 0) {
 			buf = "$n tells you, 'Sorry, you don't have any mail waiting.'";
 			act(buf, FALSE, mailman, null, ch, TO_VICT);
 			return;
 		}
-		while (hasMail(GET_IDNUM(ch)) != 0) {
+		while (hasMail(ch.getIdnum()) != 0) {
 			obj = createObj();
 			obj.itemNumber = NOTHING;
 			obj.name = "mail paper letter";
@@ -696,7 +696,7 @@ public final class Mail {
 			GET_OBJ_WEIGHT(obj, 1);
 			GET_OBJ_COST(obj, 30);
 			GET_OBJ_RENT(obj, 10);
-			obj.actionDescription = readDelete(GET_IDNUM(ch));
+			obj.actionDescription = readDelete(ch.getIdnum());
 
 			if (obj.actionDescription == null)
 				obj.actionDescription =

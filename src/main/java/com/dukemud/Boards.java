@@ -169,12 +169,12 @@ public final class Boards {
 		ObjData obj;
 		int i;
 
-		for (obj = world[IN_ROOM(ch)].contents; obj != null; obj = obj.nextContent)
+		for (obj = world[ch.getInRoom()].contents; obj != null; obj = obj.nextContent)
 			for (i = 0; i < NUM_OF_BOARDS; i++)
 				if (BOARD_RNUM(i) == GET_OBJ_RNUM(obj))
 					return (i);
 
-		if (GET_LEVEL(ch) >= LVL_IMMORT)
+		if (ch.getLevel() >= LVL_IMMORT)
 			for (obj = ch.carrying; obj != null; obj = obj.nextContent)
 				for (i = 0; i < NUM_OF_BOARDS; i++)
 					if (BOARD_RNUM(i) == GET_OBJ_RNUM(obj))
@@ -255,7 +255,7 @@ public final class Boards {
 		long ct;
 		String buf, buf2;
 
-		if (GET_LEVEL(ch) < WRITE_LVL(boardType)) {
+		if (ch.getLevel() < WRITE_LVL(boardType)) {
 			sendToChar(ch, "You are not holy enough to write on this board.\r\n");
 			return (1);
 		}
@@ -284,10 +284,10 @@ public final class Boards {
 		tmstr = asctime(ct);
 		tmstr = tmstr.substring(0, tmstr.length() - 1);
 
-		buf2 = sn("(" + GET_NAME(ch) + ")", MAX_NAME_LENGTH + 3);
+		buf2 = sn("(" + ch.getName() + ")", MAX_NAME_LENGTH + 3);
 		buf = sn(Printf.format("%6.10s %-12s :: %s", tmstr, buf2, arg), MAX_INPUT_LENGTH);
 		NEW_MSG_INDEX(boardType).heading = buf;
-		NEW_MSG_INDEX(boardType).level = GET_LEVEL(ch);
+		NEW_MSG_INDEX(boardType).level = ch.getLevel();
 
 		sendToChar(ch, "Write your message.  Terminate with a @ on a new line.\r\n\r\n");
 		act("$n starts to write a message.", TRUE, ch, null, null, TO_ROOM);
@@ -312,7 +312,7 @@ public final class Boards {
 		if (tmp.length() == 0 || isname(tmp.toString(), board.name) == 0)
 			return (0);
 
-		if (GET_LEVEL(ch) < READ_LVL(boardType)) {
+		if (ch.getLevel() < READ_LVL(boardType)) {
 			sendToChar(ch, "You try but fail to understand the holy words.\r\n");
 			return (1);
 		}
@@ -382,7 +382,7 @@ public final class Boards {
 		if ((msg = atoi(number.toString())) == 0)
 			return (0);
 
-		if (GET_LEVEL(ch) < READ_LVL(boardType)) {
+		if (ch.getLevel() < READ_LVL(boardType)) {
 			sendToChar(ch, "You try but fail to understand the holy words.\r\n");
 			return (1);
 		}
@@ -401,7 +401,7 @@ public final class Boards {
 		if (MSG_SLOTNUM(boardType, ind) < 0 ||
 		    MSG_SLOTNUM(boardType, ind) >= INDEX_SIZE) {
 			sendToChar(ch, "Sorry, the board is not working.\r\n");
-			log("SYSERR: Board is screwed up. (Room #%d)", GET_ROOM_VNUM(IN_ROOM(ch)));
+			log("SYSERR: Board is screwed up. (Room #%d)", GET_ROOM_VNUM(ch.getInRoom()));
 			return (1);
 		}
 		if (MSG_HEADING(boardType, ind) == null) {
@@ -450,20 +450,20 @@ public final class Boards {
 			sendToChar(ch, "That message appears to be screwed up.\r\n");
 			return (1);
 		}
-		buf = sn("(" + GET_NAME(ch) + ")", MAX_INPUT_LENGTH);
-		if (GET_LEVEL(ch) < REMOVE_LVL(boardType) &&
+		buf = sn("(" + ch.getName() + ")", MAX_INPUT_LENGTH);
+		if (ch.getLevel() < REMOVE_LVL(boardType) &&
 		    !(MSG_HEADING(boardType, ind).contains(buf))) {
 			sendToChar(ch, "You are not holy enough to remove other people's messages.\r\n");
 			return (1);
 		}
-		if (GET_LEVEL(ch) < MSG_LEVEL(boardType, ind)) {
+		if (ch.getLevel() < MSG_LEVEL(boardType, ind)) {
 			sendToChar(ch, "You can't remove a message holier than yourself.\r\n");
 			return (1);
 		}
 		slotNum = MSG_SLOTNUM(boardType, ind);
 		if (slotNum < 0 || slotNum >= INDEX_SIZE) {
 			sendToChar(ch, "That message is majorly screwed up.\r\n");
-			log("SYSERR: The board is seriously screwed up. (Room #%d)", GET_ROOM_VNUM(IN_ROOM(ch)));
+			log("SYSERR: The board is seriously screwed up. (Room #%d)", GET_ROOM_VNUM(ch.getInRoom()));
 			return (1);
 		}
 		for (d = descriptorList; d != null; d = d.next)

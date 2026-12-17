@@ -26,7 +26,7 @@ public final class Modify {
 
 	/* Put the player in "writing" mode: d.str points at the string being edited. */
 	public static void stringWrite(DescriptorData d, StrRef writeto, long len, long mailto, Object data) {
-		if (d.character != null && !Utils.IS_NPC(d.character))
+		if (d.character != null && !d.character.isNpc())
 			d.character.setPlayerFlag(PlayerFlag.WRITING);
 
 		if (data != null)
@@ -71,10 +71,10 @@ public final class Modify {
 
 		if (terminator) {
 			if (Utils.STATE(d) == ConnectionState.PLAYING && (d.character.isPlayerFlagged(PlayerFlag.MAILING))) {
-				Mail.storeMail(d.mailTo, Utils.GET_IDNUM(d.character), d.str.get());
+				Mail.storeMail(d.mailTo, d.character.getIdnum(), d.str.get());
 				d.mailTo = 0;
 				Comm.writeToOutput(d, "Message sent!\r\n");
-				if (!Utils.IS_NPC(d.character))
+				if (!d.character.isNpc())
 					d.character.removePlayerFlag(PlayerFlag.MAILING, PlayerFlag.WRITING);
 			}
 			d.str = null;
@@ -87,7 +87,7 @@ public final class Modify {
 				Comm.writeToOutput(d, "%s", Config.MENU);
 				Utils.STATE(d, ConnectionState.MENU);
 			}
-			if (Utils.STATE(d) == ConnectionState.PLAYING && d.character != null && !Utils.IS_NPC(d.character))
+			if (Utils.STATE(d) == ConnectionState.PLAYING && d.character != null && !d.character.isNpc())
 				d.character.removePlayerFlag(PlayerFlag.WRITING);
 		} else
 			d.str.set(d.str.get() + "\r\n");
@@ -191,7 +191,7 @@ public final class Modify {
 			Comm.sendToChar(ch, "Max value for learned is 100.\r\n");
 			return;
 		}
-		if (Utils.IS_NPC(vict)) {
+		if (vict.isNpc()) {
 			Comm.sendToChar(ch, "You can't set NPC skills.\r\n");
 			return;
 		}
@@ -201,8 +201,8 @@ public final class Modify {
 		 * checked for the -1 above so we are safe here.
 		 */
 		Utils.SET_SKILL(vict, skill, value);
-		Utils.mudlog(Utils.BRF, Structs.LVL_IMMORT, Utils.TRUE, "%s changed %s's %s to %d.", Utils.GET_NAME(ch), Utils.GET_NAME(vict), SpellParser.spellInfo[skill].name, value);
-		Comm.sendToChar(ch, "You change %s's %s to %d.\r\n", Utils.GET_NAME(vict), SpellParser.spellInfo[skill].name, value);
+		Utils.mudlog(Utils.BRF, Structs.LVL_IMMORT, Utils.TRUE, "%s changed %s's %s to %d.", ch.getName(), vict.getName(), SpellParser.spellInfo[skill].name, value);
+		Comm.sendToChar(ch, "You change %s's %s to %d.\r\n", vict.getName(), SpellParser.spellInfo[skill].name, value);
 	}
 
 	/*********************************************************************

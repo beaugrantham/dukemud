@@ -50,7 +50,7 @@ public final class MobAct {
 			if (ch.isMobFlagged(MobFlag.SPEC) && Comm.noSpecials == 0) {
 				if (Db.mobIndex[GET_MOB_RNUM(ch)].func == null) {
 					log("SYSERR: %s (#%d): Attempting to call non-existing mob function.",
-							GET_NAME(ch), GET_MOB_VNUM(ch));
+							ch.getName(), GET_MOB_VNUM(ch));
 					ch.removeMobFlag(MobFlag.SPEC);
 				} else {
 					String actbuf = "";
@@ -60,15 +60,15 @@ public final class MobAct {
 			}
 
 			/* If the mob has no specproc, do the default actions */
-			if (FIGHTING(ch) != null || !ch.isAwake())
+			if (ch.getFighting() != null || !ch.isAwake())
 				continue;
 
 			/* Scavenger (picking up objects) */
 			if (ch.isMobFlagged(MobFlag.SCAVENGER))
-				if (Db.world[IN_ROOM(ch)].contents != null && randNumber(0, 10) == 0) {
+				if (Db.world[ch.getInRoom()].contents != null && randNumber(0, 10) == 0) {
 					max = 1;
 					bestObj = null;
-					for (obj = Db.world[IN_ROOM(ch)].contents; obj != null; obj = obj.nextContent)
+					for (obj = Db.world[ch.getInRoom()].contents; obj != null; obj = obj.nextContent)
 						if (CAN_GET_OBJ(ch, obj) && GET_OBJ_COST(obj) > max) {
 							bestObj = obj;
 							max = GET_OBJ_COST(obj);
@@ -81,19 +81,19 @@ public final class MobAct {
 				}
 
 			/* Mob Movement */
-			if (!ch.isMobFlagged(MobFlag.SENTINEL) && (GET_POS(ch) == Position.STANDING) &&
+			if (!ch.isMobFlagged(MobFlag.SENTINEL) && (ch.getPos() == Position.STANDING) &&
 					((door = Direction.fromValue(randNumber(0, 18))) != null) && CAN_GO(ch, door) &&
 					!Db.world[EXIT(ch, door).toRoom].isFlagged(RoomFlag.NOMOB, RoomFlag.DEATH) &&
 					(!ch.isMobFlagged(MobFlag.STAY_ZONE) ||
-					(Db.world[EXIT(ch, door).toRoom].zone == Db.world[IN_ROOM(ch)].zone))) {
+					(Db.world[EXIT(ch, door).toRoom].zone == Db.world[ch.getInRoom()].zone))) {
 				ActMovement.performMove(ch, door, 1);
 			}
 
 			/* Aggressive Mobs */
 			if (ch.isMobFlagged(MobFlag.AGGRESSIVE) || ch.isMobFlagged(MOB_AGGR_TO_ALIGN)) {
 				found = false;
-				for (vict = Db.world[IN_ROOM(ch)].people; vict != null && !found; vict = vict.nextInRoom) {
-					if (IS_NPC(vict) || !CAN_SEE(ch, vict) || vict.isPrefFlagged(PrefFlag.NOHASSLE))
+				for (vict = Db.world[ch.getInRoom()].people; vict != null && !found; vict = vict.nextInRoom) {
+					if (vict.isNpc() || !CAN_SEE(ch, vict) || vict.isPrefFlagged(PrefFlag.NOHASSLE))
 						continue;
 
 					if (ch.isMobFlagged(MobFlag.WIMPY) && vict.isAwake())
@@ -117,12 +117,12 @@ public final class MobAct {
 			/* Mob Memory */
 			if (ch.isMobFlagged(MobFlag.MEMORY) && MEMORY(ch) != null) {
 				found = false;
-				for (vict = Db.world[IN_ROOM(ch)].people; vict != null && !found; vict = vict.nextInRoom) {
-					if (IS_NPC(vict) || !CAN_SEE(ch, vict) || vict.isPrefFlagged(PrefFlag.NOHASSLE))
+				for (vict = Db.world[ch.getInRoom()].people; vict != null && !found; vict = vict.nextInRoom) {
+					if (vict.isNpc() || !CAN_SEE(ch, vict) || vict.isPrefFlagged(PrefFlag.NOHASSLE))
 						continue;
 
 					for (names = MEMORY(ch); names != null && !found; names = names.next) {
-						if (names.id != GET_IDNUM(vict))
+						if (names.id != vict.getIdnum())
 							continue;
 
 						/* Can a master successfully control the charmed monster? */
@@ -156,14 +156,14 @@ public final class MobAct {
 			/* Helper Mobs */
 			if (ch.isMobFlagged(MobFlag.HELPER) && !ch.isAffectFlagged(AffectFlag.BLIND, AffectFlag.CHARM)) {
 				found = false;
-				for (vict = Db.world[IN_ROOM(ch)].people; vict != null && !found; vict = vict.nextInRoom) {
-					if (ch == vict || !IS_NPC(vict) || FIGHTING(vict) == null)
+				for (vict = Db.world[ch.getInRoom()].people; vict != null && !found; vict = vict.nextInRoom) {
+					if (ch == vict || !vict.isNpc() || vict.getFighting() == null)
 						continue;
-					if (IS_NPC(FIGHTING(vict)) || ch == FIGHTING(vict))
+					if ((vict.getFighting()).isNpc() || ch == vict.getFighting())
 						continue;
 
 					Comm.act("$n jumps to the aid of $N!", FALSE, ch, null, vict, Comm.TO_ROOM);
-					Fight.hit(ch, FIGHTING(vict), Spells.TYPE_UNDEFINED);
+					Fight.hit(ch, vict.getFighting(), Spells.TYPE_UNDEFINED);
 					found = true;
 				}
 			}
@@ -180,17 +180,17 @@ public final class MobAct {
 		MemoryRec tmp;
 		boolean present = false;
 
-		if (!IS_NPC(ch) || IS_NPC(victim) || victim.isPrefFlagged(PrefFlag.NOHASSLE))
+		if (!ch.isNpc() || victim.isNpc() || victim.isPrefFlagged(PrefFlag.NOHASSLE))
 			return;
 
 		for (tmp = MEMORY(ch); tmp != null && !present; tmp = tmp.next)
-			if (tmp.id == GET_IDNUM(victim))
+			if (tmp.id == victim.getIdnum())
 				present = true;
 
 		if (!present) {
 			tmp = new MemoryRec();
 			tmp.next = MEMORY(ch);
-			tmp.id = GET_IDNUM(victim);
+			tmp.id = victim.getIdnum();
 			MEMORY(ch, tmp);
 		}
 	}
@@ -202,7 +202,7 @@ public final class MobAct {
 		if ((curr = MEMORY(ch)) == null)
 			return;
 
-		while (curr != null && curr.id != GET_IDNUM(victim)) {
+		while (curr != null && curr.id != victim.getIdnum()) {
 			prev = curr;
 			curr = curr.next;
 		}
@@ -242,7 +242,7 @@ public final class MobAct {
 		dieroll = randNumber(1, 20);
 		if (dieroll != 1 && (dieroll == 20 || dieroll > 10 - master.getCha() + slave.getInt())) {
 			if (snarlCmd > 0 && attack != null && randNumber(0, 3) == 0) {
-				String victbuf = GET_NAME(attack);
+				String victbuf = attack.getName();
 				if (victbuf.length() > MAX_NAME_LENGTH)
 					victbuf = victbuf.substring(0, MAX_NAME_LENGTH);
 

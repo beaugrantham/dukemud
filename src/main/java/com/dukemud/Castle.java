@@ -146,7 +146,7 @@ public final class Castle {
 	public static int memberOfStaff(CharData chChar) {
 		int chNum;
 
-		if (!IS_NPC(chChar))
+		if (!chChar.isNpc())
 			return (FALSE);
 
 		chNum = GET_MOB_VNUM(chChar);
@@ -175,7 +175,7 @@ public final class Castle {
 	public static int memberOfRoyalGuard(CharData chChar) {
 		int chNum;
 
-		if (chChar == null || !IS_NPC(chChar))
+		if (chChar == null || !chChar.isNpc())
 			return (FALSE);
 
 		chNum = GET_MOB_VNUM(chChar);
@@ -201,8 +201,8 @@ public final class Castle {
 	public static CharData findNpcByName(CharData chAtChar, String pszName, int iLen) {
 		CharData ch;
 
-		for (ch = Db.world[IN_ROOM(chAtChar)].people; ch != null; ch = ch.nextInRoom)
-			if (IS_NPC(ch) && strncmp0(pszName, ch.player.shortDescr, iLen))
+		for (ch = Db.world[chAtChar.getInRoom()].people; ch != null; ch = ch.nextInRoom)
+			if (ch.isNpc() && strncmp0(pszName, ch.player.shortDescr, iLen))
 				return (ch);
 
 		return (null);
@@ -217,8 +217,8 @@ public final class Castle {
 	public static CharData findGuard(CharData chAtChar) {
 		CharData ch;
 
-		for (ch = Db.world[IN_ROOM(chAtChar)].people; ch != null; ch = ch.nextInRoom)
-			if (FIGHTING(ch) == null && memberOfRoyalGuard(ch) != 0)
+		for (ch = Db.world[chAtChar.getInRoom()].people; ch != null; ch = ch.nextInRoom)
+			if (ch.getFighting() == null && memberOfRoyalGuard(ch) != 0)
 				return (ch);
 
 		return (null);
@@ -235,8 +235,8 @@ public final class Castle {
 		CharData ch;
 		int iNum_bad_guys = 0, iVictim;
 
-		for (ch = Db.world[IN_ROOM(chAtChar)].people; ch != null; ch = ch.nextInRoom)
-			if (FIGHTING(ch) != null && memberOfStaff(FIGHTING(ch)) != 0)
+		for (ch = Db.world[chAtChar.getInRoom()].people; ch != null; ch = ch.nextInRoom)
+			if (ch.getFighting() != null && memberOfStaff(ch.getFighting()) != 0)
 				iNum_bad_guys++;
 
 		if (iNum_bad_guys == 0)
@@ -248,11 +248,11 @@ public final class Castle {
 
 		iNum_bad_guys = 0;
 
-		for (ch = Db.world[IN_ROOM(chAtChar)].people; ch != null; ch = ch.nextInRoom) {
-			if (FIGHTING(ch) == null)
+		for (ch = Db.world[chAtChar.getInRoom()].people; ch != null; ch = ch.nextInRoom) {
+			if (ch.getFighting() == null)
 				continue;
 
-			if (memberOfStaff(FIGHTING(ch)) == 0)
+			if (memberOfStaff(ch.getFighting()) == 0)
 				continue;
 
 			if (++iNum_bad_guys != iVictim)
@@ -273,7 +273,7 @@ public final class Castle {
 	public static int banzaii(CharData ch) {
 		CharData chOpponent;
 
-		if (!ch.isAwake() || GET_POS(ch) == Position.FIGHTING || (chOpponent = getVictim(ch)) == null)
+		if (!ch.isAwake() || ch.getPos() == Position.FIGHTING || (chOpponent = getVictim(ch)) == null)
 			return (FALSE);
 
 		act("$n roars: 'Protect the Kingdom of Great King Welmar!  BANZAIIII!!!'",
@@ -291,8 +291,8 @@ public final class Castle {
 	public static int doNpcRescue(CharData chHero, CharData chVictim) {
 		CharData chBadGuy;
 
-		for (chBadGuy = Db.world[IN_ROOM(chHero)].people;
-				chBadGuy != null && (FIGHTING(chBadGuy) != chVictim);
+		for (chBadGuy = Db.world[chHero.getInRoom()].people;
+				chBadGuy != null && (chBadGuy.getFighting() != chVictim);
 				chBadGuy = chBadGuy.nextInRoom)
 			;
 
@@ -305,9 +305,9 @@ public final class Castle {
 			FALSE, chVictim, null, chHero, TO_CHAR);
 		act("$n heroically rescues $N.", FALSE, chHero, null, chVictim, TO_NOTVICT);
 
-		if (FIGHTING(chBadGuy) != null)
+		if (chBadGuy.getFighting() != null)
 			Fight.stopFighting(chBadGuy);
-		if (FIGHTING(chHero) != null)
+		if (chHero.getFighting() != null)
 			Fight.stopFighting(chHero);
 
 		Fight.setFighting(chHero, chBadGuy);
@@ -326,7 +326,7 @@ public final class Castle {
 		if (ch.player.shortDescr != null && strncmp0(ch.player.shortDescr, "King Welmar", 11))
 			return (FALSE);
 
-		if (IN_ROOM(ch) != Db.realRoom(iIn_room))
+		if (ch.getInRoom() != Db.realRoom(iIn_room))
 			return (FALSE);
 
 		if (memberOfStaff(ch) == 0)
@@ -419,25 +419,25 @@ public final class Castle {
 
 	public static final Special kingWelmar = (ch, me, cmd, argument) -> {
 		if (!kingMove) {
-			if (Db.timeInfo.hours == 8 && IN_ROOM(ch) == castleRealRoom(51)) {
+			if (Db.timeInfo.hours == 8 && ch.getInRoom() == castleRealRoom(51)) {
 				kingMove = true;
 				kingPath = kingThronePath;
 				kingPathIndex = 0;
-			} else if (Db.timeInfo.hours == 21 && IN_ROOM(ch) == castleRealRoom(17)) {
+			} else if (Db.timeInfo.hours == 21 && ch.getInRoom() == castleRealRoom(17)) {
 				kingMove = true;
 				kingPath = kingBedroomPath;
 				kingPathIndex = 0;
-			} else if (Db.timeInfo.hours == 12 && IN_ROOM(ch) == castleRealRoom(17)) {
+			} else if (Db.timeInfo.hours == 12 && ch.getInRoom() == castleRealRoom(17)) {
 				kingMove = true;
 				kingPath = kingMonologPath;
 				kingPathIndex = 0;
 			}
 		}
-		if (cmd != 0 || (GET_POS(ch).isBelow(Position.SLEEPING)) ||
-				(GET_POS(ch) == Position.SLEEPING && !kingMove))
+		if (cmd != 0 || (ch.getPos().isBelow(Position.SLEEPING)) ||
+				(ch.getPos() == Position.SLEEPING && !kingMove))
 			return (FALSE);
 
-		if (GET_POS(ch) == Position.FIGHTING) {
+		if (ch.getPos() == Position.FIGHTING) {
 			fryVictim(ch);
 			return (FALSE);
 		} else if (banzaii(ch) != 0)
@@ -468,22 +468,22 @@ public final class Castle {
 			break;
 
 		case 'W':
-			GET_POS(ch, Position.STANDING);
+			ch.setPos(Position.STANDING);
 			act("$n awakens and stands up.", FALSE, ch, null, null, TO_ROOM);
 			break;
 
 		case 'S':
-			GET_POS(ch, Position.SLEEPING);
+			ch.setPos(Position.SLEEPING);
 			act("$n lies down on $s beautiful bed and instantly falls asleep.", FALSE, ch, null, null, TO_ROOM);
 			break;
 
 		case 'r':
-			GET_POS(ch, Position.SITTING);
+			ch.setPos(Position.SITTING);
 			act("$n sits down on $s great throne.", FALSE, ch, null, null, TO_ROOM);
 			break;
 
 		case 's':
-			GET_POS(ch, Position.STANDING);
+			ch.setPos(Position.STANDING);
 			act("$n stands up.", FALSE, ch, null, null, TO_ROOM);
 			break;
 
@@ -524,7 +524,7 @@ public final class Castle {
 	public static final Special trainingMaster = (ch, me, cmd, argument) -> {
 		CharData pupil1, pupil2 = null, tch;
 
-		if (!ch.isAwake() || (GET_POS(ch) == Position.FIGHTING))
+		if (!ch.isAwake() || (ch.getPos() == Position.FIGHTING))
 			return (FALSE);
 
 		if (cmd != 0)
@@ -539,7 +539,7 @@ public final class Castle {
 		if ((pupil2 = findNpcByName(ch, "Mick", 4)) == null)
 			return (FALSE);
 
-		if (FIGHTING(pupil1) != null || FIGHTING(pupil2) != null)
+		if (pupil1.getFighting() != null || pupil2.getFighting() != null)
 			return (FALSE);
 
 		if (randNumber(0, 1) != 0) {
@@ -624,15 +624,15 @@ public final class Castle {
 		if ((king = findNpcByName(ch, "King Welmar", 11)) != null) {
 			if (ch.master == null)
 				ActMovement.doFollow(ch, "King Welmar", 0, 0);
-			if (FIGHTING(king) != null)
+			if (king.getFighting() != null)
 				doNpcRescue(ch, king);
 		}
 
 		if ((twin = findNpcByName(ch, twinname, twinname.length())) != null)
-			if (FIGHTING(twin) != null && 2 * twin.getHit() < ch.getHit())
+			if (twin.getFighting() != null && 2 * twin.getHit() < ch.getHit())
 				doNpcRescue(ch, twin);
 
-		if (GET_POS(ch) != Position.FIGHTING)
+		if (ch.getPos() != Position.FIGHTING)
 			banzaii(ch);
 
 		return (FALSE);
@@ -652,10 +652,10 @@ public final class Castle {
 	public static int castleCleaner(CharData ch, int cmd, int gripe) {
 		ObjData i;
 
-		if (cmd != 0 || !ch.isAwake() || GET_POS(ch) == Position.FIGHTING)
+		if (cmd != 0 || !ch.isAwake() || ch.getPos() == Position.FIGHTING)
 			return (FALSE);
 
-		for (i = Db.world[IN_ROOM(ch)].contents; i != null; i = i.nextContent) {
+		for (i = Db.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
 			if (isTrash(i) == 0)
 				continue;
 
@@ -684,7 +684,7 @@ public final class Castle {
 	 * Standard routine for ordinary castle guards.
 	 */
 	public static final Special CastleGuard = (ch, me, cmd, argument) -> {
-		if (cmd != 0 || !ch.isAwake() || (GET_POS(ch) == Position.FIGHTING))
+		if (cmd != 0 || !ch.isAwake() || (ch.getPos() == Position.FIGHTING))
 			return (FALSE);
 
 		return (banzaii(ch));
@@ -699,7 +699,7 @@ public final class Castle {
 		if (!ch.isAwake())
 			return (FALSE);
 
-		if (cmd == 0 && GET_POS(ch) != Position.FIGHTING)
+		if (cmd == 0 && ch.getPos() != Position.FIGHTING)
 			banzaii(ch);
 
 		return (blockWay(ch, cmd, argument, castleVirtual(36), 1));
@@ -712,7 +712,7 @@ public final class Castle {
 	public static final Special peter = (ch, me, cmd, argument) -> {
 		CharData chGuard = null;
 
-		if (cmd != 0 || !ch.isAwake() || GET_POS(ch) == Position.FIGHTING)
+		if (cmd != 0 || !ch.isAwake() || ch.getPos() == Position.FIGHTING)
 			return (FALSE);
 
 		if (banzaii(ch) != 0)
@@ -777,7 +777,7 @@ public final class Castle {
 	public static final Special jerry = (ch, me, cmd, argument) -> {
 		CharData gambler1, gambler2 = null, tch;
 
-		if (!ch.isAwake() || (GET_POS(ch) == Position.FIGHTING))
+		if (!ch.isAwake() || (ch.getPos() == Position.FIGHTING))
 			return (FALSE);
 
 		if (cmd != 0)
@@ -792,7 +792,7 @@ public final class Castle {
 		if ((gambler2 = findNpcByName(ch, "Michael", 7)) == null)
 			return (FALSE);
 
-		if (FIGHTING(gambler1) != null || FIGHTING(gambler2) != null)
+		if (gambler1.getFighting() != null || gambler2.getFighting() != null)
 			return (FALSE);
 
 		if (randNumber(0, 1) != 0) {

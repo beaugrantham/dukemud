@@ -90,10 +90,10 @@ public final class SpecProcs {
 		"skill"
 	};
 
-	static int LEARNED(CharData ch) { return PlayerClass.pracParams[PlayerClass.LEARNED_LEVEL][GET_CLASS(ch).value()]; }
-	static int MINGAIN(CharData ch) { return PlayerClass.pracParams[PlayerClass.MIN_PER_PRAC][GET_CLASS(ch).value()]; }
-	static int MAXGAIN(CharData ch) { return PlayerClass.pracParams[PlayerClass.MAX_PER_PRAC][GET_CLASS(ch).value()]; }
-	static String SPLSKL(CharData ch) { return pracTypes[PlayerClass.pracParams[PlayerClass.PRAC_TYPE][GET_CLASS(ch).value()]]; }
+	static int LEARNED(CharData ch) { return PlayerClass.pracParams[PlayerClass.LEARNED_LEVEL][ch.getCharClass().value()]; }
+	static int MINGAIN(CharData ch) { return PlayerClass.pracParams[PlayerClass.MIN_PER_PRAC][ch.getCharClass().value()]; }
+	static int MAXGAIN(CharData ch) { return PlayerClass.pracParams[PlayerClass.MAX_PER_PRAC][ch.getCharClass().value()]; }
+	static String SPLSKL(CharData ch) { return pracTypes[PlayerClass.pracParams[PlayerClass.PRAC_TYPE][ch.getCharClass().value()]]; }
 
 	public static void listSkills(CharData ch) {
 		final String overflow = "\r\n**OVERFLOW**\r\n";
@@ -112,7 +112,7 @@ public final class SpecProcs {
 
 		for (sortpos = 1; sortpos <= MAX_SKILLS; sortpos++) {
 			i = spellSortInfo[sortpos];
-			if (GET_LEVEL(ch) >= spellInfo[i].minLevel[GET_CLASS(ch).value()]) {
+			if (ch.getLevel() >= spellInfo[i].minLevel[ch.getCharClass().value()]) {
 				String line = Printf.format("%-20s %s\r\n", spellInfo[i].name, howGood(GET_SKILL(ch, i)));
 				nlen = line.length();
 				if (buf2.length() + nlen >= bufsize)
@@ -133,7 +133,7 @@ public final class SpecProcs {
 	public static final Special guild = (ch, me, cmd, argument) -> {
 		int skillNum, percent;
 
-		if (IS_NPC(ch) || !CMD_IS("practice", cmd))
+		if (ch.isNpc() || !CMD_IS("practice", cmd))
 			return (FALSE);
 
 		argument = skipSpaces(argument);
@@ -150,7 +150,7 @@ public final class SpecProcs {
 		skillNum = SpellParser.findSkillNum(argument);
 
 		if (skillNum < 1 ||
-				GET_LEVEL(ch) < spellInfo[skillNum].minLevel[GET_CLASS(ch).value()]) {
+				ch.getLevel() < spellInfo[skillNum].minLevel[ch.getCharClass().value()]) {
 			sendToChar(ch, "You do not know of that %s.\r\n", SPLSKL(ch));
 			return (TRUE);
 		}
@@ -176,7 +176,7 @@ public final class SpecProcs {
 		ObjData k;
 		int value = 0;
 
-		for (k = Db.world[IN_ROOM(ch)].contents; k != null; k = Db.world[IN_ROOM(ch)].contents) {
+		for (k = Db.world[ch.getInRoom()].contents; k != null; k = Db.world[ch.getInRoom()].contents) {
 			act("$p vanishes in a puff of smoke!", FALSE, null, k, null, TO_ROOM);
 			extractObj(k);
 		}
@@ -186,7 +186,7 @@ public final class SpecProcs {
 
 		ActItem.doDrop(ch, argument, cmd, SCMD_DROP);
 
-		for (k = Db.world[IN_ROOM(ch)].contents; k != null; k = Db.world[IN_ROOM(ch)].contents) {
+		for (k = Db.world[ch.getInRoom()].contents; k != null; k = Db.world[ch.getInRoom()].contents) {
 			act("$p vanishes in a puff of smoke!", FALSE, null, k, null, TO_ROOM);
 			value += MAX(1, MIN(50, GET_OBJ_COST(k) / 10));
 			extractObj(k);
@@ -196,7 +196,7 @@ public final class SpecProcs {
 			sendToChar(ch, "You are awarded for outstanding performance.\r\n");
 			act("$n has been awarded for being a good citizen.", TRUE, ch, null, null, TO_ROOM);
 
-			if (GET_LEVEL(ch) < 3)
+			if (ch.getLevel() < 3)
 				Limits.gainExp(ch, value);
 			else
 				ch.setGold(ch.getGold() + value);
@@ -224,8 +224,8 @@ public final class SpecProcs {
 				mayorPathIndex = 0;
 			}
 		}
-		if (cmd != 0 || !mayorMove || (GET_POS(ch).isBelow(Position.SLEEPING)) ||
-				(GET_POS(ch) == Position.FIGHTING))
+		if (cmd != 0 || !mayorMove || (ch.getPos().isBelow(Position.SLEEPING)) ||
+				(ch.getPos() == Position.FIGHTING))
 			return (FALSE);
 
 		switch (mayorPath.charAt(mayorPathIndex)) {
@@ -237,12 +237,12 @@ public final class SpecProcs {
 			break;
 
 		case 'W':
-			GET_POS(ch, Position.STANDING);
+			ch.setPos(Position.STANDING);
 			act("$n awakens and groans loudly.", FALSE, ch, null, null, TO_ROOM);
 			break;
 
 		case 'S':
-			GET_POS(ch, Position.SLEEPING);
+			ch.setPos(Position.SLEEPING);
 			act("$n lies down and instantly falls asleep.", FALSE, ch, null, null, TO_ROOM);
 			break;
 
@@ -300,14 +300,14 @@ public final class SpecProcs {
 	public static void npcSteal(CharData ch, CharData victim) {
 		int gold;
 
-		if (IS_NPC(victim))
+		if (victim.isNpc())
 			return;
-		if (GET_LEVEL(victim) >= LVL_IMMORT)
+		if (victim.getLevel() >= LVL_IMMORT)
 			return;
 		if (!CAN_SEE(ch, victim))
 			return;
 
-		if (victim.isAwake() && (randNumber(0, GET_LEVEL(ch)) == 0)) {
+		if (victim.isAwake() && (randNumber(0, ch.getLevel()) == 0)) {
 			act("You discover that $n has $s hands in your wallet.", FALSE, ch, null, victim, TO_VICT);
 			act("$n tries to steal gold from $N.", TRUE, ch, null, victim, TO_NOTVICT);
 		} else {
@@ -324,26 +324,26 @@ public final class SpecProcs {
 	 * Quite lethal to low-level characters.
 	 */
 	public static final Special snake = (ch, me, cmd, argument) -> {
-		if (cmd != 0 || GET_POS(ch) != Position.FIGHTING || FIGHTING(ch) == null)
+		if (cmd != 0 || ch.getPos() != Position.FIGHTING || ch.getFighting() == null)
 			return (FALSE);
 
-		if (IN_ROOM(FIGHTING(ch)) != IN_ROOM(ch) || randNumber(0, GET_LEVEL(ch)) != 0)
+		if ((ch.getFighting()).getInRoom() != ch.getInRoom() || randNumber(0, ch.getLevel()) != 0)
 			return (FALSE);
 
-		act("$n bites $N!", 1, ch, null, FIGHTING(ch), TO_NOTVICT);
-		act("$n bites you!", 1, ch, null, FIGHTING(ch), TO_VICT);
-		SpellParser.callMagic(ch, FIGHTING(ch), null, SPELL_POISON, GET_LEVEL(ch), CAST_SPELL);
+		act("$n bites $N!", 1, ch, null, ch.getFighting(), TO_NOTVICT);
+		act("$n bites you!", 1, ch, null, ch.getFighting(), TO_VICT);
+		SpellParser.callMagic(ch, ch.getFighting(), null, SPELL_POISON, ch.getLevel(), CAST_SPELL);
 		return (TRUE);
 	};
 
 	public static final Special thief = (ch, me, cmd, argument) -> {
 		CharData cons;
 
-		if (cmd != 0 || GET_POS(ch) != Position.STANDING)
+		if (cmd != 0 || ch.getPos() != Position.STANDING)
 			return (FALSE);
 
-		for (cons = Db.world[IN_ROOM(ch)].people; cons != null; cons = cons.nextInRoom)
-			if (!IS_NPC(cons) && GET_LEVEL(cons) < LVL_IMMORT && randNumber(0, 4) == 0) {
+		for (cons = Db.world[ch.getInRoom()].people; cons != null; cons = cons.nextInRoom)
+			if (!cons.isNpc() && cons.getLevel() < LVL_IMMORT && randNumber(0, 4) == 0) {
 				npcSteal(ch, cons);
 				return (TRUE);
 			}
@@ -354,29 +354,29 @@ public final class SpecProcs {
 	public static final Special magicUser = (ch, me, cmd, argument) -> {
 		CharData vict;
 
-		if (cmd != 0 || GET_POS(ch) != Position.FIGHTING)
+		if (cmd != 0 || ch.getPos() != Position.FIGHTING)
 			return (FALSE);
 
 		/* pseudo-randomly choose someone in the room who is fighting me */
-		for (vict = Db.world[IN_ROOM(ch)].people; vict != null; vict = vict.nextInRoom)
-			if (FIGHTING(vict) == ch && randNumber(0, 4) == 0)
+		for (vict = Db.world[ch.getInRoom()].people; vict != null; vict = vict.nextInRoom)
+			if (vict.getFighting() == ch && randNumber(0, 4) == 0)
 				break;
 
 		/* if I didn't pick any of those, then just slam the guy I'm fighting */
-		if (vict == null && IN_ROOM(FIGHTING(ch)) == IN_ROOM(ch))
-			vict = FIGHTING(ch);
+		if (vict == null && (ch.getFighting()).getInRoom() == ch.getInRoom())
+			vict = ch.getFighting();
 
 		/* Hm...didn't pick anyone...I'll wait a round. */
 		if (vict == null)
 			return (TRUE);
 
-		if (GET_LEVEL(ch) > 13 && randNumber(0, 10) == 0)
+		if (ch.getLevel() > 13 && randNumber(0, 10) == 0)
 			SpellParser.castSpell(ch, vict, null, SPELL_POISON);
 
-		if (GET_LEVEL(ch) > 7 && randNumber(0, 8) == 0)
+		if (ch.getLevel() > 7 && randNumber(0, 8) == 0)
 			SpellParser.castSpell(ch, vict, null, SPELL_BLINDNESS);
 
-		if (GET_LEVEL(ch) > 12 && randNumber(0, 12) == 0) {
+		if (ch.getLevel() > 12 && randNumber(0, 12) == 0) {
 			if (ch.isEvil())
 				SpellParser.castSpell(ch, vict, null, SPELL_ENERGY_DRAIN);
 			else if (ch.isGood())
@@ -386,7 +386,7 @@ public final class SpecProcs {
 		if (randNumber(0, 4) != 0)
 			return (TRUE);
 
-		switch (GET_LEVEL(ch)) {
+		switch (ch.getLevel()) {
 		case 4:
 		case 5:
 			SpellParser.castSpell(ch, vict, null, SPELL_MAGIC_MISSILE);
@@ -433,16 +433,16 @@ public final class SpecProcs {
 		if (!IS_MOVE(cmd) || guard.isAffectFlagged(AffectFlag.BLIND))
 			return (FALSE);
 
-		if (GET_LEVEL(ch) >= LVL_IMMORT)
+		if (ch.getLevel() >= LVL_IMMORT)
 			return (FALSE);
 
 		for (i = 0; PlayerClass.guildInfo[i].guildRoom != NOWHERE; i++) {
 			/* Wrong guild or not trying to enter. */
-			if (GET_ROOM_VNUM(IN_ROOM(ch)) != PlayerClass.guildInfo[i].guildRoom || cmd != PlayerClass.guildInfo[i].direction)
+			if (GET_ROOM_VNUM(ch.getInRoom()) != PlayerClass.guildInfo[i].guildRoom || cmd != PlayerClass.guildInfo[i].direction)
 				continue;
 
 			/* Allow the people of the guild through. */
-			if (!IS_NPC(ch) && GET_CLASS(ch).value() == PlayerClass.guildInfo[i].pcClass)
+			if (!ch.isNpc() && ch.getCharClass().value() == PlayerClass.guildInfo[i].pcClass)
 				continue;
 
 			sendToChar(ch, "%s", buf);
@@ -481,7 +481,7 @@ public final class SpecProcs {
 		if (cmd != 0 || !ch.isAwake())
 			return (FALSE);
 
-		for (i = Db.world[IN_ROOM(ch)].contents; i != null; i = i.nextContent) {
+		for (i = Db.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
 			if (!IS_CORPSE(i))
 				continue;
 
@@ -489,7 +489,7 @@ public final class SpecProcs {
 			for (temp = i.contains; temp != null; temp = nextObj) {
 				nextObj = temp.nextContent;
 				objFromObj(temp);
-				objToRoom(temp, IN_ROOM(ch));
+				objToRoom(temp, ch.getInRoom());
 			}
 			extractObj(i);
 			return (TRUE);
@@ -504,7 +504,7 @@ public final class SpecProcs {
 		if (cmd != 0 || !ch.isAwake())
 			return (FALSE);
 
-		for (i = Db.world[IN_ROOM(ch)].contents; i != null; i = i.nextContent) {
+		for (i = Db.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
 			if (!i.canWear(ObjWearFlag.TAKE))
 				continue;
 			if (GET_OBJ_TYPE(i) != ItemType.DRINKCON && GET_OBJ_COST(i) >= 15)
@@ -524,30 +524,30 @@ public final class SpecProcs {
 		CharData tch, evil, spittle;
 		int maxEvil, minCha;
 
-		if (cmd != 0 || !ch.isAwake() || FIGHTING(ch) != null)
+		if (cmd != 0 || !ch.isAwake() || ch.getFighting() != null)
 			return (FALSE);
 
 		maxEvil = 1000;
 		minCha = 6;
 		spittle = evil = null;
 
-		for (tch = Db.world[IN_ROOM(ch)].people; tch != null; tch = tch.nextInRoom) {
+		for (tch = Db.world[ch.getInRoom()].people; tch != null; tch = tch.nextInRoom) {
 			if (!CAN_SEE(ch, tch))
 				continue;
 
-			if (!IS_NPC(tch) && tch.isPlayerFlagged(PlayerFlag.KILLER)) {
+			if (!tch.isNpc() && tch.isPlayerFlagged(PlayerFlag.KILLER)) {
 				act("$n screams 'HEY!!!  You're one of those PLAYER KILLERS!!!!!!'", FALSE, ch, null, null, TO_ROOM);
 				Fight.hit(ch, tch, TYPE_UNDEFINED);
 				return (TRUE);
 			}
 
-			if (!IS_NPC(tch) && tch.isPlayerFlagged(PlayerFlag.THIEF)) {
+			if (!tch.isNpc() && tch.isPlayerFlagged(PlayerFlag.THIEF)) {
 				act("$n screams 'HEY!!!  You're one of those PLAYER THIEVES!!!!!!'", FALSE, ch, null, null, TO_ROOM);
 				Fight.hit(ch, tch, TYPE_UNDEFINED);
 				return (TRUE);
 			}
 
-			if (FIGHTING(tch) != null && tch.getAlignment() < maxEvil && (IS_NPC(tch) || IS_NPC(FIGHTING(tch)))) {
+			if (tch.getFighting() != null && tch.getAlignment() < maxEvil && (tch.isNpc() || (tch.getFighting()).isNpc())) {
 				maxEvil = tch.getAlignment();
 				evil = tch;
 			}
@@ -558,7 +558,7 @@ public final class SpecProcs {
 			}
 		}
 
-		if (evil != null && (FIGHTING(evil)).getAlignment() >= 0) {
+		if (evil != null && (evil.getFighting()).getAlignment() >= 0) {
 			act("$n screams 'PROTECT THE INNOCENT!  BANZAI!  CHARGE!  ARARARAGGGHH!'", FALSE, ch, null, null, TO_ROOM);
 			Fight.hit(ch, evil, TYPE_UNDEFINED);
 			return (TRUE);
@@ -570,7 +570,7 @@ public final class SpecProcs {
 				cityguardSpitSocial = Interpreter.findCommand("spit");
 
 			if (cityguardSpitSocial > 0) {
-				String spitbuf = strlcpyCopy(GET_NAME(spittle), MAX_NAME_LENGTH + 1);
+				String spitbuf = strlcpyCopy(spittle.getName(), MAX_NAME_LENGTH + 1);
 
 				ActSocial.doAction(ch, spitbuf, cityguardSpitSocial, 0);
 				return (TRUE);
@@ -580,7 +580,7 @@ public final class SpecProcs {
 		return (FALSE);
 	};
 
-	public static int PET_PRICE(CharData pet) { return GET_LEVEL(pet) * 300; }
+	public static int PET_PRICE(CharData pet) { return pet.getLevel() * 300; }
 
 	public static final Special petShops = (ch, me, cmd, argument) -> {
 		StringBuilder buf = new StringBuilder(), petName = new StringBuilder();
@@ -588,22 +588,22 @@ public final class SpecProcs {
 		CharData pet;
 
 		/* Gross. */
-		petRoom = IN_ROOM(ch) + 1;
+		petRoom = ch.getInRoom() + 1;
 
 		if (CMD_IS("list", cmd)) {
 			sendToChar(ch, "Available pets are:\r\n");
 			for (pet = Db.world[petRoom].people; pet != null; pet = pet.nextInRoom) {
 				/* No, you can't have the Implementor as a pet if he's in there. */
-				if (!IS_NPC(pet))
+				if (!pet.isNpc())
 					continue;
-				sendToChar(ch, "%8d - %s\r\n", PET_PRICE(pet), GET_NAME(pet));
+				sendToChar(ch, "%8d - %s\r\n", PET_PRICE(pet), pet.getName());
 			}
 			return (TRUE);
 		} else if (CMD_IS("buy", cmd)) {
 
 			twoArguments(argument, buf, petName);
 
-			if ((pet = getCharRoom(buf.toString(), null, petRoom)) == null || !IS_NPC(pet)) {
+			if ((pet = getCharRoom(buf.toString(), null, petRoom)) == null || !pet.isNpc()) {
 				sendToChar(ch, "There is no such pet!\r\n");
 				return (TRUE);
 			}
@@ -627,12 +627,12 @@ public final class SpecProcs {
 				/* free(pet->player.description); don't free the prototype! */
 				pet.player.description = strlcpyCopy(nb, MAX_STRING_LENGTH);
 			}
-			charToRoom(pet, IN_ROOM(ch));
+			charToRoom(pet, ch.getInRoom());
 			addFollower(pet, ch);
 
 			/* Be certain that pets can't get/carry/use/wield/wear items */
-			IS_CARRYING_W(pet, 1000);
-			IS_CARRYING_N(pet, 100);
+			pet.setCarryWeight(1000);
+			pet.setCarryItems(100);
 
 			sendToChar(ch, "May you enjoy your pet.\r\n");
 			act("$n buys $N as a pet.", FALSE, ch, null, pet, TO_ROOM);

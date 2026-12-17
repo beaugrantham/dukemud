@@ -91,7 +91,7 @@ public final class Comm {
 			prompt.append(Printf.format(
 				"\r\n[ Return to continue, (q)uit, (r)efresh, (b)ack, or page number (%d/%d) ]",
 				d.showstrPage, d.showstrCount));
-		} else if (STATE(d) == ConnectionState.PLAYING && !IS_NPC(d.character)) {
+		} else if (STATE(d) == ConnectionState.PLAYING && !d.character.isNpc()) {
 			if (d.character.getInvisLevel() != 0 && prompt.length() < MAX_PROMPT_LENGTH)
 				prompt.append(Printf.format("i%d ", d.character.getInvisLevel()));
 
@@ -106,8 +106,8 @@ public final class Comm {
 
 			if (prompt.length() < MAX_PROMPT_LENGTH)
 				prompt.append("> ");
-		} else if (STATE(d) == ConnectionState.PLAYING && IS_NPC(d.character))
-			prompt.append(Printf.format("%s> ", GET_NAME(d.character)));
+		} else if (STATE(d) == ConnectionState.PLAYING && d.character.isNpc())
+			prompt.append(Printf.format("%s> ", d.character.getName()));
 
 		/* snprintf into char prompt[MAX_PROMPT_LENGTH] truncates to MAX_PROMPT_LENGTH-1 */
 		if (prompt.length() > MAX_PROMPT_LENGTH - 1)
@@ -246,7 +246,7 @@ public final class Comm {
 			osbb.append("**OVERFLOW**\r\n");
 
 		/* add the extra CRLF if the person isn't in compact mode */
-		if (STATE(t) == ConnectionState.PLAYING && t.character != null && !IS_NPC(t.character) && !t.character.isPrefFlagged(PrefFlag.COMPACT))
+		if (STATE(t) == ConnectionState.PLAYING && t.character != null && !t.character.isNpc() && !t.character.isPrefFlagged(PrefFlag.COMPACT))
 			osbb.append("\r\n");
 
 		/* add a prompt (C: strcat(i, ...) also extends osb, which aliases i + 2) */
@@ -630,9 +630,9 @@ public final class Comm {
 				/* We are guaranteed to have a person. */
 				act("$n has lost $s link.", TRUE, linkChallenged, null, null, TO_ROOM);
 				saveChar(linkChallenged);
-				mudlog(NRM, MAX(LVL_IMMORT, linkChallenged.getInvisLevel()), TRUE, "Closing link to: %s.", GET_NAME(linkChallenged));
+				mudlog(NRM, MAX(LVL_IMMORT, linkChallenged.getInvisLevel()), TRUE, "Closing link to: %s.", linkChallenged.getName());
 			} else {
-				mudlog(CMP, LVL_IMMORT, TRUE, "Losing player: %s.", GET_NAME(d.character) != null ? GET_NAME(d.character) : "<null>");
+				mudlog(CMP, LVL_IMMORT, TRUE, "Losing player: %s.", d.character.getName() != null ? d.character.getName() : "<null>");
 				freeChar(d.character);
 			}
 		} else
@@ -826,7 +826,7 @@ public final class Comm {
 
 	private static boolean SENDOK(CharData ch, int toSleeping) {
 		return ch.desc != null && (toSleeping != 0 || ch.isAwake()) &&
-			(IS_NPC(ch) || !ch.isPlayerFlagged(PlayerFlag.WRITING));
+			(ch.isNpc() || !ch.isPlayerFlagged(PlayerFlag.WRITING));
 	}
 
 	public static void act(String str, int hideInvisible, CharData ch,
@@ -865,8 +865,8 @@ public final class Comm {
 		}
 		/* ASSUMPTION: at this point we know type must be TO_NOTVICT or TO_ROOM */
 
-		if (ch != null && IN_ROOM(ch) != NOWHERE)
-			to = world[IN_ROOM(ch)].people;
+		if (ch != null && ch.getInRoom() != NOWHERE)
+			to = world[ch.getInRoom()].people;
 		else if (obj != null && obj.inRoom != NOWHERE)
 			to = world[obj.inRoom].people;
 		else {
@@ -1288,9 +1288,9 @@ public final class Comm {
 				 * than 0 ever and don't require an 'if' bracket. -gg 2/27/99
 				 */
 				if (d.character != null) {
-					GET_WAIT_STATE(d.character, GET_WAIT_STATE(d.character) - (GET_WAIT_STATE(d.character) > 0 ? 1 : 0));
+					d.character.setWaitState(d.character.getWaitState() - (d.character.getWaitState() > 0 ? 1 : 0));
 
-					if (GET_WAIT_STATE(d.character) != 0)
+					if (d.character.getWaitState() != 0)
 						continue;
 				}
 
@@ -1300,14 +1300,14 @@ public final class Comm {
 				if (d.character != null) {
 					/* Reset the idle timer & pull char back from void if necessary */
 					d.character.charSpecials.timer = 0;
-					if (STATE(d) == ConnectionState.PLAYING && GET_WAS_IN(d.character) != NOWHERE) {
-						if (IN_ROOM(d.character) != NOWHERE)
+					if (STATE(d) == ConnectionState.PLAYING && d.character.getWasIn() != NOWHERE) {
+						if (d.character.getInRoom() != NOWHERE)
 							Handler.charFromRoom(d.character);
-						Handler.charToRoom(d.character, GET_WAS_IN(d.character));
-						GET_WAS_IN(d.character, NOWHERE);
+						Handler.charToRoom(d.character, d.character.getWasIn());
+						d.character.setWasIn(NOWHERE);
 						act("$n has returned.", TRUE, d.character, null, null, TO_ROOM);
 					}
-					GET_WAIT_STATE(d.character, 1);
+					d.character.setWaitState(1);
 				}
 				d.hasPrompt = FALSE;
 

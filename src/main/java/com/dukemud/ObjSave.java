@@ -199,7 +199,7 @@ public final class ObjSave {
 			}
 
 			if (location > 0) {	    /* Wearable. */
-				if (GET_EQ(ch, pos) == null) {
+				if (ch.getEq(pos) == null) {
 					/*
 					 * Check the characters's alignment to prevent them from being
 					 * zapped through the auto-equipping.
@@ -209,7 +209,7 @@ public final class ObjSave {
 					else
 						equipChar(ch, obj, pos);
 				} else {	/* Oops, saved a player with double equipment? */
-					mudlog(BRF, LVL_IMMORT, TRUE, "SYSERR: autoeq: '%s' already equipped in position %d.", GET_NAME(ch), location);
+					mudlog(BRF, LVL_IMMORT, TRUE, "SYSERR: autoeq: '%s' already equipped in position %d.", ch.getName(), location);
 					location = LOC_INVENTORY;
 				}
 			}
@@ -243,7 +243,7 @@ public final class ObjSave {
 		RentInfo rent;
 		CFile fl;
 
-		if (getFilename(filename, MAX_INPUT_LENGTH, CRASH_FILE, GET_NAME(ch)) == 0)
+		if (getFilename(filename, MAX_INPUT_LENGTH, CRASH_FILE, ch.getName()) == 0)
 			return (0);
 		if ((fl = CFile.fopen(filename.toString(), "rb")) == null) {
 			if (CFile.exists(filename.toString()))	/* if it fails, NOT because of no file */
@@ -257,7 +257,7 @@ public final class ObjSave {
 			return (0);
 
 		if (rent.rentcode == RENT_CRASH)
-			crashDeleteFile(GET_NAME(ch));
+			crashDeleteFile(ch.getName());
 
 		return (1);
 	}
@@ -413,7 +413,7 @@ public final class ObjSave {
 		for (j = 0; j < MAX_BAG_ROWS; j++)
 			contRow[j] = null;
 
-		if (getFilename(filename, MAX_STRING_LENGTH, CRASH_FILE, GET_NAME(ch)) == 0)
+		if (getFilename(filename, MAX_STRING_LENGTH, CRASH_FILE, ch.getName()) == 0)
 			return (1);
 		if ((fl = CFile.fopen(filename.toString(), "r+b")) == null) {
 			if (CFile.exists(filename.toString())) {	/* if it fails, NOT because of no file */
@@ -423,17 +423,17 @@ public final class ObjSave {
 						+ "There was a problem loading your objects from disk.\r\n"
 						+ "Contact a God for assistance.\r\n");
 			}
-			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s entering game with no equipment.", GET_NAME(ch));
+			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s entering game with no equipment.", ch.getName());
 			return (1);
 		}
 		if (!fl.feof())
 			rent = freadRent(fl);
 		else {
-			log("SYSERR: Crash_load: %s's rent file was empty!", GET_NAME(ch));
+			log("SYSERR: Crash_load: %s's rent file was empty!", ch.getName());
 			return (1);
 		}
 		if (rent == null) {	/* C would use an uninitialised struct here */
-			log("SYSERR: Crash_load: %s's rent file was empty!", GET_NAME(ch));
+			log("SYSERR: Crash_load: %s's rent file was empty!", ch.getName());
 			fl.fclose();
 			return (1);
 		}
@@ -443,7 +443,7 @@ public final class ObjSave {
 			cost = (int) (rent.netCostPerDiem * numOfDays);
 			if (cost > ch.getGold() + ch.getBankGold()) {
 				fl.fclose();
-				mudlog(BRF, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s entering game, rented equipment lost (no $).", GET_NAME(ch));
+				mudlog(BRF, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s entering game, rented equipment lost (no $).", ch.getName());
 				crashCrashsave(ch);
 				return (2);
 			} else {
@@ -454,21 +454,21 @@ public final class ObjSave {
 		}
 		switch (origRentCode = rent.rentcode) {
 		case RENT_RENTED:
-			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s un-renting and entering game.", GET_NAME(ch));
+			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s un-renting and entering game.", ch.getName());
 			break;
 		case RENT_CRASH:
-			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s retrieving crash-saved items and entering game.", GET_NAME(ch));
+			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s retrieving crash-saved items and entering game.", ch.getName());
 			break;
 		case RENT_CRYO:
-			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s un-cryo'ing and entering game.", GET_NAME(ch));
+			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s un-cryo'ing and entering game.", ch.getName());
 			break;
 		case RENT_FORCED:
 		case RENT_TIMEDOUT:
-			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s retrieving force-saved items and entering game.", GET_NAME(ch));
+			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s retrieving force-saved items and entering game.", ch.getName());
 			break;
 		default:
 			mudlog(BRF, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE,
-					"SYSERR: %s entering game with undefined rent code %d.", GET_NAME(ch), rent.rentcode);
+					"SYSERR: %s entering game with undefined rent code %d.", ch.getName(), rent.rentcode);
 			break;
 		}
 
@@ -580,7 +580,7 @@ public final class ObjSave {
 
 		/* Little hoarding check. -gg 3/1/98 */
 		mudlog(NRM, MAX(ch.getInvisLevel(), LVL_GOD), TRUE, "%s (level %d) has %d object%s (max %d).",
-				GET_NAME(ch), GET_LEVEL(ch), numObjs, numObjs != 1 ? "s" : "", Config.maxObjSave);
+				ch.getName(), ch.getLevel(), numObjs, numObjs != 1 ? "s" : "", Config.maxObjSave);
 
 		/* turn this into a crash file by re-writing the control block */
 		rent.rentcode = RENT_CRASH;
@@ -631,13 +631,13 @@ public final class ObjSave {
 		int j;
 
 		for (j = 0; j < NUM_WEARS; j++) {
-			if (GET_EQ(ch, j) == null)
+			if (ch.getEq(j) == null)
 				continue;
 
-			if (crashIsUnrentable(GET_EQ(ch, j)) != 0)
+			if (crashIsUnrentable(ch.getEq(j)) != 0)
 				objToChar(unequipChar(ch, WearPosition.fromValue(j)), ch);
 			else
-				crashExtractNorents(GET_EQ(ch, j));
+				crashExtractNorents(ch.getEq(j));
 		}
 	}
 
@@ -693,10 +693,10 @@ public final class ObjSave {
 		int j;
 		CFile fp;
 
-		if (IS_NPC(ch))
+		if (ch.isNpc())
 			return;
 
-		if (getFilename(buf, MAX_INPUT_LENGTH, CRASH_FILE, GET_NAME(ch)) == 0)
+		if (getFilename(buf, MAX_INPUT_LENGTH, CRASH_FILE, ch.getName()) == 0)
 			return;
 		if ((fp = CFile.fopen(buf.toString(), "wb")) == null)
 			return;
@@ -709,12 +709,12 @@ public final class ObjSave {
 		}
 
 		for (j = 0; j < NUM_WEARS; j++)
-			if (GET_EQ(ch, j) != null) {
-				if (crashSave(GET_EQ(ch, j), fp, j + 1) == 0) {
+			if (ch.getEq(j) != null) {
+				if (crashSave(ch.getEq(j), fp, j + 1) == 0) {
 					fp.fclose();
 					return;
 				}
-				crashRestoreWeight(GET_EQ(ch, j));
+				crashRestoreWeight(ch.getEq(j));
 			}
 
 		if (crashSave(ch.carrying, fp, 0) == 0) {
@@ -734,10 +734,10 @@ public final class ObjSave {
 		IntRef cost = new IntRef(), costEq = new IntRef();
 		CFile fp;
 
-		if (IS_NPC(ch))
+		if (ch.isNpc())
 			return;
 
-		if (getFilename(buf, MAX_INPUT_LENGTH, CRASH_FILE, GET_NAME(ch)) == 0)
+		if (getFilename(buf, MAX_INPUT_LENGTH, CRASH_FILE, ch.getName()) == 0)
 			return;
 		if ((fp = CFile.fopen(buf.toString(), "wb")) == null)
 			return;
@@ -750,14 +750,14 @@ public final class ObjSave {
 
 		costEq.value = 0;
 		for (j = 0; j < NUM_WEARS; j++)
-			crashCalculateRent(GET_EQ(ch, j), costEq);
+			crashCalculateRent(ch.getEq(j), costEq);
 
 		cost.value += costEq.value;
 		cost.value *= 2;			/* forcerent cost is 2x normal rent */
 
 		if (cost.value > ch.getGold() + ch.getBankGold()) {
 			for (j = 0; j < NUM_WEARS; j++)	/* Unequip players with low gold. */
-				if (GET_EQ(ch, j) != null)
+				if (ch.getEq(j) != null)
 					objToChar(unequipChar(ch, WearPosition.fromValue(j)), ch);
 
 			while ((cost.value > ch.getGold() + ch.getBankGold()) && ch.carrying != null) {
@@ -769,10 +769,10 @@ public final class ObjSave {
 		}
 
 		if (ch.carrying == null) {
-			for (j = 0; j < NUM_WEARS && GET_EQ(ch, j) == null; j++) /* Nothing */ ;
+			for (j = 0; j < NUM_WEARS && ch.getEq(j) == null; j++) /* Nothing */ ;
 			if (j == NUM_WEARS) {	/* No equipment or inventory. */
 				fp.fclose();
-				crashDeleteFile(GET_NAME(ch));
+				crashDeleteFile(ch.getName());
 				return;
 			}
 		}
@@ -787,13 +787,13 @@ public final class ObjSave {
 			return;
 		}
 		for (j = 0; j < NUM_WEARS; j++) {
-			if (GET_EQ(ch, j) != null) {
-				if (crashSave(GET_EQ(ch, j), fp, j + 1) == 0) {
+			if (ch.getEq(j) != null) {
+				if (crashSave(ch.getEq(j), fp, j + 1) == 0) {
 					fp.fclose();
 					return;
 				}
-				crashRestoreWeight(GET_EQ(ch, j));
-				crashExtractObjs(GET_EQ(ch, j));
+				crashRestoreWeight(ch.getEq(j));
+				crashExtractObjs(ch.getEq(j));
 			}
 		}
 		if (crashSave(ch.carrying, fp, 0) == 0) {
@@ -811,10 +811,10 @@ public final class ObjSave {
 		int j;
 		CFile fp;
 
-		if (IS_NPC(ch))
+		if (ch.isNpc())
 			return;
 
-		if (getFilename(buf, MAX_INPUT_LENGTH, CRASH_FILE, GET_NAME(ch)) == 0)
+		if (getFilename(buf, MAX_INPUT_LENGTH, CRASH_FILE, ch.getName()) == 0)
 			return;
 		if ((fp = CFile.fopen(buf.toString(), "wb")) == null)
 			return;
@@ -832,13 +832,13 @@ public final class ObjSave {
 			return;
 		}
 		for (j = 0; j < NUM_WEARS; j++)
-			if (GET_EQ(ch, j) != null) {
-				if (crashSave(GET_EQ(ch, j), fp, j + 1) == 0) {
+			if (ch.getEq(j) != null) {
+				if (crashSave(ch.getEq(j), fp, j + 1) == 0) {
 					fp.fclose();
 					return;
 				}
-				crashRestoreWeight(GET_EQ(ch, j));
-				crashExtractObjs(GET_EQ(ch, j));
+				crashRestoreWeight(ch.getEq(j));
+				crashExtractObjs(ch.getEq(j));
 			}
 		if (crashSave(ch.carrying, fp, 0) == 0) {
 			fp.fclose();
@@ -855,10 +855,10 @@ public final class ObjSave {
 		int j;
 		CFile fp;
 
-		if (IS_NPC(ch))
+		if (ch.isNpc())
 			return;
 
-		if (getFilename(buf, MAX_INPUT_LENGTH, CRASH_FILE, GET_NAME(ch)) == 0)
+		if (getFilename(buf, MAX_INPUT_LENGTH, CRASH_FILE, ch.getName()) == 0)
 			return;
 		if ((fp = CFile.fopen(buf.toString(), "wb")) == null)
 			return;
@@ -878,13 +878,13 @@ public final class ObjSave {
 			return;
 		}
 		for (j = 0; j < NUM_WEARS; j++)
-			if (GET_EQ(ch, j) != null) {
-				if (crashSave(GET_EQ(ch, j), fp, j + 1) == 0) {
+			if (ch.getEq(j) != null) {
+				if (crashSave(ch.getEq(j), fp, j + 1) == 0) {
 					fp.fclose();
 					return;
 				}
-				crashRestoreWeight(GET_EQ(ch, j));
-				crashExtractObjs(GET_EQ(ch, j));
+				crashRestoreWeight(ch.getEq(j));
+				crashExtractObjs(ch.getEq(j));
 			}
 		if (crashSave(ch.carrying, fp, 0) == 0) {
 			fp.fclose();
@@ -956,7 +956,7 @@ public final class ObjSave {
 
 		norent = crashReportUnrentables(ch, recep, ch.carrying);
 		for (i = 0; i < NUM_WEARS; i++)
-			norent += crashReportUnrentables(ch, recep, GET_EQ(ch, i));
+			norent += crashReportUnrentables(ch, recep, ch.getEq(i));
 
 		if (norent != 0)
 			return (0);
@@ -966,7 +966,7 @@ public final class ObjSave {
 		crashReportRent(ch, recep, ch.carrying, totalcost, numitems, display, factor);
 
 		for (i = 0; i < NUM_WEARS; i++)
-			crashReportRent(ch, recep, GET_EQ(ch, i), totalcost, numitems, display, factor);
+			crashReportRent(ch, recep, ch.getEq(i), totalcost, numitems, display, factor);
 
 		if (numitems[0] == 0) {
 			Comm.act("$n tells you, 'But you are not carrying anything!  Just quit!'",
@@ -1008,7 +1008,7 @@ public final class ObjSave {
 			return (FALSE);
 		}
 
-		if (ch.desc == null || IS_NPC(ch))
+		if (ch.desc == null || ch.isNpc())
 			return (FALSE);
 
 		if (!Interpreter.CMD_IS("offer", cmd) && !Interpreter.CMD_IS("rent", cmd))
@@ -1053,20 +1053,20 @@ public final class ObjSave {
 				Comm.act("$n stores your belongings and helps you into your private chamber.", FALSE, recep, null, ch, Comm.TO_VICT);
 				crashRentsave(ch, cost);
 				mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s has rented (%d/day, %d tot.)",
-						GET_NAME(ch), cost, ch.getGold() + ch.getBankGold());
+						ch.getName(), cost, ch.getGold() + ch.getBankGold());
 			} else {			/* cryo */
 				Comm.act("$n stores your belongings and helps you into your private chamber.\r\n"
 						+ "A white mist appears in the room, chilling you to the bone...\r\n"
 						+ "You begin to lose consciousness...",
 						FALSE, recep, null, ch, Comm.TO_VICT);
 				crashCryosave(ch, cost);
-				mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s has cryo-rented.", GET_NAME(ch));
+				mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s has cryo-rented.", ch.getName());
 				ch.setPlayerFlag(PlayerFlag.CRYO);
 			}
 
 			Comm.act("$n helps $N into $S private chamber.", FALSE, ch, null, recep, Comm.TO_NOTVICT);
 
-			GET_LOADROOM(ch, GET_ROOM_VNUM(IN_ROOM(ch)));
+			GET_LOADROOM(ch, GET_ROOM_VNUM(ch.getInRoom()));
 			extractChar(ch);	/* It saves. */
 		} else {
 			crashOfferRent(ch, recep, TRUE, mode);
@@ -1091,7 +1091,7 @@ public final class ObjSave {
 	public static void crashSaveAll() {
 		DescriptorData d;
 		for (d = Db.descriptorList; d != null; d = d.next) {
-			if ((STATE(d) == ConnectionState.PLAYING) && !IS_NPC(d.character)) {
+			if ((STATE(d) == ConnectionState.PLAYING) && !d.character.isNpc()) {
 				if (d.character.isPlayerFlagged(PlayerFlag.CRASH)) {
 					crashCrashsave(d.character);
 					Db.saveChar(d.character);

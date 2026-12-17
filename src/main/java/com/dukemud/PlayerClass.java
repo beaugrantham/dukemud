@@ -405,7 +405,7 @@ public final class PlayerClass {
 
 		ch.realAbils.strAdd = 0;
 
-		switch (Utils.GET_CLASS(ch)) {
+		switch (ch.getCharClass()) {
 		case MAGIC_USER:
 			ch.realAbils.intel = table[0];
 			ch.realAbils.wis = table[1];
@@ -446,7 +446,7 @@ public final class PlayerClass {
 
 	/* Some initializations for characters, including initial skills */
 	public static void doStart(CharData ch) {
-		Utils.GET_LEVEL(ch, 1);
+		ch.setLevel(1);
 		ch.setExp(1);
 
 		Limits.setTitle(ch, null);
@@ -456,7 +456,7 @@ public final class PlayerClass {
 		ch.setMaxMana(100);
 		ch.setMaxMove(82);
 
-		switch (Utils.GET_CLASS(ch)) {
+		switch (ch.getCharClass()) {
 
 		case MAGIC_USER:
 			break;
@@ -478,7 +478,7 @@ public final class PlayerClass {
 		}
 
 		advanceLevel(ch);
-		Utils.mudlog(Utils.BRF, Math.max(Structs.LVL_IMMORT, ch.getInvisLevel()), Utils.TRUE, "%s advanced to level %d", Utils.GET_NAME(ch), Utils.GET_LEVEL(ch));
+		Utils.mudlog(Utils.BRF, Math.max(Structs.LVL_IMMORT, ch.getInvisLevel()), Utils.TRUE, "%s advanced to level %d", ch.getName(), ch.getLevel());
 
 		ch.setHit(ch.getMaxHit());
 		ch.setMana(ch.getMaxMana());
@@ -861,18 +861,18 @@ public final class PlayerClass {
 
 		addHp = Constants.conApp[ch.getCon()].hitp;
 
-		switch (Utils.GET_CLASS(ch)) {
+		switch (ch.getCharClass()) {
 
 		case MAGIC_USER:
 			addHp += Utils.randNumber(3, 8);
-			addMana = Utils.randNumber(Utils.GET_LEVEL(ch), (int) (1.5 * Utils.GET_LEVEL(ch)));
+			addMana = Utils.randNumber(ch.getLevel(), (int) (1.5 * ch.getLevel()));
 			addMana = Utils.MIN(addMana, 10);
 			addMove = Utils.randNumber(0, 2);
 			break;
 
 		case CLERIC:
 			addHp += Utils.randNumber(5, 10);
-			addMana = Utils.randNumber(Utils.GET_LEVEL(ch), (int) (1.5 * Utils.GET_LEVEL(ch)));
+			addMana = Utils.randNumber(ch.getLevel(), (int) (1.5 * ch.getLevel()));
 			addMana = Utils.MIN(addMana, 10);
 			addMove = Utils.randNumber(0, 2);
 			break;
@@ -893,7 +893,7 @@ public final class PlayerClass {
 		ch.points.maxHit += Utils.MAX(1, addHp);
 		ch.points.maxMove += Utils.MAX(1, addMove);
 
-		if (Utils.GET_LEVEL(ch) > 1)
+		if (ch.getLevel() > 1)
 			ch.points.maxMana += addMana;
 
 		if (Utils.IS_MAGIC_USER(ch) || Utils.IS_CLERIC(ch))
@@ -901,7 +901,7 @@ public final class PlayerClass {
 		else
 			Utils.GET_PRACTICES(ch, Utils.GET_PRACTICES(ch) + Utils.MIN(2, Utils.MAX(1, Constants.wisApp[ch.getWis()].bonus)));
 
-		if (Utils.GET_LEVEL(ch) >= Structs.LVL_IMMORT) {
+		if (ch.getLevel() >= Structs.LVL_IMMORT) {
 			for (i = 0; i < 3; i++)
 				Utils.GET_COND(ch, i, -1);
 			ch.setPrefFlag(PrefFlag.HOLYLIGHT);

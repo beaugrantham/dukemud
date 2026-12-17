@@ -188,7 +188,7 @@ public final class Ban {
 		for (int k = 0; k < st.length(); k++)
 			lower.append(LOWER(st.charAt(k)));
 		banNode.site = lower.toString();
-		String nm = GET_NAME(ch);
+		String nm = ch.getName();
 		banNode.name = nm.length() > MAX_NAME_LENGTH ? nm.substring(0, MAX_NAME_LENGTH) : nm;
 		banNode.date = System.currentTimeMillis() / 1000L;
 
@@ -200,7 +200,7 @@ public final class Ban {
 		banList = banNode;
 
 		mudlog(NRM, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "%s has banned %s for %s players.",
-			GET_NAME(ch), ssite, banTypes[banNode.type]);
+			ch.getName(), ssite, banTypes[banNode.type]);
 		Comm.sendToChar(ch, "Site banned.\r\n");
 		writeBanList();
 	}
@@ -239,7 +239,7 @@ public final class Ban {
 		}
 		Comm.sendToChar(ch, "Site unbanned.\r\n");
 		mudlog(NRM, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "%s removed the %s-player ban on %s.",
-			GET_NAME(ch), banTypes[banNode.type], banNode.site);
+			ch.getName(), banTypes[banNode.type], banNode.site);
 
 		writeBanList();
 	}
@@ -261,7 +261,7 @@ public final class Ban {
 		 * prompt won't have characters yet.
 		 */
 		for (dt = Db.descriptorList; dt != null; dt = dt.next)
-			if (dt.character != null && GET_NAME(dt.character) != null && strCmp(GET_NAME(dt.character), newname) == 0)
+			if (dt.character != null && dt.character.getName() != null && strCmp(dt.character.getName(), newname) == 0)
 				return (STATE(dt) == ConnectionState.PLAYING) ? 1 : 0;
 
 		/* return valid if list doesn't exist */

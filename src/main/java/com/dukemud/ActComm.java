@@ -41,7 +41,7 @@ public final class ActComm {
 			String buf = "$n says, '" + argument + "'";
 			Comm.act(buf, FALSE, ch, null, null, Comm.TO_ROOM);
 
-			if (!IS_NPC(ch) && ch.isPrefFlagged(PrefFlag.NOREPEAT))
+			if (!ch.isNpc() && ch.isPrefFlagged(PrefFlag.NOREPEAT))
 				Comm.sendToChar(ch, "%s", Config.OK);
 			else {
 				argument = Interpreter.deleteDoubledollar(argument);
@@ -89,7 +89,7 @@ public final class ActComm {
 		Comm.act(buf, FALSE, ch, null, vict, Comm.TO_VICT | Comm.TO_SLEEP);
 		Comm.sendToChar(vict, "%s", CCNRM(vict, cNRM));
 
-		if (!IS_NPC(ch) && ch.isPrefFlagged(PrefFlag.NOREPEAT))
+		if (!ch.isNpc() && ch.isPrefFlagged(PrefFlag.NOREPEAT))
 			Comm.sendToChar(ch, "%s", Config.OK);
 		else {
 			Comm.sendToChar(ch, "%s", CCRED(ch, cCMP));
@@ -98,22 +98,22 @@ public final class ActComm {
 			Comm.sendToChar(ch, "%s", CCNRM(ch, cCMP));
 		}
 
-		if (!IS_NPC(vict) && !IS_NPC(ch))
-			GET_LAST_TELL(vict, GET_IDNUM(ch));
+		if (!vict.isNpc() && !ch.isNpc())
+			GET_LAST_TELL(vict, ch.getIdnum());
 	}
 
 	public static boolean isTellOk(CharData ch, CharData vict) {
 		if (ch == vict)
 			Comm.sendToChar(ch, "You try to tell yourself something.\r\n");
-		else if (!IS_NPC(ch) && ch.isPrefFlagged(PrefFlag.NOTELL))
+		else if (!ch.isNpc() && ch.isPrefFlagged(PrefFlag.NOTELL))
 			Comm.sendToChar(ch, "You can't tell other people while you have notell on.\r\n");
-		else if (Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.SOUNDPROOF))
+		else if (Db.world[ch.getInRoom()].isFlagged(RoomFlag.SOUNDPROOF))
 			Comm.sendToChar(ch, "The walls seem to absorb your words.\r\n");
-		else if (!IS_NPC(vict) && vict.desc == null)	/* linkless */
+		else if (!vict.isNpc() && vict.desc == null)	/* linkless */
 			Comm.act("$E's linkless at the moment.", FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
 		else if (vict.isPlayerFlagged(PlayerFlag.WRITING))
 			Comm.act("$E's writing a message right now; try again later.", FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
-		else if ((!IS_NPC(vict) && vict.isPrefFlagged(PrefFlag.NOTELL)) || Db.world[IN_ROOM(vict)].isFlagged(RoomFlag.SOUNDPROOF))
+		else if ((!vict.isNpc() && vict.isPrefFlagged(PrefFlag.NOTELL)) || Db.world[vict.getInRoom()].isFlagged(RoomFlag.SOUNDPROOF))
 			Comm.act("$E can't hear you.", FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
 		else
 			return true;
@@ -133,9 +133,9 @@ public final class ActComm {
 
 		if (buf.length() == 0 || buf2.length() == 0)
 			Comm.sendToChar(ch, "Who do you wish to tell what??\r\n");
-		else if (GET_LEVEL(ch) < LVL_IMMORT && (vict = getPlayerVis(ch, buf.toString(), null, FIND_CHAR_WORLD)) == null)
+		else if (ch.getLevel() < LVL_IMMORT && (vict = getPlayerVis(ch, buf.toString(), null, FIND_CHAR_WORLD)) == null)
 			Comm.sendToChar(ch, "%s", Config.NOPERSON);
-		else if (GET_LEVEL(ch) >= LVL_IMMORT && (vict = getCharVis(ch, buf.toString(), null, FIND_CHAR_WORLD)) == null)
+		else if (ch.getLevel() >= LVL_IMMORT && (vict = getCharVis(ch, buf.toString(), null, FIND_CHAR_WORLD)) == null)
 			Comm.sendToChar(ch, "%s", Config.NOPERSON);
 		else if (isTellOk(ch, vict))
 			performTell(ch, vict, buf2.toString());
@@ -144,7 +144,7 @@ public final class ActComm {
 	public static void doReply(CharData ch, String argument, int cmd, int subcmd) {
 		CharData tch = Db.characterList;
 
-		if (IS_NPC(ch))
+		if (ch.isNpc())
 			return;
 
 		argument = Interpreter.skipSpaces(argument);
@@ -160,7 +160,7 @@ public final class ActComm {
 			 * a pointer, which is much better because it's safer, plus will still
 			 * work if someone logs out and back in again.
 			 */
-			while (tch != null && (IS_NPC(tch) || GET_IDNUM(tch) != GET_LAST_TELL(ch)))
+			while (tch != null && (tch.isNpc() || tch.getIdnum() != GET_LAST_TELL(ch)))
 				tch = tch.next;
 
 			if (tch == null)
@@ -210,7 +210,7 @@ public final class ActComm {
 			if (ch.isPrefFlagged(PrefFlag.NOREPEAT))
 				Comm.sendToChar(ch, "%s", Config.OK);
 			else
-				Comm.sendToChar(ch, "You %s %s, '%s'\r\n", actionSing, GET_NAME(vict), buf2.toString());
+				Comm.sendToChar(ch, "You %s %s, '%s'\r\n", actionSing, vict.getName(), buf2.toString());
 			Comm.act(actionOthers, FALSE, ch, null, vict, Comm.TO_NOTVICT);
 		}
 	}
@@ -254,18 +254,18 @@ public final class ActComm {
 				return;
 			}
 			/* One object was found.. now for the other one. */
-			if (GET_EQ(ch, WearPosition.HOLD) == null) {
+			if (ch.getEq(WearPosition.HOLD) == null) {
 				Comm.sendToChar(ch, "You can't write with %s %s alone.\r\n", AN(papername.toString()), papername.toString());
 				return;
 			}
-			if (!CAN_SEE_OBJ(ch, GET_EQ(ch, WearPosition.HOLD))) {
+			if (!CAN_SEE_OBJ(ch, ch.getEq(WearPosition.HOLD))) {
 				Comm.sendToChar(ch, "The stuff in your hand is invisible!  Yeech!!\r\n");
 				return;
 			}
 			if (pen != null)
-				paper = GET_EQ(ch, WearPosition.HOLD);
+				paper = ch.getEq(WearPosition.HOLD);
 			else
-				pen = GET_EQ(ch, WearPosition.HOLD);
+				pen = ch.getEq(WearPosition.HOLD);
 		}
 
 		/* ok.. now let's see what kind of stuff we've found */
@@ -292,14 +292,14 @@ public final class ActComm {
 
 		Interpreter.halfChop(argument, arg, buf2);
 
-		if (IS_NPC(ch))
+		if (ch.isNpc())
 			Comm.sendToChar(ch, "Monsters can't page.. go away.\r\n");
 		else if (arg.length() == 0)
 			Comm.sendToChar(ch, "Whom do you wish to page?\r\n");
 		else {
 			String buf = "\007\007*$n* " + buf2;
 			if (Utils.strCmp(arg.toString(), "all") == 0) {
-				if (GET_LEVEL(ch) > LVL_GOD) {
+				if (ch.getLevel() > LVL_GOD) {
 					for (d = Db.descriptorList; d != null; d = d.next)
 						if (STATE(d) == ConnectionState.PLAYING && d.character != null)
 							Comm.act(buf, FALSE, ch, null, d.character, Comm.TO_VICT);
@@ -358,12 +358,12 @@ public final class ActComm {
 			Comm.sendToChar(ch, "%s", comMsgs[subcmd][0]);
 			return;
 		}
-		if (Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.SOUNDPROOF)) {
+		if (Db.world[ch.getInRoom()].isFlagged(RoomFlag.SOUNDPROOF)) {
 			Comm.sendToChar(ch, "The walls seem to absorb your words.\r\n");
 			return;
 		}
 		/* level_can_shout defined in config.c */
-		if (GET_LEVEL(ch) < Config.levelCanShout) {
+		if (ch.getLevel() < Config.levelCanShout) {
 			Comm.sendToChar(ch, "You must be at least level %d before you can %s.\r\n", Config.levelCanShout, comMsgs[subcmd][1]);
 			return;
 		}
@@ -403,10 +403,10 @@ public final class ActComm {
 			if (STATE(i) == ConnectionState.PLAYING && i != ch.desc && i.character != null &&
 					!(channels[subcmd] != null && i.character.isPrefFlagged(channels[subcmd])) &&
 					!i.character.isPlayerFlagged(PlayerFlag.WRITING) &&
-					!Db.world[IN_ROOM(i.character)].isFlagged(RoomFlag.SOUNDPROOF)) {
+					!Db.world[i.character.getInRoom()].isFlagged(RoomFlag.SOUNDPROOF)) {
 
 				if (subcmd == Interpreter.SCMD_SHOUT &&
-						((Db.world[IN_ROOM(ch)].zone != Db.world[IN_ROOM(i.character)].zone) ||
+						((Db.world[ch.getInRoom()].zone != Db.world[i.character.getInRoom()].zone) ||
 						!i.character.isAwake()))
 					continue;
 

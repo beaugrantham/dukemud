@@ -149,10 +149,10 @@ public final class ActItem {
 	}
 
 	public static int canTakeObj(CharData ch, ObjData obj) {
-		if (IS_CARRYING_N(ch) >= CAN_CARRY_N(ch)) {
+		if (ch.getCarryItems() >= CAN_CARRY_N(ch)) {
 			Comm.act("$p: you can't carry that many items.", FALSE, ch, obj, null, Comm.TO_CHAR);
 			return (0);
-		} else if ((IS_CARRYING_W(ch) + GET_OBJ_WEIGHT(obj)) > CAN_CARRY_W(ch)) {
+		} else if ((ch.getCarryWeight() + GET_OBJ_WEIGHT(obj)) > CAN_CARRY_W(ch)) {
 			Comm.act("$p: you can't carry that much weight.", FALSE, ch, obj, null, Comm.TO_CHAR);
 			return (0);
 		} else if (!(obj.canWear(ObjWearFlag.TAKE))) {
@@ -180,7 +180,7 @@ public final class ActItem {
 
 	public static void performGetFromContainer(CharData ch, ObjData obj, ObjData cont, int mode) {
 		if (mode == FIND_OBJ_INV || canTakeObj(ch, obj) != 0) {
-			if (IS_CARRYING_N(ch) >= CAN_CARRY_N(ch))
+			if (ch.getCarryItems() >= CAN_CARRY_N(ch))
 				Comm.act("$p: you can't hold any more items.", FALSE, ch, obj, null, Comm.TO_CHAR);
 			else {
 				objFromObj(obj);
@@ -267,7 +267,7 @@ public final class ActItem {
 		String arg = a.v;
 
 		if (dotmode == FIND_INDIV) {
-			if ((obj = getObjInListVis(ch, arg, null, Db.world[IN_ROOM(ch)].contents)) == null)
+			if ((obj = getObjInListVis(ch, arg, null, Db.world[ch.getInRoom()].contents)) == null)
 				Comm.sendToChar(ch, "You don't see %s %s here.\r\n", AN(arg), arg);
 			else {
 				ObjData objNext;
@@ -282,7 +282,7 @@ public final class ActItem {
 				Comm.sendToChar(ch, "Get all of what?\r\n");
 				return;
 			}
-			for (obj = Db.world[IN_ROOM(ch)].contents; obj != null; obj = nextObj) {
+			for (obj = Db.world[ch.getInRoom()].contents; obj != null; obj = nextObj) {
 				nextObj = obj.nextContent;
 				if (CAN_SEE_OBJ(ch, obj) &&
 						(dotmode == FIND_ALL || isname(arg, obj.name) != 0)) {
@@ -355,7 +355,7 @@ public final class ActItem {
 							Comm.act("$p is not a container.", FALSE, ch, cont, null, Comm.TO_CHAR);
 						}
 					}
-				for (cont = Db.world[IN_ROOM(ch)].contents; cont != null; cont = cont.nextContent)
+				for (cont = Db.world[ch.getInRoom()].contents; cont != null; cont = cont.nextContent)
 					if (CAN_SEE_OBJ(ch, cont) &&
 							(contDotmode == FIND_ALL || isname(arg2, cont.name) != 0)) {
 						if (GET_OBJ_TYPE(cont) == ItemType.CONTAINER) {
@@ -398,7 +398,7 @@ public final class ActItem {
 					Comm.act(buf, TRUE, ch, null, null, Comm.TO_ROOM);
 
 					Comm.sendToChar(ch, "You drop some gold.\r\n");
-					objToRoom(obj, IN_ROOM(ch));
+					objToRoom(obj, ch.getInRoom());
 				}
 			} else {
 				String buf = "$n drops " + moneyDesc(amount) + " which disappears in a puff of smoke!";
@@ -438,7 +438,7 @@ public final class ActItem {
 
 		switch (mode) {
 		case Interpreter.SCMD_DROP:
-			objToRoom(obj, IN_ROOM(ch));
+			objToRoom(obj, ch.getInRoom());
 			return (0);
 		case Interpreter.SCMD_DONATE:
 			objToRoom(obj, RDR);
@@ -572,11 +572,11 @@ public final class ActItem {
 			Comm.act("You can't let go of $p!!  Yeech!", FALSE, ch, obj, null, Comm.TO_CHAR);
 			return;
 		}
-		if (IS_CARRYING_N(vict) >= CAN_CARRY_N(vict)) {
+		if (vict.getCarryItems() >= CAN_CARRY_N(vict)) {
 			Comm.act("$N seems to have $S hands full.", FALSE, ch, null, vict, Comm.TO_CHAR);
 			return;
 		}
-		if (GET_OBJ_WEIGHT(obj) + IS_CARRYING_W(vict) > CAN_CARRY_W(vict)) {
+		if (GET_OBJ_WEIGHT(obj) + vict.getCarryWeight() > CAN_CARRY_W(vict)) {
 			Comm.act("$E can't carry that much weight.", FALSE, ch, null, vict, Comm.TO_CHAR);
 			return;
 		}
@@ -611,7 +611,7 @@ public final class ActItem {
 			Comm.sendToChar(ch, "Heh heh heh ... we are jolly funny today, eh?\r\n");
 			return;
 		}
-		if ((ch.getGold() < amount) && (IS_NPC(ch) || (GET_LEVEL(ch) < LVL_GOD))) {
+		if ((ch.getGold() < amount) && (ch.isNpc() || (ch.getLevel() < LVL_GOD))) {
 			Comm.sendToChar(ch, "You don't have that many coins!\r\n");
 			return;
 		}
@@ -623,7 +623,7 @@ public final class ActItem {
 		buf = "$n gives " + moneyDesc(amount) + " to $N.";
 		Comm.act(buf, TRUE, ch, null, vict, Comm.TO_NOTVICT);
 
-		if (IS_NPC(ch) || (GET_LEVEL(ch) < LVL_GOD))
+		if (ch.isNpc() || (ch.getLevel() < LVL_GOD))
 			ch.setGold(ch.getGold() - amount);
 		vict.setGold(vict.getGold() + amount);
 	}
@@ -772,7 +772,7 @@ public final class ActItem {
 		Interpreter.oneArgument(argument, argsb);
 		arg = argsb.toString();
 
-		if (IS_NPC(ch))	/* Cannot use GET_COND() on mobs. */
+		if (ch.isNpc())	/* Cannot use GET_COND() on mobs. */
 			return;
 
 		if (arg.isEmpty()) {
@@ -780,7 +780,7 @@ public final class ActItem {
 			return;
 		}
 		if ((temp = getObjInListVis(ch, arg, null, ch.carrying)) == null) {
-			if ((temp = getObjInListVis(ch, arg, null, Db.world[IN_ROOM(ch)].contents)) == null) {
+			if ((temp = getObjInListVis(ch, arg, null, Db.world[ch.getInRoom()].contents)) == null) {
 				Comm.sendToChar(ch, "You can't find it!\r\n");
 				return;
 			} else
@@ -876,7 +876,7 @@ public final class ActItem {
 		Interpreter.oneArgument(argument, argsb);
 		arg = argsb.toString();
 
-		if (IS_NPC(ch))	/* Cannot use GET_COND() on mobs. */
+		if (ch.isNpc())	/* Cannot use GET_COND() on mobs. */
 			return;
 
 		if (arg.isEmpty()) {
@@ -892,7 +892,7 @@ public final class ActItem {
 			doDrink(ch, argument, 0, Interpreter.SCMD_SIP);
 			return;
 		}
-		if ((GET_OBJ_TYPE(food) != ItemType.FOOD) && (GET_LEVEL(ch) < LVL_GOD)) {
+		if ((GET_OBJ_TYPE(food) != ItemType.FOOD) && (ch.getLevel() < LVL_GOD)) {
 			Comm.sendToChar(ch, "You can't eat THAT!\r\n");
 			return;
 		}
@@ -915,7 +915,7 @@ public final class ActItem {
 		if (GET_COND(ch, FULL) > 20)
 			Comm.sendToChar(ch, "You are full.\r\n");
 
-		if (GET_OBJ_VAL(food, 3) != 0 && (GET_LEVEL(ch) < LVL_IMMORT)) {
+		if (GET_OBJ_VAL(food, 3) != 0 && (ch.getLevel() < LVL_IMMORT)) {
 			/* The crap was poisoned ! */
 			Comm.sendToChar(ch, "Oops, that tasted rather strange!\r\n");
 			Comm.act("$n coughs and utters some strange sounds.", FALSE, ch, null, null, Comm.TO_ROOM);
@@ -979,7 +979,7 @@ public final class ActItem {
 				Comm.act("What do you want to fill $p from?", FALSE, ch, toObj, null, Comm.TO_CHAR);
 				return;
 			}
-			if ((fromObj = getObjInListVis(ch, arg2, null, Db.world[IN_ROOM(ch)].contents)) == null) {
+			if ((fromObj = getObjInListVis(ch, arg2, null, Db.world[ch.getInRoom()].contents)) == null) {
 				Comm.sendToChar(ch, "There doesn't seem to be %s %s here.\r\n", AN(arg2), arg2);
 				return;
 			}
@@ -1174,10 +1174,10 @@ public final class ActItem {
 		}
 		/* for neck, finger, and wrist, try pos 2 if pos 1 is already full */
 		if ((where == WearPosition.FINGER_R) || (where == WearPosition.NECK_1) || (where == WearPosition.WRIST_R))
-			if (GET_EQ(ch, where) != null)
+			if (ch.getEq(where) != null)
 				where = where.next();
 
-		if (GET_EQ(ch, where) != null) {
+		if (ch.getEq(where) != null) {
 			Comm.sendToChar(ch, "%s", alreadyWearing[where.value()]);
 			return;
 		}
@@ -1343,11 +1343,11 @@ public final class ActItem {
 	public static void performRemove(CharData ch, WearPosition pos) {
 		ObjData obj;
 
-		if ((obj = GET_EQ(ch, pos)) == null)
+		if ((obj = ch.getEq(pos)) == null)
 			log("SYSERR: perform_remove: bad pos %d passed.", pos.value());
 		else if (obj.isExtraFlagged(ObjExtraFlag.NODROP))
 			Comm.act("You can't remove $p, it must be CURSED!", FALSE, ch, obj, null, Comm.TO_CHAR);
-		else if (IS_CARRYING_N(ch) >= CAN_CARRY_N(ch))
+		else if (ch.getCarryItems() >= CAN_CARRY_N(ch))
 			Comm.act("$p: you can't carry that many items!", FALSE, ch, obj, null, Comm.TO_CHAR);
 		else {
 			objToChar(unequipChar(ch, pos), ch);
@@ -1374,7 +1374,7 @@ public final class ActItem {
 		if (dotmode == FIND_ALL) {
 			found = 0;
 			for (i = 0; i < NUM_WEARS; i++)
-				if (GET_EQ(ch, i) != null) {
+				if (ch.getEq(i) != null) {
 					performRemove(ch, WearPosition.fromValue(i));
 					found = 1;
 				}
@@ -1386,8 +1386,8 @@ public final class ActItem {
 			else {
 				found = 0;
 				for (i = 0; i < NUM_WEARS; i++)
-					if (GET_EQ(ch, i) != null && CAN_SEE_OBJ(ch, GET_EQ(ch, i)) &&
-							isname(arg, GET_EQ(ch, i).name) != 0) {
+					if (ch.getEq(i) != null && CAN_SEE_OBJ(ch, ch.getEq(i)) &&
+							isname(arg, ch.getEq(i).name) != 0) {
 						performRemove(ch, WearPosition.fromValue(i));
 						found = 1;
 					}

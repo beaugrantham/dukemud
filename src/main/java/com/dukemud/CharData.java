@@ -16,11 +16,14 @@
 package com.dukemud;
 
 import com.dukemud.type.AffectFlag;
+import com.dukemud.type.CharClass;
 import com.dukemud.type.Flags;
 import com.dukemud.type.MobFlag;
 import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.PrefFlag;
+import com.dukemud.type.Sex;
+import com.dukemud.type.WearPosition;
 
 import static com.dukemud.Structs.*;
 
@@ -196,4 +199,92 @@ public class CharData {
 	public boolean isEvil() { return getAlignment() <= -350; }
 	/** C: IS_NEUTRAL */
 	public boolean isNeutral() { return !isGood() && !isEvil(); }
+
+	/** C: IN_ROOM */
+	public int getInRoom() { return inRoom; }
+	/** C: IN_ROOM (assigned) */
+	public void setInRoom(int value) { inRoom = value; }
+	/** C: GET_WAS_IN */
+	public int getWasIn() { return wasInRoom; }
+	/** C: GET_WAS_IN (assigned) */
+	public void setWasIn(int value) { wasInRoom = value; }
+	/** C: GET_PC_NAME */
+	public String getPcName() { return player.name; }
+	/** C: GET_PC_NAME (assigned) */
+	public void setPcName(String value) { player.name = value; }
+	/** C: GET_TITLE */
+	public String getTitle() { return player.title; }
+	/** C: GET_TITLE (assigned) */
+	public void setTitle(String value) { player.title = value; }
+	/** C: GET_LEVEL */
+	public int getLevel() { return player.level; }
+	/** C: GET_LEVEL (assigned) */
+	public void setLevel(int value) { player.level = value; }
+	/** C: GET_PASSWD */
+	public String getPasswd() { return player.passwd; }
+	/** C: GET_PASSWD (assigned) */
+	public void setPasswd(String value) { player.passwd = value; }
+	/** C: GET_PFILEPOS */
+	public int getPfilepos() { return pfilepos; }
+	/** C: GET_PFILEPOS (assigned) */
+	public void setPfilepos(int value) { pfilepos = value; }
+	/** C: GET_CLASS */
+	public CharClass getCharClass() { return player.chclass; }
+	/** C: GET_CLASS (assigned) */
+	public void setCharClass(CharClass value) { player.chclass = value; }
+	/** C: GET_HOME */
+	public int getHome() { return player.hometown; }
+	/** C: GET_HOME (assigned) */
+	public void setHome(int value) { player.hometown = value; }
+	/** C: GET_HEIGHT */
+	public int getHeight() { return player.height; }
+	/** C: GET_HEIGHT (assigned) */
+	public void setHeight(int value) { player.height = value; }
+	/** C: GET_WEIGHT */
+	public int getWeight() { return player.weight; }
+	/** C: GET_WEIGHT (assigned) */
+	public void setWeight(int value) { player.weight = value; }
+	/** C: GET_SEX */
+	public Sex getSex() { return player.sex; }
+	/** C: GET_SEX (assigned) */
+	public void setSex(Sex value) { player.sex = value; }
+	/** C: GET_POS */
+	public Position getPos() { return charSpecials.position; }
+	/** C: GET_POS (assigned) */
+	public void setPos(Position value) { charSpecials.position = value; }
+	/** C: GET_IDNUM */
+	public long getIdnum() { return charSpecials.saved.idnum; }
+	/** C: GET_IDNUM (assigned) */
+	public void setIdnum(long value) { charSpecials.saved.idnum = value; }
+	/** C: IS_CARRYING_W */
+	public int getCarryWeight() { return charSpecials.carryWeight; }
+	/** C: IS_CARRYING_W (assigned) */
+	public void setCarryWeight(int value) { charSpecials.carryWeight = value; }
+	/** C: IS_CARRYING_N */
+	public int getCarryItems() { return charSpecials.carryItems; }
+	/** C: IS_CARRYING_N (assigned) */
+	public void setCarryItems(int value) { charSpecials.carryItems = value; }
+	/** C: FIGHTING */
+	public CharData getFighting() { return charSpecials.fighting; }
+	/** C: FIGHTING (assigned) */
+	public void setFighting(CharData value) { charSpecials.fighting = value; }
+	/** C: HUNTING */
+	public CharData getHunting() { return charSpecials.hunting; }
+	/** C: HUNTING (assigned) */
+	public void setHunting(CharData value) { charSpecials.hunting = value; }
+	/** C: GET_WAIT_STATE */
+	public int getWaitState() { return wait; }
+	/** C: GET_WAIT_STATE (assigned) */
+	public void setWaitState(int value) { wait = value; }
+
+	/** C: GET_NAME (a mob's short description, a player's name) */
+	public String getName() { return isNpc() ? player.shortDescr : getPcName(); }
+	/** C: GET_EQ */
+	public ObjData getEq(int i) { return equipment[i]; }
+	/** C: GET_EQ */
+	public ObjData getEq(WearPosition i) { return equipment[i.value()]; }
+	/** C: GET_EQ (assigned) */
+	public void setEq(int i, ObjData value) { equipment[i] = value; }
+	/** C: GET_EQ (assigned) */
+	public void setEq(WearPosition i, ObjData value) { equipment[i.value()] = value; }
 }

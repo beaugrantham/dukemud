@@ -458,7 +458,7 @@ public final class SpellParser {
 	public static int magManacost(CharData ch, int spellnum) {
 		SpellInfoType SINFO = spellInfo[spellnum];
 		return Math.max(SINFO.manaMax - (SINFO.manaChange *
-				(GET_LEVEL(ch) - SINFO.minLevel[GET_CLASS(ch).value()])),
+				(ch.getLevel() - SINFO.minLevel[ch.getCharClass().value()])),
 				SINFO.manaMin);
 	}
 
@@ -487,13 +487,13 @@ public final class SpellParser {
 			}
 		}
 
-		if (tch != null && IN_ROOM(tch) == IN_ROOM(ch)) {
+		if (tch != null && tch.getInRoom() == ch.getInRoom()) {
 			if (tch == ch)
 				format = "$n closes $s eyes and utters the words, '%s'.";
 			else
 				format = "$n stares at $N and utters the words, '%s'.";
 		} else if (tobj != null &&
-				((tobj.inRoom == IN_ROOM(ch)) || (tobj.carriedBy == ch)))
+				((tobj.inRoom == ch.getInRoom()) || (tobj.carriedBy == ch)))
 			format = "$n stares at $p and utters the words, '%s'.";
 		else
 			format = "$n utters the words, '%s'.";
@@ -501,18 +501,18 @@ public final class SpellParser {
 		buf1 = Printf.format(format, skillName(spellnum));
 		buf2 = Printf.format(format, buf.toString());
 
-		for (i = Db.world[IN_ROOM(ch)].people; i != null; i = i.nextInRoom) {
+		for (i = Db.world[ch.getInRoom()].people; i != null; i = i.nextInRoom) {
 			if (i == ch || i == tch || i.desc == null || !i.isAwake())
 				continue;
-			if (GET_CLASS(ch) == GET_CLASS(i))
+			if (ch.getCharClass() == i.getCharClass())
 				Comm.performAct(buf1, ch, tobj, tch, i);
 			else
 				Comm.performAct(buf2, ch, tobj, tch, i);
 		}
 
-		if (tch != null && tch != ch && IN_ROOM(tch) == IN_ROOM(ch)) {
+		if (tch != null && tch != ch && tch.getInRoom() == ch.getInRoom()) {
 			buf1 = Printf.format("$n stares at you and utters the words, '%s'.",
-					GET_CLASS(ch) == GET_CLASS(tch) ? skillName(spellnum) : buf.toString());
+					ch.getCharClass() == tch.getCharClass() ? skillName(spellnum) : buf.toString());
 			Comm.act(buf1, FALSE, ch, null, tch, Comm.TO_VICT);
 		}
 	}
@@ -533,12 +533,12 @@ public final class SpellParser {
 
 		SpellInfoType SINFO = spellInfo[spellnum];
 
-		if (Db.world[IN_ROOM(caster)].isFlagged(RoomFlag.NOMAGIC)) {
+		if (Db.world[caster.getInRoom()].isFlagged(RoomFlag.NOMAGIC)) {
 			Comm.sendToChar(caster, "Your magic fizzles out and dies.\r\n");
 			Comm.act("$n's magic fizzles out and dies.", FALSE, caster, null, null, Comm.TO_ROOM);
 			return 0;
 		}
-		if (Db.world[IN_ROOM(caster)].isFlagged(RoomFlag.PEACEFUL) &&
+		if (Db.world[caster.getInRoom()].isFlagged(RoomFlag.PEACEFUL) &&
 				(SINFO.violent != 0 || IS_SET(SINFO.routines, MAG_DAMAGE))) {
 			Comm.sendToChar(caster, "A flash of white light fills the room, dispelling your violent magic!\r\n");
 			Comm.act("White light from no particular source suddenly fills the room, then vanishes.", FALSE, caster, null, null, Comm.TO_ROOM);
@@ -659,12 +659,12 @@ public final class SpellParser {
 				 * Solution: We special case the area/mass spells here.
 				 */
 				if (HAS_SPELL_ROUTINE(GET_OBJ_VAL(obj, 3), MAG_MASSES | MAG_AREAS)) {
-					for (i = 0, tch[0] = Db.world[IN_ROOM(ch)].people; tch[0] != null; tch[0] = tch[0].nextInRoom)
+					for (i = 0, tch[0] = Db.world[ch.getInRoom()].people; tch[0] != null; tch[0] = tch[0].nextInRoom)
 						i++;
 					while (i-- > 0)
 						callMagic(ch, null, null, GET_OBJ_VAL(obj, 3), k, CAST_STAFF);
 				} else {
-					for (tch[0] = Db.world[IN_ROOM(ch)].people; tch[0] != null; tch[0] = nextTch) {
+					for (tch[0] = Db.world[ch.getInRoom()].people; tch[0] != null; tch[0] = nextTch) {
 						nextTch = tch[0].nextInRoom;
 						if (ch != tch[0])
 							callMagic(ch, tch[0], null, GET_OBJ_VAL(obj, 3), k, CAST_STAFF);
@@ -780,8 +780,8 @@ public final class SpellParser {
 
 		SpellInfoType SINFO = spellInfo[spellnum];
 
-		if (GET_POS(ch).isBelow(SINFO.minPosition)) {
-			switch (GET_POS(ch)) {
+		if (ch.getPos().isBelow(SINFO.minPosition)) {
+			switch (ch.getPos()) {
 			case SLEEPING:
 				Comm.sendToChar(ch, "You dream about great magical powers.\r\n");
 				break;
@@ -819,7 +819,7 @@ public final class SpellParser {
 		Comm.sendToChar(ch, "%s", Config.OK);
 		saySpell(ch, spellnum, tch, tobj);
 
-		return callMagic(ch, tch, tobj, spellnum, GET_LEVEL(ch), CAST_SPELL);
+		return callMagic(ch, tch, tobj, spellnum, ch.getLevel(), CAST_SPELL);
 	}
 
 	/*
@@ -835,7 +835,7 @@ public final class SpellParser {
 		int mana, spellnum, i;
 		boolean target = false;
 
-		if (IS_NPC(ch))
+		if (ch.isNpc())
 			return;
 
 		/*
@@ -874,7 +874,7 @@ public final class SpellParser {
 			return;
 		}
 		SpellInfoType SINFO = spellInfo[spellnum];
-		if (GET_LEVEL(ch) < SINFO.minLevel[GET_CLASS(ch).value()]) {
+		if (ch.getLevel() < SINFO.minLevel[ch.getCharClass().value()]) {
 			Comm.sendToChar(ch, "You do not know that spell!\r\n");
 			return;
 		}
@@ -905,13 +905,13 @@ public final class SpellParser {
 
 			if (!target && IS_SET(SINFO.targets, TAR_OBJ_EQUIP)) {
 				for (i = 0; !target && i < NUM_WEARS; i++)
-					if (GET_EQ(ch, i) != null && Handler.isname(t, GET_EQ(ch, i).name) != 0) {
-						tobj = GET_EQ(ch, i);
+					if (ch.getEq(i) != null && Handler.isname(t, ch.getEq(i).name) != 0) {
+						tobj = ch.getEq(i);
 						target = true;
 					}
 			}
 			if (!target && IS_SET(SINFO.targets, TAR_OBJ_ROOM))
-				if ((tobj = Handler.getObjInListVis(ch, t, null, Db.world[IN_ROOM(ch)].contents)) != null)
+				if ((tobj = Handler.getObjInListVis(ch, t, null, Db.world[ch.getInRoom()].contents)) != null)
 					target = true;
 
 			if (!target && IS_SET(SINFO.targets, TAR_OBJ_WORLD))
@@ -920,13 +920,13 @@ public final class SpellParser {
 
 		} else {			/* if target string is empty */
 			if (!target && IS_SET(SINFO.targets, TAR_FIGHT_SELF))
-				if (FIGHTING(ch) != null) {
+				if (ch.getFighting() != null) {
 					tch = ch;
 					target = true;
 				}
 			if (!target && IS_SET(SINFO.targets, TAR_FIGHT_VICT))
-				if (FIGHTING(ch) != null) {
-					tch = FIGHTING(ch);
+				if (ch.getFighting() != null) {
+					tch = ch.getFighting();
 					target = true;
 				}
 			/* if no target specified, and the spell isn't violent, default to self */
@@ -951,7 +951,7 @@ public final class SpellParser {
 			return;
 		}
 		mana = magManacost(ch, spellnum);
-		if ((mana > 0) && (ch.getMana() < mana) && (GET_LEVEL(ch) < LVL_IMMORT)) {
+		if ((mana > 0) && (ch.getMana() < mana) && (ch.getLevel() < LVL_IMMORT)) {
 			Comm.sendToChar(ch, "You haven't the energy to cast that spell!\r\n");
 			return;
 		}
@@ -963,7 +963,7 @@ public final class SpellParser {
 				Comm.sendToChar(ch, "You lost your concentration!\r\n");
 			if (mana > 0)
 				ch.setMana(Math.max(0, Math.min(ch.getMaxMana(), ch.getMana() - (mana / 2))));
-			if (SINFO.violent != 0 && tch != null && IS_NPC(tch))
+			if (SINFO.violent != 0 && tch != null && tch.isNpc())
 				Fight.hit(tch, ch, TYPE_UNDEFINED);
 		} else { /* cast spell returns 1 on success; subtract mana & set waitstate */
 			if (castSpell(ch, tch, tobj, spellnum) != 0) {

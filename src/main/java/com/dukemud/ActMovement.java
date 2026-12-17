@@ -39,7 +39,7 @@ public final class ActMovement {
 		ObjData obj;
 		int i;
 
-		if (GET_LEVEL(ch) > LVL_IMMORT)
+		if (ch.getLevel() > LVL_IMMORT)
 			return 1;
 
 		if (ch.isAffectFlagged(AffectFlag.WATERWALK))
@@ -52,7 +52,7 @@ public final class ActMovement {
 
 		/* and any boat you're wearing will do it too */
 		for (i = 0; i < NUM_WEARS; i++)
-			if (GET_EQ(ch, i) != null && GET_OBJ_TYPE(GET_EQ(ch, i)) == ItemType.BOAT)
+			if (ch.getEq(i) != null && GET_OBJ_TYPE(ch.getEq(i)) == ItemType.BOAT)
 				return 1;
 
 		return 0;
@@ -78,14 +78,14 @@ public final class ActMovement {
 			return 0;
 
 		/* charmed? */
-		if (ch.isAffectFlagged(AffectFlag.CHARM) && ch.master != null && IN_ROOM(ch) == IN_ROOM(ch.master)) {
+		if (ch.isAffectFlagged(AffectFlag.CHARM) && ch.master != null && ch.getInRoom() == ch.master.getInRoom()) {
 			Comm.sendToChar(ch, "The thought of leaving your master makes you weep.\r\n");
 			Comm.act("$n bursts into tears.", FALSE, ch, null, null, Comm.TO_ROOM);
 			return 0;
 		}
 
 		/* if this room or the one we're going to needs a boat, check for one */
-		if ((SECT(IN_ROOM(ch)) == SectorType.WATER_NOSWIM) ||
+		if ((SECT(ch.getInRoom()) == SectorType.WATER_NOSWIM) ||
 				(SECT(EXIT(ch, dir).toRoom) == SectorType.WATER_NOSWIM)) {
 			if (hasBoat(ch) == 0) {
 				Comm.sendToChar(ch, "You need a boat to go there.\r\n");
@@ -94,10 +94,10 @@ public final class ActMovement {
 		}
 
 		/* move points needed is avg. move loss for src and destination sect type */
-		needMovement = (movementLoss[SECT(IN_ROOM(ch)).value()] +
+		needMovement = (movementLoss[SECT(ch.getInRoom()).value()] +
 				movementLoss[SECT(EXIT(ch, dir).toRoom).value()]) / 2;
 
-		if (ch.getMove() < needMovement && !IS_NPC(ch)) {
+		if (ch.getMove() < needMovement && !ch.isNpc()) {
 			if (needSpecialsCheck != 0 && ch.master != null)
 				Comm.sendToChar(ch, "You are too exhausted to follow.\r\n");
 			else
@@ -105,7 +105,7 @@ public final class ActMovement {
 
 			return 0;
 		}
-		if (Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.ATRIUM)) {
+		if (Db.world[ch.getInRoom()].isFlagged(RoomFlag.ATRIUM)) {
 			if (House.houseCanEnter(ch, GET_ROOM_VNUM(EXIT(ch, dir).toRoom)) == 0) {
 				Comm.sendToChar(ch, "That's private property -- no trespassing!\r\n");
 				return 0;
@@ -121,20 +121,20 @@ public final class ActMovement {
 		}
 		/* Mortals and low level gods cannot enter greater god rooms. */
 		if (Db.world[EXIT(ch, dir).toRoom].isFlagged(RoomFlag.GODROOM) &&
-				GET_LEVEL(ch) < LVL_GRGOD) {
+				ch.getLevel() < LVL_GRGOD) {
 			Comm.sendToChar(ch, "You aren't godly enough to use that room!\r\n");
 			return 0;
 		}
 
 		/* Now we know we're allow to go into the room. */
-		if (GET_LEVEL(ch) < LVL_IMMORT && !IS_NPC(ch))
+		if (ch.getLevel() < LVL_IMMORT && !ch.isNpc())
 			ch.setMove(ch.getMove() - needMovement);
 
 		if (!ch.isAffectFlagged(AffectFlag.SNEAK)) {
 			String buf2 = Printf.format("$n leaves %s.", dir.displayName());
 			Comm.act(buf2, TRUE, ch, null, null, Comm.TO_ROOM);
 		}
-		wasIn = IN_ROOM(ch);
+		wasIn = ch.getInRoom();
 		charFromRoom(ch);
 		charToRoom(ch, Db.world[wasIn].exit(dir).toRoom);
 
@@ -144,7 +144,7 @@ public final class ActMovement {
 		if (ch.desc != null)
 			ActInformative.lookAtRoom(ch, 0);
 
-		if (Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.DEATH) && GET_LEVEL(ch) < LVL_IMMORT) {
+		if (Db.world[ch.getInRoom()].isFlagged(RoomFlag.DEATH) && ch.getLevel() < LVL_IMMORT) {
 			logDeathTrap(ch);
 			Fight.deathCry(ch);
 			extractChar(ch);
@@ -157,7 +157,7 @@ public final class ActMovement {
 		int wasIn;
 		FollowType k, next;
 
-		if (ch == null || dir == null || FIGHTING(ch) != null)
+		if (ch == null || dir == null || ch.getFighting() != null)
 			return 0;
 		else if (EXIT(ch, dir) == null || EXIT(ch, dir).toRoom == NOWHERE)
 			Comm.sendToChar(ch, "Alas, you cannot go that way...\r\n");
@@ -170,14 +170,14 @@ public final class ActMovement {
 			if (ch.followers == null)
 				return doSimpleMove(ch, dir, needSpecialsCheck);
 
-			wasIn = IN_ROOM(ch);
+			wasIn = ch.getInRoom();
 			if (doSimpleMove(ch, dir, needSpecialsCheck) == 0)
 				return 0;
 
 			for (k = ch.followers; k != null; k = next) {
 				next = k.next;
-				if ((IN_ROOM(k.follower) == wasIn) &&
-						(GET_POS(k.follower).isAtLeast(Position.STANDING))) {
+				if ((k.follower.getInRoom() == wasIn) &&
+						(k.follower.getPos().isAtLeast(Position.STANDING))) {
 					Comm.act("You follow $N.\r\n", FALSE, k.follower, null, ch, Comm.TO_CHAR);
 					performMove(k.follower, dir, 1);
 				}
@@ -243,8 +243,8 @@ public final class ActMovement {
 			if (GET_OBJ_VNUM(o) == key)
 				return 1;
 
-		if (GET_EQ(ch, WearPosition.HOLD) != null)
-			if (GET_OBJ_VNUM(GET_EQ(ch, WearPosition.HOLD)) == key)
+		if (ch.getEq(WearPosition.HOLD) != null)
+			if (GET_OBJ_VNUM(ch.getEq(WearPosition.HOLD)) == key)
 				return 1;
 
 		return 0;
@@ -317,40 +317,40 @@ public final class ActMovement {
 		buf = Printf.format("$n %ss ", cmdDoor[scmd]);
 		if (obj == null && ((otherRoom = EXIT(ch, door).toRoom) != NOWHERE))
 			if ((back = Db.world[otherRoom].exit(door.opposite())) != null)
-				if (back.toRoom != IN_ROOM(ch))
+				if (back.toRoom != ch.getInRoom())
 					back = null;
 
 		switch (scmd) {
 		case Interpreter.SCMD_OPEN:
-			OPEN_DOOR(IN_ROOM(ch), obj, door);
+			OPEN_DOOR(ch.getInRoom(), obj, door);
 			if (back != null)
 				OPEN_DOOR(otherRoom, obj, door.opposite());
 			Comm.sendToChar(ch, "%s", Config.OK);
 			break;
 
 		case Interpreter.SCMD_CLOSE:
-			CLOSE_DOOR(IN_ROOM(ch), obj, door);
+			CLOSE_DOOR(ch.getInRoom(), obj, door);
 			if (back != null)
 				CLOSE_DOOR(otherRoom, obj, door.opposite());
 			Comm.sendToChar(ch, "%s", Config.OK);
 			break;
 
 		case Interpreter.SCMD_LOCK:
-			LOCK_DOOR(IN_ROOM(ch), obj, door);
+			LOCK_DOOR(ch.getInRoom(), obj, door);
 			if (back != null)
 				LOCK_DOOR(otherRoom, obj, door.opposite());
 			Comm.sendToChar(ch, "*Click*\r\n");
 			break;
 
 		case Interpreter.SCMD_UNLOCK:
-			UNLOCK_DOOR(IN_ROOM(ch), obj, door);
+			UNLOCK_DOOR(ch.getInRoom(), obj, door);
 			if (back != null)
 				UNLOCK_DOOR(otherRoom, obj, door.opposite());
 			Comm.sendToChar(ch, "*Click*\r\n");
 			break;
 
 		case Interpreter.SCMD_PICK:
-			TOGGLE_LOCK(IN_ROOM(ch), obj, door);
+			TOGGLE_LOCK(ch.getInRoom(), obj, door);
 			if (back != null)
 				TOGGLE_LOCK(otherRoom, obj, door.opposite());
 			Comm.sendToChar(ch, "The lock quickly yields to your skills.\r\n");
@@ -455,7 +455,7 @@ public final class ActMovement {
 			else if (!(DOOR_IS_UNLOCKED(ch, o, door)) &&
 					IS_SET(flagsDoor[subcmd], NEED_UNLOCKED))
 				Comm.sendToChar(ch, "It seems to be locked.\r\n");
-			else if (hasKey(ch, keynum) == 0 && (GET_LEVEL(ch) < LVL_GOD) &&
+			else if (hasKey(ch, keynum) == 0 && (ch.getLevel() < LVL_GOD) &&
 					((subcmd == Interpreter.SCMD_LOCK) || (subcmd == Interpreter.SCMD_UNLOCK)))
 				Comm.sendToChar(ch, "You don't seem to have the proper key.\r\n");
 			else if (okPick(ch, keynum, DOOR_IS_PICKPROOF(ch, o, door) ? 1 : 0, subcmd) != 0)
@@ -476,7 +476,7 @@ public final class ActMovement {
 							return;
 						}
 			Comm.sendToChar(ch, "There is no %s here.\r\n", buf);
-		} else if (Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.INDOORS))
+		} else if (Db.world[ch.getInRoom()].isFlagged(RoomFlag.INDOORS))
 			Comm.sendToChar(ch, "You are already indoors.\r\n");
 		else {
 			/* try to locate an entrance */
@@ -509,7 +509,7 @@ public final class ActMovement {
 	}
 
 	public static void doStand(CharData ch, String argument, int cmd, int subcmd) {
-		switch (GET_POS(ch)) {
+		switch (ch.getPos()) {
 		case STANDING:
 			Comm.sendToChar(ch, "You are already standing.\r\n");
 			break;
@@ -517,12 +517,12 @@ public final class ActMovement {
 			Comm.sendToChar(ch, "You stand up.\r\n");
 			Comm.act("$n clambers to $s feet.", TRUE, ch, null, null, Comm.TO_ROOM);
 			/* Will be sitting after a successful bash and may still be fighting. */
-			GET_POS(ch, FIGHTING(ch) != null ? Position.FIGHTING : Position.STANDING);
+			ch.setPos(ch.getFighting() != null ? Position.FIGHTING : Position.STANDING);
 			break;
 		case RESTING:
 			Comm.sendToChar(ch, "You stop resting, and stand up.\r\n");
 			Comm.act("$n stops resting, and clambers on $s feet.", TRUE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, Position.STANDING);
+			ch.setPos(Position.STANDING);
 			break;
 		case SLEEPING:
 			Comm.sendToChar(ch, "You have to wake up first!\r\n");
@@ -534,17 +534,17 @@ public final class ActMovement {
 			Comm.sendToChar(ch, "You stop floating around, and put your feet on the ground.\r\n");
 			Comm.act("$n stops floating around, and puts $s feet on the ground.",
 					TRUE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, Position.STANDING);
+			ch.setPos(Position.STANDING);
 			break;
 		}
 	}
 
 	public static void doSit(CharData ch, String argument, int cmd, int subcmd) {
-		switch (GET_POS(ch)) {
+		switch (ch.getPos()) {
 		case STANDING:
 			Comm.sendToChar(ch, "You sit down.\r\n");
 			Comm.act("$n sits down.", FALSE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, Position.SITTING);
+			ch.setPos(Position.SITTING);
 			break;
 		case SITTING:
 			Comm.sendToChar(ch, "You're sitting already.\r\n");
@@ -552,7 +552,7 @@ public final class ActMovement {
 		case RESTING:
 			Comm.sendToChar(ch, "You stop resting, and sit up.\r\n");
 			Comm.act("$n stops resting.", TRUE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, Position.SITTING);
+			ch.setPos(Position.SITTING);
 			break;
 		case SLEEPING:
 			Comm.sendToChar(ch, "You have to wake up first.\r\n");
@@ -563,22 +563,22 @@ public final class ActMovement {
 		default:
 			Comm.sendToChar(ch, "You stop floating around, and sit down.\r\n");
 			Comm.act("$n stops floating around, and sits down.", TRUE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, Position.SITTING);
+			ch.setPos(Position.SITTING);
 			break;
 		}
 	}
 
 	public static void doRest(CharData ch, String argument, int cmd, int subcmd) {
-		switch (GET_POS(ch)) {
+		switch (ch.getPos()) {
 		case STANDING:
 			Comm.sendToChar(ch, "You sit down and rest your tired bones.\r\n");
 			Comm.act("$n sits down and rests.", TRUE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, Position.RESTING);
+			ch.setPos(Position.RESTING);
 			break;
 		case SITTING:
 			Comm.sendToChar(ch, "You rest your tired bones.\r\n");
 			Comm.act("$n rests.", TRUE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, Position.RESTING);
+			ch.setPos(Position.RESTING);
 			break;
 		case RESTING:
 			Comm.sendToChar(ch, "You are already resting.\r\n");
@@ -592,19 +592,19 @@ public final class ActMovement {
 		default:
 			Comm.sendToChar(ch, "You stop floating around, and stop to rest your tired bones.\r\n");
 			Comm.act("$n stops floating around, and rests.", FALSE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, Position.SITTING);
+			ch.setPos(Position.SITTING);
 			break;
 		}
 	}
 
 	public static void doSleep(CharData ch, String argument, int cmd, int subcmd) {
-		switch (GET_POS(ch)) {
+		switch (ch.getPos()) {
 		case STANDING:
 		case SITTING:
 		case RESTING:
 			Comm.sendToChar(ch, "You go to sleep.\r\n");
 			Comm.act("$n lies down and falls asleep.", TRUE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, Position.SLEEPING);
+			ch.setPos(Position.SLEEPING);
 			break;
 		case SLEEPING:
 			Comm.sendToChar(ch, "You are already sound asleep.\r\n");
@@ -616,7 +616,7 @@ public final class ActMovement {
 			Comm.sendToChar(ch, "You stop floating around, and lie down to sleep.\r\n");
 			Comm.act("$n stops floating around, and lie down to sleep.",
 					TRUE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, Position.SLEEPING);
+			ch.setPos(Position.SLEEPING);
 			break;
 		}
 	}
@@ -628,7 +628,7 @@ public final class ActMovement {
 
 		Interpreter.oneArgument(argument, arg);
 		if (arg.length() > 0) {
-			if (GET_POS(ch) == Position.SLEEPING)
+			if (ch.getPos() == Position.SLEEPING)
 				Comm.sendToChar(ch, "Maybe you should wake yourself up first.\r\n");
 			else if ((vict = getCharVis(ch, arg.toString(), null, FIND_CHAR_ROOM)) == null)
 				Comm.sendToChar(ch, "%s", Config.NOPERSON);
@@ -638,24 +638,24 @@ public final class ActMovement {
 				Comm.act("$E is already awake.", FALSE, ch, null, vict, Comm.TO_CHAR);
 			else if (vict.isAffectFlagged(AffectFlag.SLEEP))
 				Comm.act("You can't wake $M up!", FALSE, ch, null, vict, Comm.TO_CHAR);
-			else if (GET_POS(vict).isBelow(Position.SLEEPING))
+			else if (vict.getPos().isBelow(Position.SLEEPING))
 				Comm.act("$E's in pretty bad shape!", FALSE, ch, null, vict, Comm.TO_CHAR);
 			else {
 				Comm.act("You wake $M up.", FALSE, ch, null, vict, Comm.TO_CHAR);
 				Comm.act("You are awakened by $n.", FALSE, vict, null, ch, Comm.TO_VICT | Comm.TO_SLEEP);
-				GET_POS(vict, Position.SITTING);
+				vict.setPos(Position.SITTING);
 			}
 			if (self == 0)
 				return;
 		}
 		if (ch.isAffectFlagged(AffectFlag.SLEEP))
 			Comm.sendToChar(ch, "You can't wake up!\r\n");
-		else if (GET_POS(ch).isAbove(Position.SLEEPING))
+		else if (ch.getPos().isAbove(Position.SLEEPING))
 			Comm.sendToChar(ch, "You are already awake...\r\n");
 		else {
 			Comm.sendToChar(ch, "You awaken, and sit up.\r\n");
 			Comm.act("$n awakens.", TRUE, ch, null, null, Comm.TO_ROOM);
-			GET_POS(ch, Position.SITTING);
+			ch.setPos(Position.SITTING);
 		}
 	}
 

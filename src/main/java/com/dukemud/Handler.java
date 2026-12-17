@@ -155,11 +155,11 @@ public final class Handler {
 			break;
 
 		case CHAR_WEIGHT:
-			GET_WEIGHT(ch, GET_WEIGHT(ch) + mod);
+			ch.setWeight(ch.getWeight() + mod);
 			break;
 
 		case CHAR_HEIGHT:
-			GET_HEIGHT(ch, GET_HEIGHT(ch) + mod);
+			ch.setHeight(ch.getHeight() + mod);
 			break;
 
 		case MANA:
@@ -226,11 +226,11 @@ public final class Handler {
 		int i, j;
 
 		for (i = 0; i < NUM_WEARS; i++) {
-			if (GET_EQ(ch, i) != null)
+			if (ch.getEq(i) != null)
 				for (j = 0; j < MAX_OBJ_AFFECT; j++)
-					affectModify(ch, GET_EQ(ch, i).affected[j].location,
-						GET_EQ(ch, i).affected[j].modifier,
-						GET_EQ(ch, i).affectFlags(), false);
+					affectModify(ch, ch.getEq(i).affected[j].location,
+						ch.getEq(i).affected[j].modifier,
+						ch.getEq(i).affectFlags(), false);
 		}
 
 		for (af = ch.affected; af != null; af = af.next)
@@ -239,11 +239,11 @@ public final class Handler {
 		ch.affAbils = Db.copyAbils(ch.realAbils);
 
 		for (i = 0; i < NUM_WEARS; i++) {
-			if (GET_EQ(ch, i) != null)
+			if (ch.getEq(i) != null)
 				for (j = 0; j < MAX_OBJ_AFFECT; j++)
-					affectModify(ch, GET_EQ(ch, i).affected[j].location,
-						GET_EQ(ch, i).affected[j].modifier,
-						GET_EQ(ch, i).affectFlags(), true);
+					affectModify(ch, ch.getEq(i).affected[j].location,
+						ch.getEq(i).affected[j].modifier,
+						ch.getEq(i).affectFlags(), true);
 		}
 
 		for (af = ch.affected; af != null; af = af.next)
@@ -251,7 +251,7 @@ public final class Handler {
 
 		/* Make certain values are between 0..25, not < 0 and not > 25! */
 
-		i = (IS_NPC(ch) || GET_LEVEL(ch) >= LVL_GRGOD) ? 25 : 18;
+		i = (ch.isNpc() || ch.getLevel() >= LVL_GRGOD) ? 25 : 18;
 
 		ch.setDex(MAX(0, MIN(ch.getDex(), i)));
 		ch.setInt(MAX(0, MIN(ch.getInt(), i)));
@@ -260,7 +260,7 @@ public final class Handler {
 		ch.setCha(MAX(0, MIN(ch.getCha(), i)));
 		ch.setStr(MAX(0, ch.getStr()));
 
-		if (IS_NPC(ch)) {
+		if (ch.isNpc()) {
 			ch.setStr(MIN(ch.getStr(), i));
 		} else {
 			if (ch.getStr() > 18) {
@@ -372,21 +372,21 @@ public final class Handler {
 	public static void charFromRoom(CharData ch) {
 		CharData temp;
 
-		if (ch == null || IN_ROOM(ch) == NOWHERE) {
+		if (ch == null || ch.getInRoom() == NOWHERE) {
 			log("SYSERR: NULL character or NOWHERE in %s, char_from_room", "handler.c");
 			exit(1);
 		}
 
-		if (FIGHTING(ch) != null)
+		if (ch.getFighting() != null)
 			Fight.stopFighting(ch);
 
-		if (GET_EQ(ch, WearPosition.LIGHT) != null)
-			if (GET_OBJ_TYPE(GET_EQ(ch, WearPosition.LIGHT)) == ItemType.LIGHT)
-				if (GET_OBJ_VAL(GET_EQ(ch, WearPosition.LIGHT), 2) != 0)	/* Light is ON */
-					world[IN_ROOM(ch)].light--;
+		if (ch.getEq(WearPosition.LIGHT) != null)
+			if (GET_OBJ_TYPE(ch.getEq(WearPosition.LIGHT)) == ItemType.LIGHT)
+				if (GET_OBJ_VAL(ch.getEq(WearPosition.LIGHT), 2) != 0)	/* Light is ON */
+					world[ch.getInRoom()].light--;
 
 		/* REMOVE_FROM_LIST(ch, world[IN_ROOM(ch)].people, next_in_room); */
-		RoomData rm = world[IN_ROOM(ch)];
+		RoomData rm = world[ch.getInRoom()];
 		if (ch == rm.people)
 			rm.people = ch.nextInRoom;
 		else {
@@ -396,7 +396,7 @@ public final class Handler {
 			if (temp != null)
 				temp.nextInRoom = ch.nextInRoom;
 		}
-		IN_ROOM(ch, NOWHERE);
+		ch.setInRoom(NOWHERE);
 		ch.nextInRoom = null;
 	}
 
@@ -408,16 +408,16 @@ public final class Handler {
 		else {
 			ch.nextInRoom = world[room].people;
 			world[room].people = ch;
-			IN_ROOM(ch, room);
+			ch.setInRoom(room);
 
-			if (GET_EQ(ch, WearPosition.LIGHT) != null)
-				if (GET_OBJ_TYPE(GET_EQ(ch, WearPosition.LIGHT)) == ItemType.LIGHT)
-					if (GET_OBJ_VAL(GET_EQ(ch, WearPosition.LIGHT), 2) != 0)	/* Light ON */
+			if (ch.getEq(WearPosition.LIGHT) != null)
+				if (GET_OBJ_TYPE(ch.getEq(WearPosition.LIGHT)) == ItemType.LIGHT)
+					if (GET_OBJ_VAL(ch.getEq(WearPosition.LIGHT), 2) != 0)	/* Light ON */
 						world[room].light++;
 
 			/* Stop fighting now, if we left. */
-			if (FIGHTING(ch) != null && IN_ROOM(ch) != IN_ROOM(FIGHTING(ch))) {
-				Fight.stopFighting(FIGHTING(ch));
+			if (ch.getFighting() != null && ch.getInRoom() != (ch.getFighting()).getInRoom()) {
+				Fight.stopFighting(ch.getFighting());
 				Fight.stopFighting(ch);
 			}
 		}
@@ -430,11 +430,11 @@ public final class Handler {
 			ch.carrying = object;
 			object.carriedBy = ch;
 			object.inRoom = NOWHERE;
-			IS_CARRYING_W(ch, IS_CARRYING_W(ch) + GET_OBJ_WEIGHT(object));
-			IS_CARRYING_N(ch, IS_CARRYING_N(ch) + 1);
+			ch.setCarryWeight(ch.getCarryWeight() + GET_OBJ_WEIGHT(object));
+			ch.setCarryItems(ch.getCarryItems() + 1);
 
 			/* set flag for crash-save system, but not on mobs! */
-			if (!IS_NPC(ch))
+			if (!ch.isNpc())
 				ch.setPlayerFlag(PlayerFlag.CRASH);
 		} else
 			log("SYSERR: NULL obj (%p) or char (%p) passed to obj_to_char.", object, ch);
@@ -461,11 +461,11 @@ public final class Handler {
 		}
 
 		/* set flag for crash-save system, but not on mobs! */
-		if (!IS_NPC(object.carriedBy))
+		if (!object.carriedBy.isNpc())
 			object.carriedBy.setPlayerFlag(PlayerFlag.CRASH);
 
-		IS_CARRYING_W(object.carriedBy, IS_CARRYING_W(object.carriedBy) - GET_OBJ_WEIGHT(object));
-		IS_CARRYING_N(object.carriedBy, IS_CARRYING_N(object.carriedBy) - 1);
+		object.carriedBy.setCarryWeight(object.carriedBy.getCarryWeight() - GET_OBJ_WEIGHT(object));
+		object.carriedBy.setCarryItems(object.carriedBy.getCarryItems() - 1);
 		object.carriedBy = null;
 		object.nextContent = null;
 	}
@@ -474,12 +474,12 @@ public final class Handler {
 	public static int applyAc(CharData ch, WearPosition eqPos) {
 		int factor;
 
-		if (GET_EQ(ch, eqPos) == null) {
+		if (ch.getEq(eqPos) == null) {
 			coreDump();
 			return 0;
 		}
 
-		if (!(GET_OBJ_TYPE(GET_EQ(ch, eqPos)) == ItemType.ARMOR))
+		if (!(GET_OBJ_TYPE(ch.getEq(eqPos)) == ItemType.ARMOR))
 			return 0;
 
 		switch (eqPos) {
@@ -498,7 +498,7 @@ public final class Handler {
 			break;			/* all others 10% */
 		}
 
-		return factor * GET_OBJ_VAL(GET_EQ(ch, eqPos), 0);
+		return factor * GET_OBJ_VAL(ch.getEq(eqPos), 0);
 	}
 
 	public static int invalidAlign(CharData ch, ObjData obj) {
@@ -519,8 +519,8 @@ public final class Handler {
 			return;
 		}
 
-		if (GET_EQ(ch, pos) != null) {
-			log("SYSERR: Char is already equipped: %s, %s", GET_NAME(ch),
+		if (ch.getEq(pos) != null) {
+			log("SYSERR: Char is already equipped: %s, %s", ch.getName(),
 				obj.shortDescription);
 			return;
 		}
@@ -540,19 +540,19 @@ public final class Handler {
 			return;
 		}
 
-		GET_EQ(ch, pos, obj);
+		ch.setEq(pos, obj);
 		obj.wornBy = ch;
 		obj.wornOn = pos.value();
 
 		if (GET_OBJ_TYPE(obj) == ItemType.ARMOR)
 			ch.setAc(ch.getAc() - applyAc(ch, pos));
 
-		if (IN_ROOM(ch) != NOWHERE) {
+		if (ch.getInRoom() != NOWHERE) {
 			if (pos == WearPosition.LIGHT && GET_OBJ_TYPE(obj) == ItemType.LIGHT)
 				if (GET_OBJ_VAL(obj, 2) != 0)	/* if light is ON */
-					world[IN_ROOM(ch)].light++;
+					world[ch.getInRoom()].light++;
 		} else
-			log("SYSERR: IN_ROOM(ch) = NOWHERE when equipping char %s.", GET_NAME(ch));
+			log("SYSERR: ch.getInRoom() = NOWHERE when equipping char %s.", ch.getName());
 
 		for (j = 0; j < MAX_OBJ_AFFECT; j++)
 			affectModify(ch, obj.affected[j].location,
@@ -566,26 +566,26 @@ public final class Handler {
 		int j;
 		ObjData obj;
 
-		if (pos == null || GET_EQ(ch, pos) == null) {
+		if (pos == null || ch.getEq(pos) == null) {
 			coreDump();
 			return null;
 		}
 
-		obj = GET_EQ(ch, pos);
+		obj = ch.getEq(pos);
 		obj.wornBy = null;
 		obj.wornOn = -1;
 
 		if (GET_OBJ_TYPE(obj) == ItemType.ARMOR)
 			ch.setAc(ch.getAc() + applyAc(ch, pos));
 
-		if (IN_ROOM(ch) != NOWHERE) {
+		if (ch.getInRoom() != NOWHERE) {
 			if (pos == WearPosition.LIGHT && GET_OBJ_TYPE(obj) == ItemType.LIGHT)
 				if (GET_OBJ_VAL(obj, 2) != 0)	/* if light is ON */
-					world[IN_ROOM(ch)].light--;
+					world[ch.getInRoom()].light--;
 		} else
-			log("SYSERR: IN_ROOM(ch) = NOWHERE when unequipping char %s.", GET_NAME(ch));
+			log("SYSERR: ch.getInRoom() = NOWHERE when unequipping char %s.", ch.getName());
 
-		GET_EQ(ch, pos, null);
+		ch.setEq(pos, null);
 
 		for (j = 0; j < MAX_OBJ_AFFECT; j++)
 			affectModify(ch, obj.affected[j].location,
@@ -740,7 +740,7 @@ public final class Handler {
 		/* top level object.  Subtract weight from inventory if necessary. */
 		GET_OBJ_WEIGHT(tmpObj, GET_OBJ_WEIGHT(tmpObj) + GET_OBJ_WEIGHT(obj));
 		if (tmpObj.carriedBy != null)
-			IS_CARRYING_W(tmpObj.carriedBy, IS_CARRYING_W(tmpObj.carriedBy) + GET_OBJ_WEIGHT(obj));
+			tmpObj.carriedBy.setCarryWeight(tmpObj.carriedBy.getCarryWeight() + GET_OBJ_WEIGHT(obj));
 	}
 
 	/* remove an object from an object */
@@ -770,7 +770,7 @@ public final class Handler {
 		/* Subtract weight from char that carries the object */
 		GET_OBJ_WEIGHT(temp, GET_OBJ_WEIGHT(temp) - GET_OBJ_WEIGHT(obj));
 		if (temp.carriedBy != null)
-			IS_CARRYING_W(temp.carriedBy, IS_CARRYING_W(temp.carriedBy) - GET_OBJ_WEIGHT(obj));
+			temp.carriedBy.setCarryWeight(temp.carriedBy.getCarryWeight() - GET_OBJ_WEIGHT(obj));
 
 		obj.inObj = null;
 		obj.nextContent = null;
@@ -831,24 +831,24 @@ public final class Handler {
 	public static void updateCharObjects(CharData ch) {
 		int i;
 
-		if (GET_EQ(ch, WearPosition.LIGHT) != null)
-			if (GET_OBJ_TYPE(GET_EQ(ch, WearPosition.LIGHT)) == ItemType.LIGHT)
-				if (GET_OBJ_VAL(GET_EQ(ch, WearPosition.LIGHT), 2) > 0) {
-					i = GET_OBJ_VAL(GET_EQ(ch, WearPosition.LIGHT), 2) - 1;
-					GET_OBJ_VAL(GET_EQ(ch, WearPosition.LIGHT), 2, i);
+		if (ch.getEq(WearPosition.LIGHT) != null)
+			if (GET_OBJ_TYPE(ch.getEq(WearPosition.LIGHT)) == ItemType.LIGHT)
+				if (GET_OBJ_VAL(ch.getEq(WearPosition.LIGHT), 2) > 0) {
+					i = GET_OBJ_VAL(ch.getEq(WearPosition.LIGHT), 2) - 1;
+					GET_OBJ_VAL(ch.getEq(WearPosition.LIGHT), 2, i);
 					if (i == 1) {
 						Comm.sendToChar(ch, "Your light begins to flicker and fade.\r\n");
 						Comm.act("$n's light begins to flicker and fade.", FALSE, ch, null, null, Comm.TO_ROOM);
 					} else if (i == 0) {
 						Comm.sendToChar(ch, "Your light sputters out and dies.\r\n");
 						Comm.act("$n's light sputters out and dies.", FALSE, ch, null, null, Comm.TO_ROOM);
-						world[IN_ROOM(ch)].light--;
+						world[ch.getInRoom()].light--;
 					}
 				}
 
 		for (i = 0; i < NUM_WEARS; i++)
-			if (GET_EQ(ch, i) != null)
-				updateObject(GET_EQ(ch, i), 2);
+			if (ch.getEq(i) != null)
+				updateObject(ch.getEq(i), 2);
 
 		if (ch.carrying != null)
 			updateObject(ch.carrying, 1);
@@ -861,9 +861,9 @@ public final class Handler {
 		ObjData obj;
 		int i;
 
-		if (IN_ROOM(ch) == NOWHERE) {
+		if (ch.getInRoom() == NOWHERE) {
 			log("SYSERR: NOWHERE extracting char %s. (%s, extract_char_final)",
-				GET_NAME(ch), "handler.c");
+				ch.getName(), "handler.c");
 			exit(1);
 		}
 
@@ -872,7 +872,7 @@ public final class Handler {
 		 * need to stuff them back into their own body.  This will set ch->desc
 		 * we're checking below this loop to the proper value.
 		 */
-		if (!IS_NPC(ch) && ch.desc == null) {
+		if (!ch.isNpc() && ch.desc == null) {
 			for (d = descriptorList; d != null; d = d.next)
 				if (d.original == ch) {
 					ActWizard.doReturn(d.character, null, 0, 0);
@@ -902,7 +902,7 @@ public final class Handler {
 				for (d = descriptorList; d != null; d = d.next) {
 					if (d == ch.desc)
 						continue;
-					if (d.character != null && GET_IDNUM(ch) == GET_IDNUM(d.character))
+					if (d.character != null && ch.getIdnum() == d.character.getIdnum())
 						STATE(d, ConnectionState.CLOSE);
 				}
 				STATE(ch.desc, ConnectionState.MENU);
@@ -919,30 +919,30 @@ public final class Handler {
 		while (ch.carrying != null) {
 			obj = ch.carrying;
 			objFromChar(obj);
-			objToRoom(obj, IN_ROOM(ch));
+			objToRoom(obj, ch.getInRoom());
 		}
 
 		/* transfer equipment to room, if any */
 		for (i = 0; i < NUM_WEARS; i++)
-			if (GET_EQ(ch, i) != null)
-				objToRoom(unequipChar(ch, WearPosition.fromValue(i)), IN_ROOM(ch));
+			if (ch.getEq(i) != null)
+				objToRoom(unequipChar(ch, WearPosition.fromValue(i)), ch.getInRoom());
 
-		if (FIGHTING(ch) != null)
+		if (ch.getFighting() != null)
 			Fight.stopFighting(ch);
 
 		for (k = Fight.combatList; k != null; k = temp) {
 			temp = k.nextFighting;
-			if (FIGHTING(k) == ch)
+			if (k.getFighting() == ch)
 				Fight.stopFighting(k);
 		}
 		/* we can't forget the hunters either... */
 		for (temp = characterList; temp != null; temp = temp.next)
-			if (HUNTING(temp) == ch)
-				HUNTING(temp, null);
+			if (temp.getHunting() == ch)
+				temp.setHunting(null);
 
 		charFromRoom(ch);
 
-		if (IS_NPC(ch)) {
+		if (ch.isNpc()) {
 			if (GET_MOB_RNUM(ch) != NOTHING)	/* prototyped */
 				mobIndex[GET_MOB_RNUM(ch)].number--;
 			MobAct.clearMemory(ch);
@@ -952,7 +952,7 @@ public final class Handler {
 		}
 
 		/* If there's a descriptor, they're in the menu now. */
-		if (IS_NPC(ch) || ch.desc == null)
+		if (ch.isNpc() || ch.desc == null)
 			freeChar(ch);
 	}
 
@@ -970,7 +970,7 @@ public final class Handler {
 	 *    get really confused otherwise.
 	 */
 	public static void extractChar(CharData ch) {
-		if (IS_NPC(ch))
+		if (ch.isNpc())
 			ch.setMobFlag(MobFlag.NOTDEADYET);
 		else
 			ch.setPlayerFlag(PlayerFlag.NOTDEADYET);
@@ -1037,9 +1037,9 @@ public final class Handler {
 		}
 
 		for (i = characterList; i != null; i = i.next) {
-			if (IS_NPC(i))
+			if (i.isNpc())
 				continue;
-			if (inroom == FIND_CHAR_ROOM && IN_ROOM(i) != IN_ROOM(ch))
+			if (inroom == FIND_CHAR_ROOM && i.getInRoom() != ch.getInRoom())
 				continue;
 			if (strCmp(i.player.name, name) != 0) /* If not same, continue */
 				continue;
@@ -1070,7 +1070,7 @@ public final class Handler {
 		if (number.value == 0)
 			return getPlayerVis(ch, name, null, FIND_CHAR_ROOM);
 
-		for (i = world[IN_ROOM(ch)].people; i != null && number.value != 0; i = i.nextInRoom)
+		for (i = world[ch.getInRoom()].people; i != null && number.value != 0; i = i.nextInRoom)
 			if (isname(name, i.player.name) != 0)
 				if (CAN_SEE(ch, i))
 					if (--number.value == 0)
@@ -1095,7 +1095,7 @@ public final class Handler {
 			return getPlayerVis(ch, name, null, 0);
 
 		for (i = characterList; i != null && number.value != 0; i = i.next) {
-			if (IN_ROOM(ch) == IN_ROOM(i))
+			if (ch.getInRoom() == i.getInRoom())
 				continue;
 			if (isname(name, i.player.name) == 0)
 				continue;
@@ -1157,7 +1157,7 @@ public final class Handler {
 			return i;
 
 		/* scan room */
-		if ((i = getObjInListVis(ch, name, number, world[IN_ROOM(ch)].contents)) != null)
+		if ((i = getObjInListVis(ch, name, number, world[ch.getInRoom()].contents)) != null)
 			return i;
 
 		/* ok.. no luck yet. scan the entire obj list   */
@@ -1344,8 +1344,8 @@ public final class Handler {
 
 		if (IS_SET(bitvector, FIND_OBJ_EQUIP)) {
 			for (found = FALSE, i = 0; i < NUM_WEARS && found == 0; i++)
-				if (GET_EQ(ch, i) != null && isname(name, GET_EQ(ch, i).name) != 0 && --number.value == 0) {
-					tarObj[0] = GET_EQ(ch, i);
+				if (ch.getEq(i) != null && isname(name, ch.getEq(i).name) != 0 && --number.value == 0) {
+					tarObj[0] = ch.getEq(i);
 					found = TRUE;
 				}
 			if (found != 0)
@@ -1358,7 +1358,7 @@ public final class Handler {
 		}
 
 		if (IS_SET(bitvector, FIND_OBJ_ROOM)) {
-			if ((tarObj[0] = getObjInListVis(ch, name, number, world[IN_ROOM(ch)].contents)) != null)
+			if ((tarObj[0] = getObjInListVis(ch, name, number, world[ch.getInRoom()].contents)) != null)
 				return FIND_OBJ_ROOM;
 		}
 

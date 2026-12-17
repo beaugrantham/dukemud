@@ -95,7 +95,7 @@ public final class Shop {
 	public static final int MAX_SHOP_OBJ	= 100;	/* "Soft" maximum for list maximums	*/
 
 	/* Pretty general macros that could be used elsewhere */
-	public static boolean IS_GOD(CharData ch) { return !IS_NPC(ch) && (GET_LEVEL(ch) >= LVL_GOD); }
+	public static boolean IS_GOD(CharData ch) { return !ch.isNpc() && (ch.getLevel() >= LVL_GOD); }
 
 	/* Possible states for objects trying to be sold */
 	public static final int OBJECT_DEAD	= 0;
@@ -242,18 +242,18 @@ public final class Shop {
 		if ((ch.isGood() && NOTRADE_GOOD(shopNr)) ||
 		    (ch.isEvil() && NOTRADE_EVIL(shopNr)) ||
 		    (ch.isNeutral() && NOTRADE_NEUTRAL(shopNr))) {
-			buf = sn(Printf.format("%s %s", GET_NAME(ch), MSG_NO_SELL_ALIGN), MAX_INPUT_LENGTH);
+			buf = sn(Printf.format("%s %s", ch.getName(), MSG_NO_SELL_ALIGN), MAX_INPUT_LENGTH);
 			ActComm.doTell(keeper, buf, cmdTell, 0);
 			return (FALSE);
 		}
-		if (IS_NPC(ch))
+		if (ch.isNpc())
 			return (TRUE);
 
 		if ((IS_MAGIC_USER(ch) && NOTRADE_MAGIC_USER(shopNr)) ||
 		    (IS_CLERIC(ch) && NOTRADE_CLERIC(shopNr)) ||
 		    (IS_THIEF(ch) && NOTRADE_THIEF(shopNr)) ||
 		    (IS_WARRIOR(ch) && NOTRADE_WARRIOR(shopNr))) {
-			buf = sn(Printf.format("%s %s", GET_NAME(ch), MSG_NO_SELL_CLASS), MAX_INPUT_LENGTH);
+			buf = sn(Printf.format("%s %s", ch.getName(), MSG_NO_SELL_CLASS), MAX_INPUT_LENGTH);
 			ActComm.doTell(keeper, buf, cmdTell, 0);
 			return (FALSE);
 		}
@@ -539,7 +539,7 @@ public final class Shop {
 				if (msg != 0) {
 					String buf;
 
-					buf = sn(Printf.format(shopIndex[shopNr].noSuchItem1, GET_NAME(ch)), MAX_INPUT_LENGTH);
+					buf = sn(Printf.format(shopIndex[shopNr].noSuchItem1, ch.getName()), MAX_INPUT_LENGTH);
 					ActComm.doTell(keeper, buf, cmdTell, 0);
 				}
 				return (null);
@@ -583,21 +583,21 @@ public final class Shop {
 		if (isOk(keeper, ch, shopNr) == 0)
 			return;
 
-		if (SHOP_SORT(shopNr) < IS_CARRYING_N(keeper))
+		if (SHOP_SORT(shopNr) < keeper.getCarryItems())
 			sortKeeperObjs(keeper, shopNr);
 
 		if ((buynum = transactionAmt(arg)) < 0) {
 			String buf;
 
 			buf = sn(Printf.format("%s A negative amount?  Try selling me something.",
-				GET_NAME(ch)), MAX_INPUT_LENGTH);
+				ch.getName()), MAX_INPUT_LENGTH);
 			ActComm.doTell(keeper, buf, cmdTell, 0);
 			return;
 		}
 		if (arg.get().isEmpty() || buynum == 0) {
 			String buf;
 
-			buf = sn(Printf.format("%s What do you want to buy??", GET_NAME(ch)), MAX_INPUT_LENGTH);
+			buf = sn(Printf.format("%s What do you want to buy??", ch.getName()), MAX_INPUT_LENGTH);
 			ActComm.doTell(keeper, buf, cmdTell, 0);
 			return;
 		}
@@ -607,12 +607,12 @@ public final class Shop {
 		if (buyPrice(obj, shopNr, keeper, ch) > ch.getGold() && !IS_GOD(ch)) {
 			String actbuf;
 
-			actbuf = sn(Printf.format(shopIndex[shopNr].missingCash2, GET_NAME(ch)), MAX_INPUT_LENGTH);
+			actbuf = sn(Printf.format(shopIndex[shopNr].missingCash2, ch.getName()), MAX_INPUT_LENGTH);
 			ActComm.doTell(keeper, actbuf, cmdTell, 0);
 
 			switch (SHOP_BROKE_TEMPER(shopNr)) {
 			case 0:
-				ActSocial.doAction(keeper, GET_NAME(ch), cmdPuke, 0);
+				ActSocial.doAction(keeper, ch.getName(), cmdPuke, 0);
 				return;
 			case 1:
 				ActWizard.doEcho(keeper, "smokes on his joint.", cmdEmote, Interpreter.SCMD_EMOTE);
@@ -621,17 +621,17 @@ public final class Shop {
 				return;
 			}
 		}
-		if (IS_CARRYING_N(ch) + 1 > CAN_CARRY_N(ch)) {
+		if (ch.getCarryItems() + 1 > CAN_CARRY_N(ch)) {
 			sendToChar(ch, "%s: You can't carry any more items.\r\n", fname(obj.name));
 			return;
 		}
-		if (IS_CARRYING_W(ch) + GET_OBJ_WEIGHT(obj) > CAN_CARRY_W(ch)) {
+		if (ch.getCarryWeight() + GET_OBJ_WEIGHT(obj) > CAN_CARRY_W(ch)) {
 			sendToChar(ch, "%s: You can't carry that much weight.\r\n", fname(obj.name));
 			return;
 		}
 		while (obj != null && (ch.getGold() >= buyPrice(obj, shopNr, keeper, ch) || IS_GOD(ch))
-		       && IS_CARRYING_N(ch) < CAN_CARRY_N(ch) && bought < buynum
-		       && IS_CARRYING_W(ch) + GET_OBJ_WEIGHT(obj) <= CAN_CARRY_W(ch)) {
+		       && ch.getCarryItems() < CAN_CARRY_N(ch) && bought < buynum
+		       && ch.getCarryWeight() + GET_OBJ_WEIGHT(obj) <= CAN_CARRY_W(ch)) {
 			int charged;
 
 			bought++;
@@ -659,15 +659,15 @@ public final class Shop {
 			String buf;
 
 			if (obj == null || sameObj(lastObj, obj) == 0)
-				buf = sn(Printf.format("%s I only have %d to sell you.", GET_NAME(ch), bought), MAX_INPUT_LENGTH);
+				buf = sn(Printf.format("%s I only have %d to sell you.", ch.getName(), bought), MAX_INPUT_LENGTH);
 			else if (ch.getGold() < buyPrice(obj, shopNr, keeper, ch))
-				buf = sn(Printf.format("%s You can only afford %d.", GET_NAME(ch), bought), MAX_INPUT_LENGTH);
-			else if (IS_CARRYING_N(ch) >= CAN_CARRY_N(ch))
-				buf = sn(Printf.format("%s You can only hold %d.", GET_NAME(ch), bought), MAX_INPUT_LENGTH);
-			else if (IS_CARRYING_W(ch) + GET_OBJ_WEIGHT(obj) > CAN_CARRY_W(ch))
-				buf = sn(Printf.format("%s You can only carry %d.", GET_NAME(ch), bought), MAX_INPUT_LENGTH);
+				buf = sn(Printf.format("%s You can only afford %d.", ch.getName(), bought), MAX_INPUT_LENGTH);
+			else if (ch.getCarryItems() >= CAN_CARRY_N(ch))
+				buf = sn(Printf.format("%s You can only hold %d.", ch.getName(), bought), MAX_INPUT_LENGTH);
+			else if (ch.getCarryWeight() + GET_OBJ_WEIGHT(obj) > CAN_CARRY_W(ch))
+				buf = sn(Printf.format("%s You can only carry %d.", ch.getName(), bought), MAX_INPUT_LENGTH);
 			else
-				buf = sn(Printf.format("%s Something screwy only gave you %d.", GET_NAME(ch), bought), MAX_INPUT_LENGTH);
+				buf = sn(Printf.format("%s Something screwy only gave you %d.", ch.getName(), bought), MAX_INPUT_LENGTH);
 			ActComm.doTell(keeper, buf, cmdTell, 0);
 		}
 		if (!IS_GOD(ch))
@@ -678,7 +678,7 @@ public final class Shop {
 		tempbuf = sn(Printf.format("$n buys %s.", tempstr), MAX_INPUT_LENGTH);
 		act(tempbuf, FALSE, ch, obj, null, TO_ROOM);
 
-		tempbuf = sn(Printf.format(shopIndex[shopNr].messageBuy, GET_NAME(ch), goldamt), MAX_INPUT_LENGTH);
+		tempbuf = sn(Printf.format(shopIndex[shopNr].messageBuy, ch.getName(), goldamt), MAX_INPUT_LENGTH);
 		ActComm.doTell(keeper, tempbuf, cmdTell, 0);
 
 		sendToChar(ch, "You now have %s.\r\n", tempstr);
@@ -699,7 +699,7 @@ public final class Shop {
 			if (msg != 0) {
 				String tbuf;
 
-				tbuf = sn(Printf.format(shopIndex[shopNr].noSuchItem2, GET_NAME(ch)), MAX_INPUT_LENGTH);
+				tbuf = sn(Printf.format(shopIndex[shopNr].noSuchItem2, ch.getName()), MAX_INPUT_LENGTH);
 				ActComm.doTell(keeper, tbuf, cmdTell, 0);
 			}
 			return (null);
@@ -712,17 +712,17 @@ public final class Shop {
 
 		switch (result) {
 		case OBJECT_NOVAL:
-			buf = sn(Printf.format("%s You've got to be kidding, that thing is worthless!", GET_NAME(ch)), MAX_INPUT_LENGTH);
+			buf = sn(Printf.format("%s You've got to be kidding, that thing is worthless!", ch.getName()), MAX_INPUT_LENGTH);
 			break;
 		case OBJECT_NOTOK:
-			buf = sn(Printf.format(shopIndex[shopNr].doNotBuy, GET_NAME(ch)), MAX_INPUT_LENGTH);
+			buf = sn(Printf.format(shopIndex[shopNr].doNotBuy, ch.getName()), MAX_INPUT_LENGTH);
 			break;
 		case OBJECT_DEAD:
-			buf = sn(Printf.format("%s %s", GET_NAME(ch), MSG_NO_USED_WANDSTAFF), MAX_INPUT_LENGTH);
+			buf = sn(Printf.format("%s %s", ch.getName(), MSG_NO_USED_WANDSTAFF), MAX_INPUT_LENGTH);
 			break;
 		default:
 			log("SYSERR: Illegal return value of %d from trade_with() (%s)", result, "shop.c");	/* Someone might rename it... */
-			buf = sn(Printf.format("%s An error has occurred.", GET_NAME(ch)), MAX_INPUT_LENGTH);
+			buf = sn(Printf.format("%s An error has occurred.", ch.getName()), MAX_INPUT_LENGTH);
 			break;
 		}
 		ActComm.doTell(keeper, buf, cmdTell, 0);
@@ -741,7 +741,7 @@ public final class Shop {
 		ObjData loop;
 		int temp;
 
-		if (SHOP_SORT(shopNr) < IS_CARRYING_N(keeper))
+		if (SHOP_SORT(shopNr) < keeper.getCarryItems())
 			sortKeeperObjs(keeper, shopNr);
 
 		/* Extract the object if it is identical to one produced */
@@ -769,7 +769,7 @@ public final class Shop {
 	public static void sortKeeperObjs(CharData keeper, int shopNr) {
 		ObjData list = null, temp;
 
-		while (SHOP_SORT(shopNr) < IS_CARRYING_N(keeper)) {
+		while (SHOP_SORT(shopNr) < keeper.getCarryItems()) {
 			temp = keeper.carrying;
 			objFromChar(temp);
 			temp.nextContent = list;
@@ -801,14 +801,14 @@ public final class Shop {
 		if ((sellnum = transactionAmt(arg)) < 0) {
 			String buf;
 
-			buf = sn(Printf.format("%s A negative amount?  Try buying something.", GET_NAME(ch)), MAX_INPUT_LENGTH);
+			buf = sn(Printf.format("%s A negative amount?  Try buying something.", ch.getName()), MAX_INPUT_LENGTH);
 			ActComm.doTell(keeper, buf, cmdTell, 0);
 			return;
 		}
 		if (arg.get().isEmpty() || sellnum == 0) {
 			String buf;
 
-			buf = sn(Printf.format("%s What do you want to sell??", GET_NAME(ch)), MAX_INPUT_LENGTH);
+			buf = sn(Printf.format("%s What do you want to sell??", ch.getName()), MAX_INPUT_LENGTH);
 			ActComm.doTell(keeper, buf, cmdTell, 0);
 			return;
 		}
@@ -820,7 +820,7 @@ public final class Shop {
 		if (keeper.getGold() + SHOP_BANK(shopNr) < sellPrice(obj, shopNr, keeper, ch)) {
 			String buf;
 
-			buf = sn(Printf.format(shopIndex[shopNr].missingCash1, GET_NAME(ch)), MAX_INPUT_LENGTH);
+			buf = sn(Printf.format(shopIndex[shopNr].missingCash1, ch.getName()), MAX_INPUT_LENGTH);
 			ActComm.doTell(keeper, buf, cmdTell, 0);
 			return;
 		}
@@ -840,11 +840,11 @@ public final class Shop {
 			String buf;
 
 			if (obj == null)
-				buf = sn(Printf.format("%s You only have %d of those.", GET_NAME(ch), sold), MAX_INPUT_LENGTH);
+				buf = sn(Printf.format("%s You only have %d of those.", ch.getName(), sold), MAX_INPUT_LENGTH);
 			else if (keeper.getGold() + SHOP_BANK(shopNr) < sellPrice(obj, shopNr, keeper, ch))
-				buf = sn(Printf.format("%s I can only afford to buy %d of those.", GET_NAME(ch), sold), MAX_INPUT_LENGTH);
+				buf = sn(Printf.format("%s I can only afford to buy %d of those.", ch.getName(), sold), MAX_INPUT_LENGTH);
 			else
-				buf = sn(Printf.format("%s Something really screwy made me buy %d.", GET_NAME(ch), sold), MAX_INPUT_LENGTH);
+				buf = sn(Printf.format("%s Something really screwy made me buy %d.", ch.getName(), sold), MAX_INPUT_LENGTH);
 
 			ActComm.doTell(keeper, buf, cmdTell, 0);
 		}
@@ -854,7 +854,7 @@ public final class Shop {
 		tempbuf = sn(Printf.format("$n sells %s.", tempstr), MAX_INPUT_LENGTH);
 		act(tempbuf, FALSE, ch, obj, null, TO_ROOM);
 
-		tempbuf = sn(Printf.format(shopIndex[shopNr].messageSell, GET_NAME(ch), goldamt), MAX_INPUT_LENGTH);
+		tempbuf = sn(Printf.format(shopIndex[shopNr].messageSell, ch.getName(), goldamt), MAX_INPUT_LENGTH);
 		ActComm.doTell(keeper, tempbuf, cmdTell, 0);
 
 		sendToChar(ch, "The shopkeeper now has %s.\r\n", tempstr);
@@ -875,7 +875,7 @@ public final class Shop {
 			return;
 
 		if (arg.isEmpty()) {
-			buf = sn(Printf.format("%s What do you want me to evaluate??", GET_NAME(ch)), MAX_STRING_LENGTH);
+			buf = sn(Printf.format("%s What do you want me to evaluate??", ch.getName()), MAX_STRING_LENGTH);
 			ActComm.doTell(keeper, buf, cmdTell, 0);
 			return;
 		}
@@ -883,7 +883,7 @@ public final class Shop {
 		if ((obj = getSellingObj(ch, nameb.toString(), keeper, shopNr, TRUE)) == null)
 			return;
 
-		buf = sn(Printf.format("%s I'll give you %d gold coins for that!", GET_NAME(ch), sellPrice(obj, shopNr, keeper, ch)), MAX_STRING_LENGTH);
+		buf = sn(Printf.format("%s I'll give you %d gold coins for that!", ch.getName(), sellPrice(obj, shopNr, keeper, ch)), MAX_STRING_LENGTH);
 		ActComm.doTell(keeper, buf, cmdTell, 0);
 	}
 
@@ -941,7 +941,7 @@ public final class Shop {
 		if (isOk(keeper, ch, shopNr) == 0)
 			return;
 
-		if (SHOP_SORT(shopNr) < IS_CARRYING_N(keeper))
+		if (SHOP_SORT(shopNr) < keeper.getCarryItems())
 			sortKeeperObjs(keeper, shopNr);
 
 		oneArgument(arg, nameb);
@@ -1014,7 +1014,7 @@ public final class Shop {
 				SHOP_SORT(shopNr, 0);	/* Safety in case "drop all" */
 			return (FALSE);
 		}
-		if (okShopRoom(shopNr, GET_ROOM_VNUM(IN_ROOM(ch))) == 0)
+		if (okShopRoom(shopNr, GET_ROOM_VNUM(ch.getInRoom())) == 0)
 			return (0);
 
 		if (!keeper.isAwake())
@@ -1026,7 +1026,7 @@ public final class Shop {
 			argm = sn(Printf.format("$N shouts '%s'", MSG_NO_STEAL_HERE), MAX_INPUT_LENGTH);
 			act(argm, FALSE, ch, null, keeper, TO_CHAR);
 
-			ActSocial.doAction(keeper, GET_NAME(ch), cmdSlap, 0);
+			ActSocial.doAction(keeper, ch.getName(), cmdSlap, 0);
 			return (TRUE);
 		}
 
@@ -1060,10 +1060,10 @@ public final class Shop {
 			if (GET_MOB_RNUM(victim) == SHOP_KEEPER(sindex) && !SHOP_KILL_CHARS(sindex)) {
 				String buf;
 
-				buf = sn(Printf.format("%s %s", GET_NAME(ch), MSG_CANT_KILL_KEEPER), MAX_INPUT_LENGTH);
+				buf = sn(Printf.format("%s %s", ch.getName(), MSG_CANT_KILL_KEEPER), MAX_INPUT_LENGTH);
 				ActComm.doTell(victim, buf, cmdTell, 0);
 
-				ActSocial.doAction(victim, GET_NAME(ch), cmdSlap, 0);
+				ActSocial.doAction(victim, ch.getName(), cmdSlap, 0);
 				return (false);
 			}
 
@@ -1443,7 +1443,7 @@ public final class Shop {
 		sendToChar(ch, "\r\nShopkeeper: ");
 		if (SHOP_KEEPER(shopNr) != NOBODY) {
 			sendToChar(ch, "%s (#%d), Special Function: %s\r\n",
-				GET_NAME(mobProto[SHOP_KEEPER(shopNr)]),
+				(mobProto[SHOP_KEEPER(shopNr)]).getName(),
 				mobIndex[SHOP_KEEPER(shopNr)].vnum,
 				YESNO(SHOP_FUNC(shopNr) != null));
 
@@ -1537,7 +1537,7 @@ public final class Shop {
 		else {
 			if (strCmp(arg, ".") == 0) {
 				for (shopNr = 0; shopNr <= topShop; shopNr++)
-					if (okShopRoom(shopNr, GET_ROOM_VNUM(IN_ROOM(ch))) != 0)
+					if (okShopRoom(shopNr, GET_ROOM_VNUM(ch.getInRoom())) != 0)
 						break;
 
 				if (shopNr > topShop) {

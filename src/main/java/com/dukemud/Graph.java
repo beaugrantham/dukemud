@@ -141,7 +141,7 @@ public final class Graph {
 		Direction randDir;
 
 		/* The character must have the track skill. */
-		if (IS_NPC(ch) || GET_SKILL(ch, Spells.SKILL_TRACK) == 0) {
+		if (ch.isNpc() || GET_SKILL(ch, Spells.SKILL_TRACK) == 0) {
 			Comm.sendToChar(ch, "You have no idea how.\r\n");
 			return;
 		}
@@ -173,7 +173,7 @@ public final class Graph {
 		}
 
 		/* They passed the skill check. */
-		dir = findFirstStep(IN_ROOM(ch), IN_ROOM(vict));
+		dir = findFirstStep(ch.getInRoom(), vict.getInRoom());
 
 		switch (dir) {
 		case BFS_ERROR:
@@ -196,29 +196,29 @@ public final class Graph {
 		boolean found;
 		CharData tmp;
 
-		if (ch == null || HUNTING(ch) == null || FIGHTING(ch) != null)
+		if (ch == null || ch.getHunting() == null || ch.getFighting() != null)
 			return;
 
 		/* make sure the char still exists */
 		for (found = false, tmp = Db.characterList; tmp != null && !found; tmp = tmp.next)
-			if (HUNTING(ch) == tmp)
+			if (ch.getHunting() == tmp)
 				found = true;
 
 		if (!found) {
 			String actbuf = "Damn!  My prey is gone!!";
 
 			ActComm.doSay(ch, actbuf, 0, 0);
-			HUNTING(ch, null);
+			ch.setHunting(null);
 			return;
 		}
-		if ((dir = findFirstStep(IN_ROOM(ch), IN_ROOM(HUNTING(ch)))) < 0) {
-			String buf = Printf.format("Damn!  I lost %s!", HMHR(HUNTING(ch)));
+		if ((dir = findFirstStep(ch.getInRoom(), (ch.getHunting()).getInRoom())) < 0) {
+			String buf = Printf.format("Damn!  I lost %s!", HMHR(ch.getHunting()));
 			ActComm.doSay(ch, buf, 0, 0);
-			HUNTING(ch, null);
+			ch.setHunting(null);
 		} else {
 			ActMovement.performMove(ch, Direction.fromValue(dir), 1);
-			if (IN_ROOM(ch) == IN_ROOM(HUNTING(ch)))
-				Fight.hit(ch, HUNTING(ch), Spells.TYPE_UNDEFINED);
+			if (ch.getInRoom() == (ch.getHunting()).getInRoom())
+				Fight.hit(ch, ch.getHunting(), Spells.TYPE_UNDEFINED);
 		}
 	}
 }

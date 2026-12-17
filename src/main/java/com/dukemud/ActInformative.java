@@ -167,23 +167,23 @@ public final class ActInformative {
 
 		found = false;
 		for (j = 0; !found && j < NUM_WEARS; j++)
-			if (GET_EQ(i, j) != null && CAN_SEE_OBJ(ch, GET_EQ(i, j)))
+			if (i.getEq(j) != null && CAN_SEE_OBJ(ch, i.getEq(j)))
 				found = true;
 
 		if (found) {
 			Comm.sendToChar(ch, "\r\n");	/* act() does capitalization. */
 			Comm.act("$n is using:", FALSE, i, null, ch, Comm.TO_VICT);
 			for (j = 0; j < NUM_WEARS; j++)
-				if (GET_EQ(i, j) != null && CAN_SEE_OBJ(ch, GET_EQ(i, j))) {
+				if (i.getEq(j) != null && CAN_SEE_OBJ(ch, i.getEq(j))) {
 					Comm.sendToChar(ch, "%s", wearWhere[j]);
-					showObjToChar(GET_EQ(i, j), ch, SHOW_OBJ_SHORT);
+					showObjToChar(i.getEq(j), ch, SHOW_OBJ_SHORT);
 				}
 		}
-		if (ch != i && (IS_THIEF(ch) || GET_LEVEL(ch) >= LVL_IMMORT)) {
+		if (ch != i && (IS_THIEF(ch) || ch.getLevel() >= LVL_IMMORT)) {
 			found = false;
 			Comm.act("\r\nYou attempt to peek at $s inventory:", FALSE, i, null, ch, Comm.TO_VICT);
 			for (tmpObj = i.carrying; tmpObj != null; tmpObj = tmpObj.nextContent) {
-				if (CAN_SEE_OBJ(ch, tmpObj) && (randNumber(0, 20) < GET_LEVEL(ch))) {
+				if (CAN_SEE_OBJ(ch, tmpObj) && (randNumber(0, 20) < ch.getLevel())) {
 					showObjToChar(tmpObj, ch, SHOW_OBJ_SHORT);
 					found = true;
 				}
@@ -207,7 +207,7 @@ public final class ActInformative {
 	};
 
 	public static void listOneChar(CharData i, CharData ch) {
-		if (IS_NPC(i) && i.player.longDescr != null && GET_POS(i) == GET_DEFAULT_POS(i)) {
+		if (i.isNpc() && i.player.longDescr != null && i.getPos() == GET_DEFAULT_POS(i)) {
 			if (i.isAffectFlagged(AffectFlag.INVISIBLE))
 				Comm.sendToChar(ch, "*");
 
@@ -227,30 +227,30 @@ public final class ActInformative {
 			return;
 		}
 
-		if (IS_NPC(i))
+		if (i.isNpc())
 			Comm.sendToChar(ch, "%c%s", UPPER(i.player.shortDescr.charAt(0)), i.player.shortDescr.substring(1));
 		else
-			Comm.sendToChar(ch, "%s %s", i.player.name, GET_TITLE(i));
+			Comm.sendToChar(ch, "%s %s", i.player.name, i.getTitle());
 
 		if (i.isAffectFlagged(AffectFlag.INVISIBLE))
 			Comm.sendToChar(ch, " (invisible)");
 		if (i.isAffectFlagged(AffectFlag.HIDE))
 			Comm.sendToChar(ch, " (hidden)");
-		if (!IS_NPC(i) && i.desc == null)
+		if (!i.isNpc() && i.desc == null)
 			Comm.sendToChar(ch, " (linkless)");
-		if (!IS_NPC(i) && i.isPlayerFlagged(PlayerFlag.WRITING))
+		if (!i.isNpc() && i.isPlayerFlagged(PlayerFlag.WRITING))
 			Comm.sendToChar(ch, " (writing)");
 
-		if (GET_POS(i) != Position.FIGHTING)
-			Comm.sendToChar(ch, "%s", positions[GET_POS(i).value()]);
+		if (i.getPos() != Position.FIGHTING)
+			Comm.sendToChar(ch, "%s", positions[i.getPos().value()]);
 		else {
-			if (FIGHTING(i) != null) {
+			if (i.getFighting() != null) {
 				Comm.sendToChar(ch, " is here, fighting ");
-				if (FIGHTING(i) == ch)
+				if (i.getFighting() == ch)
 					Comm.sendToChar(ch, "YOU!");
 				else {
-					if (IN_ROOM(i) == IN_ROOM(FIGHTING(i)))
-						Comm.sendToChar(ch, "%s!", PERS(FIGHTING(i), ch));
+					if (i.getInRoom() == (i.getFighting()).getInRoom())
+						Comm.sendToChar(ch, "%s!", PERS(i.getFighting(), ch));
 					else
 						Comm.sendToChar(ch, "someone who has already left!");
 				}
@@ -277,7 +277,7 @@ public final class ActInformative {
 			if (ch != i) {
 				if (CAN_SEE(ch, i))
 					listOneChar(i, ch);
-				else if (IS_DARK(IN_ROOM(ch)) && !CAN_SEE_IN_DARK(ch) &&
+				else if (IS_DARK(ch.getInRoom()) && !CAN_SEE_IN_DARK(ch) &&
 						i.isAffectFlagged(AffectFlag.INFRAVISION))
 					Comm.sendToChar(ch, "You see a pair of glowing red eyes looking your way.\r\n");
 			}
@@ -319,7 +319,7 @@ public final class ActInformative {
 
 			len++;
 
-			if (GET_LEVEL(ch) >= LVL_IMMORT)
+			if (ch.getLevel() >= LVL_IMMORT)
 				Comm.sendToChar(ch, "%-5s - [%5d] %s\r\n", door.displayName(), GET_ROOM_VNUM(EXIT(ch, door).toRoom),
 						Db.world[EXIT(ch, door).toRoom].name);
 			else
@@ -335,7 +335,7 @@ public final class ActInformative {
 		if (ch.desc == null)
 			return;
 
-		if (IS_DARK(IN_ROOM(ch)) && !CAN_SEE_IN_DARK(ch)) {
+		if (IS_DARK(ch.getInRoom()) && !CAN_SEE_IN_DARK(ch)) {
 			Comm.sendToChar(ch, "It is pitch black...\r\n");
 			return;
 		} else if (ch.isAffectFlagged(AffectFlag.BLIND)) {
@@ -343,28 +343,28 @@ public final class ActInformative {
 			return;
 		}
 		Comm.sendToChar(ch, "%s", CCCYN(ch, cNRM));
-		if (!IS_NPC(ch) && ch.isPrefFlagged(PrefFlag.ROOMFLAGS)) {
+		if (!ch.isNpc() && ch.isPrefFlagged(PrefFlag.ROOMFLAGS)) {
 			StringBuilder buf = new StringBuilder();
-			sprintbit(Db.world[IN_ROOM(ch)].flags().bits(), RoomFlag.NAMES, buf, MAX_STRING_LENGTH);
-			Comm.sendToChar(ch, "[%5d] %s [ %s]", GET_ROOM_VNUM(IN_ROOM(ch)), Db.world[IN_ROOM(ch)].name, buf);
+			sprintbit(Db.world[ch.getInRoom()].flags().bits(), RoomFlag.NAMES, buf, MAX_STRING_LENGTH);
+			Comm.sendToChar(ch, "[%5d] %s [ %s]", GET_ROOM_VNUM(ch.getInRoom()), Db.world[ch.getInRoom()].name, buf);
 		} else
-			Comm.sendToChar(ch, "%s", Db.world[IN_ROOM(ch)].name);
+			Comm.sendToChar(ch, "%s", Db.world[ch.getInRoom()].name);
 
 		Comm.sendToChar(ch, "%s\r\n", CCNRM(ch, cNRM));
 
-		if ((!IS_NPC(ch) && !ch.isPrefFlagged(PrefFlag.BRIEF)) || ignoreBrief != 0 ||
-				Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.DEATH))
-			Comm.sendToChar(ch, "%s", Db.world[IN_ROOM(ch)].description);
+		if ((!ch.isNpc() && !ch.isPrefFlagged(PrefFlag.BRIEF)) || ignoreBrief != 0 ||
+				Db.world[ch.getInRoom()].isFlagged(RoomFlag.DEATH))
+			Comm.sendToChar(ch, "%s", Db.world[ch.getInRoom()].description);
 
 		/* autoexits */
-		if (!IS_NPC(ch) && ch.isPrefFlagged(PrefFlag.AUTOEXIT))
+		if (!ch.isNpc() && ch.isPrefFlagged(PrefFlag.AUTOEXIT))
 			doAutoExits(ch);
 
 		/* now list characters & objects */
 		Comm.sendToChar(ch, "%s", CCGRN(ch, cNRM));
-		listObjToChar(Db.world[IN_ROOM(ch)].contents, ch, SHOW_OBJ_LONG, FALSE);
+		listObjToChar(Db.world[ch.getInRoom()].contents, ch, SHOW_OBJ_LONG, FALSE);
 		Comm.sendToChar(ch, "%s", CCYEL(ch, cNRM));
-		listCharToChar(Db.world[IN_ROOM(ch)].people, ch);
+		listCharToChar(Db.world[ch.getInRoom()].people, ch);
 		Comm.sendToChar(ch, "%s", CCNRM(ch, cNRM));
 	}
 
@@ -492,15 +492,15 @@ public final class ActInformative {
 		arg = argh[0];
 
 		/* Does the argument match an extra desc in the room? */
-		if ((desc = findExdesc(arg, Db.world[IN_ROOM(ch)].exDescription)) != null && ++i == fnum) {
+		if ((desc = findExdesc(arg, Db.world[ch.getInRoom()].exDescription)) != null && ++i == fnum) {
 			Modify.pageString(ch.desc, desc, FALSE);
 			return;
 		}
 
 		/* Does the argument match an extra desc in the char's equipment? */
 		for (j = 0; j < NUM_WEARS && !found; j++)
-			if (GET_EQ(ch, j) != null && CAN_SEE_OBJ(ch, GET_EQ(ch, j)))
-				if ((desc = findExdesc(arg, GET_EQ(ch, j).exDescription)) != null && ++i == fnum) {
+			if (ch.getEq(j) != null && CAN_SEE_OBJ(ch, ch.getEq(j)))
+				if ((desc = findExdesc(arg, ch.getEq(j).exDescription)) != null && ++i == fnum) {
 					Comm.sendToChar(ch, "%s", desc);
 					found = true;
 				}
@@ -515,7 +515,7 @@ public final class ActInformative {
 		}
 
 		/* Does the argument match an extra desc of an object in the room? */
-		for (obj = Db.world[IN_ROOM(ch)].contents; obj != null && !found; obj = obj.nextContent)
+		for (obj = Db.world[ch.getInRoom()].contents; obj != null && !found; obj = obj.nextContent)
 			if (CAN_SEE_OBJ(ch, obj))
 				if ((desc = findExdesc(arg, obj.exDescription)) != null && ++i == fnum) {
 					Comm.sendToChar(ch, "%s", desc);
@@ -540,13 +540,13 @@ public final class ActInformative {
 		if (ch.desc == null)
 			return;
 
-		if (GET_POS(ch).isBelow(Position.SLEEPING))
+		if (ch.getPos().isBelow(Position.SLEEPING))
 			Comm.sendToChar(ch, "You can't see anything but stars!\r\n");
 		else if (ch.isAffectFlagged(AffectFlag.BLIND))
 			Comm.sendToChar(ch, "You can't see a damned thing, you're blind!\r\n");
-		else if (IS_DARK(IN_ROOM(ch)) && !CAN_SEE_IN_DARK(ch)) {
+		else if (IS_DARK(ch.getInRoom()) && !CAN_SEE_IN_DARK(ch)) {
 			Comm.sendToChar(ch, "It is pitch black...\r\n");
-			listCharToChar(Db.world[IN_ROOM(ch)].people, ch);	/* glowing red eyes */
+			listCharToChar(Db.world[ch.getInRoom()].people, ch);	/* glowing red eyes */
 		} else {
 			StringBuilder arg = new StringBuilder(), arg2 = new StringBuilder();
 
@@ -621,10 +621,10 @@ public final class ActInformative {
 
 		Comm.sendToChar(ch, "You are using:\r\n");
 		for (i = 0; i < NUM_WEARS; i++) {
-			if (GET_EQ(ch, i) != null) {
-				if (CAN_SEE_OBJ(ch, GET_EQ(ch, i))) {
+			if (ch.getEq(i) != null) {
+				if (CAN_SEE_OBJ(ch, ch.getEq(i))) {
 					Comm.sendToChar(ch, "%s", wearWhere[i]);
-					showObjToChar(GET_EQ(ch, i), ch, SHOW_OBJ_SHORT);
+					showObjToChar(ch.getEq(i), ch, SHOW_OBJ_SHORT);
 					found = true;
 				} else {
 					Comm.sendToChar(ch, "%s", wearWhere[i]);
@@ -640,7 +640,7 @@ public final class ActInformative {
 	public static void doScore(CharData ch, String argument, int cmd, int subcmd) {
 		TimeInfoData playingTime;
 
-		if (IS_NPC(ch))
+		if (ch.isNpc())
 			return;
 
 		Comm.sendToChar(ch, "You are %d years old.\r\n", GET_AGE(ch));
@@ -660,9 +660,9 @@ public final class ActInformative {
 		Comm.sendToChar(ch, "You have scored %d exp, and have %d gold coins.\r\n",
 				ch.getExp(), ch.getGold());
 
-		if (GET_LEVEL(ch) < LVL_IMMORT)
+		if (ch.getLevel() < LVL_IMMORT)
 			Comm.sendToChar(ch, "You need %d exp to reach your next level.\r\n",
-					PlayerClass.levelExp(GET_CLASS(ch), GET_LEVEL(ch) + 1) - ch.getExp());
+					PlayerClass.levelExp(ch.getCharClass(), ch.getLevel() + 1) - ch.getExp());
 
 		playingTime = realTimePassed((time(0) - ch.player.time.logon) +
 				ch.player.time.played, 0);
@@ -671,9 +671,9 @@ public final class ActInformative {
 				playingTime.hours, playingTime.hours == 1 ? "" : "s");
 
 		Comm.sendToChar(ch, "This ranks you as %s %s (level %d).\r\n",
-				GET_NAME(ch), GET_TITLE(ch), GET_LEVEL(ch));
+				ch.getName(), ch.getTitle(), ch.getLevel());
 
-		switch (GET_POS(ch)) {
+		switch (ch.getPos()) {
 		case DEAD:
 			Comm.sendToChar(ch, "You are DEAD!\r\n");
 			break;
@@ -696,7 +696,7 @@ public final class ActInformative {
 			Comm.sendToChar(ch, "You are sitting.\r\n");
 			break;
 		case FIGHTING:
-			Comm.sendToChar(ch, "You are fighting %s.\r\n", FIGHTING(ch) != null ? PERS(FIGHTING(ch), ch) : "thin air");
+			Comm.sendToChar(ch, "You are fighting %s.\r\n", ch.getFighting() != null ? PERS(ch.getFighting(), ch) : "thin air");
 			break;
 		case STANDING:
 			Comm.sendToChar(ch, "You are standing.\r\n");
@@ -797,7 +797,7 @@ public final class ActInformative {
 			Comm.sendToChar(ch, "The sky is %s and %s.\r\n", skyLook[Db.weatherInfo.sky],
 					Db.weatherInfo.change >= 0 ? "you feel a warm wind from south" :
 					"your foot tells you bad weather is due");
-			if (GET_LEVEL(ch) >= LVL_GOD)
+			if (ch.getLevel() >= LVL_GOD)
 				Comm.sendToChar(ch, "Pressure: %d (change: %d), Sky: %d (%s)\r\n",
 						Db.weatherInfo.pressure,
 						Db.weatherInfo.change,
@@ -944,34 +944,34 @@ public final class ActInformative {
 			else if ((tch = d.character) == null)
 				continue;
 
-			if (nameSearch.length() > 0 && strCmp(GET_NAME(tch), nameSearch.toString()) != 0 &&
-					GET_TITLE(tch).indexOf(nameSearch.toString()) < 0)
+			if (nameSearch.length() > 0 && strCmp(tch.getName(), nameSearch.toString()) != 0 &&
+					tch.getTitle().indexOf(nameSearch.toString()) < 0)
 				continue;
-			if (!CAN_SEE(ch, tch) || GET_LEVEL(tch) < low || GET_LEVEL(tch) > high)
+			if (!CAN_SEE(ch, tch) || tch.getLevel() < low || tch.getLevel() > high)
 				continue;
 			if (outlaws != 0 && !tch.isPlayerFlagged(PlayerFlag.KILLER) &&
 					!tch.isPlayerFlagged(PlayerFlag.THIEF))
 				continue;
 			if (questwho != 0 && !tch.isPrefFlagged(PrefFlag.QUEST))
 				continue;
-			if (localwho != 0 && Db.world[IN_ROOM(ch)].zone != Db.world[IN_ROOM(tch)].zone)
+			if (localwho != 0 && Db.world[ch.getInRoom()].zone != Db.world[tch.getInRoom()].zone)
 				continue;
-			if (whoRoom != 0 && (IN_ROOM(tch) != IN_ROOM(ch)))
+			if (whoRoom != 0 && (tch.getInRoom() != ch.getInRoom()))
 				continue;
-			if (showclass != 0 && (showclass & (1L << GET_CLASS(tch).value())) == 0)
+			if (showclass != 0 && (showclass & (1L << tch.getCharClass().value())) == 0)
 				continue;
 			if (shortList != 0) {
 				Comm.sendToChar(ch, "%s[%2d %s] %-12.12s%s%s",
-						(GET_LEVEL(tch) >= LVL_IMMORT ? CCYEL(ch, cSPR) : ""),
-						GET_LEVEL(tch), CLASS_ABBR(tch), GET_NAME(tch),
-						(GET_LEVEL(tch) >= LVL_IMMORT ? CCNRM(ch, cSPR) : ""),
+						(tch.getLevel() >= LVL_IMMORT ? CCYEL(ch, cSPR) : ""),
+						tch.getLevel(), CLASS_ABBR(tch), tch.getName(),
+						(tch.getLevel() >= LVL_IMMORT ? CCNRM(ch, cSPR) : ""),
 						(((++numCanSee % 4) == 0) ? "\r\n" : ""));
 			} else {
 				numCanSee++;
 				Comm.sendToChar(ch, "%s[%2d %s] %s %s",
-						(GET_LEVEL(tch) >= LVL_IMMORT ? CCYEL(ch, cSPR) : ""),
-						GET_LEVEL(tch), CLASS_ABBR(tch), GET_NAME(tch),
-						GET_TITLE(tch));
+						(tch.getLevel() >= LVL_IMMORT ? CCYEL(ch, cSPR) : ""),
+						tch.getLevel(), CLASS_ABBR(tch), tch.getName(),
+						tch.getTitle());
 
 				if (tch.getInvisLevel() != 0)
 					Comm.sendToChar(ch, " (i%d)", tch.getInvisLevel());
@@ -993,7 +993,7 @@ public final class ActInformative {
 					Comm.sendToChar(ch, " (THIEF)");
 				if (tch.isPlayerFlagged(PlayerFlag.KILLER))
 					Comm.sendToChar(ch, " (KILLER)");
-				if (GET_LEVEL(tch) >= LVL_IMMORT)
+				if (tch.getLevel() >= LVL_IMMORT)
 					Comm.sendToChar(ch, "%s", CCNRM(ch, cSPR));	/* C passes this as the format string */
 				Comm.sendToChar(ch, "\r\n");
 			}				/* endif shortlist */
@@ -1097,22 +1097,22 @@ public final class ActInformative {
 
 				if (hostSearch.length() > 0 && d.host.indexOf(hostSearch.toString()) < 0)
 					continue;
-				if (nameSearch.length() > 0 && strCmp(GET_NAME(tch), nameSearch.toString()) != 0)
+				if (nameSearch.length() > 0 && strCmp(tch.getName(), nameSearch.toString()) != 0)
 					continue;
-				if (!CAN_SEE(ch, tch) || GET_LEVEL(tch) < low || GET_LEVEL(tch) > high)
+				if (!CAN_SEE(ch, tch) || tch.getLevel() < low || tch.getLevel() > high)
 					continue;
 				if (outlaws != 0 && !tch.isPlayerFlagged(PlayerFlag.KILLER) &&
 						!tch.isPlayerFlagged(PlayerFlag.THIEF))
 					continue;
-				if (showclass != 0 && (showclass & (1L << GET_CLASS(tch).value())) == 0)
+				if (showclass != 0 && (showclass & (1L << tch.getCharClass().value())) == 0)
 					continue;
-				if (ch.getInvisLevel() > GET_LEVEL(ch))
+				if (ch.getInvisLevel() > ch.getLevel())
 					continue;
 
 				if (d.original != null)
-					classname = Printf.format("[%2d %s]", GET_LEVEL(d.original), CLASS_ABBR(d.original));
+					classname = Printf.format("[%2d %s]", d.original.getLevel(), CLASS_ABBR(d.original));
 				else
-					classname = Printf.format("[%2d %s]", GET_LEVEL(d.character), CLASS_ABBR(d.character));
+					classname = Printf.format("[%2d %s]", d.character.getLevel(), CLASS_ABBR(d.character));
 			} else
 				classname = "   -   ";
 
@@ -1125,7 +1125,7 @@ public final class ActInformative {
 			else
 				state = ConnectionState.NAMES[STATE(d).value()];
 
-			if (d.character != null && STATE(d) == ConnectionState.PLAYING && GET_LEVEL(d.character) < LVL_GOD)
+			if (d.character != null && STATE(d) == ConnectionState.PLAYING && d.character.getLevel() < LVL_GOD)
 				idletime = Printf.format("%3d", d.character.charSpecials.timer *
 						SECS_PER_MUD_HOUR / SECS_PER_REAL_MIN);
 			else
@@ -1193,7 +1193,7 @@ public final class ActInformative {
 			Comm.sendToChar(ch, "%s\r\n", circlemudVersion);
 			break;
 		case Interpreter.SCMD_WHOAMI:
-			Comm.sendToChar(ch, "%s\r\n", GET_NAME(ch));
+			Comm.sendToChar(ch, "%s\r\n", ch.getName());
 			break;
 		default:
 			log("SYSERR: Unhandled case in do_gen_ps. (%d)", subcmd);
@@ -1212,21 +1212,21 @@ public final class ActInformative {
 					continue;
 				if ((i = (d.original != null ? d.original : d.character)) == null)
 					continue;
-				if (IN_ROOM(i) == NOWHERE || !CAN_SEE(ch, i))
+				if (i.getInRoom() == NOWHERE || !CAN_SEE(ch, i))
 					continue;
-				if (Db.world[IN_ROOM(ch)].zone != Db.world[IN_ROOM(i)].zone)
+				if (Db.world[ch.getInRoom()].zone != Db.world[i.getInRoom()].zone)
 					continue;
-				Comm.sendToChar(ch, "%-20s - %s\r\n", GET_NAME(i), Db.world[IN_ROOM(i)].name);
+				Comm.sendToChar(ch, "%-20s - %s\r\n", i.getName(), Db.world[i.getInRoom()].name);
 			}
 		} else {			/* print only FIRST char, not all. */
 			for (i = Db.characterList; i != null; i = i.next) {
-				if (IN_ROOM(i) == NOWHERE || i == ch)
+				if (i.getInRoom() == NOWHERE || i == ch)
 					continue;
-				if (!CAN_SEE(ch, i) || Db.world[IN_ROOM(i)].zone != Db.world[IN_ROOM(ch)].zone)
+				if (!CAN_SEE(ch, i) || Db.world[i.getInRoom()].zone != Db.world[ch.getInRoom()].zone)
 					continue;
 				if (isname(arg, i.player.name) == 0)
 					continue;
-				Comm.sendToChar(ch, "%-25s - %s\r\n", GET_NAME(i), Db.world[IN_ROOM(i)].name);
+				Comm.sendToChar(ch, "%-25s - %s\r\n", i.getName(), Db.world[i.getInRoom()].name);
 				return;
 			}
 			Comm.sendToChar(ch, "Nobody around by that name.\r\n");
@@ -1264,21 +1264,21 @@ public final class ActInformative {
 			for (d = Db.descriptorList; d != null; d = d.next)
 				if (STATE(d) == ConnectionState.PLAYING) {
 					i = (d.original != null ? d.original : d.character);
-					if (i != null && CAN_SEE(ch, i) && (IN_ROOM(i) != NOWHERE)) {
+					if (i != null && CAN_SEE(ch, i) && (i.getInRoom() != NOWHERE)) {
 						if (d.original != null)
 							Comm.sendToChar(ch, "%-20s - [%5d] %s (in %s)\r\n",
-									GET_NAME(i), GET_ROOM_VNUM(IN_ROOM(d.character)),
-									Db.world[IN_ROOM(d.character)].name, GET_NAME(d.character));
+									i.getName(), GET_ROOM_VNUM(d.character.getInRoom()),
+									Db.world[d.character.getInRoom()].name, d.character.getName());
 						else
-							Comm.sendToChar(ch, "%-20s - [%5d] %s\r\n", GET_NAME(i), GET_ROOM_VNUM(IN_ROOM(i)), Db.world[IN_ROOM(i)].name);
+							Comm.sendToChar(ch, "%-20s - [%5d] %s\r\n", i.getName(), GET_ROOM_VNUM(i.getInRoom()), Db.world[i.getInRoom()].name);
 					}
 				}
 		} else {
 			for (i = Db.characterList; i != null; i = i.next)
-				if (CAN_SEE(ch, i) && IN_ROOM(i) != NOWHERE && isname(arg, i.player.name) != 0) {
+				if (CAN_SEE(ch, i) && i.getInRoom() != NOWHERE && isname(arg, i.player.name) != 0) {
 					found = 1;
-					Comm.sendToChar(ch, "M%3d. %-25s - [%5d] %s\r\n", ++num, GET_NAME(i),
-							GET_ROOM_VNUM(IN_ROOM(i)), Db.world[IN_ROOM(i)].name);
+					Comm.sendToChar(ch, "M%3d. %-25s - [%5d] %s\r\n", ++num, i.getName(),
+							GET_ROOM_VNUM(i.getInRoom()), Db.world[i.getInRoom()].name);
 				}
 			for (num = 0, k = Db.objectList; k != null; k = k.next)
 				if (CAN_SEE_OBJ(ch, k) && isname(arg, k.name) != 0) {
@@ -1295,7 +1295,7 @@ public final class ActInformative {
 
 		Interpreter.oneArgument(argument, arg);
 
-		if (GET_LEVEL(ch) >= LVL_IMMORT)
+		if (ch.getLevel() >= LVL_IMMORT)
 			performImmortWhere(ch, arg.toString());
 		else
 			performMortalWhere(ch, arg.toString());
@@ -1305,7 +1305,7 @@ public final class ActInformative {
 		StringBuilder buf = new StringBuilder();
 		int i;
 
-		if (IS_NPC(ch)) {
+		if (ch.isNpc()) {
 			Comm.sendToChar(ch, "You ain't nothin' but a hound-dog.\r\n");
 			return;
 		}
@@ -1313,18 +1313,18 @@ public final class ActInformative {
 		/* snprintf into a MAX_STRING_LENGTH buffer: stop before it would overflow */
 		for (i = 1; i < LVL_IMMORT; i++) {
 			String part = Printf.format("[%2d] %8d-%-8d : ", i,
-					PlayerClass.levelExp(GET_CLASS(ch), i), PlayerClass.levelExp(GET_CLASS(ch), i + 1) - 1);
+					PlayerClass.levelExp(ch.getCharClass(), i), PlayerClass.levelExp(ch.getCharClass(), i + 1) - 1);
 			if (buf.length() + part.length() >= MAX_STRING_LENGTH)
 				break;
 			buf.append(part);
 
-			switch (GET_SEX(ch)) {
+			switch (ch.getSex()) {
 			case MALE:
 			case NEUTRAL:
-				part = Printf.format("%s\r\n", PlayerClass.titleMale(GET_CLASS(ch), i));
+				part = Printf.format("%s\r\n", PlayerClass.titleMale(ch.getCharClass(), i));
 				break;
 			case FEMALE:
-				part = Printf.format("%s\r\n", PlayerClass.titleFemale(GET_CLASS(ch), i));
+				part = Printf.format("%s\r\n", PlayerClass.titleFemale(ch.getCharClass(), i));
 				break;
 			default:
 				part = "Oh dear.  You seem to be sexless.\r\n";
@@ -1337,7 +1337,7 @@ public final class ActInformative {
 
 		if (buf.length() < MAX_STRING_LENGTH)
 			buf.append(Printf.format("[%2d] %8d          : Immortality\r\n",
-					LVL_IMMORT, PlayerClass.levelExp(GET_CLASS(ch), LVL_IMMORT)));
+					LVL_IMMORT, PlayerClass.levelExp(ch.getCharClass(), LVL_IMMORT)));
 		Modify.pageString(ch.desc, buf.toString(), TRUE);
 	}
 
@@ -1356,11 +1356,11 @@ public final class ActInformative {
 			Comm.sendToChar(ch, "Easy!  Very easy indeed!\r\n");
 			return;
 		}
-		if (!IS_NPC(victim)) {
+		if (!victim.isNpc()) {
 			Comm.sendToChar(ch, "Would you like to borrow a cross and a shovel?\r\n");
 			return;
 		}
-		diff = (GET_LEVEL(victim) - GET_LEVEL(ch));
+		diff = (victim.getLevel() - ch.getLevel());
 
 		if (diff <= -10)
 			Comm.sendToChar(ch, "Now where did that chicken go?\r\n");
@@ -1398,8 +1398,8 @@ public final class ActInformative {
 			else
 				diagCharToChar(vict, ch);
 		} else {
-			if (FIGHTING(ch) != null)
-				diagCharToChar(FIGHTING(ch), ch);
+			if (ch.getFighting() != null)
+				diagCharToChar(ch.getFighting(), ch);
 			else
 				Comm.sendToChar(ch, "Diagnose who?\r\n");
 		}
@@ -1413,7 +1413,7 @@ public final class ActInformative {
 		StringBuilder arg = new StringBuilder();
 		int tp;
 
-		if (IS_NPC(ch))
+		if (ch.isNpc())
 			return;
 
 		Interpreter.oneArgument(argument, arg);
@@ -1436,7 +1436,7 @@ public final class ActInformative {
 	public static void doToggle(CharData ch, String argument, int cmd, int subcmd) {
 		String buf2;
 
-		if (IS_NPC(ch))
+		if (ch.isNpc())
 			return;
 
 		if (GET_WIMP_LEV(ch) == 0)
@@ -1444,7 +1444,7 @@ public final class ActInformative {
 		else
 			buf2 = Printf.format("%-3.3d", GET_WIMP_LEV(ch));
 
-		if (GET_LEVEL(ch) >= LVL_IMMORT) {
+		if (ch.getLevel() >= LVL_IMMORT) {
 			Comm.sendToChar(ch,
 					"      No Hassle: %-3s    "
 					+ "      Holylight: %-3s    "
@@ -1535,11 +1535,11 @@ public final class ActInformative {
 		Interpreter.oneArgument(argument, arg);
 
 		if (arg.length() > 0) {
-			if ((vict = getCharVis(ch, arg.toString(), null, FIND_CHAR_WORLD)) == null || IS_NPC(vict)) {
+			if ((vict = getCharVis(ch, arg.toString(), null, FIND_CHAR_WORLD)) == null || vict.isNpc()) {
 				Comm.sendToChar(ch, "Who is that?\r\n");
 				return;
 			}
-			if (GET_LEVEL(ch) < GET_LEVEL(vict)) {
+			if (ch.getLevel() < vict.getLevel()) {
 				Comm.sendToChar(ch, "You can't see the commands of people above your level.\r\n");
 				return;
 			}
@@ -1554,13 +1554,13 @@ public final class ActInformative {
 		Comm.sendToChar(ch, "The following %s%s are available to %s:\r\n",
 				wizhelp != 0 ? "privileged " : "",
 				socials != 0 ? "socials" : "commands",
-				vict == ch ? "you" : GET_NAME(vict));
+				vict == ch ? "you" : vict.getName());
 
 		/* cmd_num starts at 1, not 0, to remove 'RESERVED' */
 		for (no = 1, cmdNum = 1; Interpreter.cmdInfo[cmdSortInfo[cmdNum]].command.charAt(0) != '\n'; cmdNum++) {
 			i = cmdSortInfo[cmdNum];
 
-			if (Interpreter.cmdInfo[i].minimumLevel < 0 || GET_LEVEL(vict) < Interpreter.cmdInfo[i].minimumLevel)
+			if (Interpreter.cmdInfo[i].minimumLevel < 0 || vict.getLevel() < Interpreter.cmdInfo[i].minimumLevel)
 				continue;
 
 			if ((Interpreter.cmdInfo[i].minimumLevel >= LVL_IMMORT) != (wizhelp != 0))

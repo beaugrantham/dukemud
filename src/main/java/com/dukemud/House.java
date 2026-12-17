@@ -503,7 +503,7 @@ public final class House {
 		else if ((i = findHouse(atoi(arg))) == NOWHERE)
 			sendToChar(ch, "Unknown house.\r\n");
 		else {
-			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "Payment for house %s collected by %s.", arg, GET_NAME(ch));
+			mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "Payment for house %s collected by %s.", arg, ch.getName());
 
 			houseControl[i].lastPayment = System.currentTimeMillis() / 1000L;
 			houseSaveControl();
@@ -537,17 +537,17 @@ public final class House {
 
 		oneArgument(argument, arg);
 
-		if (!Db.world[IN_ROOM(ch)].isFlagged(RoomFlag.HOUSE))
+		if (!Db.world[ch.getInRoom()].isFlagged(RoomFlag.HOUSE))
 			sendToChar(ch, "You must be in your house to set guests.\r\n");
-		else if ((i = findHouse(GET_ROOM_VNUM(IN_ROOM(ch)))) == NOWHERE)
+		else if ((i = findHouse(GET_ROOM_VNUM(ch.getInRoom()))) == NOWHERE)
 			sendToChar(ch, "Um.. this house seems to be screwed up.\r\n");
-		else if (GET_IDNUM(ch) != houseControl[i].owner)
+		else if (ch.getIdnum() != houseControl[i].owner)
 			sendToChar(ch, "Only the primary owner can set guests.\r\n");
 		else if (arg.length() == 0)
 			houseListGuests(ch, i, FALSE);
 		else if ((id = getIdByName(arg.toString())) < 0)
 			sendToChar(ch, "No such player.\r\n");
-		else if (id == GET_IDNUM(ch))
+		else if (id == ch.getIdnum())
 			sendToChar(ch, "It's your house!\r\n");
 		else {
 			for (j = 0; j < houseControl[i].numOfGuests; j++)
@@ -588,15 +588,15 @@ public final class House {
 	public static int houseCanEnter(CharData ch, int house) {
 		int i, j;
 
-		if (GET_LEVEL(ch) >= LVL_GRGOD || (i = findHouse(house)) == NOWHERE)
+		if (ch.getLevel() >= LVL_GRGOD || (i = findHouse(house)) == NOWHERE)
 			return (1);
 
 		switch (houseControl[i].mode) {
 		case HOUSE_PRIVATE:
-			if (GET_IDNUM(ch) == houseControl[i].owner)
+			if (ch.getIdnum() == houseControl[i].owner)
 				return (1);
 			for (j = 0; j < houseControl[i].numOfGuests; j++)
-				if (GET_IDNUM(ch) == houseControl[i].guests[j])
+				if (ch.getIdnum() == houseControl[i].guests[j])
 					return (1);
 		}
 

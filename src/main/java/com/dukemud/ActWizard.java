@@ -115,7 +115,7 @@ public final class ActWizard {
 		if (ch.isPrefFlagged(PrefFlag.NOREPEAT))
 			sendToChar(ch, "Sent.\r\n");
 		else
-			sendToChar(ch, "You send '%s' to %s.\r\n", buf, GET_NAME(vict));
+			sendToChar(ch, "You send '%s' to %s.\r\n", buf, vict.getName());
 	}
 
 	/* take a string, and return an rnum.. used for goto, at, etc.  -je 4/6/93 */
@@ -143,17 +143,17 @@ public final class ActWizard {
 			IntRef num = new IntRef(getNumber(mobobjref));
 
 			if ((targetMob = getCharVis(ch, mobobjstr[0], num, FIND_CHAR_WORLD)) != null) {
-				if ((location = IN_ROOM(targetMob)) == NOWHERE) {
+				if ((location = targetMob.getInRoom()) == NOWHERE) {
 					sendToChar(ch, "That character is currently lost.\r\n");
 					return (NOWHERE);
 				}
 			} else if ((targetObj = getObjVis(ch, mobobjstr[0], num)) != null) {
 				if (targetObj.inRoom != NOWHERE)
 					location = targetObj.inRoom;
-				else if (targetObj.carriedBy != null && IN_ROOM(targetObj.carriedBy) != NOWHERE)
-					location = IN_ROOM(targetObj.carriedBy);
-				else if (targetObj.wornBy != null && IN_ROOM(targetObj.wornBy) != NOWHERE)
-					location = IN_ROOM(targetObj.wornBy);
+				else if (targetObj.carriedBy != null && targetObj.carriedBy.getInRoom() != NOWHERE)
+					location = targetObj.carriedBy.getInRoom();
+				else if (targetObj.wornBy != null && targetObj.wornBy.getInRoom() != NOWHERE)
+					location = targetObj.wornBy.getInRoom();
 
 				if (location == NOWHERE) {
 					sendToChar(ch, "That object is currently not in a room.\r\n");
@@ -168,7 +168,7 @@ public final class ActWizard {
 		}
 
 		/* a location has been found -- if you're >= GRGOD, no restrictions. */
-		if (GET_LEVEL(ch) >= LVL_GRGOD)
+		if (ch.getLevel() >= LVL_GRGOD)
 			return (location);
 
 		if (Db.world[location].isFlagged(RoomFlag.GODROOM))
@@ -202,13 +202,13 @@ public final class ActWizard {
 			return;
 
 		/* a location has been found. */
-		originalLoc = IN_ROOM(ch);
+		originalLoc = ch.getInRoom();
 		charFromRoom(ch);
 		charToRoom(ch, location);
 		commandInterpreter(ch, command.toString());
 
 		/* check if the char is still there */
-		if (IN_ROOM(ch) == location) {
+		if (ch.getInRoom() == location) {
 			charFromRoom(ch);
 			charToRoom(ch, originalLoc);
 		}
@@ -247,19 +247,19 @@ public final class ActWizard {
 			else if (victim == ch)
 				sendToChar(ch, "That doesn't make much sense, does it?\r\n");
 			else {
-				if ((GET_LEVEL(ch) < GET_LEVEL(victim)) && !IS_NPC(victim)) {
+				if ((ch.getLevel() < victim.getLevel()) && !victim.isNpc()) {
 					sendToChar(ch, "Go transfer someone your own size.\r\n");
 					return;
 				}
 				act("$n disappears in a mushroom cloud.", FALSE, victim, null, null, TO_ROOM);
 				charFromRoom(victim);
-				charToRoom(victim, IN_ROOM(ch));
+				charToRoom(victim, ch.getInRoom());
 				act("$n arrives from a puff of smoke.", FALSE, victim, null, null, TO_ROOM);
 				act("$n has transferred you!", FALSE, ch, null, victim, TO_VICT);
 				ActInformative.lookAtRoom(victim, 0);
 			}
 		} else {			/* Trans All */
-			if (GET_LEVEL(ch) < LVL_GRGOD) {
+			if (ch.getLevel() < LVL_GRGOD) {
 				sendToChar(ch, "I think not.\r\n");
 				return;
 			}
@@ -267,11 +267,11 @@ public final class ActWizard {
 			for (i = descriptorList; i != null; i = i.next)
 				if (STATE(i) == ConnectionState.PLAYING && i.character != null && i.character != ch) {
 					victim = i.character;
-					if (GET_LEVEL(victim) >= GET_LEVEL(ch))
+					if (victim.getLevel() >= ch.getLevel())
 						continue;
 					act("$n disappears in a mushroom cloud.", FALSE, victim, null, null, TO_ROOM);
 					charFromRoom(victim);
-					charToRoom(victim, IN_ROOM(ch));
+					charToRoom(victim, ch.getInRoom());
 					act("$n arrives from a puff of smoke.", FALSE, victim, null, null, TO_ROOM);
 					act("$n has transferred you!", FALSE, ch, null, victim, TO_VICT);
 					ActInformative.lookAtRoom(victim, 0);
@@ -293,7 +293,7 @@ public final class ActWizard {
 			sendToChar(ch, "%s", NOPERSON);
 		else if (victim == ch)
 			sendToChar(ch, "Use 'goto' to teleport yourself.\r\n");
-		else if (GET_LEVEL(victim) >= GET_LEVEL(ch))
+		else if (victim.getLevel() >= ch.getLevel())
 			sendToChar(ch, "Maybe you shouldn't do that.\r\n");
 		else if (buf2.length() == 0)
 			sendToChar(ch, "Where do you wish to send this person?\r\n");
@@ -329,7 +329,7 @@ public final class ActWizard {
 	public static void doStatRoom(CharData ch) {
 		StringBuilder buf2 = new StringBuilder();
 		ExtraDescrData desc;
-		RoomData rm = world[IN_ROOM(ch)];
+		RoomData rm = world[ch.getInRoom()];
 		int i, found, column;
 		ObjData j;
 		CharData k;
@@ -339,7 +339,7 @@ public final class ActWizard {
 		sprinttype(rm.sectorType.value(), SectorType.NAMES, buf2, MAX_STRING_LENGTH);
 		sendToChar(ch, "Zone: [%3d], VNum: [%s%5d%s], RNum: [%5d], Type: %s\r\n",
 			zoneTable[rm.zone].number, CCGRN(ch, cNRM), rm.number,
-			CCNRM(ch, cNRM), IN_ROOM(ch), buf2);
+			CCNRM(ch, cNRM), ch.getInRoom(), buf2);
 
 		sprintbit(rm.flags().bits(), RoomFlag.NAMES, buf2, MAX_STRING_LENGTH);
 		sendToChar(ch, "SpecProc: %s, Flags: %s\r\n", rm.func == null ? "None" : "Exists", buf2);
@@ -359,8 +359,8 @@ public final class ActWizard {
 			if (!CAN_SEE(ch, k))
 				continue;
 
-			column += sendToChar(ch, "%s %s(%s)", found++ != 0 ? "," : "", GET_NAME(k),
-				!IS_NPC(k) ? "PC" : (!IS_MOB(k) ? "NPC" : "MOB"));
+			column += sendToChar(ch, "%s %s(%s)", found++ != 0 ? "," : "", k.getName(),
+				!k.isNpc() ? "PC" : (!IS_MOB(k) ? "NPC" : "MOB"));
 			if (column >= 62) {
 				sendToChar(ch, "%s\r\n", k.nextInRoom != null ? "," : "");
 				found = FALSE;
@@ -452,8 +452,8 @@ public final class ActWizard {
 		 *       character holding the object. Therefore, we do not need CAN_SEE().
 		 */
 		sendToChar(ch, "In object: %s, ", j.inObj != null ? j.inObj.shortDescription : "None");
-		sendToChar(ch, "Carried by: %s, ", j.carriedBy != null ? GET_NAME(j.carriedBy) : "Nobody");
-		sendToChar(ch, "Worn by: %s\r\n", j.wornBy != null ? GET_NAME(j.wornBy) : "Nobody");
+		sendToChar(ch, "Carried by: %s, ", j.carriedBy != null ? j.carriedBy.getName() : "Nobody");
+		sendToChar(ch, "Worn by: %s\r\n", j.wornBy != null ? j.wornBy.getName() : "Nobody");
 
 		switch (GET_OBJ_TYPE(j)) {
 		case LIGHT:
@@ -557,10 +557,10 @@ public final class ActWizard {
 		FollowType fol;
 		AffectedType aff;
 
-		sprinttype(GET_SEX(k).value(), Sex.NAMES, buf, MAX_STRING_LENGTH);
+		sprinttype(k.getSex().value(), Sex.NAMES, buf, MAX_STRING_LENGTH);
 		sendToChar(ch, "%s %s '%s'  IDNum: [%5d], In room [%5d]\r\n",
-			buf, (!IS_NPC(k) ? "PC" : (!IS_MOB(k) ? "NPC" : "MOB")),
-			GET_NAME(k), GET_IDNUM(k), GET_ROOM_VNUM(IN_ROOM(k)));
+			buf, (!k.isNpc() ? "PC" : (!IS_MOB(k) ? "NPC" : "MOB")),
+			k.getName(), k.getIdnum(), GET_ROOM_VNUM(k.getInRoom()));
 
 		if (IS_MOB(k))
 			sendToChar(ch, "Alias: %s, VNum: [%5d], RNum: [%5d]\r\n", k.player.name, GET_MOB_VNUM(k), GET_MOB_RNUM(k));
@@ -569,12 +569,12 @@ public final class ActWizard {
 
 		sendToChar(ch, "L-Des: %s", k.player.longDescr != null ? k.player.longDescr : "<None>\r\n");
 
-		sprinttype(k.player.chclass.value(), IS_NPC(k) ? npcClassTypes : PlayerClass.pcClassTypes, buf, MAX_STRING_LENGTH);
+		sprinttype(k.player.chclass.value(), k.isNpc() ? npcClassTypes : PlayerClass.pcClassTypes, buf, MAX_STRING_LENGTH);
 		sendToChar(ch, "%sClass: %s, Lev: [%s%2d%s], XP: [%s%7d%s], Align: [%4d]\r\n",
-			IS_NPC(k) ? "Monster " : "", buf, CCYEL(ch, cNRM), GET_LEVEL(k), CCNRM(ch, cNRM),
+			k.isNpc() ? "Monster " : "", buf, CCYEL(ch, cNRM), k.getLevel(), CCNRM(ch, cNRM),
 			CCYEL(ch, cNRM), k.getExp(), CCNRM(ch, cNRM), k.getAlignment());
 
-		if (!IS_NPC(k)) {
+		if (!k.isNpc()) {
 			String buf1, buf2;
 
 			buf1 = strlcpyCopy(asctime(k.player.time.birth), 64);
@@ -613,10 +613,10 @@ public final class ActWizard {
 			k.points.damroll, GET_SAVE(k, 0), GET_SAVE(k, 1), GET_SAVE(k, 2),
 			GET_SAVE(k, 3), GET_SAVE(k, 4));
 
-		sprinttype(GET_POS(k).value(), Position.NAMES, buf, MAX_STRING_LENGTH);
-		sendToChar(ch, "Pos: %s, Fighting: %s", buf, FIGHTING(k) != null ? GET_NAME(FIGHTING(k)) : "Nobody");
+		sprinttype(k.getPos().value(), Position.NAMES, buf, MAX_STRING_LENGTH);
+		sendToChar(ch, "Pos: %s, Fighting: %s", buf, k.getFighting() != null ? (k.getFighting()).getName() : "Nobody");
 
-		if (IS_NPC(k))
+		if (k.isNpc())
 			sendToChar(ch, ", Attack type: %s", Fight.attackHitText[k.mobSpecials.attackType].singular);
 
 		if (k.desc != null) {
@@ -624,7 +624,7 @@ public final class ActWizard {
 			sendToChar(ch, ", Connected: %s", buf);
 		}
 
-		if (IS_NPC(k)) {
+		if (k.isNpc()) {
 			sprinttype(k.mobSpecials.defaultPos.value(), Position.NAMES, buf, MAX_STRING_LENGTH);
 			sendToChar(ch, ", Default position: %s\r\n", buf);
 			sprintbit(k.mobFlags().bits(), MobFlag.NAMES, buf, MAX_STRING_LENGTH);
@@ -646,17 +646,17 @@ public final class ActWizard {
 
 		for (i = 0, j = k.carrying; j != null; j = j.nextContent, i++)
 			;
-		sendToChar(ch, "Carried: weight: %d, items: %d; Items in: inventory: %d, ", IS_CARRYING_W(k), IS_CARRYING_N(k), i);
+		sendToChar(ch, "Carried: weight: %d, items: %d; Items in: inventory: %d, ", k.getCarryWeight(), k.getCarryItems(), i);
 
 		for (i = 0, i2 = 0; i < NUM_WEARS; i++)
-			if (GET_EQ(k, i) != null)
+			if (k.getEq(i) != null)
 				i2++;
 		sendToChar(ch, "eq: %d\r\n", i2);
 
-		if (!IS_NPC(k))
+		if (!k.isNpc())
 			sendToChar(ch, "Hunger: %d, Thirst: %d, Drunk: %d\r\n", GET_COND(k, FULL), GET_COND(k, THIRST), GET_COND(k, DRUNK));
 
-		column = sendToChar(ch, "Master is: %s, Followers are:", k.master != null ? GET_NAME(k.master) : "<none>");
+		column = sendToChar(ch, "Master is: %s, Followers are:", k.master != null ? k.master.getName() : "<none>");
 		if (k.followers == null)
 			sendToChar(ch, " <none>\r\n");
 		else {
@@ -739,7 +739,7 @@ public final class ActWizard {
 					storeToChar(tmpStore, victim);
 					victim.player.time.logon = tmpStore.lastLogon;
 					charToRoom(victim, 0);
-					if (GET_LEVEL(victim) > GET_LEVEL(ch))
+					if (victim.getLevel() > ch.getLevel())
 						sendToChar(ch, "Sorry, you can't do that.\r\n");
 					else
 						doStatCharacter(ch, victim);
@@ -768,7 +768,7 @@ public final class ActWizard {
 				doStatObject(ch, object);
 			else if ((victim = getCharVis(ch, name[0], number, FIND_CHAR_ROOM)) != null)
 				doStatCharacter(ch, victim);
-			else if ((object = getObjInListVis(ch, name[0], number, world[IN_ROOM(ch)].contents)) != null)
+			else if ((object = getObjInListVis(ch, name[0], number, world[ch.getInRoom()].contents)) != null)
 				doStatObject(ch, object);
 			else if ((victim = getCharVis(ch, name[0], number, FIND_CHAR_WORLD)) != null)
 				doStatCharacter(ch, victim);
@@ -789,21 +789,21 @@ public final class ActWizard {
 		oneArgument(argument, arg);
 
 		if (arg.length() == 0) {
-			log("(GC) Shutdown by %s.", GET_NAME(ch));
+			log("(GC) Shutdown by %s.", ch.getName());
 			Comm.sendToAll("Shutting down.\r\n");
 			Comm.circleShutdown = 1;
 		} else if (strCmp(arg.toString(), "reboot") == 0) {
-			log("(GC) Reboot by %s.", GET_NAME(ch));
+			log("(GC) Reboot by %s.", ch.getName());
 			Comm.sendToAll("Rebooting.. come back in a minute or two.\r\n");
 			touch(FASTBOOT_FILE);
 			Comm.circleShutdown = Comm.circleReboot = 1;
 		} else if (strCmp(arg.toString(), "die") == 0) {
-			log("(GC) Shutdown by %s.", GET_NAME(ch));
+			log("(GC) Shutdown by %s.", ch.getName());
 			Comm.sendToAll("Shutting down for maintenance.\r\n");
 			touch(KILLSCRIPT_FILE);
 			Comm.circleShutdown = 1;
 		} else if (strCmp(arg.toString(), "pause") == 0) {
-			log("(GC) Shutdown by %s.", GET_NAME(ch));
+			log("(GC) Shutdown by %s.", ch.getName());
 			Comm.sendToAll("Shutting down for maintenance.\r\n");
 			touch(PAUSE_FILE);
 			Comm.circleShutdown = 1;
@@ -848,7 +848,7 @@ public final class ActWizard {
 			else
 				tch = victim;
 
-			if (GET_LEVEL(tch) >= GET_LEVEL(ch)) {
+			if (tch.getLevel() >= ch.getLevel()) {
 				sendToChar(ch, "You can't.\r\n");
 				return;
 			}
@@ -878,12 +878,12 @@ public final class ActWizard {
 			sendToChar(ch, "Hee hee... we are jolly funny today, eh?\r\n");
 		else if (victim.desc != null)
 			sendToChar(ch, "You can't do that, the body is already in use!\r\n");
-		else if ((GET_LEVEL(ch) < LVL_IMPL) && !IS_NPC(victim))
+		else if ((ch.getLevel() < LVL_IMPL) && !victim.isNpc())
 			sendToChar(ch, "You aren't holy enough to use a mortal's body.\r\n");
-		else if (GET_LEVEL(ch) < LVL_GRGOD && Db.world[IN_ROOM(victim)].isFlagged(RoomFlag.GODROOM))
+		else if (ch.getLevel() < LVL_GRGOD && Db.world[victim.getInRoom()].isFlagged(RoomFlag.GODROOM))
 			sendToChar(ch, "You are not godly enough to use that room!\r\n");
-		else if (GET_LEVEL(ch) < LVL_GRGOD && Db.world[IN_ROOM(victim)].isFlagged(RoomFlag.HOUSE)
-				&& House.houseCanEnter(ch, GET_ROOM_VNUM(IN_ROOM(victim))) == 0)
+		else if (ch.getLevel() < LVL_GRGOD && Db.world[victim.getInRoom()].isFlagged(RoomFlag.HOUSE)
+				&& House.houseCanEnter(ch, GET_ROOM_VNUM(victim.getInRoom())) == 0)
 			sendToChar(ch, "That's private property -- no trespassing!\r\n");
 		else {
 			sendToChar(ch, "%s", OK);
@@ -947,7 +947,7 @@ public final class ActWizard {
 				return;
 			}
 			mob = readMobile(rNum, REAL);
-			charToRoom(mob, IN_ROOM(ch));
+			charToRoom(mob, ch.getInRoom());
 
 			act("$n makes a quaint, magical gesture with one hand.", TRUE, ch,
 				null, null, TO_ROOM);
@@ -965,7 +965,7 @@ public final class ActWizard {
 			if (loadIntoInventory != 0)
 				objToChar(obj, ch);
 			else
-				objToRoom(obj, IN_ROOM(ch));
+				objToRoom(obj, ch.getInRoom());
 			act("$n makes a strange magical gesture.", TRUE, ch, null, null, TO_ROOM);
 			act("$n has created $p!", FALSE, ch, obj, null, TO_ROOM);
 			act("You create $p.", FALSE, ch, obj, null, TO_CHAR);
@@ -1025,14 +1025,14 @@ public final class ActWizard {
 		/* argument supplied. destroy single object or char */
 		if (buf.length() != 0) {
 			if ((vict = getCharVis(ch, buf.toString(), null, FIND_CHAR_ROOM)) != null) {
-				if (!IS_NPC(vict) && (GET_LEVEL(ch) <= GET_LEVEL(vict))) {
+				if (!vict.isNpc() && (ch.getLevel() <= vict.getLevel())) {
 					sendToChar(ch, "Fuuuuuuuuu!\r\n");
 					return;
 				}
 				act("$n disintegrates $N.", FALSE, ch, null, vict, TO_NOTVICT);
 
-				if (!IS_NPC(vict)) {
-					mudlog(BRF, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s has purged %s.", GET_NAME(ch), GET_NAME(vict));
+				if (!vict.isNpc()) {
+					mudlog(BRF, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s has purged %s.", ch.getName(), vict.getName());
 					if (vict.desc != null) {
 						STATE(vict.desc, ConnectionState.CLOSE);
 						vict.desc.character = null;
@@ -1040,7 +1040,7 @@ public final class ActWizard {
 					}
 				}
 				extractChar(vict);
-			} else if ((obj = getObjInListVis(ch, buf.toString(), null, world[IN_ROOM(ch)].contents)) != null) {
+			} else if ((obj = getObjInListVis(ch, buf.toString(), null, world[ch.getInRoom()].contents)) != null) {
 				act("$n destroys $p.", FALSE, ch, obj, null, TO_ROOM);
 				extractObj(obj);
 			} else {
@@ -1054,10 +1054,10 @@ public final class ActWizard {
 
 			act("$n gestures... You are surrounded by scorching flames!",
 				FALSE, ch, null, null, TO_ROOM);
-			Comm.sendToRoom(IN_ROOM(ch), "The world seems a little cleaner.\r\n");
+			Comm.sendToRoom(ch.getInRoom(), "The world seems a little cleaner.\r\n");
 
-			for (vict = world[IN_ROOM(ch)].people; vict != null; vict = vict.nextInRoom) {
-				if (!IS_NPC(vict))
+			for (vict = world[ch.getInRoom()].people; vict != null; vict = vict.nextInRoom) {
+				if (!vict.isNpc())
 					continue;
 
 				/* Dump inventory. */
@@ -1066,16 +1066,16 @@ public final class ActWizard {
 
 				/* Dump equipment. */
 				for (i = 0; i < NUM_WEARS; i++)
-					if (GET_EQ(vict, i) != null)
-						extractObj(GET_EQ(vict, i));
+					if (vict.getEq(i) != null)
+						extractObj(vict.getEq(i));
 
 				/* Dump character. */
 				extractChar(vict);
 			}
 
 			/* Clear the ground. */
-			while (world[IN_ROOM(ch)].contents != null)
-				extractObj(world[IN_ROOM(ch)].contents);
+			while (world[ch.getInRoom()].contents != null)
+				extractObj(world[ch.getInRoom()].contents);
 		}
 	}
 
@@ -1121,11 +1121,11 @@ public final class ActWizard {
 			return;
 		}
 
-		if (GET_LEVEL(ch) <= GET_LEVEL(victim)) {
+		if (ch.getLevel() <= victim.getLevel()) {
 			sendToChar(ch, "Maybe that's not such a great idea.\r\n");
 			return;
 		}
-		if (IS_NPC(victim)) {
+		if (victim.isNpc()) {
 			sendToChar(ch, "NO!  Not on NPC's.\r\n");
 			return;
 		}
@@ -1137,18 +1137,18 @@ public final class ActWizard {
 			sendToChar(ch, "%d is the highest possible level.\r\n", LVL_IMPL);
 			return;
 		}
-		if (newlevel > GET_LEVEL(ch)) {
+		if (newlevel > ch.getLevel()) {
 			sendToChar(ch, "Yeah, right.\r\n");
 			return;
 		}
-		if (newlevel == GET_LEVEL(victim)) {
+		if (newlevel == victim.getLevel()) {
 			sendToChar(ch, "They are already at that level.\r\n");
 			return;
 		}
-		oldlevel = GET_LEVEL(victim);
-		if (newlevel < GET_LEVEL(victim)) {
+		oldlevel = victim.getLevel();
+		if (newlevel < victim.getLevel()) {
 			PlayerClass.doStart(victim);
-			GET_LEVEL(victim, newlevel);
+			victim.setLevel(newlevel);
 			sendToChar(victim, "You are momentarily enveloped by darkness!\r\nYou feel somewhat diminished.\r\n");
 		} else {
 			act("$n makes some strange gestures.\r\n"
@@ -1169,10 +1169,10 @@ public final class ActWizard {
 
 		if (newlevel < oldlevel)
 			log("(GC) %s demoted %s from level %d to %d.",
-				GET_NAME(ch), GET_NAME(victim), oldlevel, newlevel);
+				ch.getName(), victim.getName(), oldlevel, newlevel);
 		else
 			log("(GC) %s has advanced %s to level %d (from %d)",
-				GET_NAME(ch), GET_NAME(victim), newlevel, oldlevel);
+				ch.getName(), victim.getName(), newlevel, oldlevel);
 
 		if (oldlevel >= LVL_IMMORT && newlevel < LVL_IMMORT) {
 			/* If they are no longer an immortal, let's remove some of the
@@ -1184,7 +1184,7 @@ public final class ActWizard {
 		}
 
 		Limits.gainExpRegardless(victim,
-			PlayerClass.levelExp(GET_CLASS(victim), newlevel) - victim.getExp());
+			PlayerClass.levelExp(victim.getCharClass(), newlevel) - victim.getExp());
 		saveChar(victim);
 	}
 
@@ -1198,19 +1198,19 @@ public final class ActWizard {
 			sendToChar(ch, "Whom do you wish to restore?\r\n");
 		else if ((vict = getCharVis(ch, buf.toString(), null, FIND_CHAR_WORLD)) == null)
 			sendToChar(ch, "%s", NOPERSON);
-		else if (!IS_NPC(vict) && ch != vict && GET_LEVEL(vict) >= GET_LEVEL(ch))
+		else if (!vict.isNpc() && ch != vict && vict.getLevel() >= ch.getLevel())
 			sendToChar(ch, "They don't need your help.\r\n");
 		else {
 			vict.setHit(vict.getMaxHit());
 			vict.setMana(vict.getMaxMana());
 			vict.setMove(vict.getMaxMove());
 
-			if (!IS_NPC(vict) && GET_LEVEL(ch) >= LVL_GRGOD) {
-				if (GET_LEVEL(vict) >= LVL_IMMORT)
+			if (!vict.isNpc() && ch.getLevel() >= LVL_GRGOD) {
+				if (vict.getLevel() >= LVL_IMMORT)
 					for (i = 1; i <= MAX_SKILLS; i++)
 						SET_SKILL(vict, i, 100);
 
-				if (GET_LEVEL(vict) >= LVL_GRGOD) {
+				if (vict.getLevel() >= LVL_GRGOD) {
 					vict.realAbils.strAdd = 100;
 					vict.realAbils.intel = 25;
 					vict.realAbils.wis = 25;
@@ -1236,13 +1236,13 @@ public final class ActWizard {
 		if (ch == null || ch.desc == null)
 			return;
 		if (ch.desc.snooping != null &&
-				(Utils.GET_LEVEL(ch.desc.snooping.character) >= Utils.GET_LEVEL(ch))) {
+				(ch.desc.snooping.character.getLevel() >= ch.getLevel())) {
 			ch.desc.snooping.snoopBy = null;
 			ch.desc.snooping = null;
 		}
 
 		if (ch.desc.snoopBy != null &&
-				(Utils.GET_LEVEL(ch) >= Utils.GET_LEVEL(ch.desc.snoopBy.character))) {
+				(ch.getLevel() >= ch.desc.snoopBy.character.getLevel())) {
 			ch.desc.snoopBy.snooping = null;
 			ch.desc.snoopBy = null;
 		}
@@ -1262,13 +1262,13 @@ public final class ActWizard {
 	public static void performImmortInvis(CharData ch, int level) {
 		CharData tch;
 
-		for (tch = world[IN_ROOM(ch)].people; tch != null; tch = tch.nextInRoom) {
+		for (tch = world[ch.getInRoom()].people; tch != null; tch = tch.nextInRoom) {
 			if (tch == ch)
 				continue;
-			if (GET_LEVEL(tch) >= ch.getInvisLevel() && GET_LEVEL(tch) < level)
+			if (tch.getLevel() >= ch.getInvisLevel() && tch.getLevel() < level)
 				act("You blink and suddenly realize that $n is gone.", FALSE, ch, null,
 					tch, TO_VICT);
-			if (GET_LEVEL(tch) < ch.getInvisLevel() && GET_LEVEL(tch) >= level)
+			if (tch.getLevel() < ch.getInvisLevel() && tch.getLevel() >= level)
 				act("You suddenly realize that $n is standing beside you.", FALSE, ch, null,
 					tch, TO_VICT);
 		}
@@ -1281,7 +1281,7 @@ public final class ActWizard {
 		StringBuilder arg = new StringBuilder();
 		int level;
 
-		if (IS_NPC(ch)) {
+		if (ch.isNpc()) {
 			sendToChar(ch, "You can't do that!\r\n");
 			return;
 		}
@@ -1291,10 +1291,10 @@ public final class ActWizard {
 			if (ch.getInvisLevel() > 0)
 				performImmortVis(ch);
 			else
-				performImmortInvis(ch, GET_LEVEL(ch));
+				performImmortInvis(ch, ch.getLevel());
 		} else {
 			level = atoi(arg.toString());
-			if (level > GET_LEVEL(ch))
+			if (level > ch.getLevel())
 				sendToChar(ch, "You can't go invisible above your own level.\r\n");
 			else if (level < 1)
 				performImmortVis(ch);
@@ -1360,7 +1360,7 @@ public final class ActWizard {
 			sendToChar(ch, "No such connection.\r\n");
 			return;
 		}
-		if (d.character != null && GET_LEVEL(d.character) >= GET_LEVEL(ch)) {
+		if (d.character != null && d.character.getLevel() >= ch.getLevel()) {
 			if (!CAN_SEE(ch, d.character))
 				sendToChar(ch, "No such connection.\r\n");
 			else
@@ -1397,7 +1397,7 @@ public final class ActWizard {
 				STATE(d, ConnectionState.CLOSE);
 
 			sendToChar(ch, "Connection #%d closed.\r\n", numToDc);
-			log("(GC) Connection closed by %s.", GET_NAME(ch));
+			log("(GC) Connection closed by %s.", ch.getName());
 		}
 	}
 
@@ -1409,7 +1409,7 @@ public final class ActWizard {
 		oneArgument(argument, arg);
 		if (arg.length() != 0) {
 			value = atoi(arg.toString());
-			if (value < 0 || value > GET_LEVEL(ch)) {
+			if (value < 0 || value > ch.getLevel()) {
 				sendToChar(ch, "Invalid wizlock value.\r\n");
 				return;
 			}
@@ -1469,7 +1469,7 @@ public final class ActWizard {
 			sendToChar(ch, "There is no such player.\r\n");
 			return;
 		}
-		if ((chdata.level > GET_LEVEL(ch)) && (GET_LEVEL(ch) < LVL_IMPL)) {
+		if ((chdata.level > ch.getLevel()) && (ch.getLevel() < LVL_IMPL)) {
 			sendToChar(ch, "You are not sufficiently godly for that!\r\n");
 			return;
 		}
@@ -1492,37 +1492,37 @@ public final class ActWizard {
 
 		if (arg.length() == 0 || toForce.isEmpty())
 			sendToChar(ch, "Whom do you wish to force do what?\r\n");
-		else if ((GET_LEVEL(ch) < LVL_GRGOD) || (strCmp("all", arg.toString()) != 0 && strCmp("room", arg.toString()) != 0)) {
+		else if ((ch.getLevel() < LVL_GRGOD) || (strCmp("all", arg.toString()) != 0 && strCmp("room", arg.toString()) != 0)) {
 			if ((vict = getCharVis(ch, arg.toString(), null, FIND_CHAR_WORLD)) == null)
 				sendToChar(ch, "%s", NOPERSON);
-			else if (!IS_NPC(vict) && GET_LEVEL(ch) <= GET_LEVEL(vict))
+			else if (!vict.isNpc() && ch.getLevel() <= vict.getLevel())
 				sendToChar(ch, "No, no, no!\r\n");
 			else {
 				sendToChar(ch, "%s", OK);
 				act(buf1, TRUE, ch, null, vict, TO_VICT);
-				mudlog(NRM, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s forced %s to %s", GET_NAME(ch), GET_NAME(vict), toForce);
+				mudlog(NRM, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s forced %s to %s", ch.getName(), vict.getName(), toForce);
 				commandInterpreter(vict, toForce);
 			}
 		} else if (strCmp("room", arg.toString()) == 0) {
 			sendToChar(ch, "%s", OK);
 			mudlog(NRM, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s forced room %d to %s",
-				GET_NAME(ch), GET_ROOM_VNUM(IN_ROOM(ch)), toForce);
+				ch.getName(), GET_ROOM_VNUM(ch.getInRoom()), toForce);
 
-			for (vict = world[IN_ROOM(ch)].people; vict != null; vict = nextForce) {
+			for (vict = world[ch.getInRoom()].people; vict != null; vict = nextForce) {
 				nextForce = vict.nextInRoom;
-				if (!IS_NPC(vict) && GET_LEVEL(vict) >= GET_LEVEL(ch))
+				if (!vict.isNpc() && vict.getLevel() >= ch.getLevel())
 					continue;
 				act(buf1, TRUE, ch, null, vict, TO_VICT);
 				commandInterpreter(vict, toForce);
 			}
 		} else { /* force all */
 			sendToChar(ch, "%s", OK);
-			mudlog(NRM, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s forced all to %s", GET_NAME(ch), toForce);
+			mudlog(NRM, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s forced all to %s", ch.getName(), toForce);
 
 			for (i = descriptorList; i != null; i = nextDesc) {
 				nextDesc = i.next;
 
-				if (STATE(i) != ConnectionState.PLAYING || (vict = i.character) == null || (!IS_NPC(vict) && GET_LEVEL(vict) >= GET_LEVEL(ch)))
+				if (STATE(i) != ConnectionState.PLAYING || (vict = i.character) == null || (!vict.isNpc() && vict.getLevel() >= ch.getLevel()))
 					continue;
 				act(buf1, TRUE, ch, null, vict, TO_VICT);
 				commandInterpreter(vict, toForce);
@@ -1555,7 +1555,7 @@ public final class ActWizard {
 				halfChop(argument.substring(1), b1, rest);
 				argument = rest.toString();
 				level = MAX(atoi(b1.toString()), LVL_IMMORT);
-				if (level > GET_LEVEL(ch)) {
+				if (level > ch.getLevel()) {
 					sendToChar(ch, "You can't wizline above your own level.\r\n");
 					return;
 				}
@@ -1566,12 +1566,12 @@ public final class ActWizard {
 		case '@':
 			sendToChar(ch, "God channel status:\r\n");
 			for (d = descriptorList; d != null; d = d.next) {
-				if (STATE(d) != ConnectionState.PLAYING || GET_LEVEL(d.character) < LVL_IMMORT)
+				if (STATE(d) != ConnectionState.PLAYING || d.character.getLevel() < LVL_IMMORT)
 					continue;
 				if (!CAN_SEE(ch, d.character))
 					continue;
 
-				sendToChar(ch, "  %-" + MAX_NAME_LENGTH + "s%s%s%s\r\n", GET_NAME(d.character),
+				sendToChar(ch, "  %-" + MAX_NAME_LENGTH + "s%s%s%s\r\n", d.character.getName(),
 					d.character.isPlayerFlagged(PlayerFlag.WRITING) ? " (Writing)" : "",
 					d.character.isPlayerFlagged(PlayerFlag.MAILING) ? " (Writing mail)" : "",
 					d.character.isPrefFlagged(PrefFlag.NOWIZ) ? " (Offline)" : "");
@@ -1596,15 +1596,15 @@ public final class ActWizard {
 		}
 		final int bufsize = MAX_INPUT_LENGTH + MAX_NAME_LENGTH + 32;
 		if (level > LVL_IMMORT) {
-			buf1 = strlcpyCopy(Printf.format("%s: <%d> %s%s\r\n", GET_NAME(ch), level, emote ? "<--- " : "", argument), bufsize);
+			buf1 = strlcpyCopy(Printf.format("%s: <%d> %s%s\r\n", ch.getName(), level, emote ? "<--- " : "", argument), bufsize);
 			buf2 = strlcpyCopy(Printf.format("Someone: <%d> %s%s\r\n", level, emote ? "<--- " : "", argument), bufsize);
 		} else {
-			buf1 = strlcpyCopy(Printf.format("%s: %s%s\r\n", GET_NAME(ch), emote ? "<--- " : "", argument), bufsize);
+			buf1 = strlcpyCopy(Printf.format("%s: %s%s\r\n", ch.getName(), emote ? "<--- " : "", argument), bufsize);
 			buf2 = strlcpyCopy(Printf.format("Someone: %s%s\r\n", emote ? "<--- " : "", argument), bufsize);
 		}
 
 		for (d = descriptorList; d != null; d = d.next) {
-			if ((STATE(d) == ConnectionState.PLAYING) && (GET_LEVEL(d.character) >= level) &&
+			if ((STATE(d) == ConnectionState.PLAYING) && (d.character.getLevel() >= level) &&
 			    (!d.character.isPrefFlagged(PrefFlag.NOWIZ)) &&
 			    (!d.character.isPlayerFlagged(PlayerFlag.WRITING, PlayerFlag.MAILING))
 			    && (d != ch.desc || !(d.character.isPrefFlagged(PrefFlag.NOREPEAT)))) {
@@ -1635,10 +1635,10 @@ public final class ActWizard {
 			for (i = 0; i <= topOfZoneTable; i++)
 				resetZone(i);
 			sendToChar(ch, "Reset world.\r\n");
-			mudlog(NRM, MAX(LVL_GRGOD, ch.getInvisLevel()), TRUE, "(GC) %s reset entire world.", GET_NAME(ch));
+			mudlog(NRM, MAX(LVL_GRGOD, ch.getInvisLevel()), TRUE, "(GC) %s reset entire world.", ch.getName());
 			return;
 		} else if (arg.charAt(0) == '.')
-			i = world[IN_ROOM(ch)].zone;
+			i = world[ch.getInRoom()].zone;
 		else {
 			j = atoi(arg.toString());
 			for (i = 0; i <= topOfZoneTable; i++)
@@ -1648,7 +1648,7 @@ public final class ActWizard {
 		if (i <= topOfZoneTable) {
 			resetZone(i);
 			sendToChar(ch, "Reset zone %d (#%d): %s.\r\n", i, zoneTable[i].number, zoneTable[i].name);
-			mudlog(NRM, MAX(LVL_GRGOD, ch.getInvisLevel()), TRUE, "(GC) %s reset zone %d (%s)", GET_NAME(ch), i, zoneTable[i].name);
+			mudlog(NRM, MAX(LVL_GRGOD, ch.getInvisLevel()), TRUE, "(GC) %s reset zone %d (%s)", ch.getName(), i, zoneTable[i].name);
 		} else
 			sendToChar(ch, "Invalid zone number.\r\n");
 	}
@@ -1667,16 +1667,16 @@ public final class ActWizard {
 			sendToChar(ch, "Yes, but for whom?!?\r\n");
 		else if ((vict = getCharVis(ch, arg.toString(), null, FIND_CHAR_WORLD)) == null)
 			sendToChar(ch, "There is no such player.\r\n");
-		else if (IS_NPC(vict))
+		else if (vict.isNpc())
 			sendToChar(ch, "You can't do that to a mob!\r\n");
-		else if (GET_LEVEL(vict) > GET_LEVEL(ch))
+		else if (vict.getLevel() > ch.getLevel())
 			sendToChar(ch, "Hmmm...you'd better not.\r\n");
 		else {
 			switch (subcmd) {
 			case SCMD_REROLL:
 				sendToChar(ch, "Rerolled...\r\n");
 				PlayerClass.rollRealAbils(vict);
-				log("(GC) %s has rerolled %s.", GET_NAME(ch), GET_NAME(vict));
+				log("(GC) %s has rerolled %s.", ch.getName(), vict.getName());
 				sendToChar(ch, "New stats: Str %d/%d, Int %d, Wis %d, Dex %d, Con %d, Cha %d\r\n",
 					vict.getStr(), vict.getAdd(), vict.getInt(), vict.getWis(),
 					vict.getDex(), vict.getCon(), vict.getCha());
@@ -1689,21 +1689,21 @@ public final class ActWizard {
 				vict.removePlayerFlag(PlayerFlag.THIEF, PlayerFlag.KILLER);
 				sendToChar(ch, "Pardoned.\r\n");
 				sendToChar(vict, "You have been pardoned by the Gods!\r\n");
-				mudlog(BRF, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s pardoned by %s", GET_NAME(vict), GET_NAME(ch));
+				mudlog(BRF, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s pardoned by %s", vict.getName(), ch.getName());
 				break;
 			case SCMD_NOTITLE:
 				vict.togglePlayerFlag(PlayerFlag.NOTITLE);
 				result = vict.playerFlags().has(PlayerFlag.NOTITLE) ? 1 : 0;
 				mudlog(NRM, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) Notitle %s for %s by %s.",
-					ONOFF(result), GET_NAME(vict), GET_NAME(ch));
-				sendToChar(ch, "(GC) Notitle %s for %s by %s.\r\n", ONOFF(result), GET_NAME(vict), GET_NAME(ch));
+					ONOFF(result), vict.getName(), ch.getName());
+				sendToChar(ch, "(GC) Notitle %s for %s by %s.\r\n", ONOFF(result), vict.getName(), ch.getName());
 				break;
 			case SCMD_SQUELCH:
 				vict.togglePlayerFlag(PlayerFlag.NOSHOUT);
 				result = vict.playerFlags().has(PlayerFlag.NOSHOUT) ? 1 : 0;
 				mudlog(BRF, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) Squelch %s for %s by %s.",
-					ONOFF(result), GET_NAME(vict), GET_NAME(ch));
-				sendToChar(ch, "(GC) Squelch %s for %s by %s.\r\n", ONOFF(result), GET_NAME(vict), GET_NAME(ch));
+					ONOFF(result), vict.getName(), ch.getName());
+				sendToChar(ch, "(GC) Squelch %s for %s by %s.\r\n", ONOFF(result), vict.getName(), ch.getName());
 				break;
 			case SCMD_FREEZE:
 				if (ch == vict) {
@@ -1715,23 +1715,23 @@ public final class ActWizard {
 					return;
 				}
 				vict.setPlayerFlag(PlayerFlag.FROZEN);
-				GET_FREEZE_LEV(vict, GET_LEVEL(ch));
+				GET_FREEZE_LEV(vict, ch.getLevel());
 				sendToChar(vict, "A bitter wind suddenly rises and drains every erg of heat from your body!\r\nYou feel frozen!\r\n");
 				sendToChar(ch, "Frozen.\r\n");
 				act("A sudden cold wind conjured from nowhere freezes $n!", FALSE, vict, null, null, TO_ROOM);
-				mudlog(BRF, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s frozen by %s.", GET_NAME(vict), GET_NAME(ch));
+				mudlog(BRF, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s frozen by %s.", vict.getName(), ch.getName());
 				break;
 			case SCMD_THAW:
 				if (!vict.isPlayerFlagged(PlayerFlag.FROZEN)) {
 					sendToChar(ch, "Sorry, your victim is not morbidly encased in ice at the moment.\r\n");
 					return;
 				}
-				if (GET_FREEZE_LEV(vict) > GET_LEVEL(ch)) {
+				if (GET_FREEZE_LEV(vict) > ch.getLevel()) {
 					sendToChar(ch, "Sorry, a level %d God froze %s... you can't unfreeze %s.\r\n",
-						GET_FREEZE_LEV(vict), GET_NAME(vict), HMHR(vict));
+						GET_FREEZE_LEV(vict), vict.getName(), HMHR(vict));
 					return;
 				}
-				mudlog(BRF, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s un-frozen by %s.", GET_NAME(vict), GET_NAME(ch));
+				mudlog(BRF, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s un-frozen by %s.", vict.getName(), ch.getName());
 				vict.removePlayerFlag(PlayerFlag.FROZEN);
 				sendToChar(vict, "A fireball suddenly explodes in front of you, melting the ice!\r\nYou feel thawed.\r\n");
 				sendToChar(ch, "Thawed.\r\n");
@@ -1818,7 +1818,7 @@ public final class ActWizard {
 		if (argument.isEmpty()) {
 			sendToChar(ch, "Show options:\r\n");
 			for (j = 0, i = 1; showFields[i].level != 0; i++)
-				if (showFields[i].level <= GET_LEVEL(ch))
+				if (showFields[i].level <= ch.getLevel())
 					sendToChar(ch, "%-15s%s", showFields[i].cmd, (!((++j % 5) != 0) ? "\r\n" : ""));
 			sendToChar(ch, "\r\n");
 			return;
@@ -1831,7 +1831,7 @@ public final class ActWizard {
 			if (showFields[l].cmd.startsWith(field.toString()))
 				break;
 
-		if (GET_LEVEL(ch) < showFields[l].level) {
+		if (ch.getLevel() < showFields[l].level) {
 			sendToChar(ch, "You are not godly enough for that!\r\n");
 			return;
 		}
@@ -1843,7 +1843,7 @@ public final class ActWizard {
 		case 1:
 			/* tightened up by JE 4/6/93 */
 			if (self)
-				buf.append(printZoneToBuf(world[IN_ROOM(ch)].zone));
+				buf.append(printZoneToBuf(world[ch.getInRoom()].zone));
 			else if (!value.isEmpty() && isNumber(value) != 0) {
 				for (zvn = atoi(value), zrn = 0; zrn <= topOfZoneTable && zoneTable[zrn].number != zvn; zrn++)	/* C tests zone_table[top+1] first: same result */
 					;
@@ -1901,7 +1901,7 @@ public final class ActWizard {
 			k = 0;
 			con = 0;
 			for (vict = characterList; vict != null; vict = vict.next) {
-				if (IS_NPC(vict))
+				if (vict.isNpc())
 					j++;
 				else if (CAN_SEE(ch, vict)) {
 					i++;
@@ -1990,12 +1990,12 @@ public final class ActWizard {
 			for (d = descriptorList; d != null; d = d.next) {
 				if (d.snooping == null || d.character == null)
 					continue;
-				if (STATE(d) != ConnectionState.PLAYING || GET_LEVEL(ch) < GET_LEVEL(d.character))
+				if (STATE(d) != ConnectionState.PLAYING || ch.getLevel() < d.character.getLevel())
 					continue;
-				if (!CAN_SEE(ch, d.character) || IN_ROOM(d.character) == NOWHERE)
+				if (!CAN_SEE(ch, d.character) || d.character.getInRoom() == NOWHERE)
 					continue;
 				i++;
-				sendToChar(ch, "%-10s - snooped by %s.\r\n", GET_NAME(d.snooping.character), GET_NAME(d.character));
+				sendToChar(ch, "%-10s - snooped by %s.\r\n", d.snooping.character.getName(), d.character.getName());
 			}
 			if (i == 0)
 				sendToChar(ch, "No one is currently snooping.\r\n");
@@ -2092,22 +2092,22 @@ public final class ActWizard {
 		int rvnum;
 
 		/* Check to make sure all the levels are correct */
-		if (GET_LEVEL(ch) != LVL_IMPL) {
-			if (!IS_NPC(vict) && GET_LEVEL(ch) <= GET_LEVEL(vict) && vict != ch) {
+		if (ch.getLevel() != LVL_IMPL) {
+			if (!vict.isNpc() && ch.getLevel() <= vict.getLevel() && vict != ch) {
 				sendToChar(ch, "Maybe that's not such a great idea...\r\n");
 				return (0);
 			}
 		}
-		if (GET_LEVEL(ch) < setFields[mode].level) {
+		if (ch.getLevel() < setFields[mode].level) {
 			sendToChar(ch, "You are not godly enough for that!\r\n");
 			return (0);
 		}
 
 		/* Make sure the PC/NPC is correct */
-		if (IS_NPC(vict) && (setFields[mode].pcnpc & NPC) == 0) {
+		if (vict.isNpc() && (setFields[mode].pcnpc & NPC) == 0) {
 			sendToChar(ch, "You can't do that to a beast!\r\n");
 			return (0);
-		} else if (!IS_NPC(vict) && (setFields[mode].pcnpc & PC) == 0) {
+		} else if (!vict.isNpc() && (setFields[mode].pcnpc & PC) == 0) {
 			sendToChar(ch, "That can only be done to a beast!\r\n");
 			return (0);
 		}
@@ -2122,10 +2122,10 @@ public final class ActWizard {
 				sendToChar(ch, "Value must be 'on' or 'off'.\r\n");
 				return (0);
 			}
-			sendToChar(ch, "%s %s for %s.\r\n", setFields[mode].cmd, ONOFF(on), GET_NAME(vict));
+			sendToChar(ch, "%s %s for %s.\r\n", setFields[mode].cmd, ONOFF(on), vict.getName());
 		} else if (setFields[mode].type == NUMBER) {
 			value = atoi(valArg);
-			sendToChar(ch, "%s's %s set to %d.\r\n", GET_NAME(vict), setFields[mode].cmd, value);
+			sendToChar(ch, "%s's %s set to %d.\r\n", vict.getName(), setFields[mode].cmd, value);
 		} else
 			sendToChar(ch, "%s", OK);
 
@@ -2140,12 +2140,12 @@ public final class ActWizard {
 			break;
 		case 2:
 			Limits.setTitle(vict, valArg);
-			sendToChar(ch, "%s's title is now: %s\r\n", GET_NAME(vict), GET_TITLE(vict));
+			sendToChar(ch, "%s's title is now: %s\r\n", vict.getName(), vict.getTitle());
 			break;
 		case 3:
 			if (on) vict.setPrefFlag(PrefFlag.SUMMONABLE);
 			else if (off) vict.removePrefFlag(PrefFlag.SUMMONABLE);
-			sendToChar(ch, "Nosummon %s for %s.\r\n", ONOFF(!on), GET_NAME(vict));
+			sendToChar(ch, "Nosummon %s for %s.\r\n", ONOFF(!on), vict.getName());
 			break;
 		case 4:
 			value = RANGE(1, 5000, value);
@@ -2183,7 +2183,7 @@ public final class ActWizard {
 			affectTotal(vict);
 			break;
 		case 11:
-			if (IS_NPC(vict) || GET_LEVEL(vict) >= LVL_GRGOD)
+			if (vict.isNpc() || vict.getLevel() >= LVL_GRGOD)
 				value = RANGE(3, 25, value);
 			else
 				value = RANGE(3, 18, value);
@@ -2199,7 +2199,7 @@ public final class ActWizard {
 			affectTotal(vict);
 			break;
 		case 13:
-			if (IS_NPC(vict) || GET_LEVEL(vict) >= LVL_GRGOD)
+			if (vict.isNpc() || vict.getLevel() >= LVL_GRGOD)
 				value = RANGE(3, 25, value);
 			else
 				value = RANGE(3, 18, value);
@@ -2207,7 +2207,7 @@ public final class ActWizard {
 			affectTotal(vict);
 			break;
 		case 14:
-			if (IS_NPC(vict) || GET_LEVEL(vict) >= LVL_GRGOD)
+			if (vict.isNpc() || vict.getLevel() >= LVL_GRGOD)
 				value = RANGE(3, 25, value);
 			else
 				value = RANGE(3, 18, value);
@@ -2215,7 +2215,7 @@ public final class ActWizard {
 			affectTotal(vict);
 			break;
 		case 15:
-			if (IS_NPC(vict) || GET_LEVEL(vict) >= LVL_GRGOD)
+			if (vict.isNpc() || vict.getLevel() >= LVL_GRGOD)
 				value = RANGE(3, 25, value);
 			else
 				value = RANGE(3, 18, value);
@@ -2223,7 +2223,7 @@ public final class ActWizard {
 			affectTotal(vict);
 			break;
 		case 16:
-			if (IS_NPC(vict) || GET_LEVEL(vict) >= LVL_GRGOD)
+			if (vict.isNpc() || vict.getLevel() >= LVL_GRGOD)
 				value = RANGE(3, 25, value);
 			else
 				value = RANGE(3, 18, value);
@@ -2231,7 +2231,7 @@ public final class ActWizard {
 			affectTotal(vict);
 			break;
 		case 17:
-			if (IS_NPC(vict) || GET_LEVEL(vict) >= LVL_GRGOD)
+			if (vict.isNpc() || vict.getLevel() >= LVL_GRGOD)
 				value = RANGE(3, 25, value);
 			else
 				value = RANGE(3, 18, value);
@@ -2266,15 +2266,15 @@ public final class ActWizard {
 			affectTotal(vict);
 			break;
 		case 24:
-			if (GET_LEVEL(ch) < LVL_IMPL && ch != vict) {
+			if (ch.getLevel() < LVL_IMPL && ch != vict) {
 				sendToChar(ch, "You aren't godly enough for that!\r\n");
 				return (0);
 			}
-			value = RANGE(0, GET_LEVEL(vict), value);
+			value = RANGE(0, vict.getLevel(), value);
 			vict.setInvisLevel(value);
 			break;
 		case 25:
-			if (GET_LEVEL(ch) < LVL_IMPL && ch != vict) {
+			if (ch.getLevel() < LVL_IMPL && ch != vict) {
 				sendToChar(ch, "You aren't godly enough for that!\r\n");
 				return (0);
 			}
@@ -2299,12 +2299,12 @@ public final class ActWizard {
 		case 31:
 			if (strCmp(valArg, "off") == 0) {
 				GET_COND(vict, (mode - 29), -1); /* warning: magic number here */
-				sendToChar(ch, "%s's %s now off.\r\n", GET_NAME(vict), setFields[mode].cmd);
+				sendToChar(ch, "%s's %s now off.\r\n", vict.getName(), setFields[mode].cmd);
 			} else if (isNumber(valArg) != 0) {
 				value = atoi(valArg);
 				value = RANGE(0, 24, value);
 				GET_COND(vict, (mode - 29), value); /* and here too */
-				sendToChar(ch, "%s's %s set to %d.\r\n", GET_NAME(vict), setFields[mode].cmd, value);
+				sendToChar(ch, "%s's %s set to %d.\r\n", vict.getName(), setFields[mode].cmd, value);
 			} else {
 				sendToChar(ch, "Must be 'off' or a value from 0 to 24.\r\n");
 				return (0);
@@ -2319,7 +2319,7 @@ public final class ActWizard {
 			else if (off) vict.removePlayerFlag(PlayerFlag.THIEF);
 			break;
 		case 34:
-			if (value > GET_LEVEL(ch) || value > LVL_IMPL) {
+			if (value > ch.getLevel() || value > LVL_IMPL) {
 				sendToChar(ch, "You can't do that.\r\n");
 				return (0);
 			}
@@ -2331,7 +2331,7 @@ public final class ActWizard {
 				sendToChar(ch, "No room exists with that number.\r\n");
 				return (0);
 			}
-			if (IN_ROOM(vict) != NOWHERE)	/* Another Eric Green special. */
+			if (vict.getInRoom() != NOWHERE)	/* Another Eric Green special. */
 				charFromRoom(vict);
 			charToRoom(vict, rnum);
 			break;
@@ -2354,7 +2354,7 @@ public final class ActWizard {
 				sendToChar(ch, "That is not a class.\r\n");
 				return (0);
 			}
-			GET_CLASS(vict, newClass);
+			vict.setCharClass(newClass);
 			break;
 		case 40:
 			if (on) vict.setPlayerFlag(PlayerFlag.NOWIZLIST);
@@ -2372,7 +2372,7 @@ public final class ActWizard {
 				if (realRoom(rvnum) != NOWHERE) {
 					vict.setPlayerFlag(PlayerFlag.LOADROOM);
 					GET_LOADROOM(vict, rvnum);
-					sendToChar(ch, "%s will enter at room #%d.", GET_NAME(vict), GET_LOADROOM(vict));
+					sendToChar(ch, "%s will enter at room #%d.", vict.getName(), GET_LOADROOM(vict));
 				} else {
 					sendToChar(ch, "That room does not exist!\r\n");
 					return (0);
@@ -2387,20 +2387,20 @@ public final class ActWizard {
 			else if (off) vict.removePrefFlag(PrefFlag.COLOR_1, PrefFlag.COLOR_2);
 			break;
 		case 44:
-			if (GET_IDNUM(ch) != 1 || !IS_NPC(vict))
+			if (ch.getIdnum() != 1 || !vict.isNpc())
 				return (0);
-			GET_IDNUM(vict, value);
+			vict.setIdnum(value);
 			break;
 		case 45:
-			if (GET_IDNUM(ch) > 1) {
+			if (ch.getIdnum() > 1) {
 				sendToChar(ch, "Please don't use this command, yet.\r\n");
 				return (0);
 			}
-			if (GET_LEVEL(vict) >= LVL_GRGOD) {
+			if (vict.getLevel() >= LVL_GRGOD) {
 				sendToChar(ch, "You cannot change that.\r\n");
 				return (0);
 			}
-			GET_PASSWD(vict, strlcpyCopy(UnixCrypt.crypt(valArg, GET_NAME(vict)), MAX_PWD_LENGTH + 1));	/* strncpy: OK (G_P:MAX_PWD_LENGTH) */
+			vict.setPasswd(strlcpyCopy(UnixCrypt.crypt(valArg, vict.getName()), MAX_PWD_LENGTH + 1));	/* strncpy: OK (G_P:MAX_PWD_LENGTH) */
 			sendToChar(ch, "Password changed to '%s'.\r\n", valArg);
 			break;
 		case 46:
@@ -2412,7 +2412,7 @@ public final class ActWizard {
 				sendToChar(ch, "Must be 'male', 'female', or 'neutral'.\r\n");
 				return (0);
 			}
-			GET_SEX(vict, Sex.fromValue(i));
+			vict.setSex(Sex.fromValue(i));
 			break;
 		case 48:	/* set age */
 			if (value < 2 || value > 200) {	/* Arbitrary limits. */
@@ -2428,12 +2428,12 @@ public final class ActWizard {
 			break;
 
 		case 49:	/* Blame/Thank Rick Glover. :) */
-			GET_HEIGHT(vict, value);
+			vict.setHeight(value);
 			affectTotal(vict);
 			break;
 
 		case 50:
-			GET_WEIGHT(vict, value);
+			vict.setWeight(value);
 			affectTotal(vict);
 			break;
 
@@ -2500,7 +2500,7 @@ public final class ActWizard {
 			clearChar(cbuf);
 			if ((playerI = loadChar(name.toString(), tmpStore)) > -1) {
 				storeToChar(tmpStore, cbuf);
-				if (GET_LEVEL(cbuf) >= GET_LEVEL(ch)) {
+				if (cbuf.getLevel() >= ch.getLevel()) {
 					freeChar(cbuf);
 					sendToChar(ch, "Sorry, you can't do that.\r\n");
 					return;
@@ -2523,7 +2523,7 @@ public final class ActWizard {
 
 		/* save the character if a change was made */
 		if (retval != 0) {
-			if (!isFile && !IS_NPC(vict))
+			if (!isFile && !vict.isNpc())
 				saveChar(vict);
 			if (isFile) {
 				charToStore(vict, tmpStore);

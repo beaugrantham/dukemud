@@ -102,7 +102,7 @@ public final class ActSocial {
 			Comm.sendToChar(ch, "%s\r\n", action.charAuto);
 			Comm.act(action.othersAuto, action.hide, ch, null, null, Comm.TO_ROOM);
 		} else {
-			if (Utils.GET_POS(vict).isBelow(action.minVictimPosition))
+			if (vict.getPos().isBelow(action.minVictimPosition))
 				Comm.act("$N is not in a proper position for that.", Utils.FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
 			else {
 				Comm.act(action.charFound, 0, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
@@ -123,17 +123,17 @@ public final class ActSocial {
 				Comm.sendToChar(ch, "Can't hear you!\r\n");
 			else {
 				if (victim != ch) {
-					Comm.sendToChar(ch, "You insult %s.\r\n", Utils.GET_NAME(victim));
+					Comm.sendToChar(ch, "You insult %s.\r\n", victim.getName());
 
 					switch (Utils.randNumber(0, 2)) {
 					case 0:
-						if (Utils.GET_SEX(ch) == Sex.MALE) {
-							if (Utils.GET_SEX(victim) == Sex.MALE)
+						if (ch.getSex() == Sex.MALE) {
+							if (victim.getSex() == Sex.MALE)
 								Comm.act("$n accuses you of fighting like a woman!", Utils.FALSE, ch, null, victim, Comm.TO_VICT);
 							else
 								Comm.act("$n says that women can't fight.", Utils.FALSE, ch, null, victim, Comm.TO_VICT);
 						} else {		/* Ch == Woman */
-							if (Utils.GET_SEX(victim) == Sex.MALE)
+							if (victim.getSex() == Sex.MALE)
 								Comm.act("$n accuses you of having the smallest... (brain?)",
 									Utils.FALSE, ch, null, victim, Comm.TO_VICT);
 							else

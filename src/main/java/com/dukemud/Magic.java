@@ -53,10 +53,10 @@ public final class Magic {
 		CharClass classSav = CharClass.WARRIOR;
 		int save;
 
-		if (!IS_NPC(ch))
-			classSav = GET_CLASS(ch);
+		if (!ch.isNpc())
+			classSav = ch.getCharClass();
 
-		save = PlayerClass.savingThrows(classSav, type, GET_LEVEL(ch));
+		save = PlayerClass.savingThrows(classSav, type, ch.getLevel());
 		save += GET_SAVE(ch, type);
 		save += modifier;
 
@@ -232,7 +232,7 @@ public final class Magic {
 			break;
 
 		case SPELL_ENERGY_DRAIN:
-			if (GET_LEVEL(victim) <= 2)
+			if (victim.getLevel() <= 2)
 				dam = 100;
 			else
 				dam = dice(1, 10);
@@ -342,12 +342,12 @@ public final class Magic {
 			}
 
 			af[0].location = ApplyType.HITROLL;
-			af[0].duration = 1 + (GET_LEVEL(ch) / 2);
+			af[0].duration = 1 + (ch.getLevel() / 2);
 			af[0].modifier = -1;
 			af[0].flags(Flags.of(AffectFlag.CURSE));
 
 			af[1].location = ApplyType.DAMROLL;
-			af[1].duration = 1 + (GET_LEVEL(ch) / 2);
+			af[1].duration = 1 + (ch.getLevel() / 2);
 			af[1].modifier = -1;
 			af[1].flags(Flags.of(AffectFlag.CURSE));
 
@@ -390,7 +390,7 @@ public final class Magic {
 			if (victim == null)
 				victim = ch;
 
-			af[0].duration = 12 + (GET_LEVEL(ch) / 4);
+			af[0].duration = 12 + (ch.getLevel() / 4);
 			af[0].modifier = -40;
 			af[0].location = ApplyType.AC;
 			af[0].flags(Flags.of(AffectFlag.INVISIBLE));
@@ -406,7 +406,7 @@ public final class Magic {
 			}
 
 			af[0].location = ApplyType.STR;
-			af[0].duration = GET_LEVEL(ch);
+			af[0].duration = ch.getLevel();
 			af[0].modifier = -2;
 			af[0].flags(Flags.of(AffectFlag.POISON));
 			toVict = "You feel very sick.";
@@ -430,20 +430,20 @@ public final class Magic {
 			break;
 
 		case SPELL_SLEEP:
-			if (Config.pkAllowed == 0 && !IS_NPC(ch) && !IS_NPC(victim))
+			if (Config.pkAllowed == 0 && !ch.isNpc() && !victim.isNpc())
 				return;
 			if (victim.isMobFlagged(MobFlag.NOSLEEP))
 				return;
 			if (magSavingthrow(victim, savetype, 0) != 0)
 				return;
 
-			af[0].duration = 4 + (GET_LEVEL(ch) / 4);
+			af[0].duration = 4 + (ch.getLevel() / 4);
 			af[0].flags(Flags.of(AffectFlag.SLEEP));
 
-			if (GET_POS(victim).isAbove(Position.SLEEPING)) {
+			if (victim.getPos().isAbove(Position.SLEEPING)) {
 				sendToChar(victim, "You feel very sleepy...  Zzzz......\r\n");
 				act("$n goes to sleep.", TRUE, victim, null, null, TO_ROOM);
-				GET_POS(victim, Position.SLEEPING);
+				victim.setPos(Position.SLEEPING);
 			}
 			break;
 
@@ -452,7 +452,7 @@ public final class Magic {
 				return;
 
 			af[0].location = ApplyType.STR;
-			af[0].duration = (GET_LEVEL(ch) / 2) + 4;
+			af[0].duration = (ch.getLevel() / 2) + 4;
 			af[0].modifier = 1 + (level > 18 ? 1 : 0);
 			accumDuration = true;
 			accumAffect = true;
@@ -461,7 +461,7 @@ public final class Magic {
 
 		case SPELL_SENSE_LIFE:
 			toVict = "Your feel your awareness improve.";
-			af[0].duration = GET_LEVEL(ch);
+			af[0].duration = ch.getLevel();
 			af[0].flags(Flags.of(AffectFlag.SENSE_LIFE));
 			accumDuration = true;
 			break;
@@ -479,7 +479,7 @@ public final class Magic {
 		 * perform the affect.  This prevents people from un-sancting mobs
 		 * by sancting them and waiting for it to fade, for example.
 		 */
-		if (IS_NPC(victim) && !Handler.affectedBySpell(victim, spellnum))
+		if (victim.isNpc() && !Handler.affectedBySpell(victim, spellnum))
 			for (i = 0; i < MAX_SPELL_AFFECTS; i++)
 				if (victim.affectFlags().intersects(af[i].flags())) {
 					sendToChar(ch, "%s", Config.NOEFFECT);
@@ -551,7 +551,7 @@ public final class Magic {
 		for (f = k.followers; f != null; f = fNext) {
 			fNext = f.next;
 			tch = f.follower;
-			if (IN_ROOM(tch) != IN_ROOM(ch))
+			if (tch.getInRoom() != ch.getInRoom())
 				continue;
 			if (!tch.isAffectFlagged(AffectFlag.GROUP))
 				continue;
@@ -573,7 +573,7 @@ public final class Magic {
 	public static void magMasses(int level, CharData ch, int spellnum, int savetype) {
 		CharData tch, tchNext;
 
-		for (tch = Db.world[IN_ROOM(ch)].people; tch != null; tch = tchNext) {
+		for (tch = Db.world[ch.getInRoom()].people; tch != null; tch = tchNext) {
 			tchNext = tch.nextInRoom;
 			if (tch == ch)
 				continue;
@@ -614,7 +614,7 @@ public final class Magic {
 		if (toRoom != null)
 			act(toRoom, FALSE, ch, null, null, TO_ROOM);
 
-		for (tch = Db.world[IN_ROOM(ch)].people; tch != null; tch = nextTch) {
+		for (tch = Db.world[ch.getInRoom()].people; tch != null; tch = nextTch) {
 			nextTch = tch.nextInRoom;
 
 			/*
@@ -626,11 +626,11 @@ public final class Magic {
 
 			if (tch == ch)
 				continue;
-			if (!IS_NPC(tch) && GET_LEVEL(tch) >= LVL_IMMORT)
+			if (!tch.isNpc() && tch.getLevel() >= LVL_IMMORT)
 				continue;
-			if (Config.pkAllowed == 0 && !IS_NPC(ch) && !IS_NPC(tch))
+			if (Config.pkAllowed == 0 && !ch.isNpc() && !tch.isNpc())
 				continue;
-			if (!IS_NPC(ch) && IS_NPC(tch) && tch.isAffectFlagged(AffectFlag.CHARM))
+			if (!ch.isNpc() && tch.isNpc() && tch.isAffectFlagged(AffectFlag.CHARM))
 				continue;
 
 			/* Doesn't matter if they die here so we don't check. -gg 6/24/98 */
@@ -747,14 +747,14 @@ public final class Magic {
 				sendToChar(ch, "You don't quite remember how to make that creature.\r\n");
 				return;
 			}
-			Handler.charToRoom(mob, IN_ROOM(ch));
-			IS_CARRYING_W(mob, 0);
-			IS_CARRYING_N(mob, 0);
+			Handler.charToRoom(mob, ch.getInRoom());
+			mob.setCarryWeight(0);
+			mob.setCarryItems(0);
 			mob.setAffectFlag(AffectFlag.CHARM);
 			if (spellnum == SPELL_CLONE) {
 				/* Don't mess up the prototype; use new string copies. */
-				mob.player.name = GET_NAME(ch);
-				mob.player.shortDescr = GET_NAME(ch);
+				mob.player.name = ch.getName();
+				mob.player.shortDescr = ch.getName();
 			}
 			act(magSummonMsgs[msg], FALSE, ch, null, mob, TO_ROOM);
 			addFollower(mob, ch);
@@ -855,7 +855,7 @@ public final class Magic {
 		switch (spellnum) {
 		case SPELL_BLESS:
 			if (!obj.isExtraFlagged(ObjExtraFlag.BLESS) &&
-					(GET_OBJ_WEIGHT(obj) <= 5 * GET_LEVEL(ch))) {
+					(GET_OBJ_WEIGHT(obj) <= 5 * ch.getLevel())) {
 				obj.setExtraFlag(ObjExtraFlag.BLESS);
 				toChar = "$p glows briefly.";
 			}

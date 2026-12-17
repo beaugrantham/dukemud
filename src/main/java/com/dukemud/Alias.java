@@ -28,14 +28,14 @@ public final class Alias {
 		StringBuilder fn = new StringBuilder();
 		Interpreter.AliasData temp;
 
-		getFilename(fn, MAX_STRING_LENGTH, ALIAS_FILE, GET_NAME(ch));
+		getFilename(fn, MAX_STRING_LENGTH, ALIAS_FILE, ch.getName());
 		CFile.remove(fn.toString());
 
 		if (GET_ALIASES(ch) == null)
 			return;
 
 		if ((file = CFile.fopen(fn.toString(), "w")) == null) {
-			log("SYSERR: Couldn't save aliases for %s in '%s'.", GET_NAME(ch), fn);
+			log("SYSERR: Couldn't save aliases for %s in '%s'.", ch.getName(), fn);
 			return;
 		}
 
@@ -61,11 +61,11 @@ public final class Alias {
 		int length;
 		boolean error = false;
 
-		getFilename(xbuf, MAX_STRING_LENGTH, ALIAS_FILE, GET_NAME(ch));
+		getFilename(xbuf, MAX_STRING_LENGTH, ALIAS_FILE, ch.getName());
 
 		if ((file = CFile.fopen(xbuf.toString(), "r")) == null) {
 			if (CFile.exists(xbuf.toString())) {
-				log("SYSERR: Couldn't open alias file '%s' for %s.", xbuf, GET_NAME(ch));
+				log("SYSERR: Couldn't open alias file '%s' for %s.", xbuf, ch.getName());
 			}
 			return;
 		}

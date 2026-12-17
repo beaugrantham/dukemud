@@ -453,19 +453,19 @@ public final class Interpreter {
 		String a = arg.toString();
 		for (length = a.length(), cmd = 0; cmdInfo[cmd].command.charAt(0) != '\n'; cmd++)
 			if (cmdInfo[cmd].command.startsWith(a))
-				if (GET_LEVEL(ch) >= cmdInfo[cmd].minimumLevel)
+				if (ch.getLevel() >= cmdInfo[cmd].minimumLevel)
 					break;
 
 		if (cmdInfo[cmd].command.charAt(0) == '\n')
 			Comm.sendToChar(ch, "Huh?!?\r\n");
-		else if (!IS_NPC(ch) && ch.isPlayerFlagged(PlayerFlag.FROZEN) && GET_LEVEL(ch) < Structs.LVL_IMPL)
+		else if (!ch.isNpc() && ch.isPlayerFlagged(PlayerFlag.FROZEN) && ch.getLevel() < Structs.LVL_IMPL)
 			Comm.sendToChar(ch, "You try, but the mind-numbing cold prevents you...\r\n");
 		else if (cmdInfo[cmd].commandPointer == null)
 			Comm.sendToChar(ch, "Sorry, that command hasn't been implemented yet.\r\n");
-		else if (IS_NPC(ch) && cmdInfo[cmd].minimumLevel >= Structs.LVL_IMMORT)
+		else if (ch.isNpc() && cmdInfo[cmd].minimumLevel >= Structs.LVL_IMMORT)
 			Comm.sendToChar(ch, "You can't use immortal commands while switched.\r\n");
-		else if (GET_POS(ch).isBelow(cmdInfo[cmd].minimumPosition))
-			switch (GET_POS(ch)) {
+		else if (ch.getPos().isBelow(cmdInfo[cmd].minimumPosition))
+			switch (ch.getPos()) {
 			case DEAD:
 				Comm.sendToChar(ch, "Lie still; you are DEAD!!! :-(\r\n");
 				break;
@@ -519,7 +519,7 @@ public final class Interpreter {
 		String repl;
 		AliasData a, temp;
 
-		if (IS_NPC(ch))
+		if (ch.isNpc())
 			return;
 
 		repl = anyOneArg(argument, arg);
@@ -652,7 +652,7 @@ public final class Interpreter {
 		AliasData a, tmp;
 
 		/* Mobs don't have alaises. */
-		if (IS_NPC(d.character))
+		if (d.character.isNpc())
 			return false;
 
 		/* bail out immediately if the guy doesn't have any aliases */
@@ -698,14 +698,14 @@ public final class Interpreter {
 		int j;
 
 		/* special in room? */
-		if (GET_ROOM_SPEC(IN_ROOM(ch)) != null)
-			if (GET_ROOM_SPEC(IN_ROOM(ch)).call(ch, Db.world[IN_ROOM(ch)], cmd, arg) != 0)
+		if (GET_ROOM_SPEC(ch.getInRoom()) != null)
+			if (GET_ROOM_SPEC(ch.getInRoom()).call(ch, Db.world[ch.getInRoom()], cmd, arg) != 0)
 				return (1);
 
 		/* special in equipment list? */
 		for (j = 0; j < Structs.NUM_WEARS; j++)
-			if (GET_EQ(ch, j) != null && GET_OBJ_SPEC(GET_EQ(ch, j)) != null)
-				if (GET_OBJ_SPEC(GET_EQ(ch, j)).call(ch, GET_EQ(ch, j), cmd, arg) != 0)
+			if (ch.getEq(j) != null && GET_OBJ_SPEC(ch.getEq(j)) != null)
+				if (GET_OBJ_SPEC(ch.getEq(j)).call(ch, ch.getEq(j), cmd, arg) != 0)
 					return (1);
 
 		/* special in inventory? */
@@ -715,13 +715,13 @@ public final class Interpreter {
 					return (1);
 
 		/* special in mobile present? */
-		for (k = Db.world[IN_ROOM(ch)].people; k != null; k = k.nextInRoom)
+		for (k = Db.world[ch.getInRoom()].people; k != null; k = k.nextInRoom)
 			if (!k.isMobFlagged(MobFlag.NOTDEADYET))
 				if (GET_MOB_SPEC(k) != null && GET_MOB_SPEC(k).call(ch, k, cmd, arg) != 0)
 					return (1);
 
 		/* special in object present? */
-		for (i = Db.world[IN_ROOM(ch)].contents; i != null; i = i.nextContent)
+		for (i = Db.world[ch.getInRoom()].contents; i != null; i = i.nextContent)
 			if (GET_OBJ_SPEC(i) != null)
 				if (GET_OBJ_SPEC(i).call(ch, i, cmd, arg) != 0)
 					return (1);
@@ -761,7 +761,7 @@ public final class Interpreter {
 		CharData target = null, ch, nextCh;
 		int mode = 0;
 
-		long id = GET_IDNUM(d.character);
+		long id = d.character.getIdnum();
 
 		/*
 		 * Now that this descriptor has successfully logged in, disconnect all
@@ -774,7 +774,7 @@ public final class Interpreter {
 			if (k == d)
 				continue;
 
-			if (k.original != null && (GET_IDNUM(k.original) == id)) {
+			if (k.original != null && (k.original.getIdnum() == id)) {
 				/* Original descriptor was switched, booting it and restoring normal body control. */
 
 				Comm.writeToOutput(d, "\r\nMultiple login detected -- disconnecting.\r\n");
@@ -787,11 +787,11 @@ public final class Interpreter {
 					k.character.desc = null;
 				k.character = null;
 				k.original = null;
-			} else if (k.character != null && GET_IDNUM(k.character) == id && k.original != null) {
+			} else if (k.character != null && k.character.getIdnum() == id && k.original != null) {
 				/* Character taking over their own body, while an immortal was switched to it. */
 
 				ActWizard.doReturn(k.character, null, 0, 0);
-			} else if (k.character != null && GET_IDNUM(k.character) == id) {
+			} else if (k.character != null && k.character.getIdnum() == id) {
 				/* Character taking over their own body. */
 
 				if (target == null && STATE(k) == ConnectionState.PLAYING) {
@@ -819,9 +819,9 @@ public final class Interpreter {
 		for (ch = Db.characterList; ch != null; ch = nextCh) {
 			nextCh = ch.next;
 
-			if (IS_NPC(ch))
+			if (ch.isNpc())
 				continue;
-			if (GET_IDNUM(ch) != id)
+			if (ch.getIdnum() != id)
 				continue;
 
 			/* ignore chars with descriptors (already handled by above step) */
@@ -840,7 +840,7 @@ public final class Interpreter {
 			}
 
 			/* we've found a duplicate - blow him away, dumping his eq in limbo. */
-			if (IN_ROOM(ch) != Structs.NOWHERE)
+			if (ch.getInRoom() != Structs.NOWHERE)
 				Handler.charFromRoom(ch);
 			Handler.charToRoom(ch, 1);
 			Handler.extractChar(ch);
@@ -864,7 +864,7 @@ public final class Interpreter {
 		case RECON:
 			Comm.writeToOutput(d, "Reconnecting.\r\n");
 			Comm.act("$n has reconnected.", TRUE, d.character, null, null, Comm.TO_ROOM);
-			mudlog(NRM, MAX(Structs.LVL_IMMORT, d.character.getInvisLevel()), TRUE, "%s [%s] has reconnected.", GET_NAME(d.character), d.host);
+			mudlog(NRM, MAX(Structs.LVL_IMMORT, d.character.getInvisLevel()), TRUE, "%s [%s] has reconnected.", d.character.getName(), d.host);
 			break;
 		case USURP:
 			Comm.writeToOutput(d, "You take over your own body, already in use!\r\n");
@@ -872,11 +872,11 @@ public final class Interpreter {
 				+ "$n's body has been taken over by a new spirit!",
 				TRUE, d.character, null, null, Comm.TO_ROOM);
 			mudlog(NRM, MAX(Structs.LVL_IMMORT, d.character.getInvisLevel()), TRUE,
-				"%s has re-logged in ... disconnecting old socket.", GET_NAME(d.character));
+				"%s has re-logged in ... disconnecting old socket.", d.character.getName());
 			break;
 		case UNSWITCH:
 			Comm.writeToOutput(d, "Reconnecting to unswitched char.");
-			mudlog(NRM, MAX(Structs.LVL_IMMORT, d.character.getInvisLevel()), TRUE, "%s [%s] has reconnected.", GET_NAME(d.character), d.host);
+			mudlog(NRM, MAX(Structs.LVL_IMMORT, d.character.getInvisLevel()), TRUE, "%s [%s] has reconnected.", d.character.getName(), d.host);
 			break;
 		}
 
@@ -914,7 +914,7 @@ public final class Interpreter {
 				String tn = tmpName.toString();
 				if ((playerI = Db.loadChar(tn, tmpStore)) > -1) {
 					Db.storeToChar(tmpStore, d.character);
-					GET_PFILEPOS(d.character, playerI);
+					d.character.setPfilepos(playerI);
 
 					if (d.character.isPlayerFlagged(PlayerFlag.DELETED)) {
 						/* We get a false positive from the original deleted character. */
@@ -930,7 +930,7 @@ public final class Interpreter {
 						d.character.desc = d;
 						tn = CAP(tn);	/* CAP() capitalizes tmp_name in place in C */
 						d.character.player.name = tn;
-						GET_PFILEPOS(d.character, playerI);
+						d.character.setPfilepos(playerI);
 						Comm.writeToOutput(d, "Did I get that right, %s (Y/N)? ", tn);
 						STATE(d, ConnectionState.NAME_CNFRM);
 					} else {
@@ -962,18 +962,18 @@ public final class Interpreter {
 		case NAME_CNFRM:		/* wait for conf. of new name    */
 			if (!arg.isEmpty() && UPPER(arg.charAt(0)) == 'Y') {
 				if (Ban.isbanned(d) >= Db.BAN_NEW) {
-					mudlog(NRM, Structs.LVL_GOD, TRUE, "Request for new char %s denied from [%s] (siteban)", GET_PC_NAME(d.character), d.host);
+					mudlog(NRM, Structs.LVL_GOD, TRUE, "Request for new char %s denied from [%s] (siteban)", d.character.getPcName(), d.host);
 					Comm.writeToOutput(d, "Sorry, new characters are not allowed from your site!\r\n");
 					STATE(d, ConnectionState.CLOSE);
 					return;
 				}
 				if (Db.circleRestrict != 0) {
 					Comm.writeToOutput(d, "Sorry, new players can't be created at the moment.\r\n");
-					mudlog(NRM, Structs.LVL_GOD, TRUE, "Request for new char %s denied from [%s] (wizlock)", GET_PC_NAME(d.character), d.host);
+					mudlog(NRM, Structs.LVL_GOD, TRUE, "Request for new char %s denied from [%s] (wizlock)", d.character.getPcName(), d.host);
 					STATE(d, ConnectionState.CLOSE);
 					return;
 				}
-				Comm.writeToOutput(d, "New character.\r\nGive me a password for %s: ", GET_PC_NAME(d.character));
+				Comm.writeToOutput(d, "New character.\r\nGive me a password for %s: ", d.character.getPcName());
 				Comm.echoOff(d);
 				STATE(d, ConnectionState.NEWPASSWD);
 			} else if (!arg.isEmpty() && (arg.charAt(0) == 'n' || arg.charAt(0) == 'N')) {
@@ -1003,8 +1003,8 @@ public final class Interpreter {
 			if (arg.isEmpty())
 				STATE(d, ConnectionState.CLOSE);
 			else {
-				if (strncmp(CRYPT(arg, GET_PASSWD(d.character)), GET_PASSWD(d.character), Structs.MAX_PWD_LENGTH) != 0) {
-					mudlog(BRF, Structs.LVL_GOD, TRUE, "Bad PW: %s [%s]", GET_NAME(d.character), d.host);
+				if (strncmp(CRYPT(arg, d.character.getPasswd()), d.character.getPasswd(), Structs.MAX_PWD_LENGTH) != 0) {
+					mudlog(BRF, Structs.LVL_GOD, TRUE, "Bad PW: %s [%s]", d.character.getName(), d.host);
 					GET_BAD_PWS(d.character, GET_BAD_PWS(d.character) + 1);
 					Db.saveChar(d.character);
 					if (++d.badPws >= Config.maxBadPws) {	/* 3 strikes and you're out. */
@@ -1026,25 +1026,25 @@ public final class Interpreter {
 						!d.character.isPlayerFlagged(PlayerFlag.SITEOK)) {
 					Comm.writeToOutput(d, "Sorry, this char has not been cleared for login from your site!\r\n");
 					STATE(d, ConnectionState.CLOSE);
-					mudlog(NRM, Structs.LVL_GOD, TRUE, "Connection attempt for %s denied from %s", GET_NAME(d.character), d.host);
+					mudlog(NRM, Structs.LVL_GOD, TRUE, "Connection attempt for %s denied from %s", d.character.getName(), d.host);
 					return;
 				}
-				if (GET_LEVEL(d.character) < Db.circleRestrict) {
+				if (d.character.getLevel() < Db.circleRestrict) {
 					Comm.writeToOutput(d, "The game is temporarily restricted.. try again later.\r\n");
 					STATE(d, ConnectionState.CLOSE);
-					mudlog(NRM, Structs.LVL_GOD, TRUE, "Request for login denied for %s [%s] (wizlock)", GET_NAME(d.character), d.host);
+					mudlog(NRM, Structs.LVL_GOD, TRUE, "Request for login denied for %s [%s] (wizlock)", d.character.getName(), d.host);
 					return;
 				}
 				/* check and make sure no other copies of this player are logged in */
 				if (performDupeCheck(d) != 0)
 					return;
 
-				if (GET_LEVEL(d.character) >= Structs.LVL_IMMORT)
+				if (d.character.getLevel() >= Structs.LVL_IMMORT)
 					Comm.writeToOutput(d, "%s", Db.imotd);
 				else
 					Comm.writeToOutput(d, "%s", Db.motd);
 
-				mudlog(BRF, MAX(Structs.LVL_IMMORT, d.character.getInvisLevel()), TRUE, "%s [%s] has connected.", GET_NAME(d.character), d.host);
+				mudlog(BRF, MAX(Structs.LVL_IMMORT, d.character.getInvisLevel()), TRUE, "%s [%s] has connected.", d.character.getName(), d.host);
 
 				if (loadResult != 0) {
 					Comm.writeToOutput(d, "\r\n\r\n\007\007\007"
@@ -1061,13 +1061,13 @@ public final class Interpreter {
 		case NEWPASSWD:
 		case CHPWD_GETNEW:
 			if (arg.isEmpty() || arg.length() > Structs.MAX_PWD_LENGTH || arg.length() < 3 ||
-					strCmp(arg, GET_PC_NAME(d.character)) == 0) {
+					strCmp(arg, d.character.getPcName()) == 0) {
 				Comm.writeToOutput(d, "\r\nIllegal password.\r\nPassword: ");
 				return;
 			}
 			{
-				String crypted = CRYPT(arg, GET_PC_NAME(d.character));
-				GET_PASSWD(d.character, crypted.length() > Structs.MAX_PWD_LENGTH ? crypted.substring(0, Structs.MAX_PWD_LENGTH) : crypted);
+				String crypted = CRYPT(arg, d.character.getPcName());
+				d.character.setPasswd(crypted.length() > Structs.MAX_PWD_LENGTH ? crypted.substring(0, Structs.MAX_PWD_LENGTH) : crypted);
 			}
 
 			Comm.writeToOutput(d, "\r\nPlease retype password: ");
@@ -1079,7 +1079,7 @@ public final class Interpreter {
 
 		case CNFPASSWD:
 		case CHPWD_VRFY:
-			if (strncmp(CRYPT(arg, GET_PASSWD(d.character)), GET_PASSWD(d.character),
+			if (strncmp(CRYPT(arg, d.character.getPasswd()), d.character.getPasswd(),
 					Structs.MAX_PWD_LENGTH) != 0) {
 				Comm.writeToOutput(d, "\r\nPasswords don't match... start over.\r\nPassword: ");
 				if (STATE(d) == ConnectionState.CNFPASSWD)
@@ -1126,17 +1126,17 @@ public final class Interpreter {
 				Comm.writeToOutput(d, "\r\nThat's not a class.\r\nClass: ");
 				return;
 			} else
-				GET_CLASS(d.character, chosenClass);
+				d.character.setCharClass(chosenClass);
 
-			if (GET_PFILEPOS(d.character) < 0)
-				GET_PFILEPOS(d.character, Db.createEntry(GET_PC_NAME(d.character)));
+			if (d.character.getPfilepos() < 0)
+				d.character.setPfilepos(Db.createEntry(d.character.getPcName()));
 			/* Now GET_NAME() will work properly. */
 			Db.initChar(d.character);
 			Db.saveChar(d.character);
 			Comm.writeToOutput(d, "%s\r\n*** PRESS RETURN: ", Db.motd);
 			STATE(d, ConnectionState.RMOTD);
 
-			mudlog(NRM, Structs.LVL_IMMORT, TRUE, "%s [%s] new player.", GET_NAME(d.character), d.host);
+			mudlog(NRM, Structs.LVL_IMMORT, TRUE, "%s [%s] new player.", d.character.getName(), d.host);
 			break;
 
 		case RMOTD:		/* read CR after printing motd   */
@@ -1158,7 +1158,7 @@ public final class Interpreter {
 				Alias.readAliases(d.character);
 
 				if (d.character.isPlayerFlagged(PlayerFlag.INVSTART))
-					d.character.setInvisLevel(GET_LEVEL(d.character));
+					d.character.setInvisLevel(d.character.getLevel());
 
 				/*
 				 * We have to place the character in a room before equipping them
@@ -1169,7 +1169,7 @@ public final class Interpreter {
 
 				/* If char was saved with NOWHERE, or real_room above failed... */
 				if (loadRoom == Structs.NOWHERE) {
-					if (GET_LEVEL(d.character) >= Structs.LVL_IMMORT)
+					if (d.character.getLevel() >= Structs.LVL_IMMORT)
 						loadRoom = Db.rImmortStartRoom;
 					else
 						loadRoom = Db.rMortalStartRoom;
@@ -1192,12 +1192,12 @@ public final class Interpreter {
 				Comm.act("$n has entered the game.", TRUE, d.character, null, null, Comm.TO_ROOM);
 
 				STATE(d, ConnectionState.PLAYING);
-				if (GET_LEVEL(d.character) == 0) {
+				if (d.character.getLevel() == 0) {
 					PlayerClass.doStart(d.character);
 					Comm.sendToChar(d.character, "%s", Config.START_MESSG);
 				}
 				ActInformative.lookAtRoom(d.character, 0);
-				if (Mail.hasMail(GET_IDNUM(d.character)) != 0)
+				if (Mail.hasMail(d.character.getIdnum()) != 0)
 					Comm.sendToChar(d.character, "You have mail waiting.\r\n");
 				if (loadResult == 2) {	/* rented items lost */
 					Comm.sendToChar(d.character, "\r\n\007You could not afford your rent!\r\n"
@@ -1244,7 +1244,7 @@ public final class Interpreter {
 		}
 
 		case CHPWD_GETOLD:
-			if (strncmp(CRYPT(arg, GET_PASSWD(d.character)), GET_PASSWD(d.character), Structs.MAX_PWD_LENGTH) != 0) {
+			if (strncmp(CRYPT(arg, d.character.getPasswd()), d.character.getPasswd(), Structs.MAX_PWD_LENGTH) != 0) {
 				Comm.echoOn(d);
 				Comm.writeToOutput(d, "\r\nIncorrect password.\r\n%s", Config.MENU);
 				STATE(d, ConnectionState.MENU);
@@ -1256,7 +1256,7 @@ public final class Interpreter {
 
 		case DELCNF1:
 			Comm.echoOn(d);
-			if (strncmp(CRYPT(arg, GET_PASSWD(d.character)), GET_PASSWD(d.character), Structs.MAX_PWD_LENGTH) != 0) {
+			if (strncmp(CRYPT(arg, d.character.getPasswd()), d.character.getPasswd(), Structs.MAX_PWD_LENGTH) != 0) {
 				Comm.writeToOutput(d, "\r\nIncorrect password.\r\n%s", Config.MENU);
 				STATE(d, ConnectionState.MENU);
 			} else {
@@ -1275,14 +1275,14 @@ public final class Interpreter {
 					STATE(d, ConnectionState.CLOSE);
 					return;
 				}
-				if (GET_LEVEL(d.character) < Structs.LVL_GRGOD)
+				if (d.character.getLevel() < Structs.LVL_GRGOD)
 					d.character.setPlayerFlag(PlayerFlag.DELETED);
 				Db.saveChar(d.character);
-				ObjSave.crashDeleteFile(GET_NAME(d.character));
-				Alias.deleteAliases(GET_NAME(d.character));
+				ObjSave.crashDeleteFile(d.character.getName());
+				Alias.deleteAliases(d.character.getName());
 				Comm.writeToOutput(d, "Character '%s' deleted!\r\n"
-						+ "Goodbye.\r\n", GET_NAME(d.character));
-				mudlog(NRM, Structs.LVL_GOD, TRUE, "%s (lev %d) has self-deleted.", GET_NAME(d.character), GET_LEVEL(d.character));
+						+ "Goodbye.\r\n", d.character.getName());
+				mudlog(NRM, Structs.LVL_GOD, TRUE, "%s (lev %d) has self-deleted.", d.character.getName(), d.character.getLevel());
 				STATE(d, ConnectionState.CLOSE);
 				return;
 			} else {
@@ -1301,7 +1301,7 @@ public final class Interpreter {
 
 		default:
 			log("SYSERR: Nanny: illegal state of con'ness (%d) for '%s'; closing connection.",
-					STATE(d), d.character != null ? GET_NAME(d.character) : "<unknown>");
+					STATE(d), d.character != null ? d.character.getName() : "<unknown>");
 			STATE(d, ConnectionState.DISCONNECT);	/* Safest to do. */
 			break;
 		}

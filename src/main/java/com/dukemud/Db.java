@@ -1089,7 +1089,7 @@ public final class Db {
 		}
 		for (j = 0; j < 9; j++) t[j] = r.i(j);
 
-		GET_LEVEL(mp, t[0]);
+		mp.setLevel(t[0]);
 		mp.setHitroll(20 - t[1]);
 		mp.setAc(10 * t[2]);
 
@@ -1137,13 +1137,13 @@ public final class Db {
 		}
 		t[0] = r.i(0); t[1] = r.i(1); t[2] = r.i(2);
 
-		GET_POS(mp, Position.fromValue(t[0]));
+		mp.setPos(Position.fromValue(t[0]));
 		GET_DEFAULT_POS(mp, Position.fromValue(t[1]));
-		GET_SEX(mp, Sex.fromValue(t[2]));
+		mp.setSex(Sex.fromValue(t[2]));
 
-		GET_CLASS(mp, CharClass.MAGIC_USER);
-		GET_WEIGHT(mp, 200);
-		GET_HEIGHT(mp, 198);
+		mp.setCharClass(CharClass.MAGIC_USER);
+		mp.setWeight(200);
+		mp.setHeight(198);
 
 		/*
 		 * these are now save applies; base save numbers for MOBs are now from
@@ -1289,7 +1289,7 @@ public final class Db {
 				mp.player.shortDescr = LOWER(tmpptr.charAt(0)) + tmpptr.substring(1);
 		mp.player.longDescr = freadString(mobF, buf2);
 		mp.player.description = freadString(mobF, buf2);
-		GET_TITLE(mp, null);
+		mp.setTitle(null);
 
 		/* *** Numeric data *** */
 		if (getLine(mobF, line) == 0) {
@@ -1715,16 +1715,16 @@ public final class Db {
 		int i;
 
 		for (i = 0; i < NUM_WEARS; i++)
-			GET_EQ(ch, i, null);
+			ch.setEq(i, null);
 
 		ch.followers = null;
 		ch.master = null;
-		IN_ROOM(ch, NOWHERE);
+		ch.setInRoom(NOWHERE);
 		ch.carrying = null;
 		ch.next = null;
 		ch.nextFighting = null;
 		ch.nextInRoom = null;
-		FIGHTING(ch, null);
+		ch.setFighting(null);
 		ch.charSpecials.position = Position.STANDING;
 		ch.mobSpecials.defaultPos = Position.STANDING;
 		ch.charSpecials.carryWeight = 0;
@@ -1757,11 +1757,11 @@ public final class Db {
 	public static void clearChar(CharData ch) {
 		memset0(ch, new CharData());
 
-		IN_ROOM(ch, NOWHERE);
-		GET_PFILEPOS(ch, -1);
+		ch.setInRoom(NOWHERE);
+		ch.setPfilepos(-1);
 		ch.nr = NOBODY;	/* GET_MOB_RNUM(ch) = NOBODY */
-		GET_WAS_IN(ch, NOWHERE);
-		GET_POS(ch, Position.STANDING);
+		ch.setWasIn(NOWHERE);
+		ch.setPos(Position.STANDING);
 		ch.mobSpecials.defaultPos = Position.STANDING;
 
 		ch.setAc(100);		/* Basic Armor */
@@ -2460,11 +2460,11 @@ public final class Db {
 		for (i = descriptorList; i != null; i = i.next) {
 			if (STATE(i) != ConnectionState.PLAYING)
 				continue;
-			if (IN_ROOM(i.character) == NOWHERE)
+			if (i.character.getInRoom() == NOWHERE)
 				continue;
-			if (GET_LEVEL(i.character) >= LVL_IMMORT)
+			if (i.character.getLevel() >= LVL_IMMORT)
 				continue;
-			if (world[IN_ROOM(i.character)].zone != zoneNr)
+			if (world[i.character.getInRoom()].zone != zoneNr)
 				continue;
 
 			return 0;
@@ -2550,7 +2550,7 @@ public final class Db {
 	public static void saveChar(CharData ch) {
 		CharFileU st = new CharFileU();
 
-		if (IS_NPC(ch) || ch.desc == null || GET_PFILEPOS(ch) < 0)
+		if (ch.isNpc() || ch.desc == null || ch.getPfilepos() < 0)
 			return;
 
 		charToStore(ch, st);
@@ -2559,7 +2559,7 @@ public final class Db {
 
 		byte[] raw = new byte[CharFileU.SIZE];
 		st.write(java.nio.ByteBuffer.wrap(raw).order(java.nio.ByteOrder.LITTLE_ENDIAN), 0);
-		playerFl.fseek((long) GET_PFILEPOS(ch) * CharFileU.SIZE, CFile.SEEK_SET);
+		playerFl.fseek((long) ch.getPfilepos() * CharFileU.SIZE, CFile.SEEK_SET);
 		playerFl.fwrite(raw, 0, CharFileU.SIZE);
 	}
 
@@ -2594,9 +2594,9 @@ public final class Db {
 		if (ch.playerSpecials == null)
 			ch.playerSpecials = new PlayerSpecialData();
 
-		GET_SEX(ch, Sex.fromValue(st.sex));
-		GET_CLASS(ch, CharClass.fromValue(st.chclass));
-		GET_LEVEL(ch, st.level);
+		ch.setSex(Sex.fromValue(st.sex));
+		ch.setCharClass(CharClass.fromValue(st.chclass));
+		ch.setLevel(st.level);
 
 		ch.player.shortDescr = null;
 		ch.player.longDescr = null;
@@ -2663,7 +2663,7 @@ public final class Db {
 		/* Unaffect everything a character can be affected by */
 
 		for (i = 0; i < NUM_WEARS; i++) {
-			if (GET_EQ(ch, i) != null)
+			if (ch.getEq(i) != null)
 				charEq[i] = Handler.unequipChar(ch, WearPosition.fromValue(i));
 			else
 				charEq[i] = null;
@@ -2701,11 +2701,11 @@ public final class Db {
 		ch.player.time.logon = time(0);
 
 		st.hometown = ch.player.hometown;
-		st.weight = GET_WEIGHT(ch);
-		st.height = GET_HEIGHT(ch);
-		st.sex = GET_SEX(ch).value();
-		st.chclass = GET_CLASS(ch).value();
-		st.level = GET_LEVEL(ch);
+		st.weight = ch.getWeight();
+		st.height = ch.getHeight();
+		st.sex = ch.getSex().value();
+		st.chclass = ch.getCharClass().value();
+		st.level = ch.getLevel();
 		st.abilities = structCopy(ch.realAbils);
 		st.points = structCopy(ch.points);
 		st.charSpecialsSaved = structCopy(ch.charSpecials.saved);
@@ -2715,15 +2715,15 @@ public final class Db {
 		st.points.hitroll = 0;
 		st.points.damroll = 0;
 
-		if (GET_TITLE(ch) != null)
-			st.title = strlcpyCopy(GET_TITLE(ch), MAX_TITLE_LENGTH);
+		if (ch.getTitle() != null)
+			st.title = strlcpyCopy(ch.getTitle(), MAX_TITLE_LENGTH);
 		else
 			st.title = "";
 
 		if (ch.player.description != null) {
 			if (ch.player.description.length() >= EXDSCR_LENGTH) {
 				log("SYSERR: char_to_store: %s's description length: %d, max: %d! "
-					+ "Truncated.", GET_PC_NAME(ch), ch.player.description.length(),
+					+ "Truncated.", ch.getPcName(), ch.player.description.length(),
 					EXDSCR_LENGTH);
 				ch.player.description = ch.player.description.substring(0, EXDSCR_LENGTH - 3) + "\r\n";
 			}
@@ -2731,8 +2731,8 @@ public final class Db {
 		} else
 			st.description = "";
 
-		st.name = GET_NAME(ch);
-		st.pwd = GET_PASSWD(ch);
+		st.name = ch.getName();
+		st.pwd = ch.getPasswd();
 
 		/* add spell and eq affections back in now */
 		for (i = 0; i < MAX_AFFECT; i++) {
@@ -2789,7 +2789,7 @@ public final class Db {
 
 		/* *** if this is our first player --- he be God *** */
 		if (topOfPTable == 0) {
-			GET_LEVEL(ch, LVL_IMPL);
+			ch.setLevel(LVL_IMPL);
 			ch.setExp(7000000);
 
 			/* The implementor never goes through do_start(). */
@@ -2810,7 +2810,7 @@ public final class Db {
 		ch.player.time.logon = time(0);
 		ch.player.time.played = 0;
 
-		GET_HOME(ch, 1);
+		ch.setHome(1);
 		ch.setAc(100);
 
 		for (i = 0; i < MAX_TONGUE; i++)
@@ -2824,22 +2824,22 @@ public final class Db {
 		 * Height is in centimeters. Weight is in pounds.  The only place they're
 		 * ever printed (in stock code) is SPELL_IDENTIFY.
 		 */
-		if (GET_SEX(ch) == Sex.MALE) {
-			GET_WEIGHT(ch, randNumber(120, 180));
-			GET_HEIGHT(ch, randNumber(160, 200)); /* 5'4" - 6'8" */
+		if (ch.getSex() == Sex.MALE) {
+			ch.setWeight(randNumber(120, 180));
+			ch.setHeight(randNumber(160, 200)); /* 5'4" - 6'8" */
 		} else {
-			GET_WEIGHT(ch, randNumber(100, 160));
-			GET_HEIGHT(ch, randNumber(150, 180)); /* 5'0" - 6'0" */
+			ch.setWeight(randNumber(100, 160));
+			ch.setHeight(randNumber(150, 180)); /* 5'0" - 6'0" */
 		}
 
-		if ((i = (int) getPtableByName(GET_NAME(ch))) != -1) {
-			GET_IDNUM(ch, ++topIdnum);
-			playerTable[i].id = GET_IDNUM(ch);
+		if ((i = (int) getPtableByName(ch.getName())) != -1) {
+			ch.setIdnum(++topIdnum);
+			playerTable[i].id = ch.getIdnum();
 		} else
-			log("SYSERR: init_char: Character '%s' not found in player table.", GET_NAME(ch));
+			log("SYSERR: init_char: Character '%s' not found in player table.", ch.getName());
 
 		for (i = 1; i <= MAX_SKILLS; i++) {
-			if (GET_LEVEL(ch) < LVL_IMPL)
+			if (ch.getLevel() < LVL_IMPL)
 				SET_SKILL(ch, i, 0);
 			else
 				SET_SKILL(ch, i, 100);
@@ -2859,7 +2859,7 @@ public final class Db {
 		ch.realAbils.cha = 25;
 
 		for (i = 0; i < 3; i++)
-			GET_COND(ch, i, (GET_LEVEL(ch) == LVL_IMPL ? -1 : 24));
+			GET_COND(ch, i, (ch.getLevel() == LVL_IMPL ? -1 : 24));
 
 		GET_LOADROOM(ch, NOWHERE);
 	}
