@@ -262,7 +262,7 @@ public final class Ban {
 		 */
 		for (dt = Db.descriptorList; dt != null; dt = dt.next)
 			if (dt.character != null && dt.character.getName() != null && strCmp(dt.character.getName(), newname) == 0)
-				return (STATE(dt) == ConnectionState.PLAYING) ? 1 : 0;
+				return (dt.getState() == ConnectionState.PLAYING) ? 1 : 0;
 
 		/* return valid if list doesn't exist */
 		if (invalidList == null || numInvalid < 1)

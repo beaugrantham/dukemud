@@ -381,8 +381,8 @@ public final class Handler {
 			Fight.stopFighting(ch);
 
 		if (ch.getEq(WearPosition.LIGHT) != null)
-			if (GET_OBJ_TYPE(ch.getEq(WearPosition.LIGHT)) == ItemType.LIGHT)
-				if (GET_OBJ_VAL(ch.getEq(WearPosition.LIGHT), 2) != 0)	/* Light is ON */
+			if ((ch.getEq(WearPosition.LIGHT)).getType() == ItemType.LIGHT)
+				if ((ch.getEq(WearPosition.LIGHT)).getVal(2) != 0)	/* Light is ON */
 					world[ch.getInRoom()].light--;
 
 		/* REMOVE_FROM_LIST(ch, world[IN_ROOM(ch)].people, next_in_room); */
@@ -411,8 +411,8 @@ public final class Handler {
 			ch.setInRoom(room);
 
 			if (ch.getEq(WearPosition.LIGHT) != null)
-				if (GET_OBJ_TYPE(ch.getEq(WearPosition.LIGHT)) == ItemType.LIGHT)
-					if (GET_OBJ_VAL(ch.getEq(WearPosition.LIGHT), 2) != 0)	/* Light ON */
+				if ((ch.getEq(WearPosition.LIGHT)).getType() == ItemType.LIGHT)
+					if ((ch.getEq(WearPosition.LIGHT)).getVal(2) != 0)	/* Light ON */
 						world[room].light++;
 
 			/* Stop fighting now, if we left. */
@@ -430,7 +430,7 @@ public final class Handler {
 			ch.carrying = object;
 			object.carriedBy = ch;
 			object.inRoom = NOWHERE;
-			ch.setCarryWeight(ch.getCarryWeight() + GET_OBJ_WEIGHT(object));
+			ch.setCarryWeight(ch.getCarryWeight() + object.getWeight());
 			ch.setCarryItems(ch.getCarryItems() + 1);
 
 			/* set flag for crash-save system, but not on mobs! */
@@ -464,7 +464,7 @@ public final class Handler {
 		if (!object.carriedBy.isNpc())
 			object.carriedBy.setPlayerFlag(PlayerFlag.CRASH);
 
-		object.carriedBy.setCarryWeight(object.carriedBy.getCarryWeight() - GET_OBJ_WEIGHT(object));
+		object.carriedBy.setCarryWeight(object.carriedBy.getCarryWeight() - object.getWeight());
 		object.carriedBy.setCarryItems(object.carriedBy.getCarryItems() - 1);
 		object.carriedBy = null;
 		object.nextContent = null;
@@ -479,7 +479,7 @@ public final class Handler {
 			return 0;
 		}
 
-		if (!(GET_OBJ_TYPE(ch.getEq(eqPos)) == ItemType.ARMOR))
+		if (!((ch.getEq(eqPos)).getType() == ItemType.ARMOR))
 			return 0;
 
 		switch (eqPos) {
@@ -498,7 +498,7 @@ public final class Handler {
 			break;			/* all others 10% */
 		}
 
-		return factor * GET_OBJ_VAL(ch.getEq(eqPos), 0);
+		return factor * (ch.getEq(eqPos)).getVal(0);
 	}
 
 	public static int invalidAlign(CharData ch, ObjData obj) {
@@ -544,12 +544,12 @@ public final class Handler {
 		obj.wornBy = ch;
 		obj.wornOn = pos.value();
 
-		if (GET_OBJ_TYPE(obj) == ItemType.ARMOR)
+		if (obj.getType() == ItemType.ARMOR)
 			ch.setAc(ch.getAc() - applyAc(ch, pos));
 
 		if (ch.getInRoom() != NOWHERE) {
-			if (pos == WearPosition.LIGHT && GET_OBJ_TYPE(obj) == ItemType.LIGHT)
-				if (GET_OBJ_VAL(obj, 2) != 0)	/* if light is ON */
+			if (pos == WearPosition.LIGHT && obj.getType() == ItemType.LIGHT)
+				if (obj.getVal(2) != 0)	/* if light is ON */
 					world[ch.getInRoom()].light++;
 		} else
 			log("SYSERR: ch.getInRoom() = NOWHERE when equipping char %s.", ch.getName());
@@ -575,12 +575,12 @@ public final class Handler {
 		obj.wornBy = null;
 		obj.wornOn = -1;
 
-		if (GET_OBJ_TYPE(obj) == ItemType.ARMOR)
+		if (obj.getType() == ItemType.ARMOR)
 			ch.setAc(ch.getAc() + applyAc(ch, pos));
 
 		if (ch.getInRoom() != NOWHERE) {
-			if (pos == WearPosition.LIGHT && GET_OBJ_TYPE(obj) == ItemType.LIGHT)
-				if (GET_OBJ_VAL(obj, 2) != 0)	/* if light is ON */
+			if (pos == WearPosition.LIGHT && obj.getType() == ItemType.LIGHT)
+				if (obj.getVal(2) != 0)	/* if light is ON */
 					world[ch.getInRoom()].light--;
 		} else
 			log("SYSERR: ch.getInRoom() = NOWHERE when unequipping char %s.", ch.getName());
@@ -628,7 +628,7 @@ public final class Handler {
 		ObjData i;
 
 		for (i = list; i != null; i = i.nextContent)
-			if (GET_OBJ_RNUM(i) == num)
+			if (i.getRnum() == num)
 				return i;
 
 		return null;
@@ -639,7 +639,7 @@ public final class Handler {
 		ObjData i;
 
 		for (i = objectList; i != null; i = i.next)
-			if (GET_OBJ_RNUM(i) == nr)
+			if (i.getRnum() == nr)
 				return i;
 
 		return null;
@@ -735,12 +735,12 @@ public final class Handler {
 		obj.inObj = objTo;
 
 		for (tmpObj = obj.inObj; tmpObj.inObj != null; tmpObj = tmpObj.inObj)
-			GET_OBJ_WEIGHT(tmpObj, GET_OBJ_WEIGHT(tmpObj) + GET_OBJ_WEIGHT(obj));
+			tmpObj.setWeight(tmpObj.getWeight() + obj.getWeight());
 
 		/* top level object.  Subtract weight from inventory if necessary. */
-		GET_OBJ_WEIGHT(tmpObj, GET_OBJ_WEIGHT(tmpObj) + GET_OBJ_WEIGHT(obj));
+		tmpObj.setWeight(tmpObj.getWeight() + obj.getWeight());
 		if (tmpObj.carriedBy != null)
-			tmpObj.carriedBy.setCarryWeight(tmpObj.carriedBy.getCarryWeight() + GET_OBJ_WEIGHT(obj));
+			tmpObj.carriedBy.setCarryWeight(tmpObj.carriedBy.getCarryWeight() + obj.getWeight());
 	}
 
 	/* remove an object from an object */
@@ -765,12 +765,12 @@ public final class Handler {
 
 		/* Subtract weight from containers container */
 		for (temp = obj.inObj; temp.inObj != null; temp = temp.inObj)
-			GET_OBJ_WEIGHT(temp, GET_OBJ_WEIGHT(temp) - GET_OBJ_WEIGHT(obj));
+			temp.setWeight(temp.getWeight() - obj.getWeight());
 
 		/* Subtract weight from char that carries the object */
-		GET_OBJ_WEIGHT(temp, GET_OBJ_WEIGHT(temp) - GET_OBJ_WEIGHT(obj));
+		temp.setWeight(temp.getWeight() - obj.getWeight());
 		if (temp.carriedBy != null)
-			temp.carriedBy.setCarryWeight(temp.carriedBy.getCarryWeight() - GET_OBJ_WEIGHT(obj));
+			temp.carriedBy.setCarryWeight(temp.carriedBy.getCarryWeight() - obj.getWeight());
 
 		obj.inObj = null;
 		obj.nextContent = null;
@@ -814,14 +814,14 @@ public final class Handler {
 				temp.next = obj.next;
 		}
 
-		if (GET_OBJ_RNUM(obj) != NOTHING)
-			objIndex[GET_OBJ_RNUM(obj)].number--;
+		if (obj.getRnum() != NOTHING)
+			objIndex[obj.getRnum()].number--;
 		freeObj(obj);
 	}
 
 	public static void updateObject(ObjData obj, int use) {
-		if (GET_OBJ_TIMER(obj) > 0)
-			GET_OBJ_TIMER(obj, GET_OBJ_TIMER(obj) - use);
+		if (obj.getTimer() > 0)
+			obj.setTimer(obj.getTimer() - use);
 		if (obj.contains != null)
 			updateObject(obj.contains, use);
 		if (obj.nextContent != null)
@@ -832,10 +832,10 @@ public final class Handler {
 		int i;
 
 		if (ch.getEq(WearPosition.LIGHT) != null)
-			if (GET_OBJ_TYPE(ch.getEq(WearPosition.LIGHT)) == ItemType.LIGHT)
-				if (GET_OBJ_VAL(ch.getEq(WearPosition.LIGHT), 2) > 0) {
-					i = GET_OBJ_VAL(ch.getEq(WearPosition.LIGHT), 2) - 1;
-					GET_OBJ_VAL(ch.getEq(WearPosition.LIGHT), 2, i);
+			if ((ch.getEq(WearPosition.LIGHT)).getType() == ItemType.LIGHT)
+				if ((ch.getEq(WearPosition.LIGHT)).getVal(2) > 0) {
+					i = (ch.getEq(WearPosition.LIGHT)).getVal(2) - 1;
+					(ch.getEq(WearPosition.LIGHT)).setVal(2, i);
 					if (i == 1) {
 						Comm.sendToChar(ch, "Your light begins to flicker and fade.\r\n");
 						Comm.act("$n's light begins to flicker and fade.", FALSE, ch, null, null, Comm.TO_ROOM);
@@ -903,9 +903,9 @@ public final class Handler {
 					if (d == ch.desc)
 						continue;
 					if (d.character != null && ch.getIdnum() == d.character.getIdnum())
-						STATE(d, ConnectionState.CLOSE);
+						d.setState(ConnectionState.CLOSE);
 				}
-				STATE(ch.desc, ConnectionState.MENU);
+				ch.desc.setState(ConnectionState.MENU);
 				Comm.writeToOutput(ch.desc, "%s", Config.MENU);
 			}
 		}
@@ -1286,10 +1286,10 @@ public final class Handler {
 		newDescr.next = null;
 		obj.exDescription = newDescr;
 
-		GET_OBJ_TYPE(obj, ItemType.MONEY);
+		obj.setType(ItemType.MONEY);
 		obj.wearFlags(Flags.of(ObjWearFlag.TAKE));
-		GET_OBJ_VAL(obj, 0, amount);
-		GET_OBJ_COST(obj, amount);
+		obj.setVal(0, amount);
+		obj.setCost(amount);
 		obj.itemNumber = NOTHING;
 
 		return obj;

@@ -440,7 +440,7 @@ public class CharData {
 	public boolean canSeeObj(ObjData obj) { return mortCanSeeObj(obj) || (!isNpc() && isPrefFlagged(PrefFlag.HOLYLIGHT)); }
 	/** C: CAN_CARRY_OBJ */
 	public boolean canCarryObj(ObjData obj) {
-		return ((getCarryWeight() + Utils.GET_OBJ_WEIGHT(obj)) <= canCarryW()) && ((getCarryItems() + 1) <= canCarryN());
+		return ((getCarryWeight() + obj.getWeight()) <= canCarryW()) && ((getCarryItems() + 1) <= canCarryN());
 	}
 	/** C: CAN_GET_OBJ */
 	public boolean canGetObj(ObjData obj) { return obj.canWear(ObjWearFlag.TAKE) && canCarryObj(obj) && canSeeObj(obj); }

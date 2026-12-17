@@ -171,13 +171,13 @@ public final class Boards {
 
 		for (obj = world[ch.getInRoom()].contents; obj != null; obj = obj.nextContent)
 			for (i = 0; i < NUM_OF_BOARDS; i++)
-				if (BOARD_RNUM(i) == GET_OBJ_RNUM(obj))
+				if (BOARD_RNUM(i) == obj.getRnum())
 					return (i);
 
 		if (ch.getLevel() >= LVL_IMMORT)
 			for (obj = ch.carrying; obj != null; obj = obj.nextContent)
 				for (i = 0; i < NUM_OF_BOARDS; i++)
-					if (BOARD_RNUM(i) == GET_OBJ_RNUM(obj))
+					if (BOARD_RNUM(i) == obj.getRnum())
 						return (i);
 
 		return (-1);
@@ -467,7 +467,7 @@ public final class Boards {
 			return (1);
 		}
 		for (d = descriptorList; d != null; d = d.next)
-			if (STATE(d) == ConnectionState.PLAYING && d.str == msgStorage[slotNum]) {
+			if (d.getState() == ConnectionState.PLAYING && d.str == msgStorage[slotNum]) {
 				sendToChar(ch, "At least wait until the author is finished before removing it!\r\n");
 				return (1);
 			}

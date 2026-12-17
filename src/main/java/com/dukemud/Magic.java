@@ -105,13 +105,13 @@ public final class Magic {
 		ObjData obj0 = null, obj1 = null, obj2 = null;
 
 		for (tobj = ch.carrying; tobj != null; tobj = tobj.nextContent) {
-			if ((item0 > 0) && (GET_OBJ_VNUM(tobj) == item0)) {
+			if ((item0 > 0) && (tobj.getVnum() == item0)) {
 				obj0 = tobj;
 				item0 = -1;
-			} else if ((item1 > 0) && (GET_OBJ_VNUM(tobj) == item1)) {
+			} else if ((item1 > 0) && (tobj.getVnum() == item1)) {
 				obj1 = tobj;
 				item1 = -1;
-			} else if ((item2 > 0) && (GET_OBJ_VNUM(tobj) == item2)) {
+			} else if ((item2 > 0) && (tobj.getVnum() == item2)) {
 				obj2 = tobj;
 				item2 = -1;
 			}
@@ -719,7 +719,7 @@ public final class Magic {
 			break;
 
 		case SPELL_ANIMATE_DEAD:
-			if (obj == null || !IS_CORPSE(obj)) {
+			if (obj == null || !obj.isCorpse()) {
 				act(magSummonFailMsgs[7], FALSE, ch, null, null, TO_CHAR);
 				return;
 			}
@@ -855,7 +855,7 @@ public final class Magic {
 		switch (spellnum) {
 		case SPELL_BLESS:
 			if (!obj.isExtraFlagged(ObjExtraFlag.BLESS) &&
-					(GET_OBJ_WEIGHT(obj) <= 5 * ch.getLevel())) {
+					(obj.getWeight() <= 5 * ch.getLevel())) {
 				obj.setExtraFlag(ObjExtraFlag.BLESS);
 				toChar = "$p glows briefly.";
 			}
@@ -863,8 +863,8 @@ public final class Magic {
 		case SPELL_CURSE:
 			if (!obj.isExtraFlagged(ObjExtraFlag.NODROP)) {
 				obj.setExtraFlag(ObjExtraFlag.NODROP);
-				if (GET_OBJ_TYPE(obj) == ItemType.WEAPON)
-					GET_OBJ_VAL(obj, 2, GET_OBJ_VAL(obj, 2) - 1);
+				if (obj.getType() == ItemType.WEAPON)
+					obj.setVal(2, obj.getVal(2) - 1);
 				toChar = "$p briefly glows red.";
 			}
 			break;
@@ -875,26 +875,26 @@ public final class Magic {
 			}
 			break;
 		case SPELL_POISON:
-			if (((GET_OBJ_TYPE(obj) == ItemType.DRINKCON) ||
-					(GET_OBJ_TYPE(obj) == ItemType.FOUNTAIN) ||
-					(GET_OBJ_TYPE(obj) == ItemType.FOOD)) && GET_OBJ_VAL(obj, 3) == 0) {
-				GET_OBJ_VAL(obj, 3, 1);
+			if (((obj.getType() == ItemType.DRINKCON) ||
+					(obj.getType() == ItemType.FOUNTAIN) ||
+					(obj.getType() == ItemType.FOOD)) && obj.getVal(3) == 0) {
+				obj.setVal(3, 1);
 				toChar = "$p steams briefly.";
 			}
 			break;
 		case SPELL_REMOVE_CURSE:
 			if (obj.isExtraFlagged(ObjExtraFlag.NODROP)) {
 				obj.removeExtraFlag(ObjExtraFlag.NODROP);
-				if (GET_OBJ_TYPE(obj) == ItemType.WEAPON)
-					GET_OBJ_VAL(obj, 2, GET_OBJ_VAL(obj, 2) + 1);
+				if (obj.getType() == ItemType.WEAPON)
+					obj.setVal(2, obj.getVal(2) + 1);
 				toChar = "$p briefly glows blue.";
 			}
 			break;
 		case SPELL_REMOVE_POISON:
-			if (((GET_OBJ_TYPE(obj) == ItemType.DRINKCON) ||
-					(GET_OBJ_TYPE(obj) == ItemType.FOUNTAIN) ||
-					(GET_OBJ_TYPE(obj) == ItemType.FOOD)) && GET_OBJ_VAL(obj, 3) != 0) {
-				GET_OBJ_VAL(obj, 3, 0);
+			if (((obj.getType() == ItemType.DRINKCON) ||
+					(obj.getType() == ItemType.FOUNTAIN) ||
+					(obj.getType() == ItemType.FOOD)) && obj.getVal(3) != 0) {
+				obj.setVal(3, 0);
 				toChar = "$p steams briefly.";
 			}
 			break;

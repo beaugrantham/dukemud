@@ -50,4 +50,9 @@ public class DescriptorData {
 	public DescriptorData snooping;		/* Who is this char snooping		*/
 	public DescriptorData snoopBy;		/* And who is snooping this char	*/
 	public DescriptorData next;		/* link to next descriptor		*/
+
+	/** C: STATE */
+	public ConnectionState getState() { return connected; }
+	/** C: STATE (assigned) */
+	public void setState(ConnectionState value) { connected = value; }
 }

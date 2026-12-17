@@ -265,7 +265,7 @@ public final class ActWizard {
 			}
 
 			for (i = descriptorList; i != null; i = i.next)
-				if (STATE(i) == ConnectionState.PLAYING && i.character != null && i.character != ch) {
+				if (i.getState() == ConnectionState.PLAYING && i.character != null && i.character != ch) {
 					victim = i.character;
 					if (victim.getLevel() >= ch.getLevel())
 						continue;
@@ -415,15 +415,15 @@ public final class ActWizard {
 		ExtraDescrData desc;
 		StringBuilder buf = new StringBuilder();
 
-		vnum = GET_OBJ_VNUM(j);
+		vnum = j.getVnum();
 		sendToChar(ch, "Name: '%s%s%s', Aliases: %s\r\n", CCYEL(ch, cNRM),
 			j.shortDescription != null ? j.shortDescription : "<None>",
 			CCNRM(ch, cNRM), j.name);
 
-		sprinttype(GET_OBJ_TYPE(j).value(), ItemType.NAMES, buf, MAX_STRING_LENGTH);
+		sprinttype(j.getType().value(), ItemType.NAMES, buf, MAX_STRING_LENGTH);
 		sendToChar(ch, "VNum: [%s%5d%s], RNum: [%5d], Type: %s, SpecProc: %s\r\n",
-			CCGRN(ch, cNRM), vnum, CCNRM(ch, cNRM), GET_OBJ_RNUM(j), buf,
-			GET_OBJ_SPEC(j) != null ? "Exists" : "None");
+			CCGRN(ch, cNRM), vnum, CCNRM(ch, cNRM), j.getRnum(), buf,
+			j.getSpec() != null ? "Exists" : "None");
 
 		if (j.exDescription != null) {
 			sendToChar(ch, "Extra descs:%s", CCCYN(ch, cNRM));
@@ -442,7 +442,7 @@ public final class ActWizard {
 		sendToChar(ch, "Extra flags   : %s\r\n", buf);
 
 		sendToChar(ch, "Weight: %d, Value: %d, Cost/day: %d, Timer: %d\r\n",
-			GET_OBJ_WEIGHT(j), GET_OBJ_COST(j), GET_OBJ_RENT(j), GET_OBJ_TIMER(j));
+			j.getWeight(), j.getCost(), j.getRent(), j.getTimer());
 
 		sendToChar(ch, "In room: %d (%s), ", GET_ROOM_VNUM(j.inRoom),
 			j.inRoom == NOWHERE ? "Nowhere" : world[j.inRoom].name);
@@ -455,63 +455,63 @@ public final class ActWizard {
 		sendToChar(ch, "Carried by: %s, ", j.carriedBy != null ? j.carriedBy.getName() : "Nobody");
 		sendToChar(ch, "Worn by: %s\r\n", j.wornBy != null ? j.wornBy.getName() : "Nobody");
 
-		switch (GET_OBJ_TYPE(j)) {
+		switch (j.getType()) {
 		case LIGHT:
-			if (GET_OBJ_VAL(j, 2) == -1)
+			if (j.getVal(2) == -1)
 				sendToChar(ch, "Hours left: Infinite\r\n");
 			else
-				sendToChar(ch, "Hours left: [%d]\r\n", GET_OBJ_VAL(j, 2));
+				sendToChar(ch, "Hours left: [%d]\r\n", j.getVal(2));
 			break;
 		case SCROLL:
 		case POTION:
-			sendToChar(ch, "Spells: (Level %d) %s, %s, %s\r\n", GET_OBJ_VAL(j, 0),
-				SpellParser.skillName(GET_OBJ_VAL(j, 1)), SpellParser.skillName(GET_OBJ_VAL(j, 2)),
-				SpellParser.skillName(GET_OBJ_VAL(j, 3)));
+			sendToChar(ch, "Spells: (Level %d) %s, %s, %s\r\n", j.getVal(0),
+				SpellParser.skillName(j.getVal(1)), SpellParser.skillName(j.getVal(2)),
+				SpellParser.skillName(j.getVal(3)));
 			break;
 		case WAND:
 		case STAFF:
 			sendToChar(ch, "Spell: %s at level %d, %d (of %d) charges remaining\r\n",
-				SpellParser.skillName(GET_OBJ_VAL(j, 3)), GET_OBJ_VAL(j, 0),
-				GET_OBJ_VAL(j, 2), GET_OBJ_VAL(j, 1));
+				SpellParser.skillName(j.getVal(3)), j.getVal(0),
+				j.getVal(2), j.getVal(1));
 			break;
 		case WEAPON:
 			sendToChar(ch, "Todam: %dd%d, Message type: %d\r\n",
-				GET_OBJ_VAL(j, 1), GET_OBJ_VAL(j, 2), GET_OBJ_VAL(j, 3));
+				j.getVal(1), j.getVal(2), j.getVal(3));
 			break;
 		case ARMOR:
-			sendToChar(ch, "AC-apply: [%d]\r\n", GET_OBJ_VAL(j, 0));
+			sendToChar(ch, "AC-apply: [%d]\r\n", j.getVal(0));
 			break;
 		case TRAP:
-			sendToChar(ch, "Spell: %d, - Hitpoints: %d\r\n", GET_OBJ_VAL(j, 0), GET_OBJ_VAL(j, 1));
+			sendToChar(ch, "Spell: %d, - Hitpoints: %d\r\n", j.getVal(0), j.getVal(1));
 			break;
 		case CONTAINER:
 			sprintbit(j.containerFlags().bits(), ContainerFlag.NAMES, buf, MAX_STRING_LENGTH);
 			sendToChar(ch, "Weight capacity: %d, Lock Type: %s, Key Num: %d, Corpse: %s\r\n",
-				GET_OBJ_VAL(j, 0), buf, GET_OBJ_VAL(j, 2),
-				YESNO(GET_OBJ_VAL(j, 3)));
+				j.getVal(0), buf, j.getVal(2),
+				YESNO(j.getVal(3)));
 			break;
 		case DRINKCON:
 		case FOUNTAIN:
-			sprinttype(GET_OBJ_VAL(j, 2), drinks, buf, MAX_STRING_LENGTH);
+			sprinttype(j.getVal(2), drinks, buf, MAX_STRING_LENGTH);
 			sendToChar(ch, "Capacity: %d, Contains: %d, Poisoned: %s, Liquid: %s\r\n",
-				GET_OBJ_VAL(j, 0), GET_OBJ_VAL(j, 1), YESNO(GET_OBJ_VAL(j, 3)), buf);
+				j.getVal(0), j.getVal(1), YESNO(j.getVal(3)), buf);
 			break;
 		case NOTE:
-			sendToChar(ch, "Tongue: %d\r\n", GET_OBJ_VAL(j, 0));
+			sendToChar(ch, "Tongue: %d\r\n", j.getVal(0));
 			break;
 		case KEY:
 			/* Nothing */
 			break;
 		case FOOD:
-			sendToChar(ch, "Makes full: %d, Poisoned: %s\r\n", GET_OBJ_VAL(j, 0), YESNO(GET_OBJ_VAL(j, 3)));
+			sendToChar(ch, "Makes full: %d, Poisoned: %s\r\n", j.getVal(0), YESNO(j.getVal(3)));
 			break;
 		case MONEY:
-			sendToChar(ch, "Coins: %d\r\n", GET_OBJ_VAL(j, 0));
+			sendToChar(ch, "Coins: %d\r\n", j.getVal(0));
 			break;
 		default:
 			sendToChar(ch, "Values 0-3: [%d] [%d] [%d] [%d]\r\n",
-				GET_OBJ_VAL(j, 0), GET_OBJ_VAL(j, 1),
-				GET_OBJ_VAL(j, 2), GET_OBJ_VAL(j, 3));
+				j.getVal(0), j.getVal(1),
+				j.getVal(2), j.getVal(3));
 			break;
 		}
 
@@ -620,7 +620,7 @@ public final class ActWizard {
 			sendToChar(ch, ", Attack type: %s", Fight.attackHitText[k.mobSpecials.attackType].singular);
 
 		if (k.desc != null) {
-			sprinttype(STATE(k.desc).value(), ConnectionState.NAMES, buf, MAX_STRING_LENGTH);
+			sprinttype(k.desc.getState().value(), ConnectionState.NAMES, buf, MAX_STRING_LENGTH);
 			sendToChar(ch, ", Connected: %s", buf);
 		}
 
@@ -911,7 +911,7 @@ public final class ActWizard {
 			 */
 			if (ch.desc.original.desc != null) {
 				ch.desc.original.desc.character = null;
-				STATE(ch.desc.original.desc, ConnectionState.DISCONNECT);
+				ch.desc.original.desc.setState(ConnectionState.DISCONNECT);
 			}
 
 			/* Now our descriptor points to our original body. */
@@ -1034,7 +1034,7 @@ public final class ActWizard {
 				if (!vict.isNpc()) {
 					mudlog(BRF, MAX(LVL_GOD, ch.getInvisLevel()), TRUE, "(GC) %s has purged %s.", ch.getName(), vict.getName());
 					if (vict.desc != null) {
-						STATE(vict.desc, ConnectionState.CLOSE);
+						vict.desc.setState(ConnectionState.CLOSE);
 						vict.desc.character = null;
 						vict.desc = null;
 					}
@@ -1313,7 +1313,7 @@ public final class ActWizard {
 			sendToChar(ch, "That must be a mistake...\r\n");
 		else {
 			for (pt = descriptorList; pt != null; pt = pt.next)
-				if (STATE(pt) == ConnectionState.PLAYING && pt.character != null && pt.character != ch)
+				if (pt.getState() == ConnectionState.PLAYING && pt.character != null && pt.character != ch)
 					sendToChar(pt.character, "%s\r\n", argument);
 
 			if (ch.isPrefFlagged(PrefFlag.NOREPEAT))
@@ -1383,7 +1383,7 @@ public final class ActWizard {
 		 * by two different immortals in the same 1/10th of a second, we have
 		 * the below 'if' check. -gg 12/17/99
 		 */
-		if (STATE(d) == ConnectionState.DISCONNECT || STATE(d) == ConnectionState.CLOSE)
+		if (d.getState() == ConnectionState.DISCONNECT || d.getState() == ConnectionState.CLOSE)
 			sendToChar(ch, "They're already being disconnected.\r\n");
 		else {
 			/*
@@ -1391,10 +1391,10 @@ public final class ActWizard {
 			 * that rather confuses the code when it expected there to be
 			 * a character context.
 			 */
-			if (STATE(d) == ConnectionState.PLAYING)
-				STATE(d, ConnectionState.DISCONNECT);
+			if (d.getState() == ConnectionState.PLAYING)
+				d.setState(ConnectionState.DISCONNECT);
 			else
-				STATE(d, ConnectionState.CLOSE);
+				d.setState(ConnectionState.CLOSE);
 
 			sendToChar(ch, "Connection #%d closed.\r\n", numToDc);
 			log("(GC) Connection closed by %s.", ch.getName());
@@ -1522,7 +1522,7 @@ public final class ActWizard {
 			for (i = descriptorList; i != null; i = nextDesc) {
 				nextDesc = i.next;
 
-				if (STATE(i) != ConnectionState.PLAYING || (vict = i.character) == null || (!vict.isNpc() && vict.getLevel() >= ch.getLevel()))
+				if (i.getState() != ConnectionState.PLAYING || (vict = i.character) == null || (!vict.isNpc() && vict.getLevel() >= ch.getLevel()))
 					continue;
 				act(buf1, TRUE, ch, null, vict, TO_VICT);
 				commandInterpreter(vict, toForce);
@@ -1566,7 +1566,7 @@ public final class ActWizard {
 		case '@':
 			sendToChar(ch, "God channel status:\r\n");
 			for (d = descriptorList; d != null; d = d.next) {
-				if (STATE(d) != ConnectionState.PLAYING || d.character.getLevel() < LVL_IMMORT)
+				if (d.getState() != ConnectionState.PLAYING || d.character.getLevel() < LVL_IMMORT)
 					continue;
 				if (!ch.canSee(d.character))
 					continue;
@@ -1604,7 +1604,7 @@ public final class ActWizard {
 		}
 
 		for (d = descriptorList; d != null; d = d.next) {
-			if ((STATE(d) == ConnectionState.PLAYING) && (d.character.getLevel() >= level) &&
+			if ((d.getState() == ConnectionState.PLAYING) && (d.character.getLevel() >= level) &&
 			    (!d.character.isPrefFlagged(PrefFlag.NOWIZ)) &&
 			    (!d.character.isPlayerFlagged(PlayerFlag.WRITING, PlayerFlag.MAILING))
 			    && (d != ch.desc || !(d.character.isPrefFlagged(PrefFlag.NOREPEAT)))) {
@@ -1990,7 +1990,7 @@ public final class ActWizard {
 			for (d = descriptorList; d != null; d = d.next) {
 				if (d.snooping == null || d.character == null)
 					continue;
-				if (STATE(d) != ConnectionState.PLAYING || ch.getLevel() < d.character.getLevel())
+				if (d.getState() != ConnectionState.PLAYING || ch.getLevel() < d.character.getLevel())
 					continue;
 				if (!ch.canSee(d.character) || d.character.getInRoom() == NOWHERE)
 					continue;

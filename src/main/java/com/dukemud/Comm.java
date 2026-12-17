@@ -91,7 +91,7 @@ public final class Comm {
 			prompt.append(Printf.format(
 				"\r\n[ Return to continue, (q)uit, (r)efresh, (b)ack, or page number (%d/%d) ]",
 				d.showstrPage, d.showstrCount));
-		} else if (STATE(d) == ConnectionState.PLAYING && !d.character.isNpc()) {
+		} else if (d.getState() == ConnectionState.PLAYING && !d.character.isNpc()) {
 			if (d.character.getInvisLevel() != 0 && prompt.length() < MAX_PROMPT_LENGTH)
 				prompt.append(Printf.format("i%d ", d.character.getInvisLevel()));
 
@@ -106,7 +106,7 @@ public final class Comm {
 
 			if (prompt.length() < MAX_PROMPT_LENGTH)
 				prompt.append("> ");
-		} else if (STATE(d) == ConnectionState.PLAYING && d.character.isNpc())
+		} else if (d.getState() == ConnectionState.PLAYING && d.character.isNpc())
 			prompt.append(Printf.format("%s> ", d.character.getName()));
 
 		/* snprintf into char prompt[MAX_PROMPT_LENGTH] truncates to MAX_PROMPT_LENGTH-1 */
@@ -246,7 +246,7 @@ public final class Comm {
 			osbb.append("**OVERFLOW**\r\n");
 
 		/* add the extra CRLF if the person isn't in compact mode */
-		if (STATE(t) == ConnectionState.PLAYING && t.character != null && !t.character.isNpc() && !t.character.isPrefFlagged(PrefFlag.COMPACT))
+		if (t.getState() == ConnectionState.PLAYING && t.character != null && !t.character.isNpc() && !t.character.isPrefFlagged(PrefFlag.COMPACT))
 			osbb.append("\r\n");
 
 		/* add a prompt (C: strcat(i, ...) also extends osb, which aliases i + 2) */
@@ -624,7 +624,7 @@ public final class Comm {
 			/* If we're switched, this resets the mobile taken. */
 			d.character.desc = null;
 
-			if (STATE(d) == ConnectionState.PLAYING || STATE(d) == ConnectionState.DISCONNECT) {
+			if (d.getState() == ConnectionState.PLAYING || d.getState() == ConnectionState.DISCONNECT) {
 				CharData linkChallenged = d.original != null ? d.original : d.character;
 
 				/* We are guaranteed to have a person. */
@@ -648,7 +648,7 @@ public final class Comm {
 
 		for (d = descriptorList; d != null; d = nextD) {
 			nextD = d.next;
-			if (STATE(d) != ConnectionState.PASSWORD && STATE(d) != ConnectionState.GET_NAME)
+			if (d.getState() != ConnectionState.PASSWORD && d.getState() != ConnectionState.GET_NAME)
 				continue;
 			if (d.idleTics == 0) {
 				d.idleTics++;
@@ -656,7 +656,7 @@ public final class Comm {
 			} else {
 				echoOn(d);
 				writeToOutput(d, "\r\nTimed out... goodbye.\r\n");
-				STATE(d, ConnectionState.CLOSE);
+				d.setState(ConnectionState.CLOSE);
 			}
 		}
 	}
@@ -674,7 +674,7 @@ public final class Comm {
 			return;
 
 		for (i = descriptorList; i != null; i = i.next) {
-			if (STATE(i) != ConnectionState.PLAYING)
+			if (i.getState() != ConnectionState.PLAYING)
 				continue;
 
 			vwriteToOutput(i, messg, args);
@@ -688,7 +688,7 @@ public final class Comm {
 			return;
 
 		for (i = descriptorList; i != null; i = i.next) {
-			if (STATE(i) != ConnectionState.PLAYING || i.character == null)
+			if (i.getState() != ConnectionState.PLAYING || i.character == null)
 				continue;
 			if (!i.character.isAwake() || !i.character.outside())
 				continue;
@@ -751,22 +751,22 @@ public final class Comm {
 					i = victObj == null ? ACTNULL : ((CharData) victObj).heShe();
 					break;
 				case 'o':
-					i = obj == null ? ACTNULL : OBJN(obj, to);
+					i = obj == null ? ACTNULL : obj.nameFor(to);
 					break;
 				case 'O':
-					i = victObj == null ? ACTNULL : OBJN((ObjData) victObj, to);
+					i = victObj == null ? ACTNULL : ((ObjData) victObj).nameFor(to);
 					break;
 				case 'p':
-					i = obj == null ? ACTNULL : OBJS(obj, to);
+					i = obj == null ? ACTNULL : obj.shortDescFor(to);
 					break;
 				case 'P':
-					i = victObj == null ? ACTNULL : OBJS((ObjData) victObj, to);
+					i = victObj == null ? ACTNULL : ((ObjData) victObj).shortDescFor(to);
 					break;
 				case 'a':
-					i = obj == null ? ACTNULL : SANA(obj);
+					i = obj == null ? ACTNULL : obj.sana();
 					break;
 				case 'A':
-					i = victObj == null ? ACTNULL : SANA((ObjData) victObj);
+					i = victObj == null ? ACTNULL : ((ObjData) victObj).sana();
 					break;
 				case 'T':
 					i = victObj == null ? ACTNULL : (String) victObj;
@@ -1028,7 +1028,7 @@ public final class Comm {
 
 		for (d = descriptorList; d != null; d = d.next) {
 			socketsConnected++;
-			if (STATE(d) == ConnectionState.PLAYING)
+			if (d.getState() == ConnectionState.PLAYING)
 				socketsPlaying++;
 		}
 
@@ -1300,7 +1300,7 @@ public final class Comm {
 				if (d.character != null) {
 					/* Reset the idle timer & pull char back from void if necessary */
 					d.character.charSpecials.timer = 0;
-					if (STATE(d) == ConnectionState.PLAYING && d.character.getWasIn() != NOWHERE) {
+					if (d.getState() == ConnectionState.PLAYING && d.character.getWasIn() != NOWHERE) {
 						if (d.character.getInRoom() != NOWHERE)
 							Handler.charFromRoom(d.character);
 						Handler.charToRoom(d.character, d.character.getWasIn());
@@ -1315,7 +1315,7 @@ public final class Comm {
 					Modify.stringAdd(d, comm.toString());
 				else if (d.showstrCount != 0) /* Reading something w/ pager */
 					Modify.showString(d, comm.toString());
-				else if (STATE(d) != ConnectionState.PLAYING) /* In menus, etc. */
+				else if (d.getState() != ConnectionState.PLAYING) /* In menus, etc. */
 					Interpreter.nanny(d, comm.toString());
 				else {			/* else: we're playing normally. */
 					if (aliased.value != 0)		/* To prevent recursive aliases. */
@@ -1349,7 +1349,7 @@ public final class Comm {
 			/* Kick out folks in the ConnectionState.CLOSE or ConnectionState.DISCONNECT state */
 			for (d = descriptorList; d != null; d = nextD) {
 				nextD = d.next;
-				if (STATE(d) == ConnectionState.CLOSE || STATE(d) == ConnectionState.DISCONNECT)
+				if (d.getState() == ConnectionState.CLOSE || d.getState() == ConnectionState.DISCONNECT)
 					closeSocket(d);
 			}
 
@@ -1506,7 +1506,7 @@ public final class Comm {
 		newd.loginTime = time(0);
 		newd.bufptr = 0;
 		newd.hasPrompt = 1;  /* prompt is part of greetings */
-		STATE(newd, ConnectionState.GET_NAME);
+		newd.setState(ConnectionState.GET_NAME);
 
 		/*
 		 * This isn't exactly optimal but allows us to make a design choice.

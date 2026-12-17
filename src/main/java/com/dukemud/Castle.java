@@ -344,7 +344,7 @@ public final class Castle {
 		if (!i.canWear(ObjWearFlag.TAKE))
 			return (FALSE);
 
-		if (GET_OBJ_TYPE(i) == ItemType.DRINKCON || GET_OBJ_COST(i) <= 10)
+		if (i.getType() == ItemType.DRINKCON || i.getCost() <= 10)
 			return (TRUE);
 
 		return (FALSE);

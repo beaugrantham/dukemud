@@ -70,7 +70,7 @@ public final class Modify {
 		}
 
 		if (terminator) {
-			if (Utils.STATE(d) == ConnectionState.PLAYING && (d.character.isPlayerFlagged(PlayerFlag.MAILING))) {
+			if (d.getState() == ConnectionState.PLAYING && (d.character.isPlayerFlagged(PlayerFlag.MAILING))) {
 				Mail.storeMail(d.mailTo, d.character.getIdnum(), d.str.get());
 				d.mailTo = 0;
 				Comm.writeToOutput(d, "Message sent!\r\n");
@@ -83,11 +83,11 @@ public final class Modify {
 				Boards.boardSaveBoard((int) (d.mailTo - Boards.BOARD_MAGIC));
 				d.mailTo = 0;
 			}
-			if (Utils.STATE(d) == ConnectionState.EXDESC) {
+			if (d.getState() == ConnectionState.EXDESC) {
 				Comm.writeToOutput(d, "%s", Config.MENU);
-				Utils.STATE(d, ConnectionState.MENU);
+				d.setState(ConnectionState.MENU);
 			}
-			if (Utils.STATE(d) == ConnectionState.PLAYING && d.character != null && !d.character.isNpc())
+			if (d.getState() == ConnectionState.PLAYING && d.character != null && !d.character.isNpc())
 				d.character.removePlayerFlag(PlayerFlag.WRITING);
 		} else
 			d.str.set(d.str.get() + "\r\n");

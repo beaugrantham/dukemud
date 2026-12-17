@@ -387,17 +387,17 @@ public final class Shop {
 	public static int tradeWith(ObjData item, int shopNr) {
 		int counter;
 
-		if (GET_OBJ_COST(item) < 1)
+		if (item.getCost() < 1)
 			return (OBJECT_NOVAL);
 
 		if (item.isExtraFlagged(ObjExtraFlag.NOSELL))
 			return (OBJECT_NOTOK);
 
 		for (counter = 0; SHOP_BUYTYPE(shopNr, counter) != NOTHING; counter++)
-			if (SHOP_BUYTYPE(shopNr, counter) == GET_OBJ_TYPE(item).value()) {
-				if (GET_OBJ_VAL(item, 2) == 0 &&
-				    (GET_OBJ_TYPE(item) == ItemType.WAND ||
-				     GET_OBJ_TYPE(item) == ItemType.STAFF))
+			if (SHOP_BUYTYPE(shopNr, counter) == item.getType().value()) {
+				if (item.getVal(2) == 0 &&
+				    (item.getType() == ItemType.WAND ||
+				     item.getType() == ItemType.STAFF))
 					return (OBJECT_DEAD);
 				else if (evaluateExpression(item, SHOP_BUYWORD(shopNr, counter)) != 0)
 					return (OBJECT_OK);
@@ -411,10 +411,10 @@ public final class Shop {
 		if (obj1 == null || obj2 == null)
 			return (obj1 == obj2 ? TRUE : FALSE);
 
-		if (GET_OBJ_RNUM(obj1) != GET_OBJ_RNUM(obj2))
+		if (obj1.getRnum() != obj2.getRnum())
 			return (FALSE);
 
-		if (GET_OBJ_COST(obj1) != GET_OBJ_COST(obj2))
+		if (obj1.getCost() != obj2.getCost())
 			return (FALSE);
 
 		if (obj1.extraFlags().bits() != obj2.extraFlags().bits())
@@ -431,7 +431,7 @@ public final class Shop {
 	public static int shopProducing(ObjData item, int shopNr) {
 		int counter;
 
-		if (GET_OBJ_RNUM(item) == NOTHING)
+		if (item.getRnum() == NOTHING)
 			return (FALSE);
 
 		for (counter = 0; SHOP_PRODUCT(shopNr, counter) != NOTHING; counter++)
@@ -514,7 +514,7 @@ public final class Shop {
 			return (null);
 
 		for (loop = list; loop != null; loop = loop.nextContent)
-			if (ch.canSeeObj(loop) && GET_OBJ_COST(loop) > 0)
+			if (ch.canSeeObj(loop) && loop.getCost() > 0)
 				if (sameObj(lastObj, loop) == 0) {
 					if (--qindex == 0)
 						return (loop);
@@ -544,7 +544,7 @@ public final class Shop {
 				}
 				return (null);
 			}
-			if (GET_OBJ_COST(obj) <= 0) {
+			if (obj.getCost() <= 0) {
 				extractObj(obj);
 				obj = null;
 			}
@@ -557,7 +557,7 @@ public final class Shop {
 	 * (See the table in shop.c: 1 + diff/70.)  Computed in single precision, as in C.
 	 */
 	public static int buyPrice(ObjData obj, int shopNr, CharData keeper, CharData buyer) {
-		return (int) (GET_OBJ_COST(obj) * SHOP_BUYPROFIT(shopNr)
+		return (int) (obj.getCost() * SHOP_BUYPROFIT(shopNr)
 			* (1 + (keeper.getCha() - buyer.getCha()) / (float) 70));
 	}
 
@@ -572,7 +572,7 @@ public final class Shop {
 		if (sellCostModifier > buyCostModifier)
 			sellCostModifier = buyCostModifier;
 
-		return (int) (GET_OBJ_COST(obj) * sellCostModifier);
+		return (int) (obj.getCost() * sellCostModifier);
 	}
 
 	public static void shoppingBuy(StrRef arg, CharData ch, CharData keeper, int shopNr) {
@@ -625,19 +625,19 @@ public final class Shop {
 			sendToChar(ch, "%s: You can't carry any more items.\r\n", fname(obj.name));
 			return;
 		}
-		if (ch.getCarryWeight() + GET_OBJ_WEIGHT(obj) > ch.canCarryW()) {
+		if (ch.getCarryWeight() + obj.getWeight() > ch.canCarryW()) {
 			sendToChar(ch, "%s: You can't carry that much weight.\r\n", fname(obj.name));
 			return;
 		}
 		while (obj != null && (ch.getGold() >= buyPrice(obj, shopNr, keeper, ch) || IS_GOD(ch))
 		       && ch.getCarryItems() < ch.canCarryN() && bought < buynum
-		       && ch.getCarryWeight() + GET_OBJ_WEIGHT(obj) <= ch.canCarryW()) {
+		       && ch.getCarryWeight() + obj.getWeight() <= ch.canCarryW()) {
 			int charged;
 
 			bought++;
 			/* Test if producing shop ! */
 			if (shopProducing(obj, shopNr) != 0)
-				obj = readObject(GET_OBJ_RNUM(obj), REAL);
+				obj = readObject(obj.getRnum(), REAL);
 			else {
 				objFromChar(obj);
 				SHOP_SORT(shopNr, SHOP_SORT(shopNr) - 1);
@@ -664,7 +664,7 @@ public final class Shop {
 				buf = sn(Printf.format("%s You can only afford %d.", ch.getName(), bought), MAX_INPUT_LENGTH);
 			else if (ch.getCarryItems() >= ch.canCarryN())
 				buf = sn(Printf.format("%s You can only hold %d.", ch.getName(), bought), MAX_INPUT_LENGTH);
-			else if (ch.getCarryWeight() + GET_OBJ_WEIGHT(obj) > ch.canCarryW())
+			else if (ch.getCarryWeight() + obj.getWeight() > ch.canCarryW())
 				buf = sn(Printf.format("%s You can only carry %d.", ch.getName(), bought), MAX_INPUT_LENGTH);
 			else
 				buf = sn(Printf.format("%s Something screwy only gave you %d.", ch.getName(), bought), MAX_INPUT_LENGTH);
@@ -746,7 +746,7 @@ public final class Shop {
 
 		/* Extract the object if it is identical to one produced */
 		if (shopProducing(obj, shopNr) != 0) {
-			temp = GET_OBJ_RNUM(obj);
+			temp = obj.getRnum();
 			extractObj(obj);
 			return (objProto[temp]);
 		}
@@ -780,7 +780,7 @@ public final class Shop {
 			temp = list;
 			list = list.nextContent;
 			if (shopProducing(temp, shopNr) != 0 &&
-			    getObjInListNum(GET_OBJ_RNUM(temp), keeper.carrying) == null) {
+			    getObjInListNum(temp.getRnum(), keeper.carrying) == null) {
 				objToChar(temp, keeper);
 				SHOP_SORT(shopNr, SHOP_SORT(shopNr) + 1);
 			} else
@@ -897,10 +897,10 @@ public final class Shop {
 		else
 			quantity = Printf.format("%d", cnt);
 
-		switch (GET_OBJ_TYPE(obj)) {
+		switch (obj.getType()) {
 		case DRINKCON:
-			if (GET_OBJ_VAL(obj, 1) != 0)
-				itemname = sn(Printf.format("%s of %s", obj.shortDescription, drinks[GET_OBJ_VAL(obj, 2)]), 128);
+			if (obj.getVal(1) != 0)
+				itemname = sn(Printf.format("%s of %s", obj.shortDescription, drinks[obj.getVal(2)]), 128);
 			else
 				itemname = sn(obj.shortDescription, 128);
 			break;
@@ -908,7 +908,7 @@ public final class Shop {
 		case WAND:
 		case STAFF:
 			itemname = sn(Printf.format("%s%s", obj.shortDescription,
-				GET_OBJ_VAL(obj, 2) < GET_OBJ_VAL(obj, 1) ? " (partially used)" : ""), 128);
+				obj.getVal(2) < obj.getVal(1) ? " (partially used)" : ""), 128);
 			break;
 
 		default:
@@ -952,7 +952,7 @@ public final class Shop {
 		len = buf.length();
 		if (keeper.carrying != null)
 			for (obj = keeper.carrying; obj != null; obj = obj.nextContent)
-				if (ch.canSeeObj(obj) && GET_OBJ_COST(obj) > 0) {
+				if (ch.canSeeObj(obj) && obj.getCost() > 0) {
 					if (lastObj == null) {
 						lastObj = obj;
 						cnt = 1;

@@ -47,12 +47,12 @@ public final class ActMovement {
 
 		/* non-wearable boats in inventory will do it */
 		for (obj = ch.carrying; obj != null; obj = obj.nextContent)
-			if (GET_OBJ_TYPE(obj) == ItemType.BOAT && (ActItem.findEqPos(ch, obj, null) == null))
+			if (obj.getType() == ItemType.BOAT && (ActItem.findEqPos(ch, obj, null) == null))
 				return 1;
 
 		/* and any boat you're wearing will do it too */
 		for (i = 0; i < NUM_WEARS; i++)
-			if (ch.getEq(i) != null && GET_OBJ_TYPE(ch.getEq(i)) == ItemType.BOAT)
+			if (ch.getEq(i) != null && (ch.getEq(i)).getType() == ItemType.BOAT)
 				return 1;
 
 		return 0;
@@ -240,11 +240,11 @@ public final class ActMovement {
 		ObjData o;
 
 		for (o = ch.carrying; o != null; o = o.nextContent)
-			if (GET_OBJ_VNUM(o) == key)
+			if (o.getVnum() == key)
 				return 1;
 
 		if (ch.getEq(WearPosition.HOLD) != null)
-			if (GET_OBJ_VNUM(ch.getEq(WearPosition.HOLD)) == key)
+			if ((ch.getEq(WearPosition.HOLD)).getVnum() == key)
 				return 1;
 
 		return 0;
@@ -394,7 +394,7 @@ public final class ActMovement {
 
 	private static boolean DOOR_IS_OPENABLE(CharData ch, ObjData obj, Direction door) {
 		return obj != null ?
-				((GET_OBJ_TYPE(obj) == ItemType.CONTAINER) && obj.isContainerFlagged(ContainerFlag.CLOSEABLE)) :
+				((obj.getType() == ItemType.CONTAINER) && obj.isContainerFlagged(ContainerFlag.CLOSEABLE)) :
 				(ch.exit(door).isFlagged(ExitFlag.ISDOOR));
 	}
 
@@ -419,7 +419,7 @@ public final class ActMovement {
 	private static boolean DOOR_IS_CLOSED(CharData ch, ObjData obj, Direction door) { return !DOOR_IS_OPEN(ch, obj, door); }
 	private static boolean DOOR_IS_LOCKED(CharData ch, ObjData obj, Direction door) { return !DOOR_IS_UNLOCKED(ch, obj, door); }
 	private static int DOOR_KEY(CharData ch, ObjData obj, Direction door) {
-		return obj != null ? GET_OBJ_VAL(obj, 2) : ch.exit(door).key;
+		return obj != null ? obj.getVal(2) : ch.exit(door).key;
 	}
 
 	public static void doGenDoor(CharData ch, String argument, int cmd, int subcmd) {

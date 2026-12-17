@@ -52,18 +52,18 @@ public final class SpellFns {
 			return;
 		/* level = MAX(MIN(level, LVL_IMPL), 1);	 - not used */
 
-		if (GET_OBJ_TYPE(obj) == ItemType.DRINKCON) {
-			if ((GET_OBJ_VAL(obj, 2) != LIQ_WATER) && (GET_OBJ_VAL(obj, 1) != 0)) {
+		if (obj.getType() == ItemType.DRINKCON) {
+			if ((obj.getVal(2) != LIQ_WATER) && (obj.getVal(1) != 0)) {
 				ActItem.nameFromDrinkcon(obj);
-				GET_OBJ_VAL(obj, 2, LIQ_SLIME);
+				obj.setVal(2, LIQ_SLIME);
 				ActItem.nameToDrinkcon(obj, LIQ_SLIME);
 			} else {
-				water = Math.max(GET_OBJ_VAL(obj, 0) - GET_OBJ_VAL(obj, 1), 0);
+				water = Math.max(obj.getVal(0) - obj.getVal(1), 0);
 				if (water > 0) {
-					if (GET_OBJ_VAL(obj, 1) >= 0)
+					if (obj.getVal(1) >= 0)
 						ActItem.nameFromDrinkcon(obj);
-					GET_OBJ_VAL(obj, 2, LIQ_WATER);
-					GET_OBJ_VAL(obj, 1, GET_OBJ_VAL(obj, 1) + water);
+					obj.setVal(2, LIQ_WATER);
+					obj.setVal(1, obj.getVal(1) + water);
 					ActItem.nameToDrinkcon(obj, LIQ_WATER);
 					ActItem.weightChangeObject(obj, water);
 					act("$p is filled.", FALSE, ch, obj, null, TO_CHAR);
@@ -245,7 +245,7 @@ public final class SpellFns {
 		if (obj != null) {
 			StringBuilder bitbuf = new StringBuilder();
 
-			sprinttype(GET_OBJ_TYPE(obj).value(), ItemType.NAMES, bitbuf, MAX_STRING_LENGTH);
+			sprinttype(obj.getType().value(), ItemType.NAMES, bitbuf, MAX_STRING_LENGTH);
 			sendToChar(ch, "You feel informed:\r\nObject '%s', Item type: %s\r\n", obj.shortDescription, bitbuf.toString());
 
 			if (obj.affectFlags().bits() != 0) {
@@ -256,9 +256,9 @@ public final class SpellFns {
 			sprintbit(obj.extraFlags().bits(), ObjExtraFlag.NAMES, bitbuf, MAX_STRING_LENGTH);
 			sendToChar(ch, "Item is: %s\r\n", bitbuf.toString());
 
-			sendToChar(ch, "Weight: %d, Value: %d, Rent: %d\r\n", GET_OBJ_WEIGHT(obj), GET_OBJ_COST(obj), GET_OBJ_RENT(obj));
+			sendToChar(ch, "Weight: %d, Value: %d, Rent: %d\r\n", obj.getWeight(), obj.getCost(), obj.getRent());
 
-			switch (GET_OBJ_TYPE(obj)) {
+			switch (obj.getType()) {
 			case SCROLL:
 			case POTION: {
 				/*
@@ -269,20 +269,20 @@ public final class SpellFns {
 				boolean wrote = false;
 				len = 0;
 
-				if (GET_OBJ_VAL(obj, 1) >= 1) {
-					sp.append(" ").append(SpellParser.skillName(GET_OBJ_VAL(obj, 1)));
+				if (obj.getVal(1) >= 1) {
+					sp.append(" ").append(SpellParser.skillName(obj.getVal(1)));
 					wrote = true;
 					len = sp.length();
 				}
 
-				if (GET_OBJ_VAL(obj, 2) >= 1 && len < MAX_STRING_LENGTH) {
-					sp.append(" ").append(SpellParser.skillName(GET_OBJ_VAL(obj, 2)));
+				if (obj.getVal(2) >= 1 && len < MAX_STRING_LENGTH) {
+					sp.append(" ").append(SpellParser.skillName(obj.getVal(2)));
 					wrote = true;
 					len = sp.length();
 				}
 
-				if (GET_OBJ_VAL(obj, 3) >= 1 && len < MAX_STRING_LENGTH) {
-					sp.append(" ").append(SpellParser.skillName(GET_OBJ_VAL(obj, 3)));
+				if (obj.getVal(3) >= 1 && len < MAX_STRING_LENGTH) {
+					sp.append(" ").append(SpellParser.skillName(obj.getVal(3)));
 					wrote = true;
 					len = sp.length();
 				}
@@ -291,21 +291,21 @@ public final class SpellFns {
 					bitbuf.append(sp);
 				}
 
-				sendToChar(ch, "This %s casts: %s\r\n", ItemType.NAMES[GET_OBJ_TYPE(obj).value()], bitbuf.toString());
+				sendToChar(ch, "This %s casts: %s\r\n", ItemType.NAMES[obj.getType().value()], bitbuf.toString());
 				break;
 			}
 			case WAND:
 			case STAFF:
 				sendToChar(ch, "This %s casts: %s\r\nIt has %d maximum charge%s and %d remaining.\r\n",
-						ItemType.NAMES[GET_OBJ_TYPE(obj).value()], SpellParser.skillName(GET_OBJ_VAL(obj, 3)),
-						GET_OBJ_VAL(obj, 1), GET_OBJ_VAL(obj, 1) == 1 ? "" : "s", GET_OBJ_VAL(obj, 2));
+						ItemType.NAMES[obj.getType().value()], SpellParser.skillName(obj.getVal(3)),
+						obj.getVal(1), obj.getVal(1) == 1 ? "" : "s", obj.getVal(2));
 				break;
 			case WEAPON:
 				sendToChar(ch, "Damage Dice is '%dD%d' for an average per-round damage of %.1f.\r\n",
-						GET_OBJ_VAL(obj, 1), GET_OBJ_VAL(obj, 2), ((GET_OBJ_VAL(obj, 2) + 1) / 2.0) * GET_OBJ_VAL(obj, 1));
+						obj.getVal(1), obj.getVal(2), ((obj.getVal(2) + 1) / 2.0) * obj.getVal(1));
 				break;
 			case ARMOR:
-				sendToChar(ch, "AC-apply is %d\r\n", GET_OBJ_VAL(obj, 0));
+				sendToChar(ch, "AC-apply is %d\r\n", obj.getVal(0));
 				break;
 			}
 			found = false;
@@ -348,7 +348,7 @@ public final class SpellFns {
 			return;
 
 		/* Either already enchanted or not a weapon. */
-		if (GET_OBJ_TYPE(obj) != ItemType.WEAPON || obj.isExtraFlagged(ObjExtraFlag.MAGIC))
+		if (obj.getType() != ItemType.WEAPON || obj.isExtraFlagged(ObjExtraFlag.MAGIC))
 			return;
 
 		/* Make sure no other affections. */
@@ -390,11 +390,11 @@ public final class SpellFns {
 		}
 
 		if (obj != null) {
-			switch (GET_OBJ_TYPE(obj)) {
+			switch (obj.getType()) {
 			case DRINKCON:
 			case FOUNTAIN:
 			case FOOD:
-				if (GET_OBJ_VAL(obj, 3) != 0)
+				if (obj.getVal(3) != 0)
 					act("You sense that $p has been contaminated.", FALSE, ch, obj, null, TO_CHAR);
 				else
 					act("You sense that $p is safe for consumption.", FALSE, ch, obj, null, TO_CHAR);

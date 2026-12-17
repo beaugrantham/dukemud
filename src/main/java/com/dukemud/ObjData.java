@@ -18,6 +18,7 @@ package com.dukemud;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ContainerFlag;
 import com.dukemud.type.Flags;
+import com.dukemud.type.ItemType;
 import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.ObjWearFlag;
 
@@ -82,4 +83,59 @@ public class ObjData {
 	public Flags<AffectFlag> affectFlags() { return Flags.fromBits(objFlags.bitvector); }
 	public void affectFlags(Flags<AffectFlag> f) { objFlags.bitvector = f.bits(); }
 	public boolean isAffectFlagged(AffectFlag... f) { return affectFlags().hasAny(f); }
+
+	/* ---- Accessors and helpers (C macros from utils.h) ---- */
+
+	/** C: GET_OBJ_TYPE */
+	public ItemType getType() { return objFlags.typeFlag; }
+	/** C: GET_OBJ_TYPE (assigned) */
+	public void setType(ItemType value) { objFlags.typeFlag = value; }
+	/** C: GET_OBJ_COST */
+	public int getCost() { return objFlags.cost; }
+	/** C: GET_OBJ_COST (assigned) */
+	public void setCost(int value) { objFlags.cost = value; }
+	/** C: GET_OBJ_RENT */
+	public int getRent() { return objFlags.costPerDay; }
+	/** C: GET_OBJ_RENT (assigned) */
+	public void setRent(int value) { objFlags.costPerDay = value; }
+	/** C: GET_OBJ_VAL */
+	public int getVal(int i) { return objFlags.value[i]; }
+	/** C: GET_OBJ_VAL (assigned) */
+	public void setVal(int i, int value) { objFlags.value[i] = value; }
+	/** C: GET_OBJ_WEIGHT */
+	public int getWeight() { return objFlags.weight; }
+	/** C: GET_OBJ_WEIGHT (assigned) */
+	public void setWeight(int value) { objFlags.weight = value; }
+	/** C: GET_OBJ_TIMER */
+	public int getTimer() { return objFlags.timer; }
+	/** C: GET_OBJ_TIMER (assigned) */
+	public void setTimer(int value) { objFlags.timer = value; }
+	/** C: GET_OBJ_RNUM */
+	public int getRnum() { return itemNumber; }
+	/** C: GET_OBJ_RNUM (assigned) */
+	public void setRnum(int value) { itemNumber = value; }
+	/**
+	 * C: VALID_OBJ_RNUM. Check for NOWHERE or the top array index?
+	 * If using unsigned types, the top array index will catch everything.
+	 * If using signed types, NOTHING will catch the majority of bad accesses.
+	 */
+	public boolean hasValidRnum() { return getRnum() <= Db.topOfObjt && getRnum() != NOTHING; }
+	/** C: GET_OBJ_VNUM */
+	public int getVnum() { return hasValidRnum() ? Db.objIndex[getRnum()].vnum : NOTHING; }
+	/** C: GET_OBJ_SPEC */
+	public Special getSpec() { return hasValidRnum() ? Db.objIndex[getRnum()].func : null; }
+	/** C: IS_CORPSE */
+	public boolean isCorpse() { return getType() == ItemType.CONTAINER && getVal(3) == 1; }
+
+	private boolean startsWithVowel() {
+		return name.isEmpty() || "aeiouAEIOU".indexOf(name.charAt(0)) >= 0;	/* strchr() matches the NUL too */
+	}
+	/** C: ANA ("An" or "A" before the object's name) */
+	public String ana() { return startsWithVowel() ? "An" : "A"; }
+	/** C: SANA ("an" or "a" before the object's name) */
+	public String sana() { return startsWithVowel() ? "an" : "a"; }
+	/** C: OBJS: the short description as seen by vict */
+	public String shortDescFor(CharData vict) { return vict.canSeeObj(this) ? shortDescription : "something"; }
+	/** C: OBJN: the first keyword as seen by vict */
+	public String nameFor(CharData vict) { return vict.canSeeObj(this) ? Handler.fname(name) : "something"; }
 }

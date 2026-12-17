@@ -161,7 +161,7 @@ public final class ActOffensive {
 			Comm.sendToChar(ch, "You need to wield a weapon to make it a success.\r\n");
 			return;
 		}
-		if (GET_OBJ_VAL(ch.getEq(WearPosition.WIELD), 3) != TYPE_PIERCE - TYPE_HIT) {
+		if ((ch.getEq(WearPosition.WIELD)).getVal(3) != TYPE_PIERCE - TYPE_HIT) {
 			Comm.sendToChar(ch, "Only piercing weapons can be used for backstabbing.\r\n");
 			return;
 		}

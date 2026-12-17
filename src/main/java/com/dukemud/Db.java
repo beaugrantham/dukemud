@@ -1405,7 +1405,7 @@ public final class Db {
 		t[0] = r.i(0); f1 = r.s(1); f2 = r.s(2);
 
 		/* Object flags checked in check_object(). */
-		GET_OBJ_TYPE(op, ItemType.fromValue(t[0]));
+		op.setType(ItemType.fromValue(t[0]));
 		op.extraFlags(Flags.fromBits((int) asciiflagConv(f1)));
 		op.wearFlags(Flags.fromBits((int) asciiflagConv(f2)));
 
@@ -1418,10 +1418,10 @@ public final class Db {
 			log("SYSERR: Format error in second numeric line (expecting 4 args, got %d), %s", retval, buf2);
 			exit(1);
 		}
-		GET_OBJ_VAL(op, 0, r.i(0));
-		GET_OBJ_VAL(op, 1, r.i(1));
-		GET_OBJ_VAL(op, 2, r.i(2));
-		GET_OBJ_VAL(op, 3, r.i(3));
+		op.setVal(0, r.i(0));
+		op.setVal(1, r.i(1));
+		op.setVal(2, r.i(2));
+		op.setVal(3, r.i(3));
 
 		if (getLine(objF, line) == 0) {
 			log("SYSERR: Expecting third numeric line of %s, but file ended!", buf2);
@@ -1432,14 +1432,14 @@ public final class Db {
 			log("SYSERR: Format error in third numeric line (expecting 3 args, got %d), %s", retval, buf2);
 			exit(1);
 		}
-		GET_OBJ_WEIGHT(op, r.i(0));
-		GET_OBJ_COST(op, r.i(1));
-		GET_OBJ_RENT(op, r.i(2));
+		op.setWeight(r.i(0));
+		op.setCost(r.i(1));
+		op.setRent(r.i(2));
 
 		/* check to make sure that weight of containers exceeds curr. quantity */
-		if (GET_OBJ_TYPE(op) == ItemType.DRINKCON || GET_OBJ_TYPE(op) == ItemType.FOUNTAIN) {
-			if (GET_OBJ_WEIGHT(op) < GET_OBJ_VAL(op, 1))
-				GET_OBJ_WEIGHT(op, GET_OBJ_VAL(op, 1) + 5);
+		if (op.getType() == ItemType.DRINKCON || op.getType() == ItemType.FOUNTAIN) {
+			if (op.getWeight() < op.getVal(1))
+				op.setWeight(op.getVal(1) + 5);
 		}
 
 		/* *** extra descriptions and affect fields *** */
@@ -1881,20 +1881,20 @@ public final class Db {
 		String objname;
 		boolean error = false;
 
-		if (GET_OBJ_WEIGHT(obj) < 0 && (error = true))
+		if (obj.getWeight() < 0 && (error = true))
 			log("SYSERR: Object #%d (%s) has negative weight (%d).",
-				GET_OBJ_VNUM(obj), obj.shortDescription, GET_OBJ_WEIGHT(obj));
+				obj.getVnum(), obj.shortDescription, obj.getWeight());
 
-		if (GET_OBJ_RENT(obj) < 0 && (error = true))
+		if (obj.getRent() < 0 && (error = true))
 			log("SYSERR: Object #%d (%s) has negative cost/day (%d).",
-				GET_OBJ_VNUM(obj), obj.shortDescription, GET_OBJ_RENT(obj));
+				obj.getVnum(), obj.shortDescription, obj.getRent());
 
-		objname = Printf.format("Object #%d (%s)", GET_OBJ_VNUM(obj), obj.shortDescription);
+		objname = Printf.format("Object #%d (%s)", obj.getVnum(), obj.shortDescription);
 		error |= checkBitvectorNames(obj.wearFlags().bits(), wearBitsCount, objname, "object wear") != 0;
 		error |= checkBitvectorNames(obj.extraFlags().bits(), extraBitsCount, objname, "object extra") != 0;
 		error |= checkBitvectorNames(obj.affectFlags().bits(), affectedBitsCount, objname, "object affect") != 0;
 
-		switch (GET_OBJ_TYPE(obj)) {
+		switch (obj.getType()) {
 		case DRINKCON:
 		{
 			int space = obj.name.lastIndexOf(' ');
@@ -1902,14 +1902,14 @@ public final class Db {
 
 			if (searchBlock(onealias, drinknames, TRUE) < 0 && (error = true))
 				log("SYSERR: Object #%d (%s) doesn't have drink type as last alias. (%s)",
-					GET_OBJ_VNUM(obj), obj.shortDescription, obj.name);
+					obj.getVnum(), obj.shortDescription, obj.name);
 		}
 		/* Fall through. */
 		case FOUNTAIN:
-			if (GET_OBJ_VAL(obj, 1) > GET_OBJ_VAL(obj, 0) && (error = true))
+			if (obj.getVal(1) > obj.getVal(0) && (error = true))
 				log("SYSERR: Object #%d (%s) contains (%d) more than maximum (%d).",
-					GET_OBJ_VNUM(obj), obj.shortDescription,
-					GET_OBJ_VAL(obj, 1), GET_OBJ_VAL(obj, 0));
+					obj.getVnum(), obj.shortDescription,
+					obj.getVal(1), obj.getVal(0));
 			break;
 		case SCROLL:
 		case POTION:
@@ -1922,10 +1922,10 @@ public final class Db {
 		case STAFF:
 			error |= checkObjectLevel(obj, 0) != 0;
 			error |= checkObjectSpellNumber(obj, 3) != 0;
-			if (GET_OBJ_VAL(obj, 2) > GET_OBJ_VAL(obj, 1) && (error = true))
+			if (obj.getVal(2) > obj.getVal(1) && (error = true))
 				log("SYSERR: Object #%d (%s) has more charges (%d) than maximum (%d).",
-					GET_OBJ_VNUM(obj), obj.shortDescription,
-					GET_OBJ_VAL(obj, 2), GET_OBJ_VAL(obj, 1));
+					obj.getVnum(), obj.shortDescription,
+					obj.getVal(2), obj.getVal(1));
 			break;
 		}
 
@@ -1936,33 +1936,33 @@ public final class Db {
 		boolean error = false;
 		String spellname;
 
-		if (GET_OBJ_VAL(obj, val) == -1)	/* i.e.: no spell */
+		if (obj.getVal(val) == -1)	/* i.e.: no spell */
 			return 0;
 
 		/*
 		 * Check for negative spells, spells beyond the top define, and any
 		 * spell which is actually a skill.
 		 */
-		if (GET_OBJ_VAL(obj, val) < 0)
+		if (obj.getVal(val) < 0)
 			error = true;
-		if (GET_OBJ_VAL(obj, val) > Spells.TOP_SPELL_DEFINE)
+		if (obj.getVal(val) > Spells.TOP_SPELL_DEFINE)
 			error = true;
-		if (GET_OBJ_VAL(obj, val) > Spells.MAX_SPELLS && GET_OBJ_VAL(obj, val) <= MAX_SKILLS)
+		if (obj.getVal(val) > Spells.MAX_SPELLS && obj.getVal(val) <= MAX_SKILLS)
 			error = true;
 		if (error)
 			log("SYSERR: Object #%d (%s) has out of range spell #%d.",
-				GET_OBJ_VNUM(obj), obj.shortDescription, GET_OBJ_VAL(obj, val));
+				obj.getVnum(), obj.shortDescription, obj.getVal(val));
 
 		if (Comm.scheck != 0)		/* Spell names don't exist in syntax check mode. */
 			return error ? 1 : 0;
 
 		/* Now check for unnamed spells. */
-		spellname = SpellParser.skillName(GET_OBJ_VAL(obj, val));
+		spellname = SpellParser.skillName(obj.getVal(val));
 
 		if ((spellname == SpellParser.unusedSpellname || strCmp("UNDEFINED", spellname) == 0) && (error = true))
 			log("SYSERR: Object #%d (%s) uses '%s' spell #%d.",
-				GET_OBJ_VNUM(obj), obj.shortDescription, spellname,
-				GET_OBJ_VAL(obj, val));
+				obj.getVnum(), obj.shortDescription, spellname,
+				obj.getVal(val));
 
 		return error ? 1 : 0;
 	}
@@ -1970,9 +1970,9 @@ public final class Db {
 	public static int checkObjectLevel(ObjData obj, int val) {
 		boolean error = false;
 
-		if ((GET_OBJ_VAL(obj, val) < 0 || GET_OBJ_VAL(obj, val) > LVL_IMPL) && (error = true))
+		if ((obj.getVal(val) < 0 || obj.getVal(val) > LVL_IMPL) && (error = true))
 			log("SYSERR: Object #%d (%s) has out of range level #%d.",
-				GET_OBJ_VNUM(obj), obj.shortDescription, GET_OBJ_VAL(obj, val));
+				obj.getVnum(), obj.shortDescription, obj.getVal(val));
 
 		return error ? 1 : 0;
 	}
@@ -2458,7 +2458,7 @@ public final class Db {
 		DescriptorData i;
 
 		for (i = descriptorList; i != null; i = i.next) {
-			if (STATE(i) != ConnectionState.PLAYING)
+			if (i.getState() != ConnectionState.PLAYING)
 				continue;
 			if (i.character.getInRoom() == NOWHERE)
 				continue;

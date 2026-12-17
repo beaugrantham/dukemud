@@ -61,7 +61,7 @@ public final class ActInformative {
 			break;
 
 		case SHOW_OBJ_ACTION:
-			switch (GET_OBJ_TYPE(obj)) {
+			switch (obj.getType()) {
 			case NOTE:
 				if (obj.actionDescription != null) {
 					String notebuf = Printf.format("There is something written on it:\r\n\r\n%s", obj.actionDescription);
@@ -393,12 +393,12 @@ public final class ActInformative {
 		else if ((bits = genericFind(arg, FIND_OBJ_INV | FIND_OBJ_ROOM |
 				FIND_OBJ_EQUIP, ch, dummy, obj)) == 0) {
 			Comm.sendToChar(ch, "There doesn't seem to be %s %s here.\r\n", AN(arg), arg);
-		} else if ((GET_OBJ_TYPE(obj[0]) != ItemType.DRINKCON) &&
-				(GET_OBJ_TYPE(obj[0]) != ItemType.FOUNTAIN) &&
-				(GET_OBJ_TYPE(obj[0]) != ItemType.CONTAINER))
+		} else if ((obj[0].getType() != ItemType.DRINKCON) &&
+				(obj[0].getType() != ItemType.FOUNTAIN) &&
+				(obj[0].getType() != ItemType.CONTAINER))
 			Comm.sendToChar(ch, "There's nothing inside that!\r\n");
 		else {
-			if (GET_OBJ_TYPE(obj[0]) == ItemType.CONTAINER) {
+			if (obj[0].getType() == ItemType.CONTAINER) {
 				if (obj[0].isContainerFlagged(ContainerFlag.CLOSED))
 					Comm.sendToChar(ch, "It is closed.\r\n");
 				else {
@@ -418,15 +418,15 @@ public final class ActInformative {
 					listObjToChar(obj[0].contains, ch, SHOW_OBJ_SHORT, TRUE);
 				}
 			} else {		/* item must be a fountain or drink container */
-				if (GET_OBJ_VAL(obj[0], 1) <= 0)
+				if (obj[0].getVal(1) <= 0)
 					Comm.sendToChar(ch, "It is empty.\r\n");
 				else {
-					if (GET_OBJ_VAL(obj[0], 0) <= 0 || GET_OBJ_VAL(obj[0], 1) > GET_OBJ_VAL(obj[0], 0)) {
+					if (obj[0].getVal(0) <= 0 || obj[0].getVal(1) > obj[0].getVal(0)) {
 						Comm.sendToChar(ch, "Its contents seem somewhat murky.\r\n"); /* BUG */
 					} else {
 						StringBuilder buf2 = new StringBuilder();
-						amt = (GET_OBJ_VAL(obj[0], 1) * 3) / GET_OBJ_VAL(obj[0], 0);
-						sprinttype(GET_OBJ_VAL(obj[0], 2), colorLiquid, buf2, MAX_STRING_LENGTH);
+						amt = (obj[0].getVal(1) * 3) / obj[0].getVal(0);
+						sprinttype(obj[0].getVal(2), colorLiquid, buf2, MAX_STRING_LENGTH);
 						Comm.sendToChar(ch, "It's %sfull of a %s liquid.\r\n", fullness[amt], buf2);
 					}
 				}
@@ -592,9 +592,9 @@ public final class ActInformative {
 				FIND_OBJ_EQUIP, ch, tmpChar, tmpObject);
 
 		if (tmpObject[0] != null) {
-			if ((GET_OBJ_TYPE(tmpObject[0]) == ItemType.DRINKCON) ||
-					(GET_OBJ_TYPE(tmpObject[0]) == ItemType.FOUNTAIN) ||
-					(GET_OBJ_TYPE(tmpObject[0]) == ItemType.CONTAINER)) {
+			if ((tmpObject[0].getType() == ItemType.DRINKCON) ||
+					(tmpObject[0].getType() == ItemType.FOUNTAIN) ||
+					(tmpObject[0].getType() == ItemType.CONTAINER)) {
 				Comm.sendToChar(ch, "When you look inside, you see:\r\n");
 				lookInObj(ch, arg.toString());
 			}
@@ -936,7 +936,7 @@ public final class ActInformative {
 		Comm.sendToChar(ch, "Players\r\n-------\r\n");
 
 		for (d = Db.descriptorList; d != null; d = d.next) {
-			if (STATE(d) != ConnectionState.PLAYING)
+			if (d.getState() != ConnectionState.PLAYING)
 				continue;
 
 			if (d.original != null)
@@ -1085,11 +1085,11 @@ public final class ActInformative {
 				+ "--- ------- ------------ -------------- --- -------- ------------------------\r\n");
 
 		for (d = Db.descriptorList; d != null; d = d.next) {
-			if (STATE(d) != ConnectionState.PLAYING && playing != 0)
+			if (d.getState() != ConnectionState.PLAYING && playing != 0)
 				continue;
-			if (STATE(d) == ConnectionState.PLAYING && deadweight != 0)
+			if (d.getState() == ConnectionState.PLAYING && deadweight != 0)
 				continue;
-			if (STATE(d) == ConnectionState.PLAYING) {
+			if (d.getState() == ConnectionState.PLAYING) {
 				if (d.original != null)
 					tch = d.original;
 				else if ((tch = d.character) == null)
@@ -1120,12 +1120,12 @@ public final class ActInformative {
 			timeptr = java.time.ZonedDateTime.ofInstant(java.time.Instant.ofEpochSecond(d.loginTime),
 					java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
 
-			if (STATE(d) == ConnectionState.PLAYING && d.original != null)
+			if (d.getState() == ConnectionState.PLAYING && d.original != null)
 				state = "Switched";
 			else
-				state = ConnectionState.NAMES[STATE(d).value()];
+				state = ConnectionState.NAMES[d.getState().value()];
 
-			if (d.character != null && STATE(d) == ConnectionState.PLAYING && d.character.getLevel() < LVL_GOD)
+			if (d.character != null && d.getState() == ConnectionState.PLAYING && d.character.getLevel() < LVL_GOD)
 				idletime = Printf.format("%3d", d.character.charSpecials.timer *
 						SECS_PER_MUD_HOUR / SECS_PER_REAL_MIN);
 			else
@@ -1142,12 +1142,12 @@ public final class ActInformative {
 			else
 				line += "[Hostname unknown]\r\n";
 
-			if (STATE(d) != ConnectionState.PLAYING) {
+			if (d.getState() != ConnectionState.PLAYING) {
 				line2 = Printf.format("%s%s%s", CCGRN(ch, cSPR), line, CCNRM(ch, cSPR));
 				line = line2;
 			}
-			if (STATE(d) != ConnectionState.PLAYING ||
-					(STATE(d) == ConnectionState.PLAYING && ch.canSee(d.character))) {
+			if (d.getState() != ConnectionState.PLAYING ||
+					(d.getState() == ConnectionState.PLAYING && ch.canSee(d.character))) {
 				Comm.sendToChar(ch, "%s", line);
 				numCanSee++;
 			}
@@ -1208,7 +1208,7 @@ public final class ActInformative {
 		if (arg.isEmpty()) {
 			Comm.sendToChar(ch, "Players in your Zone\r\n--------------------\r\n");
 			for (d = Db.descriptorList; d != null; d = d.next) {
-				if (STATE(d) != ConnectionState.PLAYING || d.character == ch)
+				if (d.getState() != ConnectionState.PLAYING || d.character == ch)
 					continue;
 				if ((i = (d.original != null ? d.original : d.character)) == null)
 					continue;
@@ -1262,7 +1262,7 @@ public final class ActInformative {
 		if (arg.isEmpty()) {
 			Comm.sendToChar(ch, "Players\r\n-------\r\n");
 			for (d = Db.descriptorList; d != null; d = d.next)
-				if (STATE(d) == ConnectionState.PLAYING) {
+				if (d.getState() == ConnectionState.PLAYING) {
 					i = (d.original != null ? d.original : d.character);
 					if (i != null && ch.canSee(i) && (i.getInRoom() != NOWHERE)) {
 						if (d.original != null)

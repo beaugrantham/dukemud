@@ -188,7 +188,7 @@ public final class SpecProcs {
 
 		for (k = Db.world[ch.getInRoom()].contents; k != null; k = Db.world[ch.getInRoom()].contents) {
 			act("$p vanishes in a puff of smoke!", FALSE, null, k, null, TO_ROOM);
-			value += MAX(1, MIN(50, GET_OBJ_COST(k) / 10));
+			value += MAX(1, MIN(50, k.getCost() / 10));
 			extractObj(k);
 		}
 
@@ -482,7 +482,7 @@ public final class SpecProcs {
 			return (FALSE);
 
 		for (i = Db.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
-			if (!IS_CORPSE(i))
+			if (!i.isCorpse())
 				continue;
 
 			act("$n savagely devours a corpse.", FALSE, ch, null, null, TO_ROOM);
@@ -507,7 +507,7 @@ public final class SpecProcs {
 		for (i = Db.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
 			if (!i.canWear(ObjWearFlag.TAKE))
 				continue;
-			if (GET_OBJ_TYPE(i) != ItemType.DRINKCON && GET_OBJ_COST(i) >= 15)
+			if (i.getType() != ItemType.DRINKCON && i.getCost() >= 15)
 				continue;
 			act("$n picks up some trash.", FALSE, ch, null, null, TO_ROOM);
 			objFromRoom(i);

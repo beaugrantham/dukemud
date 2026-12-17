@@ -635,7 +635,7 @@ public final class SpellParser {
 		k = Handler.genericFind(arg, Handler.FIND_CHAR_ROOM | Handler.FIND_OBJ_INV | Handler.FIND_OBJ_ROOM |
 				Handler.FIND_OBJ_EQUIP, ch, tch, tobj);
 
-		switch (GET_OBJ_TYPE(obj)) {
+		switch (obj.getType()) {
 		case STAFF:
 			Comm.act("You tap $p three times on the ground.", FALSE, ch, obj, null, Comm.TO_CHAR);
 			if (obj.actionDescription != null)
@@ -643,14 +643,14 @@ public final class SpellParser {
 			else
 				Comm.act("$n taps $p three times on the ground.", FALSE, ch, obj, null, Comm.TO_ROOM);
 
-			if (GET_OBJ_VAL(obj, 2) <= 0) {
+			if (obj.getVal(2) <= 0) {
 				Comm.sendToChar(ch, "It seems powerless.\r\n");
 				Comm.act("Nothing seems to happen.", FALSE, ch, obj, null, Comm.TO_ROOM);
 			} else {
-				GET_OBJ_VAL(obj, 2, GET_OBJ_VAL(obj, 2) - 1);
+				obj.setVal(2, obj.getVal(2) - 1);
 				ch.setWaitState(PULSE_VIOLENCE);
 				/* Level to cast spell at. */
-				k = GET_OBJ_VAL(obj, 0) != 0 ? GET_OBJ_VAL(obj, 0) : DEFAULT_STAFF_LVL;
+				k = obj.getVal(0) != 0 ? obj.getVal(0) : DEFAULT_STAFF_LVL;
 
 				/*
 				 * Problem : Area/mass spells on staves can cause crashes.
@@ -658,16 +658,16 @@ public final class SpellParser {
 				 * Problem : People like that behavior.
 				 * Solution: We special case the area/mass spells here.
 				 */
-				if (HAS_SPELL_ROUTINE(GET_OBJ_VAL(obj, 3), MAG_MASSES | MAG_AREAS)) {
+				if (HAS_SPELL_ROUTINE(obj.getVal(3), MAG_MASSES | MAG_AREAS)) {
 					for (i = 0, tch[0] = Db.world[ch.getInRoom()].people; tch[0] != null; tch[0] = tch[0].nextInRoom)
 						i++;
 					while (i-- > 0)
-						callMagic(ch, null, null, GET_OBJ_VAL(obj, 3), k, CAST_STAFF);
+						callMagic(ch, null, null, obj.getVal(3), k, CAST_STAFF);
 				} else {
 					for (tch[0] = Db.world[ch.getInRoom()].people; tch[0] != null; tch[0] = nextTch) {
 						nextTch = tch[0].nextInRoom;
 						if (ch != tch[0])
-							callMagic(ch, tch[0], null, GET_OBJ_VAL(obj, 3), k, CAST_STAFF);
+							callMagic(ch, tch[0], null, obj.getVal(3), k, CAST_STAFF);
 					}
 				}
 			}
@@ -690,7 +690,7 @@ public final class SpellParser {
 					Comm.act(obj.actionDescription, FALSE, ch, obj, tobj[0], Comm.TO_ROOM);
 				else
 					Comm.act("$n points $p at $P.", TRUE, ch, obj, tobj[0], Comm.TO_ROOM);
-			} else if (IS_SET(spellInfo[GET_OBJ_VAL(obj, 3)].routines, MAG_AREAS | MAG_MASSES)) {
+			} else if (IS_SET(spellInfo[obj.getVal(3)].routines, MAG_AREAS | MAG_MASSES)) {
 				/* Wands with area spells don't need to be pointed. */
 				Comm.act("You point $p outward.", FALSE, ch, obj, null, Comm.TO_CHAR);
 				Comm.act("$n points $p outward.", TRUE, ch, obj, null, Comm.TO_ROOM);
@@ -699,18 +699,18 @@ public final class SpellParser {
 				return;
 			}
 
-			if (GET_OBJ_VAL(obj, 2) <= 0) {
+			if (obj.getVal(2) <= 0) {
 				Comm.sendToChar(ch, "It seems powerless.\r\n");
 				Comm.act("Nothing seems to happen.", FALSE, ch, obj, null, Comm.TO_ROOM);
 				return;
 			}
-			GET_OBJ_VAL(obj, 2, GET_OBJ_VAL(obj, 2) - 1);
+			obj.setVal(2, obj.getVal(2) - 1);
 			ch.setWaitState(PULSE_VIOLENCE);
-			if (GET_OBJ_VAL(obj, 0) != 0)
-				callMagic(ch, tch[0], tobj[0], GET_OBJ_VAL(obj, 3),
-						GET_OBJ_VAL(obj, 0), CAST_WAND);
+			if (obj.getVal(0) != 0)
+				callMagic(ch, tch[0], tobj[0], obj.getVal(3),
+						obj.getVal(0), CAST_WAND);
 			else
-				callMagic(ch, tch[0], tobj[0], GET_OBJ_VAL(obj, 3),
+				callMagic(ch, tch[0], tobj[0], obj.getVal(3),
 						DEFAULT_WAND_LVL, CAST_WAND);
 			break;
 		case SCROLL:
@@ -731,8 +731,8 @@ public final class SpellParser {
 
 			ch.setWaitState(PULSE_VIOLENCE);
 			for (i = 1; i <= 3; i++)
-				if (callMagic(ch, tch[0], tobj[0], GET_OBJ_VAL(obj, i),
-						GET_OBJ_VAL(obj, 0), CAST_SCROLL) <= 0)
+				if (callMagic(ch, tch[0], tobj[0], obj.getVal(i),
+						obj.getVal(0), CAST_SCROLL) <= 0)
 					break;
 
 			if (obj != null)
@@ -748,8 +748,8 @@ public final class SpellParser {
 
 			ch.setWaitState(PULSE_VIOLENCE);
 			for (i = 1; i <= 3; i++)
-				if (callMagic(ch, ch, null, GET_OBJ_VAL(obj, i),
-						GET_OBJ_VAL(obj, 0), CAST_POTION) <= 0)
+				if (callMagic(ch, ch, null, obj.getVal(i),
+						obj.getVal(0), CAST_POTION) <= 0)
 					break;
 
 			if (obj != null)
@@ -757,7 +757,7 @@ public final class SpellParser {
 			break;
 		default:
 			Utils.log("SYSERR: Unknown object_type %d in mag_objectmagic.",
-					GET_OBJ_TYPE(obj));
+					obj.getType());
 			break;
 		}
 	}

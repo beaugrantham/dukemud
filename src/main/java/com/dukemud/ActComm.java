@@ -246,10 +246,10 @@ public final class ActComm {
 				Comm.sendToChar(ch, "There is no %s in your inventory.\r\n", papername.toString());
 				return;
 			}
-			if (GET_OBJ_TYPE(paper) == ItemType.PEN) {	/* oops, a pen.. */
+			if (paper.getType() == ItemType.PEN) {	/* oops, a pen.. */
 				pen = paper;
 				paper = null;
-			} else if (GET_OBJ_TYPE(paper) != ItemType.NOTE) {
+			} else if (paper.getType() != ItemType.NOTE) {
 				Comm.sendToChar(ch, "That thing has nothing to do with writing.\r\n");
 				return;
 			}
@@ -269,9 +269,9 @@ public final class ActComm {
 		}
 
 		/* ok.. now let's see what kind of stuff we've found */
-		if (GET_OBJ_TYPE(pen) != ItemType.PEN)
+		if (pen.getType() != ItemType.PEN)
 			Comm.act("$p is no good for writing with.", FALSE, ch, pen, null, Comm.TO_CHAR);
-		else if (GET_OBJ_TYPE(paper) != ItemType.NOTE)
+		else if (paper.getType() != ItemType.NOTE)
 			Comm.act("You can't write on $p.", FALSE, ch, paper, null, Comm.TO_CHAR);
 		else if (paper.actionDescription != null)
 			Comm.sendToChar(ch, "There's something written on it already.\r\n");
@@ -301,7 +301,7 @@ public final class ActComm {
 			if (Utils.strCmp(arg.toString(), "all") == 0) {
 				if (ch.getLevel() > LVL_GOD) {
 					for (d = Db.descriptorList; d != null; d = d.next)
-						if (STATE(d) == ConnectionState.PLAYING && d.character != null)
+						if (d.getState() == ConnectionState.PLAYING && d.character != null)
 							Comm.act(buf, FALSE, ch, null, d.character, Comm.TO_VICT);
 				} else
 					Comm.sendToChar(ch, "You will never be godly enough to do that!\r\n");
@@ -400,7 +400,7 @@ public final class ActComm {
 
 		/* now send all the strings out */
 		for (i = Db.descriptorList; i != null; i = i.next) {
-			if (STATE(i) == ConnectionState.PLAYING && i != ch.desc && i.character != null &&
+			if (i.getState() == ConnectionState.PLAYING && i != ch.desc && i.character != null &&
 					!(channels[subcmd] != null && i.character.isPrefFlagged(channels[subcmd])) &&
 					!i.character.isPlayerFlagged(PlayerFlag.WRITING) &&
 					!Db.world[i.character.getInRoom()].isFlagged(RoomFlag.SOUNDPROOF)) {
@@ -447,7 +447,7 @@ public final class ActComm {
 				buf = argument;
 
 			for (i = Db.descriptorList; i != null; i = i.next)
-				if (STATE(i) == ConnectionState.PLAYING && i != ch.desc && i.character.isPrefFlagged(PrefFlag.QUEST))
+				if (i.getState() == ConnectionState.PLAYING && i != ch.desc && i.character.isPrefFlagged(PrefFlag.QUEST))
 					Comm.act(buf, 0, ch, null, i.character, Comm.TO_VICT | Comm.TO_SLEEP);
 		}
 	}

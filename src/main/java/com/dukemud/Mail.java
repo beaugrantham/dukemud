@@ -691,11 +691,11 @@ public final class Mail {
 			obj.shortDescription = "a piece of mail";
 			obj.description = "Someone has left a piece of mail here.";
 
-			GET_OBJ_TYPE(obj, ItemType.NOTE);
+			obj.setType(ItemType.NOTE);
 			obj.wearFlags(Flags.of(ObjWearFlag.TAKE, ObjWearFlag.HOLD));
-			GET_OBJ_WEIGHT(obj, 1);
-			GET_OBJ_COST(obj, 30);
-			GET_OBJ_RENT(obj, 10);
+			obj.setWeight(1);
+			obj.setCost(30);
+			obj.setRent(10);
 			obj.actionDescription = readDelete(ch.getIdnum());
 
 			if (obj.actionDescription == null)

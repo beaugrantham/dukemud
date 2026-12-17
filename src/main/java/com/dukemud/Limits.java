@@ -308,7 +308,7 @@ public final class Limits {
 					Handler.charFromRoom(ch);
 				Handler.charToRoom(ch, 3);
 				if (ch.desc != null) {
-					STATE(ch.desc, ConnectionState.DISCONNECT);
+					ch.desc.setState(ConnectionState.DISCONNECT);
 					/*
 					 * For the 'if (d->character)' test in close_socket().
 					 * -gg 3/1/98 (Happy anniversary.)
@@ -367,12 +367,12 @@ public final class Limits {
 			nextThing = j.next;	/* Next in object list */
 
 			/* If this is a corpse */
-			if (IS_CORPSE(j)) {
+			if (j.isCorpse()) {
 				/* timer count down */
-				if (GET_OBJ_TIMER(j) > 0)
-					GET_OBJ_TIMER(j, GET_OBJ_TIMER(j) - 1);
+				if (j.getTimer() > 0)
+					j.setTimer(j.getTimer() - 1);
 
-				if (GET_OBJ_TIMER(j) == 0) {
+				if (j.getTimer() == 0) {
 
 					if (j.carriedBy != null)
 						Comm.act("$p decays in your hands.", FALSE, j.carriedBy, j, null, Comm.TO_CHAR);

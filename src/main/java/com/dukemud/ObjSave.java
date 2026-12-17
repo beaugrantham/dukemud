@@ -74,13 +74,13 @@ public final class ObjSave {
 			return (null);
 
 		obj = Db.readObject(itemnum, Db.REAL);
-		GET_OBJ_VAL(obj, 0, object.value[0]);
-		GET_OBJ_VAL(obj, 1, object.value[1]);
-		GET_OBJ_VAL(obj, 2, object.value[2]);
-		GET_OBJ_VAL(obj, 3, object.value[3]);
+		obj.setVal(0, object.value[0]);
+		obj.setVal(1, object.value[1]);
+		obj.setVal(2, object.value[2]);
+		obj.setVal(3, object.value[3]);
 		obj.extraFlags(Flags.fromBits(object.extraFlags));
-		GET_OBJ_WEIGHT(obj, object.weight);
-		GET_OBJ_TIMER(obj, object.timer);
+		obj.setWeight(object.weight);
+		obj.setTimer(object.timer);
 		obj.affectFlags(Flags.fromBits(object.bitvector));
 
 		for (j = 0; j < MAX_OBJ_AFFECT; j++) {
@@ -95,14 +95,14 @@ public final class ObjSave {
 		int j;
 		ObjFileElem object = new ObjFileElem();
 
-		object.itemNumber = GET_OBJ_VNUM(obj);
-		object.value[0] = GET_OBJ_VAL(obj, 0);
-		object.value[1] = GET_OBJ_VAL(obj, 1);
-		object.value[2] = GET_OBJ_VAL(obj, 2);
-		object.value[3] = GET_OBJ_VAL(obj, 3);
+		object.itemNumber = obj.getVnum();
+		object.value[0] = obj.getVal(0);
+		object.value[1] = obj.getVal(1);
+		object.value[2] = obj.getVal(2);
+		object.value[3] = obj.getVal(3);
 		object.extraFlags = (int) obj.extraFlags().bits();
-		object.weight = GET_OBJ_WEIGHT(obj);
-		object.timer = GET_OBJ_TIMER(obj);
+		object.weight = obj.getWeight();
+		object.timer = obj.getTimer();
 		object.bitvector = obj.affectFlags().bits();
 		for (j = 0; j < MAX_OBJ_AFFECT; j++) {
 			object.affected[j].location = obj.affected[j].location;
@@ -190,7 +190,7 @@ public final class ObjSave {
 			case HOLD:
 				if (obj.canWear(ObjWearFlag.HOLD))
 					break;
-				if (ch.isWarrior() && obj.canWear(ObjWearFlag.WIELD) && GET_OBJ_TYPE(obj) == ItemType.WEAPON)
+				if (ch.isWarrior() && obj.canWear(ObjWearFlag.WIELD) && obj.getType() == ItemType.WEAPON)
 					break;
 				location = LOC_INVENTORY;
 				break;
@@ -372,7 +372,7 @@ public final class ObjSave {
 				if (Db.realObject(object.itemNumber) != NOTHING) {
 					obj = Db.readObject(object.itemNumber, Db.VIRTUAL);
 					Comm.sendToChar(ch, " [%5d] (%5dau) %-20s\r\n",
-							object.itemNumber, GET_OBJ_RENT(obj),
+							object.itemNumber, obj.getRent(),
 							obj.shortDescription);
 					extractObj(obj);
 				}
@@ -516,7 +516,7 @@ public final class ObjSave {
 					}
 				}
 				if (contRow[0] != null) {	/* Content list existing. */
-					if (GET_OBJ_TYPE(obj) == ItemType.CONTAINER) {
+					if (obj.getType() == ItemType.CONTAINER) {
 						/* Remove object, fill it, equip again. */
 						obj = unequipChar(ch, WearPosition.fromValue(location - 1));
 						obj.contains = null;	/* Should be NULL anyway, but just in case. */
@@ -544,7 +544,7 @@ public final class ObjSave {
 					}
 				}
 				if (j == -location && contRow[j] != null) {	/* Content list exists. */
-					if (GET_OBJ_TYPE(obj) == ItemType.CONTAINER) {
+					if (obj.getType() == ItemType.CONTAINER) {
 						/* Take the item, fill it, and give it back. */
 						objFromChar(obj);
 						obj.contains = null;
@@ -606,7 +606,7 @@ public final class ObjSave {
 			result = objToStore(obj, fp, location);
 
 			for (tmp = obj.inObj; tmp != null; tmp = tmp.inObj)
-				GET_OBJ_WEIGHT(tmp, GET_OBJ_WEIGHT(tmp) - GET_OBJ_WEIGHT(obj));
+				tmp.setWeight(tmp.getWeight() - obj.getWeight());
 
 			if (result == 0)
 				return (0);
@@ -619,7 +619,7 @@ public final class ObjSave {
 			crashRestoreWeight(obj.contains);
 			crashRestoreWeight(obj.nextContent);
 			if (obj.inObj != null)
-				GET_OBJ_WEIGHT(obj.inObj, GET_OBJ_WEIGHT(obj.inObj) + GET_OBJ_WEIGHT(obj));
+				obj.inObj.setWeight(obj.inObj.getWeight() + obj.getWeight());
 		}
 	}
 
@@ -653,8 +653,8 @@ public final class ObjSave {
 		if (obj == null)
 			return (0);
 
-		if (obj.isExtraFlagged(ObjExtraFlag.NORENT) || GET_OBJ_RENT(obj) < 0 ||
-				GET_OBJ_RNUM(obj) == NOTHING || GET_OBJ_TYPE(obj) == ItemType.KEY)
+		if (obj.isExtraFlagged(ObjExtraFlag.NORENT) || obj.getRent() < 0 ||
+				obj.getRnum() == NOTHING || obj.getType() == ItemType.KEY)
 			return (1);
 
 		return (0);
@@ -674,14 +674,14 @@ public final class ObjSave {
 
 		max = obj;
 		for (tobj = obj; tobj != null; tobj = tobj.nextContent)
-			if (GET_OBJ_RENT(tobj) > GET_OBJ_RENT(max))
+			if (tobj.getRent() > max.getRent())
 				max = tobj;
 		extractObj(max);
 	}
 
 	public static void crashCalculateRent(ObjData obj, IntRef cost) {
 		if (obj != null) {
-			cost.value += MAX(0, GET_OBJ_RENT(obj));
+			cost.value += MAX(0, obj.getRent());
 			crashCalculateRent(obj.contains, cost);
 			crashCalculateRent(obj.nextContent, cost);
 		}
@@ -921,7 +921,7 @@ public final class ObjSave {
 				String buf;
 
 				hasNorents = 1;
-				buf = Printf.format("$n tells you, 'You cannot store %s.'", OBJS(obj, ch));
+				buf = Printf.format("$n tells you, 'You cannot store %s.'", obj.shortDescFor(ch));
 				Comm.act(buf, FALSE, recep, null, ch, Comm.TO_VICT);
 			}
 			hasNorents += crashReportUnrentables(ch, recep, obj.contains);
@@ -936,11 +936,11 @@ public final class ObjSave {
 		if (obj != null) {
 			if (crashIsUnrentable(obj) == 0) {
 				nitems[0]++;
-				cost[0] += MAX(0, (GET_OBJ_RENT(obj) * factor));
+				cost[0] += MAX(0, (obj.getRent() * factor));
 				if (display != 0) {
 					String buf;
 
-					buf = Printf.format("$n tells you, '%5d coins for %s..'", GET_OBJ_RENT(obj) * factor, OBJS(obj, ch));
+					buf = Printf.format("$n tells you, '%5d coins for %s..'", obj.getRent() * factor, obj.shortDescFor(ch));
 					Comm.act(buf, FALSE, recep, null, ch, Comm.TO_VICT);
 				}
 			}
@@ -1091,7 +1091,7 @@ public final class ObjSave {
 	public static void crashSaveAll() {
 		DescriptorData d;
 		for (d = Db.descriptorList; d != null; d = d.next) {
-			if ((STATE(d) == ConnectionState.PLAYING) && !d.character.isNpc()) {
+			if ((d.getState() == ConnectionState.PLAYING) && !d.character.isNpc()) {
 				if (d.character.isPlayerFlagged(PlayerFlag.CRASH)) {
 					crashCrashsave(d.character);
 					Db.saveChar(d.character);

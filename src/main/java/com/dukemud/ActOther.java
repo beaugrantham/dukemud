@@ -215,7 +215,7 @@ public final class ActOther {
 				}
 			} else {			/* obj found in inventory */
 
-				percent += GET_OBJ_WEIGHT(obj);	/* Make heavy harder */
+				percent += obj.getWeight();	/* Make heavy harder */
 
 				if (percent > ch.getSkill(SKILL_STEAL)) {
 					ohoh = TRUE;
@@ -224,7 +224,7 @@ public final class ActOther {
 					Comm.act("$n tries to steal something from $N.", TRUE, ch, null, vict, Comm.TO_NOTVICT);
 				} else {			/* Steal the item */
 					if (ch.getCarryItems() + 1 < ch.canCarryN()) {
-						if (ch.getCarryWeight() + GET_OBJ_WEIGHT(obj) < ch.canCarryW()) {
+						if (ch.getCarryWeight() + obj.getWeight() < ch.canCarryW()) {
 							objFromChar(obj);
 							objToChar(obj, ch);
 							Comm.sendToChar(ch, "Got it!\r\n");
@@ -582,20 +582,20 @@ public final class ActOther {
 		}
 		switch (subcmd) {
 		case Interpreter.SCMD_QUAFF:
-			if (GET_OBJ_TYPE(magItem) != ItemType.POTION) {
+			if (magItem.getType() != ItemType.POTION) {
 				Comm.sendToChar(ch, "You can only quaff potions.\r\n");
 				return;
 			}
 			break;
 		case Interpreter.SCMD_RECITE:
-			if (GET_OBJ_TYPE(magItem) != ItemType.SCROLL) {
+			if (magItem.getType() != ItemType.SCROLL) {
 				Comm.sendToChar(ch, "You can only recite scrolls.\r\n");
 				return;
 			}
 			break;
 		case Interpreter.SCMD_USE:
-			if ((GET_OBJ_TYPE(magItem) != ItemType.WAND) &&
-					(GET_OBJ_TYPE(magItem) != ItemType.STAFF)) {
+			if ((magItem.getType() != ItemType.WAND) &&
+					(magItem.getType() != ItemType.STAFF)) {
 				Comm.sendToChar(ch, "You can't seem to figure out how to use it.\r\n");
 				return;
 			}

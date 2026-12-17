@@ -47,7 +47,7 @@ public final class ActItem {
 	}
 
 	public static void performPut(CharData ch, ObjData obj, ObjData cont) {
-		if (GET_OBJ_WEIGHT(cont) + GET_OBJ_WEIGHT(obj) > GET_OBJ_VAL(cont, 0))
+		if (cont.getWeight() + obj.getWeight() > cont.getVal(0))
 			Comm.act("$p won't fit in $P.", FALSE, ch, obj, cont, Comm.TO_CHAR);
 		else if (obj.isExtraFlagged(ObjExtraFlag.NODROP) && cont.inRoom != NOWHERE)
 			Comm.act("You can't get $p out of your hand.", FALSE, ch, obj, null, Comm.TO_CHAR);
@@ -108,7 +108,7 @@ public final class ActItem {
 			cont = tmpObj[0];
 			if (cont == null)
 				Comm.sendToChar(ch, "You don't see %s %s here.\r\n", AN(thecont.v), thecont.v);
-			else if (GET_OBJ_TYPE(cont) != ItemType.CONTAINER)
+			else if (cont.getType() != ItemType.CONTAINER)
 				Comm.act("$p is not a container.", FALSE, ch, cont, null, Comm.TO_CHAR);
 			else if (cont.isContainerFlagged(ContainerFlag.CLOSED))
 				Comm.sendToChar(ch, "You'd better open it first!\r\n");
@@ -152,7 +152,7 @@ public final class ActItem {
 		if (ch.getCarryItems() >= ch.canCarryN()) {
 			Comm.act("$p: you can't carry that many items.", FALSE, ch, obj, null, Comm.TO_CHAR);
 			return (0);
-		} else if ((ch.getCarryWeight() + GET_OBJ_WEIGHT(obj)) > ch.canCarryW()) {
+		} else if ((ch.getCarryWeight() + obj.getWeight()) > ch.canCarryW()) {
 			Comm.act("$p: you can't carry that much weight.", FALSE, ch, obj, null, Comm.TO_CHAR);
 			return (0);
 		} else if (!(obj.canWear(ObjWearFlag.TAKE))) {
@@ -163,9 +163,9 @@ public final class ActItem {
 	}
 
 	public static void getCheckMoney(CharData ch, ObjData obj) {
-		int value = GET_OBJ_VAL(obj, 0);
+		int value = obj.getVal(0);
 
-		if (GET_OBJ_TYPE(obj) != ItemType.MONEY || value <= 0)
+		if (obj.getType() != ItemType.MONEY || value <= 0)
 			return;
 
 		extractObj(obj);
@@ -335,7 +335,7 @@ public final class ActItem {
 				cont = tmpObj[0];
 				if (cont == null)
 					Comm.sendToChar(ch, "You don't have %s %s.\r\n", AN(arg2), arg2);
-				else if (GET_OBJ_TYPE(cont) != ItemType.CONTAINER)
+				else if (cont.getType() != ItemType.CONTAINER)
 					Comm.act("$p is not a container.", FALSE, ch, cont, null, Comm.TO_CHAR);
 				else
 					getFromContainer(ch, cont, a1, mode, amount);
@@ -347,7 +347,7 @@ public final class ActItem {
 				for (cont = ch.carrying; cont != null; cont = cont.nextContent)
 					if (ch.canSeeObj(cont) &&
 							(contDotmode == FIND_ALL || isname(arg2, cont.name) != 0)) {
-						if (GET_OBJ_TYPE(cont) == ItemType.CONTAINER) {
+						if (cont.getType() == ItemType.CONTAINER) {
 							found = 1;
 							getFromContainer(ch, cont, a1, FIND_OBJ_INV, amount);
 						} else if (contDotmode == FIND_ALLDOT) {
@@ -358,7 +358,7 @@ public final class ActItem {
 				for (cont = Db.world[ch.getInRoom()].contents; cont != null; cont = cont.nextContent)
 					if (ch.canSeeObj(cont) &&
 							(contDotmode == FIND_ALL || isname(arg2, cont.name) != 0)) {
-						if (GET_OBJ_TYPE(cont) == ItemType.CONTAINER) {
+						if (cont.getType() == ItemType.CONTAINER) {
 							getFromContainer(ch, cont, a1, FIND_OBJ_ROOM, amount);
 							found = 1;
 						} else if (contDotmode == FIND_ALLDOT) {
@@ -445,7 +445,7 @@ public final class ActItem {
 			Comm.act("$p suddenly appears in a puff a smoke!", FALSE, null, obj, null, Comm.TO_ROOM);
 			return (0);
 		case Interpreter.SCMD_JUNK:
-			value = Math.max(1, Math.min(200, GET_OBJ_COST(obj) / 16));
+			value = Math.max(1, Math.min(200, obj.getCost() / 16));
 			extractObj(obj);
 			return (value);
 		default:
@@ -576,7 +576,7 @@ public final class ActItem {
 			Comm.act("$N seems to have $S hands full.", FALSE, ch, null, vict, Comm.TO_CHAR);
 			return;
 		}
-		if (GET_OBJ_WEIGHT(obj) + vict.getCarryWeight() > vict.canCarryW()) {
+		if (obj.getWeight() + vict.getCarryWeight() > vict.canCarryW()) {
 			Comm.act("$E can't carry that much weight.", FALSE, ch, null, vict, Comm.TO_CHAR);
 			return;
 		}
@@ -702,14 +702,14 @@ public final class ActItem {
 		CharData tmpCh;
 
 		if (obj.inRoom != NOWHERE) {
-			GET_OBJ_WEIGHT(obj, GET_OBJ_WEIGHT(obj) + weight);
+			obj.setWeight(obj.getWeight() + weight);
 		} else if ((tmpCh = obj.carriedBy) != null) {
 			objFromChar(obj);
-			GET_OBJ_WEIGHT(obj, GET_OBJ_WEIGHT(obj) + weight);
+			obj.setWeight(obj.getWeight() + weight);
 			objToChar(obj, tmpCh);
 		} else if ((tmpObj = obj.inObj) != null) {
 			objFromObj(obj);
-			GET_OBJ_WEIGHT(obj, GET_OBJ_WEIGHT(obj) + weight);
+			obj.setWeight(obj.getWeight() + weight);
 			objToObj(obj, tmpObj);
 		} else {
 			log("SYSERR: Unknown attempt to subtract weight from an object.");
@@ -720,10 +720,10 @@ public final class ActItem {
 		String liqname;
 		int liqlen, cpylen;
 
-		if (obj == null || (GET_OBJ_TYPE(obj) != ItemType.DRINKCON && GET_OBJ_TYPE(obj) != ItemType.FOUNTAIN))
+		if (obj == null || (obj.getType() != ItemType.DRINKCON && obj.getType() != ItemType.FOUNTAIN))
 			return;
 
-		liqname = Constants.drinknames[GET_OBJ_VAL(obj, 2)];
+		liqname = Constants.drinknames[obj.getVal(2)];
 		if (isname(liqname, obj.name) == 0) {
 			log("SYSERR: Can't remove liquid '%s' from '%s' (%d) item.", liqname, obj.name, obj.itemNumber);
 			return;
@@ -755,7 +755,7 @@ public final class ActItem {
 	}
 
 	public static void nameToDrinkcon(ObjData obj, int type) {
-		if (obj == null || (GET_OBJ_TYPE(obj) != ItemType.DRINKCON && GET_OBJ_TYPE(obj) != ItemType.FOUNTAIN))
+		if (obj == null || (obj.getType() != ItemType.DRINKCON && obj.getType() != ItemType.FOUNTAIN))
 			return;
 
 		obj.name = obj.name + " " + Constants.drinknames[type];
@@ -786,12 +786,12 @@ public final class ActItem {
 			} else
 				onGround = 1;
 		}
-		if ((GET_OBJ_TYPE(temp) != ItemType.DRINKCON) &&
-				(GET_OBJ_TYPE(temp) != ItemType.FOUNTAIN)) {
+		if ((temp.getType() != ItemType.DRINKCON) &&
+				(temp.getType() != ItemType.FOUNTAIN)) {
 			Comm.sendToChar(ch, "You can't drink from that!\r\n");
 			return;
 		}
-		if (onGround != 0 && (GET_OBJ_TYPE(temp) == ItemType.DRINKCON)) {
+		if (onGround != 0 && (temp.getType() == ItemType.DRINKCON)) {
 			Comm.sendToChar(ch, "You have to be holding that to drink from it.\r\n");
 			return;
 		}
@@ -805,37 +805,37 @@ public final class ActItem {
 			Comm.sendToChar(ch, "Your stomach can't contain anymore!\r\n");
 			return;
 		}
-		if (GET_OBJ_VAL(temp, 1) == 0) {
+		if (temp.getVal(1) == 0) {
 			Comm.sendToChar(ch, "It's empty.\r\n");
 			return;
 		}
 		if (subcmd == Interpreter.SCMD_DRINK) {
-			String buf = "$n drinks " + Constants.drinks[GET_OBJ_VAL(temp, 2)] + " from $p.";
+			String buf = "$n drinks " + Constants.drinks[temp.getVal(2)] + " from $p.";
 			Comm.act(buf, TRUE, ch, temp, null, Comm.TO_ROOM);
 
-			Comm.sendToChar(ch, "You drink the %s.\r\n", Constants.drinks[GET_OBJ_VAL(temp, 2)]);
+			Comm.sendToChar(ch, "You drink the %s.\r\n", Constants.drinks[temp.getVal(2)]);
 
-			if (Constants.drinkAff[GET_OBJ_VAL(temp, 2)][DRUNK] > 0)
-				amount = (25 - ch.getCond(THIRST)) / Constants.drinkAff[GET_OBJ_VAL(temp, 2)][DRUNK];
+			if (Constants.drinkAff[temp.getVal(2)][DRUNK] > 0)
+				amount = (25 - ch.getCond(THIRST)) / Constants.drinkAff[temp.getVal(2)][DRUNK];
 			else
 				amount = randNumber(3, 10);
 
 		} else {
 			Comm.act("$n sips from $p.", TRUE, ch, temp, null, Comm.TO_ROOM);
-			Comm.sendToChar(ch, "It tastes like %s.\r\n", Constants.drinks[GET_OBJ_VAL(temp, 2)]);
+			Comm.sendToChar(ch, "It tastes like %s.\r\n", Constants.drinks[temp.getVal(2)]);
 			amount = 1;
 		}
 
-		amount = Math.min(amount, GET_OBJ_VAL(temp, 1));
+		amount = Math.min(amount, temp.getVal(1));
 
 		/* You can't subtract more than the object weighs */
-		weight = Math.min(amount, GET_OBJ_WEIGHT(temp));
+		weight = Math.min(amount, temp.getWeight());
 
 		weightChangeObject(temp, -weight);	/* Subtract amount */
 
-		Limits.gainCondition(ch, DRUNK,  Constants.drinkAff[GET_OBJ_VAL(temp, 2)][DRUNK]  * amount / 4);
-		Limits.gainCondition(ch, FULL,   Constants.drinkAff[GET_OBJ_VAL(temp, 2)][FULL]   * amount / 4);
-		Limits.gainCondition(ch, THIRST, Constants.drinkAff[GET_OBJ_VAL(temp, 2)][THIRST] * amount / 4);
+		Limits.gainCondition(ch, DRUNK,  Constants.drinkAff[temp.getVal(2)][DRUNK]  * amount / 4);
+		Limits.gainCondition(ch, FULL,   Constants.drinkAff[temp.getVal(2)][FULL]   * amount / 4);
+		Limits.gainCondition(ch, THIRST, Constants.drinkAff[temp.getVal(2)][THIRST] * amount / 4);
 
 		if (ch.getCond(DRUNK) > 10)
 			Comm.sendToChar(ch, "You feel drunk.\r\n");
@@ -846,7 +846,7 @@ public final class ActItem {
 		if (ch.getCond(FULL) > 20)
 			Comm.sendToChar(ch, "You are full.\r\n");
 
-		if (GET_OBJ_VAL(temp, 3) != 0) {	/* The crap was poisoned ! */
+		if (temp.getVal(3) != 0) {	/* The crap was poisoned ! */
 			Comm.sendToChar(ch, "Oops, it tasted rather strange!\r\n");
 			Comm.act("$n chokes and utters some strange sounds.", TRUE, ch, null, null, Comm.TO_ROOM);
 
@@ -858,11 +858,11 @@ public final class ActItem {
 			affectJoin(ch, af, false, false, false, false);
 		}
 		/* empty the container, and no longer poison. */
-		GET_OBJ_VAL(temp, 1, GET_OBJ_VAL(temp, 1) - amount);
-		if (GET_OBJ_VAL(temp, 1) == 0) {	/* The last bit */
+		temp.setVal(1, temp.getVal(1) - amount);
+		if (temp.getVal(1) == 0) {	/* The last bit */
 			nameFromDrinkcon(temp);
-			GET_OBJ_VAL(temp, 2, 0);
-			GET_OBJ_VAL(temp, 3, 0);
+			temp.setVal(2, 0);
+			temp.setVal(3, 0);
 		}
 	}
 
@@ -887,12 +887,12 @@ public final class ActItem {
 			Comm.sendToChar(ch, "You don't seem to have %s %s.\r\n", AN(arg), arg);
 			return;
 		}
-		if (subcmd == Interpreter.SCMD_TASTE && ((GET_OBJ_TYPE(food) == ItemType.DRINKCON) ||
-				(GET_OBJ_TYPE(food) == ItemType.FOUNTAIN))) {
+		if (subcmd == Interpreter.SCMD_TASTE && ((food.getType() == ItemType.DRINKCON) ||
+				(food.getType() == ItemType.FOUNTAIN))) {
 			doDrink(ch, argument, 0, Interpreter.SCMD_SIP);
 			return;
 		}
-		if ((GET_OBJ_TYPE(food) != ItemType.FOOD) && (ch.getLevel() < LVL_GOD)) {
+		if ((food.getType() != ItemType.FOOD) && (ch.getLevel() < LVL_GOD)) {
 			Comm.sendToChar(ch, "You can't eat THAT!\r\n");
 			return;
 		}
@@ -908,14 +908,14 @@ public final class ActItem {
 			Comm.act("$n tastes a little bit of $p.", TRUE, ch, food, null, Comm.TO_ROOM);
 		}
 
-		amount = (subcmd == Interpreter.SCMD_EAT ? GET_OBJ_VAL(food, 0) : 1);
+		amount = (subcmd == Interpreter.SCMD_EAT ? food.getVal(0) : 1);
 
 		Limits.gainCondition(ch, FULL, amount);
 
 		if (ch.getCond(FULL) > 20)
 			Comm.sendToChar(ch, "You are full.\r\n");
 
-		if (GET_OBJ_VAL(food, 3) != 0 && (ch.getLevel() < LVL_IMMORT)) {
+		if (food.getVal(3) != 0 && (ch.getLevel() < LVL_IMMORT)) {
 			/* The crap was poisoned ! */
 			Comm.sendToChar(ch, "Oops, that tasted rather strange!\r\n");
 			Comm.act("$n coughs and utters some strange sounds.", FALSE, ch, null, null, Comm.TO_ROOM);
@@ -930,8 +930,8 @@ public final class ActItem {
 		if (subcmd == Interpreter.SCMD_EAT)
 			extractObj(food);
 		else {
-			GET_OBJ_VAL(food, 0, GET_OBJ_VAL(food, 0) - 1);
-			if (GET_OBJ_VAL(food, 0) == 0) {
+			food.setVal(0, food.getVal(0) - 1);
+			if (food.getVal(0) == 0) {
 				Comm.sendToChar(ch, "There's nothing left now.\r\n");
 				extractObj(food);
 			}
@@ -957,7 +957,7 @@ public final class ActItem {
 				Comm.sendToChar(ch, "You can't find it!\r\n");
 				return;
 			}
-			if (GET_OBJ_TYPE(fromObj) != ItemType.DRINKCON) {
+			if (fromObj.getType() != ItemType.DRINKCON) {
 				Comm.sendToChar(ch, "You can't pour from that!\r\n");
 				return;
 			}
@@ -971,7 +971,7 @@ public final class ActItem {
 				Comm.sendToChar(ch, "You can't find it!\r\n");
 				return;
 			}
-			if (GET_OBJ_TYPE(toObj) != ItemType.DRINKCON) {
+			if (toObj.getType() != ItemType.DRINKCON) {
 				Comm.act("You can't fill $p!", FALSE, ch, toObj, null, Comm.TO_CHAR);
 				return;
 			}
@@ -983,12 +983,12 @@ public final class ActItem {
 				Comm.sendToChar(ch, "There doesn't seem to be %s %s here.\r\n", AN(arg2), arg2);
 				return;
 			}
-			if (GET_OBJ_TYPE(fromObj) != ItemType.FOUNTAIN) {
+			if (fromObj.getType() != ItemType.FOUNTAIN) {
 				Comm.act("You can't fill something from $p.", FALSE, ch, fromObj, null, Comm.TO_CHAR);
 				return;
 			}
 		}
-		if (GET_OBJ_VAL(fromObj, 1) == 0) {
+		if (fromObj.getVal(1) == 0) {
 			Comm.act("The $p is empty.", FALSE, ch, fromObj, null, Comm.TO_CHAR);
 			return;
 		}
@@ -1001,12 +1001,12 @@ public final class ActItem {
 				Comm.act("$n empties $p.", TRUE, ch, fromObj, null, Comm.TO_ROOM);
 				Comm.act("You empty $p.", FALSE, ch, fromObj, null, Comm.TO_CHAR);
 
-				weightChangeObject(fromObj, -GET_OBJ_VAL(fromObj, 1)); /* Empty */
+				weightChangeObject(fromObj, -fromObj.getVal(1)); /* Empty */
 
 				nameFromDrinkcon(fromObj);
-				GET_OBJ_VAL(fromObj, 1, 0);
-				GET_OBJ_VAL(fromObj, 2, 0);
-				GET_OBJ_VAL(fromObj, 3, 0);
+				fromObj.setVal(1, 0);
+				fromObj.setVal(2, 0);
+				fromObj.setVal(3, 0);
 
 				return;
 			}
@@ -1014,8 +1014,8 @@ public final class ActItem {
 				Comm.sendToChar(ch, "You can't find it!\r\n");
 				return;
 			}
-			if ((GET_OBJ_TYPE(toObj) != ItemType.DRINKCON) &&
-					(GET_OBJ_TYPE(toObj) != ItemType.FOUNTAIN)) {
+			if ((toObj.getType() != ItemType.DRINKCON) &&
+					(toObj.getType() != ItemType.FOUNTAIN)) {
 				Comm.sendToChar(ch, "You can't pour anything into that.\r\n");
 				return;
 			}
@@ -1024,46 +1024,45 @@ public final class ActItem {
 			Comm.sendToChar(ch, "A most unproductive effort.\r\n");
 			return;
 		}
-		if ((GET_OBJ_VAL(toObj, 1) != 0) &&
-				(GET_OBJ_VAL(toObj, 2) != GET_OBJ_VAL(fromObj, 2))) {
+		if ((toObj.getVal(1) != 0) &&
+				(toObj.getVal(2) != fromObj.getVal(2))) {
 			Comm.sendToChar(ch, "There is already another liquid in it!\r\n");
 			return;
 		}
-		if (!(GET_OBJ_VAL(toObj, 1) < GET_OBJ_VAL(toObj, 0))) {
+		if (!(toObj.getVal(1) < toObj.getVal(0))) {
 			Comm.sendToChar(ch, "There is no room for more.\r\n");
 			return;
 		}
 		if (subcmd == Interpreter.SCMD_POUR)
-			Comm.sendToChar(ch, "You pour the %s into the %s.", Constants.drinks[GET_OBJ_VAL(fromObj, 2)], arg2);
+			Comm.sendToChar(ch, "You pour the %s into the %s.", Constants.drinks[fromObj.getVal(2)], arg2);
 
 		if (subcmd == Interpreter.SCMD_FILL) {
 			Comm.act("You gently fill $p from $P.", FALSE, ch, toObj, fromObj, Comm.TO_CHAR);
 			Comm.act("$n gently fills $p from $P.", TRUE, ch, toObj, fromObj, Comm.TO_ROOM);
 		}
 		/* New alias */
-		if (GET_OBJ_VAL(toObj, 1) == 0)
-			nameToDrinkcon(toObj, GET_OBJ_VAL(fromObj, 2));
+		if (toObj.getVal(1) == 0)
+			nameToDrinkcon(toObj, fromObj.getVal(2));
 
 		/* First same type liq. */
-		GET_OBJ_VAL(toObj, 2, GET_OBJ_VAL(fromObj, 2));
+		toObj.setVal(2, fromObj.getVal(2));
 
 		/* Then how much to pour */
-		amount = GET_OBJ_VAL(toObj, 0) - GET_OBJ_VAL(toObj, 1);
-		GET_OBJ_VAL(fromObj, 1, GET_OBJ_VAL(fromObj, 1) - amount);
+		amount = toObj.getVal(0) - toObj.getVal(1);
+		fromObj.setVal(1, fromObj.getVal(1) - amount);
 
-		GET_OBJ_VAL(toObj, 1, GET_OBJ_VAL(toObj, 0));
+		toObj.setVal(1, toObj.getVal(0));
 
-		if (GET_OBJ_VAL(fromObj, 1) < 0) {	/* There was too little */
-			GET_OBJ_VAL(toObj, 1, GET_OBJ_VAL(toObj, 1) + GET_OBJ_VAL(fromObj, 1));
-			amount += GET_OBJ_VAL(fromObj, 1);
+		if (fromObj.getVal(1) < 0) {	/* There was too little */
+			toObj.setVal(1, toObj.getVal(1) + fromObj.getVal(1));
+			amount += fromObj.getVal(1);
 			nameFromDrinkcon(fromObj);
-			GET_OBJ_VAL(fromObj, 1, 0);
-			GET_OBJ_VAL(fromObj, 2, 0);
-			GET_OBJ_VAL(fromObj, 3, 0);
+			fromObj.setVal(1, 0);
+			fromObj.setVal(2, 0);
+			fromObj.setVal(3, 0);
 		}
 		/* Then the poison boogie */
-		GET_OBJ_VAL(toObj, 3,
-				(GET_OBJ_VAL(toObj, 3) != 0 || GET_OBJ_VAL(fromObj, 3) != 0) ? 1 : 0);
+		toObj.setVal(3, (toObj.getVal(3) != 0 || fromObj.getVal(3) != 0) ? 1 : 0);
 
 		/* And the weight boogie */
 		weightChangeObject(fromObj, -amount);
@@ -1308,7 +1307,7 @@ public final class ActItem {
 		else {
 			if (!obj.canWear(ObjWearFlag.WIELD))
 				Comm.sendToChar(ch, "You can't wield that.\r\n");
-			else if (GET_OBJ_WEIGHT(obj) > Constants.strApp[ch.strengthApplyIndex()].wieldW)
+			else if (obj.getWeight() > Constants.strApp[ch.strengthApplyIndex()].wieldW)
 				Comm.sendToChar(ch, "It's too heavy for you to use.\r\n");
 			else
 				performWear(ch, obj, WearPosition.WIELD);
@@ -1327,12 +1326,12 @@ public final class ActItem {
 		else if ((obj = getObjInListVis(ch, arg, null, ch.carrying)) == null)
 			Comm.sendToChar(ch, "You don't seem to have %s %s.\r\n", AN(arg), arg);
 		else {
-			if (GET_OBJ_TYPE(obj) == ItemType.LIGHT)
+			if (obj.getType() == ItemType.LIGHT)
 				performWear(ch, obj, WearPosition.LIGHT);
 			else {
-				if (!obj.canWear(ObjWearFlag.HOLD) && GET_OBJ_TYPE(obj) != ItemType.WAND &&
-						GET_OBJ_TYPE(obj) != ItemType.STAFF && GET_OBJ_TYPE(obj) != ItemType.SCROLL &&
-						GET_OBJ_TYPE(obj) != ItemType.POTION)
+				if (!obj.canWear(ObjWearFlag.HOLD) && obj.getType() != ItemType.WAND &&
+						obj.getType() != ItemType.STAFF && obj.getType() != ItemType.SCROLL &&
+						obj.getType() != ItemType.POTION)
 					Comm.sendToChar(ch, "You can't hold that.\r\n");
 				else
 					performWear(ch, obj, WearPosition.HOLD);

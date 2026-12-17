@@ -69,9 +69,9 @@ public final class MobAct {
 					max = 1;
 					bestObj = null;
 					for (obj = Db.world[ch.getInRoom()].contents; obj != null; obj = obj.nextContent)
-						if (ch.canGetObj(obj) && GET_OBJ_COST(obj) > max) {
+						if (ch.canGetObj(obj) && obj.getCost() > max) {
 							bestObj = obj;
-							max = GET_OBJ_COST(obj);
+							max = obj.getCost();
 						}
 					if (bestObj != null) {
 						objFromRoom(bestObj);

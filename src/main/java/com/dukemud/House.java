@@ -159,7 +159,7 @@ public final class House {
 				return (0);
 
 			for (tmp = obj.inObj; tmp != null; tmp = tmp.inObj)
-				GET_OBJ_WEIGHT(tmp, GET_OBJ_WEIGHT(tmp) - GET_OBJ_WEIGHT(obj));
+				tmp.setWeight(tmp.getWeight() - obj.getWeight());
 		}
 		return (1);
 	}
@@ -170,7 +170,7 @@ public final class House {
 			houseRestoreWeight(obj.contains);
 			houseRestoreWeight(obj.nextContent);
 			if (obj.inObj != null)
-				GET_OBJ_WEIGHT(obj.inObj, GET_OBJ_WEIGHT(obj.inObj) + GET_OBJ_WEIGHT(obj));
+				obj.inObj.setWeight(obj.inObj.getWeight() + obj.getWeight());
 		}
 	}
 
@@ -231,7 +231,7 @@ public final class House {
 		while (!fl.feof()) {
 			object = ObjSave.freadObject(fl);
 			if (!fl.feof() && object != null && (obj = ObjSave.objFromStore(object, i)) != null) {
-				sendToChar(ch, " [%5d] (%5dau) %s\r\n", GET_OBJ_VNUM(obj), GET_OBJ_RENT(obj), obj.shortDescription);
+				sendToChar(ch, " [%5d] (%5dau) %s\r\n", obj.getVnum(), obj.getRent(), obj.shortDescription);
 				freeObj(obj);
 			}
 		}

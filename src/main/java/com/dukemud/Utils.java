@@ -269,7 +269,7 @@ public final class Utils {
 		buf = "[ " + msg + " ]\r\n";
 
 		for (i = Db.descriptorList; i != null; i = i.next) {
-			if (STATE(i) != ConnectionState.PLAYING || i.character.isNpc()) /* switch */
+			if (i.getState() != ConnectionState.PLAYING || i.character.isNpc()) /* switch */
 				continue;
 			if (i.character.getLevel() < level)
 				continue;
@@ -794,8 +794,6 @@ public final class Utils {
 
 /* Hrm, not many.  We should make more. -gg 3/4/99 */
 
-	public static ConnectionState STATE(DescriptorData d) { return d.connected; }
-	public static void STATE(DescriptorData d, ConnectionState value) { d.connected = value; }
 
 /* object utils **********************************************************/
 
@@ -804,26 +802,8 @@ public final class Utils {
  * If using unsigned types, the top array index will catch everything.
  * If using signed types, NOTHING will catch the majority of bad accesses.
  */
-	public static boolean VALID_OBJ_RNUM(ObjData obj) { return GET_OBJ_RNUM(obj) <= Db.topOfObjt && GET_OBJ_RNUM(obj) != NOTHING; }
 
-	public static ItemType GET_OBJ_TYPE(ObjData obj) { return obj.objFlags.typeFlag; }
-	public static void GET_OBJ_TYPE(ObjData obj, ItemType value) { obj.objFlags.typeFlag = value; }
-	public static int GET_OBJ_COST(ObjData obj) { return obj.objFlags.cost; }
-	public static void GET_OBJ_COST(ObjData obj, int value) { obj.objFlags.cost = value; }
-	public static int GET_OBJ_RENT(ObjData obj) { return obj.objFlags.costPerDay; }
-	public static void GET_OBJ_RENT(ObjData obj, int value) { obj.objFlags.costPerDay = value; }
-	public static int GET_OBJ_VAL(ObjData obj, int val) { return obj.objFlags.value[val]; }
-	public static void GET_OBJ_VAL(ObjData obj, int val, int value) { obj.objFlags.value[val] = value; }
-	public static int GET_OBJ_WEIGHT(ObjData obj) { return obj.objFlags.weight; }
-	public static void GET_OBJ_WEIGHT(ObjData obj, int value) { obj.objFlags.weight = value; }
-	public static int GET_OBJ_TIMER(ObjData obj) { return obj.objFlags.timer; }
-	public static void GET_OBJ_TIMER(ObjData obj, int value) { obj.objFlags.timer = value; }
-	public static int GET_OBJ_RNUM(ObjData obj) { return obj.itemNumber; }
-	public static void GET_OBJ_RNUM(ObjData obj, int value) { obj.itemNumber = value; }
-	public static int GET_OBJ_VNUM(ObjData obj) { return VALID_OBJ_RNUM(obj) ? Db.objIndex[GET_OBJ_RNUM(obj)].vnum : NOTHING; }
-	public static Special GET_OBJ_SPEC(ObjData obj) { return VALID_OBJ_RNUM(obj) ? Db.objIndex[GET_OBJ_RNUM(obj)].func : null; }
 
-	public static boolean IS_CORPSE(ObjData obj) { return GET_OBJ_TYPE(obj) == ItemType.CONTAINER && GET_OBJ_VAL(obj, 3) == 1; }
 
 
 /* compound utilities and other macros **********************************/
@@ -837,11 +817,6 @@ public final class Utils {
 	}
 
 
-	private static boolean startsWithVowel(String s) {
-		return s.isEmpty() || "aeiouAEIOU".indexOf(s.charAt(0)) >= 0;	/* strchr() matches the NUL too */
-	}
-	public static String ANA(ObjData obj) { return startsWithVowel(obj.name) ? "An" : "A"; }
-	public static String SANA(ObjData obj) { return startsWithVowel(obj.name) ? "an" : "a"; }
 
 /* Various macros building up to CAN_SEE */
 
@@ -862,9 +837,7 @@ public final class Utils {
 
 
 
-	public static String OBJS(ObjData obj, CharData vict) { return vict.canSeeObj(obj) ? obj.shortDescription : "something"; }
 
-	public static String OBJN(ObjData obj, CharData vict) { return vict.canSeeObj(obj) ? Handler.fname(obj.name) : "something"; }
 
 
 

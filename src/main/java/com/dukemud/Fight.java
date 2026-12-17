@@ -266,17 +266,17 @@ public final class Fight {
 		buf2 = Printf.format("the corpse of %s", ch.getName());
 		corpse.shortDescription = buf2;
 
-		GET_OBJ_TYPE(corpse, ItemType.CONTAINER);
+		corpse.setType(ItemType.CONTAINER);
 		corpse.wearFlags(Flags.of(ObjWearFlag.TAKE));
 		corpse.extraFlags(Flags.of(ObjExtraFlag.NODONATE));
-		GET_OBJ_VAL(corpse, 0, 0);	/* You can't store stuff in a corpse */
-		GET_OBJ_VAL(corpse, 3, 1);	/* corpse identifier */
-		GET_OBJ_WEIGHT(corpse, ch.getWeight() + ch.getCarryWeight());
-		GET_OBJ_RENT(corpse, 100000);
+		corpse.setVal(0, 0);	/* You can't store stuff in a corpse */
+		corpse.setVal(3, 1);	/* corpse identifier */
+		corpse.setWeight(ch.getWeight() + ch.getCarryWeight());
+		corpse.setRent(100000);
 		if (ch.isNpc())
-			GET_OBJ_TIMER(corpse, Config.maxNpcCorpseTime);
+			corpse.setTimer(Config.maxNpcCorpseTime);
 		else
-			GET_OBJ_TIMER(corpse, Config.maxPcCorpseTime);
+			corpse.setTimer(Config.maxPcCorpseTime);
 
 		/* transfer character's inventory to the corpse */
 		corpse.contains = ch.carrying;
@@ -805,8 +805,8 @@ public final class Fight {
 		}
 
 		/* Find the weapon type (for display purposes only) */
-		if (wielded != null && GET_OBJ_TYPE(wielded) == ItemType.WEAPON)
-			wType = GET_OBJ_VAL(wielded, 3) + TYPE_HIT;
+		if (wielded != null && wielded.getType() == ItemType.WEAPON)
+			wType = wielded.getVal(3) + TYPE_HIT;
 		else {
 			if (ch.isNpc() && ch.mobSpecials.attackType != 0)
 				wType = ch.mobSpecials.attackType + TYPE_HIT;
@@ -850,9 +850,9 @@ public final class Fight {
 			dam += ch.getDamroll();
 
 			/* Maybe holding arrow? */
-			if (wielded != null && GET_OBJ_TYPE(wielded) == ItemType.WEAPON) {
+			if (wielded != null && wielded.getType() == ItemType.WEAPON) {
 				/* Add weapon-based damage if a weapon is being wielded */
-				dam += dice(GET_OBJ_VAL(wielded, 1), GET_OBJ_VAL(wielded, 2));
+				dam += dice(wielded.getVal(1), wielded.getVal(2));
 			} else {
 				/* If no weapon, add bare hand damage instead */
 				if (ch.isNpc())
