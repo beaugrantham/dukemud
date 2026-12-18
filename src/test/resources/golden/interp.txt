@@ -1,0 +1,103 @@
+one_argument [quick] [ brown] []
+one_word [quick] [ brown] []
+any_one_arg [the] [  quick brown] []
+two_arguments [quick] [brown] []
+half_chop [the] [quick brown] []
+fill 0 reserved 0 number 0
+one_argument ["x] [ y" z] []
+one_word [x y] [ z] []
+any_one_arg [in] [ the "x y" z] []
+two_arguments ["x] [y"] [ z]
+half_chop [in] [the "x y" z] []
+fill 0 reserved 0 number 0
+one_argument [] [] []
+one_word [] [] []
+any_one_arg [] [] []
+two_arguments [] [] []
+half_chop [] [] []
+fill 0 reserved 0 number 1
+one_argument [] [] []
+one_word [] [] []
+any_one_arg [] [] []
+two_arguments [] [] []
+half_chop [] [] []
+fill 0 reserved 0 number 0
+one_argument [] [] []
+one_word [] [] []
+any_one_arg [from] [] []
+two_arguments [] [] []
+half_chop [from] [] []
+fill 1 reserved 0 number 0
+one_argument [fox] [] []
+one_word [fox] [] []
+any_one_arg [with] [ fox] []
+two_arguments [fox] [] []
+half_chop [with] [fox] []
+fill 0 reserved 0 number 0
+one_argument [a] [] []
+one_word [a] [] []
+any_one_arg [a] [] []
+two_arguments [a] [] []
+half_chop [a] [] []
+fill 0 reserved 1 number 0
+one_argument ["quoted] [ words" rest] []
+one_word [quoted words] [ rest] []
+any_one_arg ["quoted] [ words" rest] []
+two_arguments ["quoted] [words"] [ rest]
+half_chop ["quoted] [words" rest] []
+fill 0 reserved 0 number 0
+one_argument [all] [   me] []
+one_word [all] [   me] []
+any_one_arg [all] [   me] []
+two_arguments [all] [me] []
+half_chop [all] [me] []
+fill 0 reserved 0 number 0
+one_argument [] [] []
+one_word [] [] []
+any_one_arg [to] [  TO to] []
+two_arguments [] [] []
+half_chop [to] [TO to] []
+fill 0 reserved 0 number 0
+one_argument [x] [	y
+z] []
+one_word [x] [	y
+z] []
+any_one_arg [x] [	y
+z] []
+two_arguments [x] [y] [
+z]
+half_chop [x] [y
+z] []
+fill 0 reserved 0 number 0
+one_argument [a"b] [ c"] []
+one_word [a"b] [ c"] []
+any_one_arg [a"b] [ c"] []
+two_arguments [a"b] [c"] []
+half_chop [a"b] [c"] []
+fill 0 reserved 0 number 0
+is_abbrev n north 1
+is_abbrev  north 0
+is_abbrev north n 0
+is_abbrev NOR north 1
+is_abbrev x  0
+is_abbrev north north 1
+is_abbrev nx north 0
+search_block north exact=0 inexact=0
+search_block NORTH exact=0 inexact=0
+search_block no exact=-1 inexact=0
+search_block n exact=-1 inexact=0
+search_block e exact=-1 inexact=1
+search_block  exact=-1 inexact=-1
+search_block !north exact=-1 inexact=-1
+search_block dow exact=-1 inexact=5
+search_block downx exact=-1 inexact=-1
+search_block w exact=-1 inexact=3
+search_block zzz exact=-1 inexact=-1
+dd [no dollars]
+dd [a$b]
+dd [$$]
+dd [$$]
+dd [x$y$z]
+dd []
+dd [$]
+dd [end$]

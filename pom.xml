@@ -12,9 +12,18 @@
     <maven.compiler.source>21</maven.compiler.source>
     <maven.compiler.target>21</maven.compiler.target>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <!-- Keep google-java-format at the version tools/format.sh in dukemud-compat uses, so both give identical output. -->
+    <junit.version>5.11.4</junit.version>
+    <!-- Pinned so that everyone, and the build, format the code identically. -->
     <google-java-format.version>2.0.0</google-java-format.version>
   </properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
   <build>
     <plugins>
       <!-- Maven's default compiler plugin is old enough to default to Java 5 ("Source option 5 is no longer supported"); pin a current one. -->
@@ -25,6 +34,12 @@
         <configuration>
           <release>21</release>
         </configuration>
+      </plugin>
+      <!-- Runs the JUnit 5 tests in src/test/java during `mvn test` and `mvn package` (skip with -DskipTests). -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

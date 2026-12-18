@@ -52,8 +52,7 @@ import java.time.ZonedDateTime;
  * A C macro that is also assigned to (GET_LEVEL(ch) = 5, GET_HIT(ch) -= x, SET_BIT(PLR_FLAGS(ch),
  * f)) becomes a getter FOO(ch) plus a setter overload FOO(ch, value): GET_FOO(ch, 5); PLR_FLAGS(ch,
  * SET_BIT(PLR_FLAGS(ch), f)); - Accessor macros on CharData are being migrated to instance methods
- * (ch.getLevel(), ch.setHit(v), ch.isNpc(), ...); see PORTING_CONVENTIONS.md. - Macros used as
- * conditions return boolean.
+ * (ch.getLevel(), ch.setHit(v), ch.isNpc(), ...). - Macros used as conditions return boolean.
  */
 public final class Utils {
   private Utils() {}

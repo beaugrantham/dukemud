@@ -1,0 +1,264 @@
+cmp [][] 0 0 0
+cmp [][abc] -97 -97 0
+cmp [][ABC] -97 -97 0
+cmp [][abd] -97 -97 0
+cmp [][abcd] -97 -97 0
+cmp [][Hello] -104 -104 0
+cmp [][hello] -104 -104 0
+cmp [][hellp] -104 -104 0
+cmp [][z] -122 -122 0
+cmp [][A] -97 -97 0
+cmp [abc][] 97 97 0
+cmp [abc][abc] 0 0 0
+cmp [abc][ABC] 0 0 0
+cmp [abc][abd] -1 -1 0
+cmp [abc][abcd] -100 0 0
+cmp [abc][Hello] -7 -7 0
+cmp [abc][hello] -7 -7 0
+cmp [abc][hellp] -7 -7 0
+cmp [abc][z] -25 -25 0
+cmp [abc][A] 98 98 0
+cmp [ABC][] 97 97 0
+cmp [ABC][abc] 0 0 0
+cmp [ABC][ABC] 0 0 0
+cmp [ABC][abd] -1 -1 0
+cmp [ABC][abcd] -100 0 0
+cmp [ABC][Hello] -7 -7 0
+cmp [ABC][hello] -7 -7 0
+cmp [ABC][hellp] -7 -7 0
+cmp [ABC][z] -25 -25 0
+cmp [ABC][A] 98 98 0
+cmp [abd][] 97 97 0
+cmp [abd][abc] 1 1 0
+cmp [abd][ABC] 1 1 0
+cmp [abd][abd] 0 0 0
+cmp [abd][abcd] 1 1 0
+cmp [abd][Hello] -7 -7 0
+cmp [abd][hello] -7 -7 0
+cmp [abd][hellp] -7 -7 0
+cmp [abd][z] -25 -25 0
+cmp [abd][A] 98 98 0
+cmp [abcd][] 97 97 0
+cmp [abcd][abc] 100 0 0
+cmp [abcd][ABC] 100 0 0
+cmp [abcd][abd] -1 -1 0
+cmp [abcd][abcd] 0 0 0
+cmp [abcd][Hello] -7 -7 0
+cmp [abcd][hello] -7 -7 0
+cmp [abcd][hellp] -7 -7 0
+cmp [abcd][z] -25 -25 0
+cmp [abcd][A] 98 98 0
+cmp [Hello][] 104 104 0
+cmp [Hello][abc] 7 7 0
+cmp [Hello][ABC] 7 7 0
+cmp [Hello][abd] 7 7 0
+cmp [Hello][abcd] 7 7 0
+cmp [Hello][Hello] 0 0 0
+cmp [Hello][hello] 0 0 0
+cmp [Hello][hellp] -1 0 0
+cmp [Hello][z] -18 -18 0
+cmp [Hello][A] 7 7 0
+cmp [hello][] 104 104 0
+cmp [hello][abc] 7 7 0
+cmp [hello][ABC] 7 7 0
+cmp [hello][abd] 7 7 0
+cmp [hello][abcd] 7 7 0
+cmp [hello][Hello] 0 0 0
+cmp [hello][hello] 0 0 0
+cmp [hello][hellp] -1 0 0
+cmp [hello][z] -18 -18 0
+cmp [hello][A] 7 7 0
+cmp [hellp][] 104 104 0
+cmp [hellp][abc] 7 7 0
+cmp [hellp][ABC] 7 7 0
+cmp [hellp][abd] 7 7 0
+cmp [hellp][abcd] 7 7 0
+cmp [hellp][Hello] 1 0 0
+cmp [hellp][hello] 1 0 0
+cmp [hellp][hellp] 0 0 0
+cmp [hellp][z] -18 -18 0
+cmp [hellp][A] 7 7 0
+cmp [z][] 122 122 0
+cmp [z][abc] 25 25 0
+cmp [z][ABC] 25 25 0
+cmp [z][abd] 25 25 0
+cmp [z][abcd] 25 25 0
+cmp [z][Hello] 18 18 0
+cmp [z][hello] 18 18 0
+cmp [z][hellp] 18 18 0
+cmp [z][z] 0 0 0
+cmp [z][A] 25 25 0
+cmp [A][] 97 97 0
+cmp [A][abc] -98 -98 0
+cmp [A][ABC] -98 -98 0
+cmp [A][abd] -98 -98 0
+cmp [A][abcd] -98 -98 0
+cmp [A][Hello] -7 -7 0
+cmp [A][hello] -7 -7 0
+cmp [A][hellp] -7 -7 0
+cmp [A][z] -25 -25 0
+cmp [A][A] 0 0 0
+rand 1 -5 0
+rand 6 3 0
+rand 6 -2 0
+rand 3 -5 0
+rand 5 5 0
+rand 5 4 0
+rand 1 4 0
+rand 4 1 0
+rand 6 1 0
+rand 6 4 0
+dice 10 0 0
+dice 10 0 0
+dice 13 0 0
+dice 14 0 0
+dice 10 0 0
+dice 14 0 0
+dice 9 0 0
+dice 9 0 0
+dice 6 0 0
+dice 10 0 0
+minmax -4 3
+bit 0 7 [NOBITS ]
+bit20 0 7 [NOBITS ]
+bit1 0 7 []
+bit 1 5 [SPEC ]
+bit20 1 5 [DARK ]
+bit1 1 7 []
+bit 2 9 [SENTINEL ]
+bit20 2 6 [DEATH ]
+bit1 2 7 []
+bit 5 15 [SPEC SCAVENGER ]
+bit20 5 12 [DARK NO_MOB ]
+bit1 5 7 []
+bit ff 57 [SPEC SENTINEL SCAVENGER ISNPC AWARE AGGR STAY-ZONE WIMPY ]
+bit20 ff 18 [DARK DEATH NO_MOB I]
+bit1 ff 7 []
+bit 80000000 10 [UNDEFINED ]
+bit20 80000000 10 [UNDEFINED ]
+bit1 80000000 7 []
+bit 10000000000 10 [UNDEFINED ]
+bit20 10000000000 10 [UNDEFINED ]
+bit1 10000000000 7 []
+bit ffffffff 253 [SPEC SENTINEL SCAVENGER ISNPC AWARE AGGR STAY-ZONE WIMPY AGGR_EVIL AGGR_GOOD AGGR_NEUTRAL MEMORY HELPER NO_CHARM NO_SUMMN NO_SLEEP NO_BASH NO_BLIND DEAD UNDEFINED UNDEFINED UNDEFINED UNDEFINED UNDEFINED UNDEFINED UNDEFINED UNDEFINED UNDEFINED UNDEFINED UN]
+bit20 ffffffff 18 [DARK DEATH NO_MOB I]
+bit1 ffffffff 7 []
+bit 3fffffff 253 [SPEC SENTINEL SCAVENGER ISNPC AWARE AGGR STAY-ZONE WIMPY AGGR_EVIL AGGR_GOOD AGGR_NEUTRAL MEMORY HELPER NO_CHARM NO_SUMMN NO_SLEEP NO_BASH NO_BLIND DEAD UNDEFINED UNDEFINED UNDEFINED UNDEFINED UNDEFINED UNDEFINED UNDEFINED UNDEFINED UNDEFINED UNDEFINED UN]
+bit20 3fffffff 18 [DARK DEATH NO_MOB I]
+bit1 3fffffff 7 []
+type 0 6 [Inside]
+type4 0 5 [nor]
+type 1 4 [City]
+type4 1 4 [eas]
+type 2 5 [Field]
+type4 2 5 [sou]
+type 3 6 [Forest]
+type4 3 4 [wes]
+type 4 5 [Hills]
+type4 4 2 [up]
+type 5 9 [Mountains]
+type4 5 4 [dow]
+type 6 12 [Water (Swim)]
+type4 6 9 [UND]
+type 7 15 [Water (No Swim)]
+type4 7 9 [UND]
+type 8 9 [In Flight]
+type4 8 9 [UND]
+type 9 10 [Underwater]
+type4 9 9 [UND]
+type 10 9 [UNDEFINED]
+type4 10 9 [UND]
+type 11 9 [UNDEFINED]
+type4 11 9 [UND]
+real 100000 0 3 1 -1 -1
+mud 100000 0 13 20 1 0
+real 5000000 1234 20 57 -1 -1
+mud 5000000 1234 2 12 11 4
+real 1796854227 1700000000 23 1120 -1 -1
+mud 1796854227 1700000000 21 12 7 90
+real 86400 86399 0 0 -1 -1
+mud 86400 86399 0 0 0 0
+real 123456789 3 21 1428 -1 -1
+mud 123456789 3 2 22 4 115
+real 0 0 0 0 -1 -1
+mud 0 0 0 0 0 0
+real 3000 4000 0 0 -1 -1
+mud 3000 4000 -13 0 0 0
+fn Duskmoor 0 1 [plrobjs/A-E/duskmoor.objs]
+fn Duskmoor 2 1 [plralias/A-E/duskmoor.alias]
+fn Duskmoor 1 1 [plrtext/A-E/duskmoor.text]
+fn Duskmoor 99 0 []
+fn12 Duskmoor [plrobjs/A-E]
+fn zed 0 1 [plrobjs/U-Z/zed.objs]
+fn zed 2 1 [plralias/U-Z/zed.alias]
+fn zed 1 1 [plrtext/U-Z/zed.text]
+fn zed 99 0 []
+fn12 zed [plrobjs/U-Z]
+fn Aaron 0 1 [plrobjs/A-E/aaron.objs]
+fn Aaron 2 1 [plralias/A-E/aaron.alias]
+fn Aaron 1 1 [plrtext/A-E/aaron.text]
+fn Aaron 99 0 []
+fn12 Aaron [plrobjs/A-E]
+fn Eve 0 1 [plrobjs/A-E/eve.objs]
+fn Eve 2 1 [plralias/A-E/eve.alias]
+fn Eve 1 1 [plrtext/A-E/eve.text]
+fn Eve 99 0 []
+fn12 Eve [plrobjs/A-E]
+fn Frank 0 1 [plrobjs/F-J/frank.objs]
+fn Frank 2 1 [plralias/F-J/frank.alias]
+fn Frank 1 1 [plrtext/F-J/frank.text]
+fn Frank 99 0 []
+fn12 Frank [plrobjs/F-J]
+fn Jim 0 1 [plrobjs/F-J/jim.objs]
+fn Jim 2 1 [plralias/F-J/jim.alias]
+fn Jim 1 1 [plrtext/F-J/jim.text]
+fn Jim 99 0 []
+fn12 Jim [plrobjs/F-J]
+fn Kate 0 1 [plrobjs/K-O/kate.objs]
+fn Kate 2 1 [plralias/K-O/kate.alias]
+fn Kate 1 1 [plrtext/K-O/kate.text]
+fn Kate 99 0 []
+fn12 Kate [plrobjs/K-O]
+fn Oz 0 1 [plrobjs/K-O/oz.objs]
+fn Oz 2 1 [plralias/K-O/oz.alias]
+fn Oz 1 1 [plrtext/K-O/oz.text]
+fn Oz 99 0 []
+fn12 Oz [plrobjs/K-O]
+fn Pam 0 1 [plrobjs/P-T/pam.objs]
+fn Pam 2 1 [plralias/P-T/pam.alias]
+fn Pam 1 1 [plrtext/P-T/pam.text]
+fn Pam 99 0 []
+fn12 Pam [plrobjs/P-T]
+fn Tom 0 1 [plrobjs/P-T/tom.objs]
+fn Tom 2 1 [plralias/P-T/tom.alias]
+fn Tom 1 1 [plrtext/P-T/tom.text]
+fn Tom 99 0 []
+fn12 Tom [plrobjs/P-T]
+fn Una 0 1 [plrobjs/U-Z/una.objs]
+fn Una 2 1 [plralias/U-Z/una.alias]
+fn Una 1 1 [plrtext/U-Z/una.text]
+fn Una 99 0 []
+fn12 Una [plrobjs/U-Z]
+fn Zoe 0 1 [plrobjs/U-Z/zoe.objs]
+fn Zoe 2 1 [plralias/U-Z/zoe.alias]
+fn Zoe 1 1 [plrtext/U-Z/zoe.text]
+fn Zoe 99 0 []
+fn12 Zoe [plrobjs/U-Z]
+fn 9lives 0 1 [plrobjs/ZZZ/9lives.objs]
+fn 9lives 2 1 [plralias/ZZZ/9lives.alias]
+fn 9lives 1 1 [plrtext/ZZZ/9lives.text]
+fn 9lives 99 0 []
+fn12 9lives [plrobjs/ZZZ]
+fn _x 0 1 [plrobjs/ZZZ/_x.objs]
+fn _x 2 1 [plralias/ZZZ/_x.alias]
+fn _x 1 1 [plrtext/ZZZ/_x.text]
+fn _x 99 0 []
+fn12 _x [plrobjs/ZZZ]
+fn BOB 0 1 [plrobjs/A-E/bob.objs]
+fn BOB 2 1 [plralias/A-E/bob.alias]
+fn BOB 1 1 [plrtext/A-E/bob.text]
+fn BOB 99 0 []
+fn12 BOB [plrobjs/A-E]
+line 3 [first line]
+line 2 [  indented]
+line 1 [last no newline]
