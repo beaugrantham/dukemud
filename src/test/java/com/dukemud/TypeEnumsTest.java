@@ -159,4 +159,16 @@ class TypeEnumsTest {
       assertSame(t, SectorType.fromValue(t.value()));
     }
   }
+
+  @Test
+  void wearPositionLabelsArePaddedLikeTheEquipmentList() {
+    assertEquals("<used as light>      ", WearPosition.LIGHT.wornLabel());
+    assertEquals("<worn on finger>     ", WearPosition.FINGER_R.wornLabel());
+    assertEquals("<worn on finger>     ", WearPosition.FINGER_L.wornLabel());
+    assertEquals("<worn around wrist>  ", WearPosition.WRIST_L.wornLabel());
+    assertEquals("<held>               ", WearPosition.HOLD.wornLabel());
+    for (WearPosition w : WearPosition.values()) {
+      assertEquals(21, w.wornLabel().length());
+    }
+  }
 }

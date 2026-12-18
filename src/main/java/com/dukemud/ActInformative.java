@@ -19,7 +19,6 @@ package com.dukemud;
 import static com.dukemud.Constants.circlemudVersion;
 import static com.dukemud.Constants.fullness;
 import static com.dukemud.Constants.monthName;
-import static com.dukemud.Constants.wearWhere;
 import static com.dukemud.Constants.weekdays;
 import static com.dukemud.Game.game;
 import static com.dukemud.Handler.FIND_CHAR_ROOM;
@@ -89,6 +88,7 @@ import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.Position;
 import com.dukemud.type.PrefFlag;
 import com.dukemud.type.RoomFlag;
+import com.dukemud.type.WearPosition;
 
 /** Port of act.informative.c. */
 public final class ActInformative {
@@ -251,7 +251,7 @@ public final class ActInformative {
       Comm.act("$n is using:", FALSE, i, null, ch, Comm.TO_VICT);
       for (j = 0; j < NUM_WEARS; j++) {
         if (i.getEq(j) != null && ch.canSeeObj(i.getEq(j))) {
-          Comm.sendToChar(ch, "%s", wearWhere[j]);
+          Comm.sendToChar(ch, "%s", WearPosition.fromValue(j).wornLabel());
           showObjToChar(i.getEq(j), ch, SHOW_OBJ_SHORT);
         }
       }
@@ -781,11 +781,11 @@ public final class ActInformative {
     for (i = 0; i < NUM_WEARS; i++) {
       if (ch.getEq(i) != null) {
         if (ch.canSeeObj(ch.getEq(i))) {
-          Comm.sendToChar(ch, "%s", wearWhere[i]);
+          Comm.sendToChar(ch, "%s", WearPosition.fromValue(i).wornLabel());
           showObjToChar(ch.getEq(i), ch, SHOW_OBJ_SHORT);
           found = true;
         } else {
-          Comm.sendToChar(ch, "%s", wearWhere[i]);
+          Comm.sendToChar(ch, "%s", WearPosition.fromValue(i).wornLabel());
           Comm.sendToChar(ch, "Something.\r\n");
           found = true;
         }
