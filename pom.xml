@@ -5,14 +5,25 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.dukemud</groupId>
   <artifactId>dukemud</artifactId>
-  <version>1.0.0</version>
+  <version>1.1.0-SNAPSHOT</version>
   <packaging>jar</packaging>
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
     <maven.compiler.source>21</maven.compiler.source>
     <maven.compiler.target>21</maven.compiler.target>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <junit.version>5.11.4</junit.version>
+    <!-- Pinned so that everyone, and the build, format the code identically. -->
+    <google-java-format.version>2.0.0</google-java-format.version>
   </properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
   <build>
     <plugins>
       <!-- Maven's default compiler plugin is old enough to default to Java 5 ("Source option 5 is no longer supported"); pin a current one. -->
@@ -23,6 +34,12 @@
         <configuration>
           <release>21</release>
         </configuration>
+      </plugin>
+      <!-- Runs the JUnit 5 tests in src/test/java during `mvn test` and `mvn package` (skip with -DskipTests). -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -35,6 +52,29 @@
             </manifest>
           </archive>
         </configuration>
+      </plugin>
+      <!-- Google Java Style: `mvn spotless:apply` formats src in place, `mvn spotless:check` lists unformatted files.
+           `check` also runs in the verify phase (after package), so `mvn verify` fails on badly formatted code. -->
+      <plugin>
+        <groupId>com.diffplug.spotless</groupId>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <version>3.0.0</version>
+        <configuration>
+          <java>
+            <googleJavaFormat>
+              <version>${google-java-format.version}</version>
+              <style>GOOGLE</style>
+              <reflowLongStrings>true</reflowLongStrings>
+            </googleJavaFormat>
+          </java>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>check</goal>
+            </goals>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>

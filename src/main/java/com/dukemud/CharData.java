@@ -1,0 +1,1026 @@
+// Original CircleMUD notices, preserved as required by the CircleMUD and DikuMUD licenses (see
+// LICENSE).
+// This file is a Java port of the CircleMUD 3.1 source file(s): structs.h
+// and remains subject to the CircleMUD and DikuMUD licenses.
+//
+// /* ************************************************************************
+// *   File: structs.h                                     Part of CircleMUD *
+// *  Usage: header file for central structures and contstants               *
+// *                                                                         *
+// *  All rights reserved.  See license.doc for complete information.        *
+// *                                                                         *
+// *  Copyright (C) 1993, 94 by the Trustees of the Johns Hopkins University *
+// *  CircleMUD is based on DikuMUD, Copyright (C) 1990, 1991.               *
+// ************************************************************************ */
+//
+
+package com.dukemud;
+
+import static com.dukemud.Game.game;
+import static com.dukemud.Structs.MAX_SKILLS;
+import static com.dukemud.Structs.NOBODY;
+import static com.dukemud.Structs.NOWHERE;
+import static com.dukemud.Structs.NUM_WEARS;
+
+import com.dukemud.Structs.AffectedType;
+import com.dukemud.Structs.CharAbilityData;
+import com.dukemud.Structs.CharPlayerData;
+import com.dukemud.Structs.CharPointData;
+import com.dukemud.Structs.CharSpecialData;
+import com.dukemud.Structs.FollowType;
+import com.dukemud.Structs.MemoryRec;
+import com.dukemud.Structs.MobSpecialData;
+import com.dukemud.Structs.PlayerSpecialData;
+import com.dukemud.Structs.PlayerSpecialDataSaved;
+import com.dukemud.Structs.RoomDirectionData;
+import com.dukemud.Structs.Special;
+import com.dukemud.type.AffectFlag;
+import com.dukemud.type.CharClass;
+import com.dukemud.type.Direction;
+import com.dukemud.type.ExitFlag;
+import com.dukemud.type.Flags;
+import com.dukemud.type.MobFlag;
+import com.dukemud.type.ObjExtraFlag;
+import com.dukemud.type.ObjWearFlag;
+import com.dukemud.type.PlayerFlag;
+import com.dukemud.type.Position;
+import com.dukemud.type.PrefFlag;
+import com.dukemud.type.RoomFlag;
+import com.dukemud.type.Sex;
+import com.dukemud.type.WearPosition;
+
+/* ================== Structure for player/non-player ===================== */
+public class CharData {
+  public int pfilepos; /* playerfile pos   */
+  public int nr; /* Mob's rnum   */
+  public int inRoom; /* Location (real room number)   */
+  private int wasInRoom; /* location for linkdead people  */
+  private int wait; /* wait for how many loops   */
+
+  public CharPlayerData player = new CharPlayerData(); /* Normal data                   */
+  public CharAbilityData realAbils = new CharAbilityData(); /* Abilities without modifiers   */
+  public CharAbilityData affAbils = new CharAbilityData(); /* Abils with spells/stones/etc  */
+  public CharPointData points = new CharPointData(); /* Points                        */
+  public CharSpecialData charSpecials = new CharSpecialData(); /* PC/NPC specials   */
+  public PlayerSpecialData playerSpecials; /* PC specials   */
+  public MobSpecialData mobSpecials = new MobSpecialData(); /* NPC specials   */
+
+  public AffectedType affected; /* affected by what spells       */
+  public ObjData[] equipment = new ObjData[NUM_WEARS]; /* Equipment array               */
+
+  public ObjData carrying; /* Head of list                  */
+  public DescriptorData desc; /* NULL for mobiles              */
+
+  public CharData nextInRoom; /* For room->people - list         */
+  public CharData next; /* For either monster or ppl-list  */
+  public CharData nextFighting; /* For fighting list               */
+
+  public FollowType followers; /* List of chars followers       */
+  public CharData master; /* Who is char following?        */
+
+  /* The one 64-bit "act" word holds the mob flags for an NPC and the player flags for a PC. */
+  /** True if this character is a mob (C IS_NPC: the ISNPC bit of the act word). */
+  public boolean isNpc() {
+    return (charSpecials.saved.act & MobFlag.ISNPC.mask()) != 0;
+  }
+
+  public Flags<MobFlag> mobFlags() {
+    return Flags.fromBits(charSpecials.saved.act);
+  }
+
+  public void mobFlags(Flags<MobFlag> f) {
+    charSpecials.saved.act = f.bits();
+  }
+
+  /** True for a mob with any of the flags set (C MOB_FLAGGED: false for a player). */
+  public boolean isMobFlagged(MobFlag... f) {
+    return isNpc() && mobFlags().hasAny(f);
+  }
+
+  /** Like the C macros, the setters do not check isNpc(). */
+  public void setMobFlag(MobFlag... f) {
+    mobFlags(mobFlags().with(f));
+  }
+
+  public void removeMobFlag(MobFlag... f) {
+    mobFlags(mobFlags().without(f));
+  }
+
+  public void toggleMobFlag(MobFlag f) {
+    mobFlags(mobFlags().toggled(f));
+  }
+
+  public Flags<PlayerFlag> playerFlags() {
+    return Flags.fromBits(charSpecials.saved.act);
+  }
+
+  public void playerFlags(Flags<PlayerFlag> f) {
+    charSpecials.saved.act = f.bits();
+  }
+
+  /** True for a player with any of the flags set (C PLR_FLAGGED: false for a mob). */
+  public boolean isPlayerFlagged(PlayerFlag... f) {
+    return !isNpc() && playerFlags().hasAny(f);
+  }
+
+  public void setPlayerFlag(PlayerFlag... f) {
+    playerFlags(playerFlags().with(f));
+  }
+
+  public void removePlayerFlag(PlayerFlag... f) {
+    playerFlags(playerFlags().without(f));
+  }
+
+  public void togglePlayerFlag(PlayerFlag f) {
+    playerFlags(playerFlags().toggled(f));
+  }
+
+  /*
+   * Preference flags live in player_specials.saved.pref; like the C macro, using them on a mob is
+   * logged.
+   * Each method reads the storage through prefSaved() directly so the log names the real call site.
+   */
+  private PlayerSpecialDataSaved prefSaved() {
+    return Utils.checkPlayerSpecial(this, "ch.player_specials.saved.pref", 3).saved;
+  }
+
+  public Flags<PrefFlag> prefFlags() {
+    return Flags.fromBits(prefSaved().pref);
+  }
+
+  public void prefFlags(Flags<PrefFlag> f) {
+    prefSaved().pref = f.bits();
+  }
+
+  /** True if any of the flags is set (C PRF_FLAGGED). */
+  public boolean isPrefFlagged(PrefFlag... f) {
+    return Flags.<PrefFlag>fromBits(prefSaved().pref).hasAny(f);
+  }
+
+  public void setPrefFlag(PrefFlag... f) {
+    PlayerSpecialDataSaved s = prefSaved();
+    s.pref = Flags.<PrefFlag>fromBits(s.pref).with(f).bits();
+  }
+
+  public void removePrefFlag(PrefFlag... f) {
+    PlayerSpecialDataSaved s = prefSaved();
+    s.pref = Flags.<PrefFlag>fromBits(s.pref).without(f).bits();
+  }
+
+  public void togglePrefFlag(PrefFlag f) {
+    PlayerSpecialDataSaved s = prefSaved();
+    s.pref = Flags.<PrefFlag>fromBits(s.pref).toggled(f).bits();
+  }
+
+  /* Affect flags: charSpecials.saved.affectedBy */
+  public Flags<AffectFlag> affectFlags() {
+    return Flags.fromBits(charSpecials.saved.affectedBy);
+  }
+
+  public void affectFlags(Flags<AffectFlag> f) {
+    charSpecials.saved.affectedBy = f.bits();
+  }
+
+  /** True if any of the flags is set (C AFF_FLAGGED / IS_AFFECTED). */
+  public boolean isAffectFlagged(AffectFlag... f) {
+    return affectFlags().hasAny(f);
+  }
+
+  public void setAffectFlag(AffectFlag... f) {
+    affectFlags(affectFlags().with(f));
+  }
+
+  public void removeAffectFlag(AffectFlag... f) {
+    affectFlags(affectFlags().without(f));
+  }
+
+  public void toggleAffectFlag(AffectFlag f) {
+    affectFlags(affectFlags().toggled(f));
+  }
+
+  /* Vitals */
+  /** C: GET_HIT */
+  public int getHit() {
+    return points.hit;
+  }
+
+  /** C: GET_HIT (assigned) */
+  public void setHit(int value) {
+    points.hit = value;
+  }
+
+  /** C: GET_MAX_HIT */
+  public int getMaxHit() {
+    return points.maxHit;
+  }
+
+  /** C: GET_MAX_HIT (assigned) */
+  public void setMaxHit(int value) {
+    points.maxHit = value;
+  }
+
+  /** C: GET_MANA */
+  public int getMana() {
+    return points.mana;
+  }
+
+  /** C: GET_MANA (assigned) */
+  public void setMana(int value) {
+    points.mana = value;
+  }
+
+  /** C: GET_MAX_MANA */
+  public int getMaxMana() {
+    return points.maxMana;
+  }
+
+  /** C: GET_MAX_MANA (assigned) */
+  public void setMaxMana(int value) {
+    points.maxMana = value;
+  }
+
+  /** C: GET_MOVE */
+  public int getMove() {
+    return points.move;
+  }
+
+  /** C: GET_MOVE (assigned) */
+  public void setMove(int value) {
+    points.move = value;
+  }
+
+  /** C: GET_MAX_MOVE */
+  public int getMaxMove() {
+    return points.maxMove;
+  }
+
+  /** C: GET_MAX_MOVE (assigned) */
+  public void setMaxMove(int value) {
+    points.maxMove = value;
+  }
+
+  /** C: AWAKE (position above sleeping) */
+  public boolean isAwake() {
+    return charSpecials.position.isAbove(Position.SLEEPING);
+  }
+
+  /*
+   * Invisibility level lives in player_specials.saved.invis_level; like the C macro, using it on a
+   * mob is logged.
+   * Each method reads the storage through invisSaved() directly so the log names the real call
+   * site.
+   */
+  private PlayerSpecialDataSaved invisSaved() {
+    return Utils.checkPlayerSpecial(this, "saved.invis_level", 3).saved;
+  }
+
+  /** C: GET_INVIS_LEV */
+  public int getInvisLevel() {
+    return invisSaved().invisLevel;
+  }
+
+  /** C: GET_INVIS_LEV (assigned) */
+  public void setInvisLevel(int value) {
+    invisSaved().invisLevel = value;
+  }
+
+  /** C: GET_STR */
+  public int getStr() {
+    return affAbils.str;
+  }
+
+  /** C: GET_STR (assigned) */
+  public void setStr(int value) {
+    affAbils.str = value;
+  }
+
+  /** C: GET_ADD */
+  public int getAdd() {
+    return affAbils.strAdd;
+  }
+
+  /** C: GET_ADD (assigned) */
+  public void setAdd(int value) {
+    affAbils.strAdd = value;
+  }
+
+  /** C: GET_DEX */
+  public int getDex() {
+    return affAbils.dex;
+  }
+
+  /** C: GET_DEX (assigned) */
+  public void setDex(int value) {
+    affAbils.dex = value;
+  }
+
+  /** C: GET_INT */
+  public int getInt() {
+    return affAbils.intel;
+  }
+
+  /** C: GET_INT (assigned) */
+  public void setInt(int value) {
+    affAbils.intel = value;
+  }
+
+  /** C: GET_WIS */
+  public int getWis() {
+    return affAbils.wis;
+  }
+
+  /** C: GET_WIS (assigned) */
+  public void setWis(int value) {
+    affAbils.wis = value;
+  }
+
+  /** C: GET_CON */
+  public int getCon() {
+    return affAbils.con;
+  }
+
+  /** C: GET_CON (assigned) */
+  public void setCon(int value) {
+    affAbils.con = value;
+  }
+
+  /** C: GET_CHA */
+  public int getCha() {
+    return affAbils.cha;
+  }
+
+  /** C: GET_CHA (assigned) */
+  public void setCha(int value) {
+    affAbils.cha = value;
+  }
+
+  /** C: GET_EXP */
+  public int getExp() {
+    return points.exp;
+  }
+
+  /** C: GET_EXP (assigned) */
+  public void setExp(int value) {
+    points.exp = value;
+  }
+
+  /** C: GET_AC */
+  public int getAc() {
+    return points.armor;
+  }
+
+  /** C: GET_AC (assigned) */
+  public void setAc(int value) {
+    points.armor = value;
+  }
+
+  /** C: GET_GOLD */
+  public int getGold() {
+    return points.gold;
+  }
+
+  /** C: GET_GOLD (assigned) */
+  public void setGold(int value) {
+    points.gold = value;
+  }
+
+  /** C: GET_BANK_GOLD */
+  public int getBankGold() {
+    return points.bankGold;
+  }
+
+  /** C: GET_BANK_GOLD (assigned) */
+  public void setBankGold(int value) {
+    points.bankGold = value;
+  }
+
+  /** C: GET_HITROLL */
+  public int getHitroll() {
+    return points.hitroll;
+  }
+
+  /** C: GET_HITROLL (assigned) */
+  public void setHitroll(int value) {
+    points.hitroll = value;
+  }
+
+  /** C: GET_DAMROLL */
+  public int getDamroll() {
+    return points.damroll;
+  }
+
+  /** C: GET_DAMROLL (assigned) */
+  public void setDamroll(int value) {
+    points.damroll = value;
+  }
+
+  /** C: GET_ALIGNMENT */
+  public int getAlignment() {
+    return charSpecials.saved.alignment;
+  }
+
+  /** C: GET_ALIGNMENT (assigned) */
+  public void setAlignment(int value) {
+    charSpecials.saved.alignment = value;
+  }
+
+  /** C: IS_GOOD */
+  public boolean isGood() {
+    return getAlignment() >= 350;
+  }
+
+  /** C: IS_EVIL */
+  public boolean isEvil() {
+    return getAlignment() <= -350;
+  }
+
+  /** C: IS_NEUTRAL */
+  public boolean isNeutral() {
+    return !isGood() && !isEvil();
+  }
+
+  /** C: IN_ROOM */
+  public int getInRoom() {
+    return inRoom;
+  }
+
+  /** C: IN_ROOM (assigned) */
+  public void setInRoom(int value) {
+    inRoom = value;
+  }
+
+  /** C: GET_WAS_IN */
+  public int getWasIn() {
+    return wasInRoom;
+  }
+
+  /** C: GET_WAS_IN (assigned) */
+  public void setWasIn(int value) {
+    wasInRoom = value;
+  }
+
+  /** C: GET_PC_NAME */
+  public String getPcName() {
+    return player.name;
+  }
+
+  /** C: GET_PC_NAME (assigned) */
+  public void setPcName(String value) {
+    player.name = value;
+  }
+
+  /** C: GET_TITLE */
+  public String getTitle() {
+    return player.title;
+  }
+
+  /** C: GET_TITLE (assigned) */
+  public void setTitle(String value) {
+    player.title = value;
+  }
+
+  /** C: GET_LEVEL */
+  public int getLevel() {
+    return player.level;
+  }
+
+  /** C: GET_LEVEL (assigned) */
+  public void setLevel(int value) {
+    player.level = value;
+  }
+
+  /** C: GET_PASSWD */
+  public String getPasswd() {
+    return player.passwd;
+  }
+
+  /** C: GET_PASSWD (assigned) */
+  public void setPasswd(String value) {
+    player.passwd = value;
+  }
+
+  /** C: GET_PFILEPOS */
+  public int getPfilepos() {
+    return pfilepos;
+  }
+
+  /** C: GET_PFILEPOS (assigned) */
+  public void setPfilepos(int value) {
+    pfilepos = value;
+  }
+
+  /** C: GET_CLASS */
+  public CharClass getCharClass() {
+    return player.chclass;
+  }
+
+  /** C: GET_CLASS (assigned) */
+  public void setCharClass(CharClass value) {
+    player.chclass = value;
+  }
+
+  /** C: GET_HOME */
+  public int getHome() {
+    return player.hometown;
+  }
+
+  /** C: GET_HOME (assigned) */
+  public void setHome(int value) {
+    player.hometown = value;
+  }
+
+  /** C: GET_HEIGHT */
+  public int getHeight() {
+    return player.height;
+  }
+
+  /** C: GET_HEIGHT (assigned) */
+  public void setHeight(int value) {
+    player.height = value;
+  }
+
+  /** C: GET_WEIGHT */
+  public int getWeight() {
+    return player.weight;
+  }
+
+  /** C: GET_WEIGHT (assigned) */
+  public void setWeight(int value) {
+    player.weight = value;
+  }
+
+  /** C: GET_SEX */
+  public Sex getSex() {
+    return player.sex;
+  }
+
+  /** C: GET_SEX (assigned) */
+  public void setSex(Sex value) {
+    player.sex = value;
+  }
+
+  /** C: GET_POS */
+  public Position getPos() {
+    return charSpecials.position;
+  }
+
+  /** C: GET_POS (assigned) */
+  public void setPos(Position value) {
+    charSpecials.position = value;
+  }
+
+  /** C: GET_IDNUM */
+  public long getIdnum() {
+    return charSpecials.saved.idnum;
+  }
+
+  /** C: GET_IDNUM (assigned) */
+  public void setIdnum(long value) {
+    charSpecials.saved.idnum = value;
+  }
+
+  /** C: IS_CARRYING_W */
+  public int getCarryWeight() {
+    return charSpecials.carryWeight;
+  }
+
+  /** C: IS_CARRYING_W (assigned) */
+  public void setCarryWeight(int value) {
+    charSpecials.carryWeight = value;
+  }
+
+  /** C: IS_CARRYING_N */
+  public int getCarryItems() {
+    return charSpecials.carryItems;
+  }
+
+  /** C: IS_CARRYING_N (assigned) */
+  public void setCarryItems(int value) {
+    charSpecials.carryItems = value;
+  }
+
+  /** C: FIGHTING */
+  public CharData getFighting() {
+    return charSpecials.fighting;
+  }
+
+  /** C: FIGHTING (assigned) */
+  public void setFighting(CharData value) {
+    charSpecials.fighting = value;
+  }
+
+  /** C: HUNTING */
+  public CharData getHunting() {
+    return charSpecials.hunting;
+  }
+
+  /** C: HUNTING (assigned) */
+  public void setHunting(CharData value) {
+    charSpecials.hunting = value;
+  }
+
+  /** C: GET_WAIT_STATE */
+  public int getWaitState() {
+    return wait;
+  }
+
+  /** C: GET_WAIT_STATE (assigned) */
+  public void setWaitState(int value) {
+    wait = value;
+  }
+
+  /** C: GET_NAME (a mob's short description, a player's name) */
+  public String getName() {
+    return isNpc() ? player.shortDescr : getPcName();
+  }
+
+  /** C: GET_EQ */
+  public ObjData getEq(int i) {
+    return equipment[i];
+  }
+
+  /** C: GET_EQ */
+  public ObjData getEq(WearPosition i) {
+    return equipment[i.value()];
+  }
+
+  /** C: GET_EQ (assigned) */
+  public void setEq(int i, ObjData value) {
+    equipment[i] = value;
+  }
+
+  /** C: GET_EQ (assigned) */
+  public void setEq(WearPosition i, ObjData value) {
+    equipment[i.value()] = value;
+  }
+
+  /*
+   * Player-only data: using it on a mob logs like the C CHECK_PLAYER_SPECIAL (depth 2 = the caller
+   * of the accessor).
+   */
+  /** C: GET_COND (player only; using it on a mob is logged) */
+  public int getCond(int i) {
+    return Utils.checkPlayerSpecial(this, "saved.conditions[i]", 2).saved.conditions[i];
+  }
+
+  /** C: GET_COND (assigned) */
+  public void setCond(int i, int value) {
+    Utils.checkPlayerSpecial(this, "saved.conditions[i]", 2).saved.conditions[i] = value;
+  }
+
+  /** C: GET_LOADROOM (player only; using it on a mob is logged) */
+  public int getLoadRoom() {
+    return Utils.checkPlayerSpecial(this, "saved.load_room", 2).saved.loadRoom;
+  }
+
+  /** C: GET_LOADROOM (assigned) */
+  public void setLoadRoom(int value) {
+    Utils.checkPlayerSpecial(this, "saved.load_room", 2).saved.loadRoom = value;
+  }
+
+  /** C: GET_PRACTICES (player only; using it on a mob is logged) */
+  public int getPractices() {
+    return Utils.checkPlayerSpecial(this, "saved.spells_to_learn", 2).saved.spellsToLearn;
+  }
+
+  /** C: GET_PRACTICES (assigned) */
+  public void setPractices(int value) {
+    Utils.checkPlayerSpecial(this, "saved.spells_to_learn", 2).saved.spellsToLearn = value;
+  }
+
+  /** C: GET_WIMP_LEV (player only; using it on a mob is logged) */
+  public int getWimpLevel() {
+    return Utils.checkPlayerSpecial(this, "saved.wimp_level", 2).saved.wimpLevel;
+  }
+
+  /** C: GET_WIMP_LEV (assigned) */
+  public void setWimpLevel(int value) {
+    Utils.checkPlayerSpecial(this, "saved.wimp_level", 2).saved.wimpLevel = value;
+  }
+
+  /** C: GET_FREEZE_LEV (player only; using it on a mob is logged) */
+  public int getFreezeLevel() {
+    return Utils.checkPlayerSpecial(this, "saved.freeze_level", 2).saved.freezeLevel;
+  }
+
+  /** C: GET_FREEZE_LEV (assigned) */
+  public void setFreezeLevel(int value) {
+    Utils.checkPlayerSpecial(this, "saved.freeze_level", 2).saved.freezeLevel = value;
+  }
+
+  /** C: GET_BAD_PWS (player only; using it on a mob is logged) */
+  public int getBadPws() {
+    return Utils.checkPlayerSpecial(this, "saved.bad_pws", 2).saved.badPws;
+  }
+
+  /** C: GET_BAD_PWS (assigned) */
+  public void setBadPws(int value) {
+    Utils.checkPlayerSpecial(this, "saved.bad_pws", 2).saved.badPws = value;
+  }
+
+  /** C: GET_TALK (player only; using it on a mob is logged) */
+  public boolean getTalk(int i) {
+    return Utils.checkPlayerSpecial(this, "saved.talks[i]", 2).saved.talks[i];
+  }
+
+  /** C: GET_TALK (assigned) */
+  public void setTalk(int i, boolean value) {
+    Utils.checkPlayerSpecial(this, "saved.talks[i]", 2).saved.talks[i] = value;
+  }
+
+  /** C: POOFIN (player only; using it on a mob is logged) */
+  public String getPoofin() {
+    return Utils.checkPlayerSpecial(this, "poofin", 2).poofin;
+  }
+
+  /** C: POOFIN (assigned) */
+  public void setPoofin(String value) {
+    Utils.checkPlayerSpecial(this, "poofin", 2).poofin = value;
+  }
+
+  /** C: POOFOUT (player only; using it on a mob is logged) */
+  public String getPoofout() {
+    return Utils.checkPlayerSpecial(this, "poofout", 2).poofout;
+  }
+
+  /** C: POOFOUT (assigned) */
+  public void setPoofout(String value) {
+    Utils.checkPlayerSpecial(this, "poofout", 2).poofout = value;
+  }
+
+  /** C: GET_LAST_OLC_TARG (player only; using it on a mob is logged) */
+  public Object getLastOlcTarg() {
+    return Utils.checkPlayerSpecial(this, "last_olc_targ", 2).lastOlcTarg;
+  }
+
+  /** C: GET_LAST_OLC_TARG (assigned) */
+  public void setLastOlcTarg(Object value) {
+    Utils.checkPlayerSpecial(this, "last_olc_targ", 2).lastOlcTarg = value;
+  }
+
+  /** C: GET_LAST_OLC_MODE (player only; using it on a mob is logged) */
+  public int getLastOlcMode() {
+    return Utils.checkPlayerSpecial(this, "last_olc_mode", 2).lastOlcMode;
+  }
+
+  /** C: GET_LAST_OLC_MODE (assigned) */
+  public void setLastOlcMode(int value) {
+    Utils.checkPlayerSpecial(this, "last_olc_mode", 2).lastOlcMode = value;
+  }
+
+  /** C: GET_ALIASES (player only; using it on a mob is logged) */
+  public Interpreter.AliasData getAliases() {
+    return Utils.checkPlayerSpecial(this, "aliases", 2).aliases;
+  }
+
+  /** C: GET_ALIASES (assigned) */
+  public void setAliases(Interpreter.AliasData value) {
+    Utils.checkPlayerSpecial(this, "aliases", 2).aliases = value;
+  }
+
+  /** C: GET_LAST_TELL (player only; using it on a mob is logged) */
+  public long getLastTell() {
+    return Utils.checkPlayerSpecial(this, "last_tell", 2).lastTell;
+  }
+
+  /** C: GET_LAST_TELL (assigned) */
+  public void setLastTell(long value) {
+    Utils.checkPlayerSpecial(this, "last_tell", 2).lastTell = value;
+  }
+
+  /* ---- Computed helpers ---- */
+
+  /** C: IS_MOB (an NPC with a valid rnum) */
+  public boolean isMob() {
+    return isNpc() && getMobRnum() <= game.topOfMobt && getMobRnum() != NOBODY;
+  }
+
+  /** C: GET_AGE */
+  public int getAge() {
+    return Utils.age(this).year;
+  }
+
+  /** C: GET_REAL_LEVEL (the original's level while switched) */
+  public int getRealLevel() {
+    return (desc != null && desc.original != null) ? desc.original.getLevel() : getLevel();
+  }
+
+  /** C: GET_SAVE */
+  public int getSave(int i) {
+    return charSpecials.saved.applySavingThrow[i];
+  }
+
+  /** C: GET_SAVE (assigned) */
+  public void setSave(int i, int value) {
+    charSpecials.saved.applySavingThrow[i] = value;
+  }
+
+  /*
+   * SPELL_IDENTIFY (201) is one past the end of skills[MAX_SKILLS + 1]: in C the access lands on
+   * the next member of the struct, the PADDING0 byte (do_skillset can reach it), so mirror that.
+   */
+  /** C: GET_SKILL (player only; using it on a mob is logged) */
+  public int getSkill(int i) {
+    PlayerSpecialDataSaved sv = Utils.checkPlayerSpecial(this, "saved.skills[i]", 2).saved;
+    return i == MAX_SKILLS + 1 ? sv.PADDING0 : sv.skills[i];
+  }
+
+  /** C: GET_SKILL (assigned) / SET_SKILL */
+  public void setSkill(int i, int value) {
+    PlayerSpecialDataSaved sv = Utils.checkPlayerSpecial(this, "saved.skills[i]", 2).saved;
+    if (i == MAX_SKILLS + 1) {
+      sv.PADDING0 = value;
+    } else {
+      sv.skills[i] = value;
+    }
+  }
+
+  /** C: GET_MOB_SPEC */
+  public Special getMobSpec() {
+    return isMob() ? game.mobIndex[nr].func : null;
+  }
+
+  /** C: GET_MOB_RNUM */
+  public int getMobRnum() {
+    return nr;
+  }
+
+  /** C: GET_MOB_VNUM */
+  public int getMobVnum() {
+    return isMob() ? game.mobIndex[getMobRnum()].vnum : NOBODY;
+  }
+
+  /** C: GET_DEFAULT_POS */
+  public Position getDefaultPos() {
+    return mobSpecials.defaultPos;
+  }
+
+  /** C: GET_DEFAULT_POS (assigned) */
+  public void setDefaultPos(Position value) {
+    mobSpecials.defaultPos = value;
+  }
+
+  /** C: MEMORY */
+  public MemoryRec getMemory() {
+    return mobSpecials.memory;
+  }
+
+  /** C: MEMORY (assigned) */
+  public void setMemory(MemoryRec value) {
+    mobSpecials.memory = value;
+  }
+
+  /** C: STRENGTH_APPLY_INDEX */
+  public int strengthApplyIndex() {
+    return ((getAdd() == 0) || (getStr() != 18))
+        ? getStr()
+        : (getAdd() <= 50)
+            ? 26
+            : (getAdd() <= 75) ? 27 : (getAdd() <= 90) ? 28 : (getAdd() <= 99) ? 29 : 30;
+  }
+
+  /** C: CAN_CARRY_W */
+  public int canCarryW() {
+    return Constants.strApp[strengthApplyIndex()].carryW;
+  }
+
+  /** C: CAN_CARRY_N */
+  public int canCarryN() {
+    return 5 + (getDex() >> 1) + (getLevel() >> 1);
+  }
+
+  /** C: CAN_SEE_IN_DARK */
+  public boolean canSeeInDark() {
+    return isAffectFlagged(AffectFlag.INFRAVISION)
+        || (!isNpc() && isPrefFlagged(PrefFlag.HOLYLIGHT));
+  }
+
+  /** C: CHECK_WAIT (deprecated in C: WAIT_STATE / GET_MOB_WAIT are setWaitState / getWaitState) */
+  public boolean isWaiting() {
+    return wait > 0;
+  }
+
+  /** C: HSHR */
+  public String hisHer() {
+    return getSex().hisHer();
+  }
+
+  /** C: HSSH */
+  public String heShe() {
+    return getSex().heShe();
+  }
+
+  /** C: HMHR */
+  public String himHer() {
+    return getSex().himHer();
+  }
+
+  /* Various macros building up to CAN_SEE */
+  /** C: LIGHT_OK */
+  public boolean lightOk() {
+    return !isAffectFlagged(AffectFlag.BLIND)
+        && (Utils.IS_LIGHT(getInRoom()) || isAffectFlagged(AffectFlag.INFRAVISION));
+  }
+
+  /** C: INVIS_OK (this = subject, target = the character looked at) */
+  public boolean invisOk(CharData target) {
+    return (!target.isAffectFlagged(AffectFlag.INVISIBLE)
+            || isAffectFlagged(AffectFlag.DETECT_INVIS))
+        && (!target.isAffectFlagged(AffectFlag.HIDE) || isAffectFlagged(AffectFlag.SENSE_LIFE));
+  }
+
+  /** C: MORT_CAN_SEE */
+  public boolean mortCanSee(CharData target) {
+    return lightOk() && invisOk(target);
+  }
+
+  /** C: IMM_CAN_SEE */
+  public boolean immCanSee(CharData target) {
+    return mortCanSee(target) || (!isNpc() && isPrefFlagged(PrefFlag.HOLYLIGHT));
+  }
+
+  /** C: CAN_SEE: can this character see "target"? */
+  public boolean canSee(CharData target) {
+    return this == target
+        || ((getRealLevel() >= (target.isNpc() ? 0 : target.getInvisLevel())) && immCanSee(target));
+  }
+
+  /** C: INVIS_OK_OBJ */
+  public boolean invisOkObj(ObjData obj) {
+    return !obj.isExtraFlagged(ObjExtraFlag.INVISIBLE) || isAffectFlagged(AffectFlag.DETECT_INVIS);
+  }
+
+  /** C: CAN_SEE_OBJ_CARRIER: is anyone carrying this object and if so, are they visible? */
+  public boolean canSeeObjCarrier(ObjData obj) {
+    return (obj.carriedBy == null || canSee(obj.carriedBy))
+        && (obj.wornBy == null || canSee(obj.wornBy));
+  }
+
+  /** C: MORT_CAN_SEE_OBJ */
+  public boolean mortCanSeeObj(ObjData obj) {
+    return lightOk() && invisOkObj(obj) && canSeeObjCarrier(obj);
+  }
+
+  /** C: CAN_SEE_OBJ */
+  public boolean canSeeObj(ObjData obj) {
+    return mortCanSeeObj(obj) || (!isNpc() && isPrefFlagged(PrefFlag.HOLYLIGHT));
+  }
+
+  /** C: CAN_CARRY_OBJ */
+  public boolean canCarryObj(ObjData obj) {
+    return ((getCarryWeight() + obj.getWeight()) <= canCarryW())
+        && ((getCarryItems() + 1) <= canCarryN());
+  }
+
+  /** C: CAN_GET_OBJ */
+  public boolean canGetObj(ObjData obj) {
+    return obj.canWear(ObjWearFlag.TAKE) && canCarryObj(obj) && canSeeObj(obj);
+  }
+
+  /** C: PERS: this character's name as seen by viewer */
+  public String pers(CharData viewer) {
+    return viewer.canSee(this) ? getName() : "someone";
+  }
+
+  /** C: EXIT */
+  public RoomDirectionData exit(Direction door) {
+    return game.world[getInRoom()].exit(door);
+  }
+
+  /** C: CAN_GO */
+  public boolean canGo(Direction door) {
+    return exit(door) != null
+        && (exit(door).toRoom != NOWHERE)
+        && !exit(door).isFlagged(ExitFlag.CLOSED);
+  }
+
+  /** C: CLASS_ABBR */
+  public String classAbbr() {
+    return isNpc() ? "--" : PlayerClass.classAbbrevs[getCharClass().value()];
+  }
+
+  /** C: IS_MAGIC_USER */
+  public boolean isMagicUser() {
+    return !isNpc() && getCharClass() == CharClass.MAGIC_USER;
+  }
+
+  /** C: IS_CLERIC */
+  public boolean isCleric() {
+    return !isNpc() && getCharClass() == CharClass.CLERIC;
+  }
+
+  /** C: IS_THIEF */
+  public boolean isThief() {
+    return !isNpc() && getCharClass() == CharClass.THIEF;
+  }
+
+  /** C: IS_WARRIOR */
+  public boolean isWarrior() {
+    return !isNpc() && getCharClass() == CharClass.WARRIOR;
+  }
+
+  /** C: OUTSIDE */
+  public boolean outside() {
+    return !game.world[getInRoom()].isFlagged(RoomFlag.INDOORS);
+  }
+}

@@ -1,4 +1,5 @@
-// Original CircleMUD notices, preserved as required by the CircleMUD and DikuMUD licenses (see LICENSE).
+// Original CircleMUD notices, preserved as required by the CircleMUD and DikuMUD licenses (see
+// LICENSE).
 // This file is a Java port of the CircleMUD 3.1 source file(s): graph.c
 // and remains subject to the CircleMUD and DikuMUD licenses.
 //
@@ -15,204 +16,242 @@
 
 package com.dukemud;
 
-import static com.dukemud.Structs.*;
-import static com.dukemud.Utils.*;
-import static com.dukemud.Handler.*;
+import static com.dukemud.Game.game;
+import static com.dukemud.Handler.FIND_CHAR_WORLD;
+import static com.dukemud.Handler.getCharVis;
+import static com.dukemud.Structs.NOWHERE;
+import static com.dukemud.Structs.NUM_OF_DIRS;
+import static com.dukemud.Utils.BFS_ALREADY_THERE;
+import static com.dukemud.Utils.BFS_ERROR;
+import static com.dukemud.Utils.BFS_NO_PATH;
+import static com.dukemud.Utils.FALSE;
+import static com.dukemud.Utils.randNumber;
+
+import com.dukemud.type.AffectFlag;
+import com.dukemud.type.Direction;
+import com.dukemud.type.ExitFlag;
+import com.dukemud.type.RoomFlag;
 
 /** Port of graph.c: various graph algorithms (breadth-first search for track and hunting). */
 public final class Graph {
-	private Graph() {}
+  private Graph() {}
 
-	/** struct bfs_queue_struct */
-	private static final class BfsQueueStruct {
-		int room;	/* room_rnum */
-		int dir;	/* char dir */
-		BfsQueueStruct next;
-	}
+  /** struct bfs_queue_struct */
+  static final class BfsQueueStruct {
+    int room; /* room_rnum */
+    int dir; /* char dir */
+    BfsQueueStruct next;
+  }
 
-	private static BfsQueueStruct queueHead = null, queueTail = null;
+  /* Utility macros */
+  private static void MARK(int room) {
+    game.world[room].setFlag(RoomFlag.BFS_MARK);
+  }
 
-	/* Utility macros */
-	private static void MARK(int room) { ROOM_FLAGS(room, SET_BIT(ROOM_FLAGS(room), ROOM_BFS_MARK)); }
-	private static void UNMARK(int room) { ROOM_FLAGS(room, REMOVE_BIT(ROOM_FLAGS(room), ROOM_BFS_MARK)); }
-	private static boolean IS_MARKED(int room) { return ROOM_FLAGGED(room, ROOM_BFS_MARK); }
-	private static int TOROOM(int x, int y) { return Db.world[x].dirOption[y].toRoom; }
-	private static boolean IS_CLOSED(int x, int y) { return EXIT_FLAGGED(Db.world[x].dirOption[y], EX_CLOSED); }
+  private static void UNMARK(int room) {
+    game.world[room].removeFlag(RoomFlag.BFS_MARK);
+  }
 
-	public static int VALID_EDGE(int x, int y) {
-		if (Db.world[x].dirOption[y] == null || TOROOM(x, y) == NOWHERE)
-			return 0;
-		if (Config.trackThroughDoors == FALSE && IS_CLOSED(x, y))
-			return 0;
-		if (ROOM_FLAGGED(TOROOM(x, y), ROOM_NOTRACK) || IS_MARKED(TOROOM(x, y)))
-			return 0;
+  private static boolean IS_MARKED(int room) {
+    return game.world[room].isFlagged(RoomFlag.BFS_MARK);
+  }
 
-		return 1;
-	}
+  private static int TOROOM(int x, Direction y) {
+    return game.world[x].exit(y).toRoom;
+  }
 
-	public static void bfsEnqueue(int room, int dir) {
-		BfsQueueStruct curr = new BfsQueueStruct();
-		curr.room = room;
-		curr.dir = (byte) dir;	/* char dir */
-		curr.next = null;
+  private static boolean IS_CLOSED(int x, Direction y) {
+    return game.world[x].exit(y).isFlagged(ExitFlag.CLOSED);
+  }
 
-		if (queueTail != null) {
-			queueTail.next = curr;
-			queueTail = curr;
-		} else
-			queueHead = queueTail = curr;
-	}
+  public static int VALID_EDGE(int x, Direction y) {
+    if (game.world[x].exit(y) == null || TOROOM(x, y) == NOWHERE) {
+      return 0;
+    }
+    if (Config.trackThroughDoors == FALSE && IS_CLOSED(x, y)) {
+      return 0;
+    }
+    if (game.world[TOROOM(x, y)].isFlagged(RoomFlag.NOTRACK) || IS_MARKED(TOROOM(x, y))) {
+      return 0;
+    }
 
-	public static void bfsDequeue() {
-		BfsQueueStruct curr = queueHead;
+    return 1;
+  }
 
-		if ((queueHead = queueHead.next) == null)
-			queueTail = null;
-	}
+  public static void bfsEnqueue(int room, int dir) {
+    BfsQueueStruct curr = new BfsQueueStruct();
+    curr.room = room;
+    curr.dir = (byte) dir; /* char dir */
+    curr.next = null;
 
-	public static void bfsClearQueue() {
-		while (queueHead != null)
-			bfsDequeue();
-	}
+    if (game.queueTail != null) {
+      game.queueTail.next = curr;
+      game.queueTail = curr;
+    } else {
+      game.queueHead = game.queueTail = curr;
+    }
+  }
 
-	/*
-	 * find_first_step: given a source room and a target room, find the first
-	 * step on the shortest path from the source to the target.
-	 *
-	 * Intended usage: in mobile_activity, give a mob a dir to go if they're
-	 * tracking another mob or a PC.  Or, a 'track' skill for PCs.
-	 */
-	public static int findFirstStep(int src, int target) {
-		int currDir;
-		int currRoom;
+  public static void bfsDequeue() {
+    if ((game.queueHead = game.queueHead.next) == null) {
+      game.queueTail = null;
+    }
+  }
 
-		if (src == NOWHERE || target == NOWHERE || src > Db.topOfWorld || target > Db.topOfWorld) {
-			Utils.log("SYSERR: Illegal value %d or %d passed to find_first_step. (%s)", src, target, "graph.c");
-			return (BFS_ERROR);
-		}
-		if (src == target)
-			return (BFS_ALREADY_THERE);
+  public static void bfsClearQueue() {
+    while (game.queueHead != null) {
+      bfsDequeue();
+    }
+  }
 
-		/* clear marks first, some OLC systems will save the mark. */
-		for (currRoom = 0; currRoom <= Db.topOfWorld; currRoom++)
-			UNMARK(currRoom);
+  /*
+   * find_first_step: given a source room and a target room, find the first
+   * step on the shortest path from the source to the target.
+   *
+   * Intended usage: in mobile_activity, give a mob a dir to go if they're
+   * tracking another mob or a PC.  Or, a 'track' skill for PCs.
+   */
+  public static int findFirstStep(int src, int target) {
+    int currDir;
+    int currRoom;
 
-		MARK(src);
+    if (src == NOWHERE || target == NOWHERE || src > game.topOfWorld || target > game.topOfWorld) {
+      Utils.log(
+          "SYSERR: Illegal value %d or %d passed to find_first_step. (%s)", src, target, "graph.c");
+      return (BFS_ERROR);
+    }
+    if (src == target) {
+      return (BFS_ALREADY_THERE);
+    }
 
-		/* first, enqueue the first steps, saving which direction we're going. */
-		for (currDir = 0; currDir < NUM_OF_DIRS; currDir++)
-			if (VALID_EDGE(src, currDir) != 0) {
-				MARK(TOROOM(src, currDir));
-				bfsEnqueue(TOROOM(src, currDir), currDir);
-			}
+    /* clear marks first, some OLC systems will save the mark. */
+    for (currRoom = 0; currRoom <= game.topOfWorld; currRoom++) {
+      UNMARK(currRoom);
+    }
 
-		/* now, do the classic BFS. */
-		while (queueHead != null) {
-			if (queueHead.room == target) {
-				currDir = queueHead.dir;
-				bfsClearQueue();
-				return (currDir);
-			} else {
-				for (currDir = 0; currDir < NUM_OF_DIRS; currDir++)
-					if (VALID_EDGE(queueHead.room, currDir) != 0) {
-						MARK(TOROOM(queueHead.room, currDir));
-						bfsEnqueue(TOROOM(queueHead.room, currDir), queueHead.dir);
-					}
-				bfsDequeue();
-			}
-		}
+    MARK(src);
 
-		return (BFS_NO_PATH);
-	}
+    /* first, enqueue the first steps, saving which direction we're going. */
+    for (Direction d : Direction.values()) {
+      if (VALID_EDGE(src, d) != 0) {
+        MARK(TOROOM(src, d));
+        bfsEnqueue(TOROOM(src, d), d.value());
+      }
+    }
 
-	/********************************************************
-	* Functions and Commands which use the above functions. *
-	********************************************************/
+    /* now, do the classic BFS. */
+    while (game.queueHead != null) {
+      if (game.queueHead.room == target) {
+        currDir = game.queueHead.dir;
+        bfsClearQueue();
+        return (currDir);
+      } else {
+        for (Direction d : Direction.values()) {
+          if (VALID_EDGE(game.queueHead.room, d) != 0) {
+            MARK(TOROOM(game.queueHead.room, d));
+            bfsEnqueue(TOROOM(game.queueHead.room, d), game.queueHead.dir);
+          }
+        }
+        bfsDequeue();
+      }
+    }
 
-	public static void doTrack(CharData ch, String argument, int cmd, int subcmd) {
-		StringBuilder arg = new StringBuilder();
-		CharData vict;
-		int dir;
+    return (BFS_NO_PATH);
+  }
 
-		/* The character must have the track skill. */
-		if (IS_NPC(ch) || GET_SKILL(ch, Spells.SKILL_TRACK) == 0) {
-			Comm.sendToChar(ch, "You have no idea how.\r\n");
-			return;
-		}
-		Interpreter.oneArgument(argument, arg);
-		if (arg.length() == 0) {
-			Comm.sendToChar(ch, "Whom are you trying to track?\r\n");
-			return;
-		}
-		/* The person can't see the victim. */
-		if ((vict = getCharVis(ch, arg.toString(), null, FIND_CHAR_WORLD)) == null) {
-			Comm.sendToChar(ch, "No one is around by that name.\r\n");
-			return;
-		}
-		/* We can't track the victim. */
-		if (AFF_FLAGGED(vict, AFF_NOTRACK)) {
-			Comm.sendToChar(ch, "You sense no trail.\r\n");
-			return;
-		}
+  /********************************************************
+   * Functions and Commands which use the above functions. *
+   ********************************************************/
 
-		/* 101 is a complete failure, no matter what the proficiency. */
-		if (randNumber(0, 101) >= GET_SKILL(ch, Spells.SKILL_TRACK)) {
-			int tries = 10;
-			/* Find a random direction. :) */
-			do {
-				dir = randNumber(0, NUM_OF_DIRS - 1);
-			} while (!CAN_GO(ch, dir) && --tries != 0);
-			Comm.sendToChar(ch, "You sense a trail %s from here!\r\n", Constants.dirs[dir]);
-			return;
-		}
+  public static void doTrack(CharData ch, String argument, Command cmd, int subcmd) {
+    StringBuilder arg = new StringBuilder();
+    CharData vict;
+    int dir;
+    Direction randDir;
 
-		/* They passed the skill check. */
-		dir = findFirstStep(IN_ROOM(ch), IN_ROOM(vict));
+    /* The character must have the track skill. */
+    if (ch.isNpc() || ch.getSkill(Spells.SKILL_TRACK) == 0) {
+      Comm.sendToChar(ch, "You have no idea how.\r\n");
+      return;
+    }
+    Interpreter.oneArgument(argument, arg);
+    if (arg.length() == 0) {
+      Comm.sendToChar(ch, "Whom are you trying to track?\r\n");
+      return;
+    }
+    /* The person can't see the victim. */
+    if ((vict = getCharVis(ch, arg.toString(), null, FIND_CHAR_WORLD)) == null) {
+      Comm.sendToChar(ch, "No one is around by that name.\r\n");
+      return;
+    }
+    /* We can't track the victim. */
+    if (vict.isAffectFlagged(AffectFlag.NOTRACK)) {
+      Comm.sendToChar(ch, "You sense no trail.\r\n");
+      return;
+    }
 
-		switch (dir) {
-		case BFS_ERROR:
-			Comm.sendToChar(ch, "Hmm.. something seems to be wrong.\r\n");
-			break;
-		case BFS_ALREADY_THERE:
-			Comm.sendToChar(ch, "You're already in the same room!!\r\n");
-			break;
-		case BFS_NO_PATH:
-			Comm.sendToChar(ch, "You can't sense a trail to %s from here.\r\n", HMHR(vict));
-			break;
-		default:	/* Success! */
-			Comm.sendToChar(ch, "You sense a trail %s from here!\r\n", Constants.dirs[dir]);
-			break;
-		}
-	}
+    /* 101 is a complete failure, no matter what the proficiency. */
+    if (randNumber(0, 101) >= ch.getSkill(Spells.SKILL_TRACK)) {
+      int tries = 10;
+      /* Find a random direction. :) */
+      do {
+        randDir = Direction.fromValue(randNumber(0, NUM_OF_DIRS - 1));
+      } while (!ch.canGo(randDir) && --tries != 0);
+      Comm.sendToChar(ch, "You sense a trail %s from here!\r\n", randDir.displayName());
+      return;
+    }
 
-	public static void huntVictim(CharData ch) {
-		int dir;
-		boolean found;
-		CharData tmp;
+    /* They passed the skill check. */
+    dir = findFirstStep(ch.getInRoom(), vict.getInRoom());
 
-		if (ch == null || HUNTING(ch) == null || FIGHTING(ch) != null)
-			return;
+    switch (dir) {
+      case BFS_ERROR:
+        Comm.sendToChar(ch, "Hmm.. something seems to be wrong.\r\n");
+        break;
+      case BFS_ALREADY_THERE:
+        Comm.sendToChar(ch, "You're already in the same room!!\r\n");
+        break;
+      case BFS_NO_PATH:
+        Comm.sendToChar(ch, "You can't sense a trail to %s from here.\r\n", vict.himHer());
+        break;
+      default: /* Success! */
+        Comm.sendToChar(ch, "You sense a trail %s from here!\r\n", Direction.NAMES[dir]);
+        break;
+    }
+  }
 
-		/* make sure the char still exists */
-		for (found = false, tmp = Db.characterList; tmp != null && !found; tmp = tmp.next)
-			if (HUNTING(ch) == tmp)
-				found = true;
+  public static void huntVictim(CharData ch) {
+    int dir;
+    boolean found;
+    CharData tmp;
 
-		if (!found) {
-			String actbuf = "Damn!  My prey is gone!!";
+    if (ch == null || ch.getHunting() == null || ch.getFighting() != null) {
+      return;
+    }
 
-			ActComm.doSay(ch, actbuf, 0, 0);
-			HUNTING(ch, null);
-			return;
-		}
-		if ((dir = findFirstStep(IN_ROOM(ch), IN_ROOM(HUNTING(ch)))) < 0) {
-			String buf = Printf.format("Damn!  I lost %s!", HMHR(HUNTING(ch)));
-			ActComm.doSay(ch, buf, 0, 0);
-			HUNTING(ch, null);
-		} else {
-			ActMovement.performMove(ch, dir, 1);
-			if (IN_ROOM(ch) == IN_ROOM(HUNTING(ch)))
-				Fight.hit(ch, HUNTING(ch), Spells.TYPE_UNDEFINED);
-		}
-	}
+    /* make sure the char still exists */
+    for (found = false, tmp = game.characterList; tmp != null && !found; tmp = tmp.next) {
+      if (ch.getHunting() == tmp) {
+        found = true;
+      }
+    }
+
+    if (!found) {
+      String actbuf = "Damn!  My prey is gone!!";
+
+      ActComm.doSay(ch, actbuf, null, 0);
+      ch.setHunting(null);
+      return;
+    }
+    if ((dir = findFirstStep(ch.getInRoom(), (ch.getHunting()).getInRoom())) < 0) {
+      String buf = Printf.format("Damn!  I lost %s!", (ch.getHunting()).himHer());
+      ActComm.doSay(ch, buf, null, 0);
+      ch.setHunting(null);
+    } else {
+      ActMovement.performMove(ch, Direction.fromValue(dir), 1);
+      if (ch.getInRoom() == (ch.getHunting()).getInRoom()) {
+        Fight.hit(ch, ch.getHunting(), Spells.TYPE_UNDEFINED);
+      }
+    }
+  }
 }

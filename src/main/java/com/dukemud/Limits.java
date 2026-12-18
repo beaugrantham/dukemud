@@ -1,4 +1,5 @@
-// Original CircleMUD notices, preserved as required by the CircleMUD and DikuMUD licenses (see LICENSE).
+// Original CircleMUD notices, preserved as required by the CircleMUD and DikuMUD licenses (see
+// LICENSE).
 // This file is a Java port of the CircleMUD 3.1 source file(s): limits.c
 // and remains subject to the CircleMUD and DikuMUD licenses.
 //
@@ -15,383 +16,478 @@
 
 package com.dukemud;
 
-import static com.dukemud.Structs.*;
-import static com.dukemud.Utils.*;
+import static com.dukemud.Game.game;
+import static com.dukemud.Structs.DRUNK;
+import static com.dukemud.Structs.FULL;
+import static com.dukemud.Structs.LVL_GOD;
+import static com.dukemud.Structs.LVL_IMMORT;
+import static com.dukemud.Structs.LVL_IMPL;
+import static com.dukemud.Structs.MAX_TITLE_LENGTH;
+import static com.dukemud.Structs.NOWHERE;
+import static com.dukemud.Structs.THIRST;
+import static com.dukemud.Utils.BRF;
+import static com.dukemud.Utils.CMP;
+import static com.dukemud.Utils.FALSE;
+import static com.dukemud.Utils.MAX;
+import static com.dukemud.Utils.MIN;
+import static com.dukemud.Utils.TRUE;
+import static com.dukemud.Utils.age;
+import static com.dukemud.Utils.coreDump;
+import static com.dukemud.Utils.mudlog;
 
-/**
- * Port of CircleMUD 3.1 limits.c (set_title lives here too).
- */
+import com.dukemud.type.AffectFlag;
+import com.dukemud.type.ConnectionState;
+import com.dukemud.type.PlayerFlag;
+import com.dukemud.type.Position;
+import com.dukemud.type.Sex;
+
+/** Port of CircleMUD 3.1 limits.c (set_title lives here too). */
 public final class Limits {
-	private Limits() {}
+  private Limits() {}
 
-	public static void setTitle(CharData ch, String title) {
-		if (title == null) {
-			if (GET_SEX(ch) == SEX_FEMALE)
-				title = PlayerClass.titleFemale(GET_CLASS(ch), GET_LEVEL(ch));
-			else
-				title = PlayerClass.titleMale(GET_CLASS(ch), GET_LEVEL(ch));
-		}
+  public static void setTitle(CharData ch, String title) {
+    if (title == null) {
+      if (ch.getSex() == Sex.FEMALE) {
+        title = PlayerClass.titleFemale(ch.getCharClass(), ch.getLevel());
+      } else {
+        title = PlayerClass.titleMale(ch.getCharClass(), ch.getLevel());
+      }
+    }
 
-		if (title.length() > MAX_TITLE_LENGTH)
-			title = title.substring(0, MAX_TITLE_LENGTH);
+    if (title.length() > MAX_TITLE_LENGTH) {
+      title = title.substring(0, MAX_TITLE_LENGTH);
+    }
 
-		GET_TITLE(ch, title);
-	}
+    ch.setTitle(title);
+  }
 
-	public static void runAutowiz() {
-		if (Config.useAutowiz != 0) {
-			String buf = Printf.format("nice ../bin/autowiz %d %s %d %s %d &",
-					Config.minWizlistLev, Db.WIZLIST_FILE, LVL_IMMORT, Db.IMMLIST_FILE, (int) ProcessHandle.current().pid());
+  public static void runAutowiz() {
+    if (Config.useAutowiz != 0) {
+      String buf =
+          Printf.format(
+              "nice ../bin/autowiz %d %s %d %s %d &",
+              Config.minWizlistLev,
+              Db.WIZLIST_FILE,
+              LVL_IMMORT,
+              Db.IMMLIST_FILE,
+              (int) ProcessHandle.current().pid());
 
-			mudlog(CMP, LVL_IMMORT, FALSE, "Initiating autowiz.");
-			try {
-				new ProcessBuilder("sh", "-c", buf).directory(CFile.cwd != null ? new java.io.File(CFile.cwd) : null).inheritIO().start().waitFor();
-			} catch (Exception e) {
-				/* system() failing is ignored in C as well */
-			}
-			Db.rebootWizlists();
-		}
-	}
+      mudlog(CMP, LVL_IMMORT, FALSE, "Initiating autowiz.");
+      try {
+        new ProcessBuilder("sh", "-c", buf)
+            .directory(CFile.cwd != null ? new java.io.File(CFile.cwd) : null)
+            .inheritIO()
+            .start()
+            .waitFor();
+      } catch (Exception e) {
+        /* system() failing is ignored in C as well */
+      }
+      Db.rebootWizlists();
+    }
+  }
 
-	public static void gainExp(CharData ch, int gain) {
-		boolean isAltered = false;
-		int numLevels = 0;
+  public static void gainExp(CharData ch, int gain) {
+    boolean isAltered = false;
+    int numLevels = 0;
 
-		if (!IS_NPC(ch) && ((GET_LEVEL(ch) < 1 || GET_LEVEL(ch) >= LVL_IMMORT)))
-			return;
+    if (!ch.isNpc() && ((ch.getLevel() < 1 || ch.getLevel() >= LVL_IMMORT))) {
+      return;
+    }
 
-		if (IS_NPC(ch)) {
-			GET_EXP(ch, GET_EXP(ch) + gain);
-			return;
-		}
-		if (gain > 0) {
-			gain = MIN(Config.maxExpGain, gain);	/* put a cap on the max gain per kill */
-			GET_EXP(ch, GET_EXP(ch) + gain);
-			while (GET_LEVEL(ch) < LVL_IMMORT - Config.immortLevelOk &&
-					GET_EXP(ch) >= PlayerClass.levelExp(GET_CLASS(ch), GET_LEVEL(ch) + 1)) {
-				GET_LEVEL(ch, GET_LEVEL(ch) + 1);
-				numLevels++;
-				PlayerClass.advanceLevel(ch);
-				isAltered = true;
-			}
+    if (ch.isNpc()) {
+      ch.setExp(ch.getExp() + gain);
+      return;
+    }
+    if (gain > 0) {
+      gain = MIN(Config.maxExpGain, gain); /* put a cap on the max gain per kill */
+      ch.setExp(ch.getExp() + gain);
+      while (ch.getLevel() < LVL_IMMORT - Config.immortLevelOk
+          && ch.getExp() >= PlayerClass.levelExp(ch.getCharClass(), ch.getLevel() + 1)) {
+        ch.setLevel(ch.getLevel() + 1);
+        numLevels++;
+        PlayerClass.advanceLevel(ch);
+        isAltered = true;
+      }
 
-			if (isAltered) {
-				mudlog(BRF, MAX(LVL_IMMORT, GET_INVIS_LEV(ch)), TRUE, "%s advanced %d level%s to level %d.",
-						GET_NAME(ch), numLevels, numLevels == 1 ? "" : "s", GET_LEVEL(ch));
-				if (numLevels == 1)
-					Comm.sendToChar(ch, "You rise a level!\r\n");
-				else
-					Comm.sendToChar(ch, "You rise %d levels!\r\n", numLevels);
-				setTitle(ch, null);
-				if (GET_LEVEL(ch) >= LVL_IMMORT)
-					runAutowiz();
-			}
-		} else if (gain < 0) {
-			gain = MAX(-Config.maxExpLoss, gain);	/* Cap max exp lost per death */
-			GET_EXP(ch, GET_EXP(ch) + gain);
-			if (GET_EXP(ch) < 0)
-				GET_EXP(ch, 0);
-		}
-	}
+      if (isAltered) {
+        mudlog(
+            BRF,
+            MAX(LVL_IMMORT, ch.getInvisLevel()),
+            TRUE,
+            "%s advanced %d level%s to level %d.",
+            ch.getName(),
+            numLevels,
+            numLevels == 1 ? "" : "s",
+            ch.getLevel());
+        if (numLevels == 1) {
+          Comm.sendToChar(ch, "You rise a level!\r\n");
+        } else {
+          Comm.sendToChar(ch, "You rise %d levels!\r\n", numLevels);
+        }
+        setTitle(ch, null);
+        if (ch.getLevel() >= LVL_IMMORT) {
+          runAutowiz();
+        }
+      }
+    } else if (gain < 0) {
+      gain = MAX(-Config.maxExpLoss, gain); /* Cap max exp lost per death */
+      ch.setExp(ch.getExp() + gain);
+      if (ch.getExp() < 0) {
+        ch.setExp(0);
+      }
+    }
+  }
 
-	public static void gainExpRegardless(CharData ch, int gain) {
-		boolean isAltered = false;
-		int numLevels = 0;
+  public static void gainExpRegardless(CharData ch, int gain) {
+    boolean isAltered = false;
+    int numLevels = 0;
 
-		GET_EXP(ch, GET_EXP(ch) + gain);
-		if (GET_EXP(ch) < 0)
-			GET_EXP(ch, 0);
+    ch.setExp(ch.getExp() + gain);
+    if (ch.getExp() < 0) {
+      ch.setExp(0);
+    }
 
-		if (!IS_NPC(ch)) {
-			while (GET_LEVEL(ch) < LVL_IMPL &&
-					GET_EXP(ch) >= PlayerClass.levelExp(GET_CLASS(ch), GET_LEVEL(ch) + 1)) {
-				GET_LEVEL(ch, GET_LEVEL(ch) + 1);
-				numLevels++;
-				PlayerClass.advanceLevel(ch);
-				isAltered = true;
-			}
+    if (!ch.isNpc()) {
+      while (ch.getLevel() < LVL_IMPL
+          && ch.getExp() >= PlayerClass.levelExp(ch.getCharClass(), ch.getLevel() + 1)) {
+        ch.setLevel(ch.getLevel() + 1);
+        numLevels++;
+        PlayerClass.advanceLevel(ch);
+        isAltered = true;
+      }
 
-			if (isAltered) {
-				mudlog(BRF, MAX(LVL_IMMORT, GET_INVIS_LEV(ch)), TRUE, "%s advanced %d level%s to level %d.",
-						GET_NAME(ch), numLevels, numLevels == 1 ? "" : "s", GET_LEVEL(ch));
-				if (numLevels == 1)
-					Comm.sendToChar(ch, "You rise a level!\r\n");
-				else
-					Comm.sendToChar(ch, "You rise %d levels!\r\n", numLevels);
-				setTitle(ch, null);
-				if (GET_LEVEL(ch) >= LVL_IMMORT)
-					runAutowiz();
-			}
-		}
-	}
+      if (isAltered) {
+        mudlog(
+            BRF,
+            MAX(LVL_IMMORT, ch.getInvisLevel()),
+            TRUE,
+            "%s advanced %d level%s to level %d.",
+            ch.getName(),
+            numLevels,
+            numLevels == 1 ? "" : "s",
+            ch.getLevel());
+        if (numLevels == 1) {
+          Comm.sendToChar(ch, "You rise a level!\r\n");
+        } else {
+          Comm.sendToChar(ch, "You rise %d levels!\r\n", numLevels);
+        }
+        setTitle(ch, null);
+        if (ch.getLevel() >= LVL_IMMORT) {
+          runAutowiz();
+        }
+      }
+    }
+  }
 
-	public static void gainCondition(CharData ch, int condition, int value) {
-		boolean intoxicated;
+  public static void gainCondition(CharData ch, int condition, int value) {
+    boolean intoxicated;
 
-		if (IS_NPC(ch) || GET_COND(ch, condition) == -1)	/* No change */
-			return;
+    if (ch.isNpc() || ch.getCond(condition) == -1) /* No change */ {
+      return;
+    }
 
-		intoxicated = (GET_COND(ch, DRUNK) > 0);
+    intoxicated = (ch.getCond(DRUNK) > 0);
 
-		GET_COND(ch, condition, GET_COND(ch, condition) + value);
+    ch.setCond(condition, ch.getCond(condition) + value);
 
-		GET_COND(ch, condition, Math.max(0, GET_COND(ch, condition)));
-		GET_COND(ch, condition, Math.min(24, GET_COND(ch, condition)));
+    ch.setCond(condition, Math.max(0, ch.getCond(condition)));
+    ch.setCond(condition, Math.min(24, ch.getCond(condition)));
 
-		if (GET_COND(ch, condition) != 0 || PLR_FLAGGED(ch, PLR_WRITING))
-			return;
+    if (ch.getCond(condition) != 0 || ch.isPlayerFlagged(PlayerFlag.WRITING)) {
+      return;
+    }
 
-		switch (condition) {
-		case FULL:
-			Comm.sendToChar(ch, "You are hungry.\r\n");
-			break;
-		case THIRST:
-			Comm.sendToChar(ch, "You are thirsty.\r\n");
-			break;
-		case DRUNK:
-			if (intoxicated)
-				Comm.sendToChar(ch, "You are now sober.\r\n");
-			break;
-		default:
-			break;
-		}
-	}
+    switch (condition) {
+      case FULL:
+        Comm.sendToChar(ch, "You are hungry.\r\n");
+        break;
+      case THIRST:
+        Comm.sendToChar(ch, "You are thirsty.\r\n");
+        break;
+      case DRUNK:
+        if (intoxicated) {
+          Comm.sendToChar(ch, "You are now sober.\r\n");
+        }
+        break;
+      default:
+        break;
+    }
+  }
 
-	/* When age < 15 return the value p0 */
-	/* When age in 15..29 calculate the line between p1 & p2 */
-	/* When age in 30..44 calculate the line between p2 & p3 */
-	/* When age in 45..59 calculate the line between p3 & p4 */
-	/* When age in 60..79 calculate the line between p4 & p5 */
-	/* When age >= 80 return the value p6 */
-	public static int graf(int grafage, int p0, int p1, int p2, int p3, int p4, int p5, int p6) {
-		if (grafage < 15)
-			return (p0);					/* < 15   */
-		else if (grafage <= 29)
-			return (p1 + (((grafage - 15) * (p2 - p1)) / 15));	/* 15..29 */
-		else if (grafage <= 44)
-			return (p2 + (((grafage - 30) * (p3 - p2)) / 15));	/* 30..44 */
-		else if (grafage <= 59)
-			return (p3 + (((grafage - 45) * (p4 - p3)) / 15));	/* 45..59 */
-		else if (grafage <= 79)
-			return (p4 + (((grafage - 60) * (p5 - p4)) / 20));	/* 60..79 */
-		else
-			return (p6);					/* >= 80 */
-	}
+  /* When age < 15 return the value p0 */
+  /* When age in 15..29 calculate the line between p1 & p2 */
+  /* When age in 30..44 calculate the line between p2 & p3 */
+  /* When age in 45..59 calculate the line between p3 & p4 */
+  /* When age in 60..79 calculate the line between p4 & p5 */
+  /* When age >= 80 return the value p6 */
+  public static int graf(int grafage, int p0, int p1, int p2, int p3, int p4, int p5, int p6) {
+    if (grafage < 15) {
+      return (p0);
+    } /* < 15   */ else if (grafage <= 29) {
+      return (p1 + (((grafage - 15) * (p2 - p1)) / 15));
+    } /* 15..29 */ else if (grafage <= 44) {
+      return (p2 + (((grafage - 30) * (p3 - p2)) / 15));
+    } /* 30..44 */ else if (grafage <= 59) {
+      return (p3 + (((grafage - 45) * (p4 - p3)) / 15));
+    } /* 45..59 */ else if (grafage <= 79) {
+      return (p4 + (((grafage - 60) * (p5 - p4)) / 20));
+    } /* 60..79 */ else {
+      return (p6);
+    } /* >= 80 */
+  }
 
-	/* manapoint gain pr. game hour */
-	public static int manaGain(CharData ch) {
-		int gain;
+  /* manapoint gain pr. game hour */
+  public static int manaGain(CharData ch) {
+    int gain;
 
-		if (IS_NPC(ch)) {
-			/* Neat and fast */
-			gain = GET_LEVEL(ch);
-		} else {
-			gain = graf(age(ch).year, 4, 8, 12, 16, 12, 10, 8);
+    if (ch.isNpc()) {
+      /* Neat and fast */
+      gain = ch.getLevel();
+    } else {
+      gain = graf(age(ch).year, 4, 8, 12, 16, 12, 10, 8);
 
-			/* Position calculations    */
-			switch (GET_POS(ch)) {
-			case POS_SLEEPING:
-				gain *= 2;
-				break;
-			case POS_RESTING:
-				gain += (gain / 2);	/* Divide by 2 */
-				break;
-			case POS_SITTING:
-				gain += (gain / 4);	/* Divide by 4 */
-				break;
-			}
+      /* Position calculations    */
+      switch (ch.getPos()) {
+        case SLEEPING:
+          gain *= 2;
+          break;
+        case RESTING:
+          gain += (gain / 2); /* Divide by 2 */
+          break;
+        case SITTING:
+          gain += (gain / 4); /* Divide by 4 */
+          break;
+        default:
+          break;
+      }
 
-			if (IS_MAGIC_USER(ch) || IS_CLERIC(ch))
-				gain *= 2;
+      if (ch.isMagicUser() || ch.isCleric()) {
+        gain *= 2;
+      }
 
-			if ((GET_COND(ch, FULL) == 0) || (GET_COND(ch, THIRST) == 0))
-				gain /= 4;
-		}
+      if ((ch.getCond(FULL) == 0) || (ch.getCond(THIRST) == 0)) {
+        gain /= 4;
+      }
+    }
 
-		if (AFF_FLAGGED(ch, AFF_POISON))
-			gain /= 4;
+    if (ch.isAffectFlagged(AffectFlag.POISON)) {
+      gain /= 4;
+    }
 
-		return (gain);
-	}
+    return (gain);
+  }
 
-	/* Hitpoint gain pr. game hour */
-	public static int hitGain(CharData ch) {
-		int gain;
+  /* Hitpoint gain pr. game hour */
+  public static int hitGain(CharData ch) {
+    int gain;
 
-		if (IS_NPC(ch)) {
-			/* Neat and fast */
-			gain = GET_LEVEL(ch);
-		} else {
-			gain = graf(age(ch).year, 8, 12, 20, 32, 16, 10, 4);
+    if (ch.isNpc()) {
+      /* Neat and fast */
+      gain = ch.getLevel();
+    } else {
+      gain = graf(age(ch).year, 8, 12, 20, 32, 16, 10, 4);
 
-			/* Position calculations    */
-			switch (GET_POS(ch)) {
-			case POS_SLEEPING:
-				gain += (gain / 2);	/* Divide by 2 */
-				break;
-			case POS_RESTING:
-				gain += (gain / 4);	/* Divide by 4 */
-				break;
-			case POS_SITTING:
-				gain += (gain / 8);	/* Divide by 8 */
-				break;
-			}
+      /* Position calculations    */
+      switch (ch.getPos()) {
+        case SLEEPING:
+          gain += (gain / 2); /* Divide by 2 */
+          break;
+        case RESTING:
+          gain += (gain / 4); /* Divide by 4 */
+          break;
+        case SITTING:
+          gain += (gain / 8); /* Divide by 8 */
+          break;
+        default:
+          break;
+      }
 
-			if (IS_MAGIC_USER(ch) || IS_CLERIC(ch))
-				gain /= 2;	/* Ouch. */
+      if (ch.isMagicUser() || ch.isCleric()) {
+        gain /= 2;
+      } /* Ouch. */
 
-			if ((GET_COND(ch, FULL) == 0) || (GET_COND(ch, THIRST) == 0))
-				gain /= 4;
-		}
+      if ((ch.getCond(FULL) == 0) || (ch.getCond(THIRST) == 0)) {
+        gain /= 4;
+      }
+    }
 
-		if (AFF_FLAGGED(ch, AFF_POISON))
-			gain /= 4;
+    if (ch.isAffectFlagged(AffectFlag.POISON)) {
+      gain /= 4;
+    }
 
-		return (gain);
-	}
+    return (gain);
+  }
 
-	/* move gain pr. game hour */
-	public static int moveGain(CharData ch) {
-		int gain;
+  /* move gain pr. game hour */
+  public static int moveGain(CharData ch) {
+    int gain;
 
-		if (IS_NPC(ch)) {
-			/* Neat and fast */
-			gain = GET_LEVEL(ch);
-		} else {
-			gain = graf(age(ch).year, 16, 20, 24, 20, 16, 12, 10);
+    if (ch.isNpc()) {
+      /* Neat and fast */
+      gain = ch.getLevel();
+    } else {
+      gain = graf(age(ch).year, 16, 20, 24, 20, 16, 12, 10);
 
-			/* Position calculations    */
-			switch (GET_POS(ch)) {
-			case POS_SLEEPING:
-				gain += (gain / 2);	/* Divide by 2 */
-				break;
-			case POS_RESTING:
-				gain += (gain / 4);	/* Divide by 4 */
-				break;
-			case POS_SITTING:
-				gain += (gain / 8);	/* Divide by 8 */
-				break;
-			}
+      /* Position calculations    */
+      switch (ch.getPos()) {
+        case SLEEPING:
+          gain += (gain / 2); /* Divide by 2 */
+          break;
+        case RESTING:
+          gain += (gain / 4); /* Divide by 4 */
+          break;
+        case SITTING:
+          gain += (gain / 8); /* Divide by 8 */
+          break;
+        default:
+          break;
+      }
 
-			if ((GET_COND(ch, FULL) == 0) || (GET_COND(ch, THIRST) == 0))
-				gain /= 4;
-		}
+      if ((ch.getCond(FULL) == 0) || (ch.getCond(THIRST) == 0)) {
+        gain /= 4;
+      }
+    }
 
-		if (AFF_FLAGGED(ch, AFF_POISON))
-			gain /= 4;
+    if (ch.isAffectFlagged(AffectFlag.POISON)) {
+      gain /= 4;
+    }
 
-		return (gain);
-	}
+    return (gain);
+  }
 
-	public static void checkIdling(CharData ch) {
-		if (++(ch.charSpecials.timer) > Config.idleVoid) {
-			if (GET_WAS_IN(ch) == NOWHERE && IN_ROOM(ch) != NOWHERE) {
-				GET_WAS_IN(ch, IN_ROOM(ch));
-				if (FIGHTING(ch) != null) {
-					Fight.stopFighting(FIGHTING(ch));
-					Fight.stopFighting(ch);
-				}
-				Comm.act("$n disappears into the void.", TRUE, ch, null, null, Comm.TO_ROOM);
-				Comm.sendToChar(ch, "You have been idle, and are pulled into a void.\r\n");
-				Db.saveChar(ch);
-				ObjSave.crashCrashsave(ch);
-				Handler.charFromRoom(ch);
-				Handler.charToRoom(ch, 1);
-			} else if (ch.charSpecials.timer > Config.idleRentTime) {
-				if (IN_ROOM(ch) != NOWHERE)
-					Handler.charFromRoom(ch);
-				Handler.charToRoom(ch, 3);
-				if (ch.desc != null) {
-					STATE(ch.desc, CON_DISCONNECT);
-					/*
-					 * For the 'if (d->character)' test in close_socket().
-					 * -gg 3/1/98 (Happy anniversary.)
-					 */
-					ch.desc.character = null;
-					ch.desc = null;
-				}
-				if (Config.freeRent != 0)
-					ObjSave.crashRentsave(ch, 0);
-				else
-					ObjSave.crashIdlesave(ch);
-				mudlog(CMP, LVL_GOD, TRUE, "%s force-rented and extracted (idle).", GET_NAME(ch));
-				Handler.extractChar(ch);
-			}
-		}
-	}
+  public static void checkIdling(CharData ch) {
+    if (++(ch.charSpecials.timer) > Config.idleVoid) {
+      if (ch.getWasIn() == NOWHERE && ch.getInRoom() != NOWHERE) {
+        ch.setWasIn(ch.getInRoom());
+        if (ch.getFighting() != null) {
+          Fight.stopFighting(ch.getFighting());
+          Fight.stopFighting(ch);
+        }
+        Comm.act("$n disappears into the void.", TRUE, ch, null, null, Comm.TO_ROOM);
+        Comm.sendToChar(ch, "You have been idle, and are pulled into a void.\r\n");
+        Db.saveChar(ch);
+        ObjSave.crashCrashsave(ch);
+        Handler.charFromRoom(ch);
+        Handler.charToRoom(ch, 1);
+      } else if (ch.charSpecials.timer > Config.idleRentTime) {
+        if (ch.getInRoom() != NOWHERE) {
+          Handler.charFromRoom(ch);
+        }
+        Handler.charToRoom(ch, 3);
+        if (ch.desc != null) {
+          ch.desc.setState(ConnectionState.DISCONNECT);
+          /*
+           * For the 'if (d->character)' test in close_socket().
+           * -gg 3/1/98 (Happy anniversary.)
+           */
+          ch.desc.character = null;
+          ch.desc = null;
+        }
+        if (Config.freeRent != 0) {
+          ObjSave.crashRentsave(ch, 0);
+        } else {
+          ObjSave.crashIdlesave(ch);
+        }
+        mudlog(CMP, LVL_GOD, TRUE, "%s force-rented and extracted (idle).", ch.getName());
+        Handler.extractChar(ch);
+      }
+    }
+  }
 
-	/* Update PCs, NPCs, and objects */
-	public static void pointUpdate() {
-		CharData i, nextChar;
-		ObjData j, nextThing, jj, nextThing2;
+  /* Update PCs, NPCs, and objects */
+  public static void pointUpdate() {
+    CharData i;
+    CharData nextChar;
+    ObjData j;
+    ObjData nextThing;
+    ObjData jj;
+    ObjData nextThing2;
 
-		/* characters */
-		for (i = Db.characterList; i != null; i = nextChar) {
-			nextChar = i.next;
+    /* characters */
+    for (i = game.characterList; i != null; i = nextChar) {
+      nextChar = i.next;
 
-			gainCondition(i, FULL, -1);
-			gainCondition(i, DRUNK, -1);
-			gainCondition(i, THIRST, -1);
+      gainCondition(i, FULL, -1);
+      gainCondition(i, DRUNK, -1);
+      gainCondition(i, THIRST, -1);
 
-			if (GET_POS(i) >= POS_STUNNED) {
-				GET_HIT(i, Math.min(GET_HIT(i) + hitGain(i), GET_MAX_HIT(i)));
-				GET_MANA(i, Math.min(GET_MANA(i) + manaGain(i), GET_MAX_MANA(i)));
-				GET_MOVE(i, Math.min(GET_MOVE(i) + moveGain(i), GET_MAX_MOVE(i)));
-				if (AFF_FLAGGED(i, AFF_POISON))
-					if (Fight.damage(i, i, 2, Spells.SPELL_POISON) == -1)
-						continue;	/* Oops, they died. -gg 6/24/98 */
-				if (GET_POS(i) <= POS_STUNNED)
-					Fight.updatePos(i);
-			} else if (GET_POS(i) == POS_INCAP) {
-				if (Fight.damage(i, i, 1, Spells.TYPE_SUFFERING) == -1)
-					continue;
-			} else if (GET_POS(i) == POS_MORTALLYW) {
-				if (Fight.damage(i, i, 2, Spells.TYPE_SUFFERING) == -1)
-					continue;
-			}
-			if (!IS_NPC(i)) {
-				Handler.updateCharObjects(i);
-				if (GET_LEVEL(i) < Config.idleMaxLevel)
-					checkIdling(i);
-			}
-		}
+      if (i.getPos().isAtLeast(Position.STUNNED)) {
+        i.setHit(Math.min(i.getHit() + hitGain(i), i.getMaxHit()));
+        i.setMana(Math.min(i.getMana() + manaGain(i), i.getMaxMana()));
+        i.setMove(Math.min(i.getMove() + moveGain(i), i.getMaxMove()));
+        if (i.isAffectFlagged(AffectFlag.POISON)) {
+          if (Fight.damage(i, i, 2, Spells.SPELL_POISON) == -1) {
+            continue;
+          }
+        } /* Oops, they died. -gg 6/24/98 */
+        if (i.getPos().isAtMost(Position.STUNNED)) {
+          Fight.updatePos(i);
+        }
+      } else if (i.getPos() == Position.INCAP) {
+        if (Fight.damage(i, i, 1, Spells.TYPE_SUFFERING) == -1) {
+          continue;
+        }
+      } else if (i.getPos() == Position.MORTALLYW) {
+        if (Fight.damage(i, i, 2, Spells.TYPE_SUFFERING) == -1) {
+          continue;
+        }
+      }
+      if (!i.isNpc()) {
+        Handler.updateCharObjects(i);
+        if (i.getLevel() < Config.idleMaxLevel) {
+          checkIdling(i);
+        }
+      }
+    }
 
-		/* objects */
-		for (j = Db.objectList; j != null; j = nextThing) {
-			nextThing = j.next;	/* Next in object list */
+    /* objects */
+    for (j = game.objectList; j != null; j = nextThing) {
+      nextThing = j.next; /* Next in object list */
 
-			/* If this is a corpse */
-			if (IS_CORPSE(j)) {
-				/* timer count down */
-				if (GET_OBJ_TIMER(j) > 0)
-					GET_OBJ_TIMER(j, GET_OBJ_TIMER(j) - 1);
+      /* If this is a corpse */
+      if (j.isCorpse()) {
+        /* timer count down */
+        if (j.getTimer() > 0) {
+          j.setTimer(j.getTimer() - 1);
+        }
 
-				if (GET_OBJ_TIMER(j) == 0) {
+        if (j.getTimer() == 0) {
 
-					if (j.carriedBy != null)
-						Comm.act("$p decays in your hands.", FALSE, j.carriedBy, j, null, Comm.TO_CHAR);
-					else if ((j.inRoom != NOWHERE) && (Db.world[j.inRoom].people != null)) {
-						Comm.act("A quivering horde of maggots consumes $p.",
-								TRUE, Db.world[j.inRoom].people, j, null, Comm.TO_ROOM);
-						Comm.act("A quivering horde of maggots consumes $p.",
-								TRUE, Db.world[j.inRoom].people, j, null, Comm.TO_CHAR);
-					}
-					for (jj = j.contains; jj != null; jj = nextThing2) {
-						nextThing2 = jj.nextContent;	/* Next in inventory */
-						Handler.objFromObj(jj);
+          if (j.carriedBy != null) {
+            Comm.act("$p decays in your hands.", FALSE, j.carriedBy, j, null, Comm.TO_CHAR);
+          } else if ((j.inRoom != NOWHERE) && (game.world[j.inRoom].people != null)) {
+            Comm.act(
+                "A quivering horde of maggots consumes $p.",
+                TRUE,
+                game.world[j.inRoom].people,
+                j,
+                null,
+                Comm.TO_ROOM);
+            Comm.act(
+                "A quivering horde of maggots consumes $p.",
+                TRUE,
+                game.world[j.inRoom].people,
+                j,
+                null,
+                Comm.TO_CHAR);
+          }
+          for (jj = j.contains; jj != null; jj = nextThing2) {
+            nextThing2 = jj.nextContent; /* Next in inventory */
+            Handler.objFromObj(jj);
 
-						if (j.inObj != null)
-							Handler.objToObj(jj, j.inObj);
-						else if (j.carriedBy != null)
-							Handler.objToRoom(jj, IN_ROOM(j.carriedBy));
-						else if (j.inRoom != NOWHERE)
-							Handler.objToRoom(jj, j.inRoom);
-						else
-							coreDump();
-					}
-					Handler.extractObj(j);
-				}
-			}
-		}
-	}
+            if (j.inObj != null) {
+              Handler.objToObj(jj, j.inObj);
+            } else if (j.carriedBy != null) {
+              Handler.objToRoom(jj, j.carriedBy.getInRoom());
+            } else if (j.inRoom != NOWHERE) {
+              Handler.objToRoom(jj, j.inRoom);
+            } else {
+              coreDump();
+            }
+          }
+          Handler.extractObj(j);
+        }
+      }
+    }
+  }
 }
