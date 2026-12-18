@@ -5,7 +5,7 @@ DukeMUD is a Java (21+) implementation of [CircleMUD 3.1](https://www.circlemud.
 ## Build and run
 
     mvn package
-    java -jar target/dukemud-1.0.0-SNAPSHOT.jar -d ./lib 4000
+    java -jar target/dukemud-1.0.0.jar -d ./lib 4000
 
 The command line matches CircleMUD's: `[-c] [-m] [-q] [-r] [-s] [-d pathname] [port #]`.
 
