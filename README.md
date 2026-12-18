@@ -7,6 +7,9 @@ DukeMUD is a Java (21+) implementation of [CircleMUD 3.1](https://www.circlemud.
     mvn package
     java -jar target/dukemud-1.0.0-SNAPSHOT.jar -d ./lib 4000
 
+Code follows the Google Java Style Guide.  `mvn spotless:apply` formats the sources in place, `mvn spotless:check` only reports
+unformatted files, and `mvn verify` runs the check.
+
 The command line matches CircleMUD's: `[-c] [-m] [-q] [-r] [-s] [-d pathname] [port #]`.
 
 Point `-d` at a CircleMUD 3.1 `lib` directory, then connect with `telnet localhost 4000`.
