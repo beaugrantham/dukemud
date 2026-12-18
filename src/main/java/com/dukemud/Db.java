@@ -1001,10 +1001,10 @@ public final class Db {
       }
     }
     RoomData room = game.world[game.parseRoomRoomNr];
-    room.zone = game.parseRoomZone;
-    room.number = virtualNr;
-    room.name = freadString(fl, buf2);
-    room.description = freadString(fl, buf2);
+    room.setZone(game.parseRoomZone);
+    room.setNumber(virtualNr);
+    room.setName(freadString(fl, buf2));
+    room.setDescription(freadString(fl, buf2));
 
     if (getLine(fl, line) == 0) {
       log("SYSERR: Expecting roomflags/sector type of room #%d but file ended!", virtualNr);
@@ -1021,22 +1021,22 @@ public final class Db {
     t[2] = r.i(2);
     /* t[0] is the zone number; ignored with the zone-file system */
 
-    room.roomFlags = (int) asciiflagConv(flags);
+    room.setRoomFlags((int) asciiflagConv(flags));
     flags = Printf.format("object #%d", virtualNr); /* sic: the C code says "object" here */
-    checkBitvectorNames(room.roomFlags, roomBitsCount, flags, "room");
+    checkBitvectorNames(room.getRoomFlags(), roomBitsCount, flags, "room");
 
-    room.sectorType = SectorType.fromValue(t[2]);
+    room.setSectorType(SectorType.fromValue(t[2]));
 
-    room.func = null;
+    room.setFunc(null);
     room.contents = null;
     room.people = null;
-    room.light = 0; /* Zero light sources */
+    room.setLight(0); /* Zero light sources */
 
     for (i = 0; i < NUM_OF_DIRS; i++) {
-      room.dirOption[i] = null;
+      room.setDirOption(i, null);
     }
 
-    room.exDescription = null;
+    room.setExDescription(null);
 
     buf = Printf.format("SYSERR: Format error in room #%d (expecting D/E/S)", virtualNr);
 
@@ -1053,8 +1053,8 @@ public final class Db {
           newDescr = new ExtraDescrData();
           newDescr.keyword = freadString(fl, buf2);
           newDescr.description = freadString(fl, buf2);
-          newDescr.next = room.exDescription;
-          room.exDescription = newDescr;
+          newDescr.next = room.getExDescription();
+          room.setExDescription(newDescr);
           break;
         case 'S': /* end of room */
           game.topOfWorld = game.parseRoomRoomNr++;
@@ -1074,9 +1074,9 @@ public final class Db {
 
     buf2 = Printf.format("room #%d, direction D%d", GET_ROOM_VNUM(room), dir);
 
-    game.world[room].dirOption[dir] = new RoomDirectionData();
-    game.world[room].dirOption[dir].generalDescription = freadString(fl, buf2);
-    game.world[room].dirOption[dir].keyword = freadString(fl, buf2);
+    game.world[room].setDirOption(dir, new RoomDirectionData());
+    game.world[room].getDirOption(dir).generalDescription = freadString(fl, buf2);
+    game.world[room].getDirOption(dir).keyword = freadString(fl, buf2);
 
     if (getLine(fl, line) == 0) {
       log("SYSERR: Format error, %s", buf2);
@@ -1091,15 +1091,15 @@ public final class Db {
     t[1] = r.i(1);
     t[2] = r.i(2);
     if (t[0] == 1) {
-      game.world[room].dirOption[dir].flags(Flags.of(ExitFlag.ISDOOR));
+      game.world[room].getDirOption(dir).flags(Flags.of(ExitFlag.ISDOOR));
     } else if (t[0] == 2) {
-      game.world[room].dirOption[dir].flags(Flags.of(ExitFlag.ISDOOR, ExitFlag.PICKPROOF));
+      game.world[room].getDirOption(dir).flags(Flags.of(ExitFlag.ISDOOR, ExitFlag.PICKPROOF));
     } else {
-      game.world[room].dirOption[dir].flags(Flags.none());
+      game.world[room].getDirOption(dir).flags(Flags.none());
     }
 
-    game.world[room].dirOption[dir].key = t[1];
-    game.world[room].dirOption[dir].toRoom = t[2];
+    game.world[room].getDirOption(dir).key = t[1];
+    game.world[room].getDirOption(dir).toRoom = t[2];
   }
 
   /* make sure the start rooms exist & resolve their vnums to rnums */
@@ -1129,10 +1129,10 @@ public final class Db {
 
     for (room = 0; room <= game.topOfWorld; room++) {
       for (door = 0; door < NUM_OF_DIRS; door++) {
-        if (game.world[room].dirOption[door] != null) {
-          if (game.world[room].dirOption[door].toRoom != NOWHERE) {
-            game.world[room].dirOption[door].toRoom =
-                realRoom(game.world[room].dirOption[door].toRoom);
+        if (game.world[room].getDirOption(door) != null) {
+          if (game.world[room].getDirOption(door).toRoom != NOWHERE) {
+            game.world[room].getDirOption(door).toRoom =
+                realRoom(game.world[room].getDirOption(door).toRoom);
           }
         }
       }
@@ -1453,7 +1453,7 @@ public final class Db {
     buf2 = Printf.format("mob vnum %d", nr);
 
     /***** String data *****/
-    mp.player.name = freadString(mobF, buf2);
+    mp.setPcName(freadString(mobF, buf2));
     tmpptr = mp.player.shortDescr = freadString(mobF, buf2);
     if (tmpptr != null && !tmpptr.isEmpty()) {
       if (strCmp(Handler.fname(tmpptr), "a") == 0
@@ -1566,29 +1566,32 @@ public final class Db {
     game.objIndex[i].func = null;
 
     clearObject(op);
-    op.itemNumber = i;
+    op.setRnum(i);
 
     buf2 = Printf.format("object #%d", nr);
 
     /* *** string data *** */
-    if ((op.name = freadString(objF, buf2)) == null) {
+    op.setName(freadString(objF, buf2));
+    if (op.getName() == null) {
       log("SYSERR: Null obj name or format error at or near %s", buf2);
       exit(1);
     }
-    tmpptr = op.shortDescription = freadString(objF, buf2);
+    tmpptr = freadString(objF, buf2);
+    op.setShortDescription(tmpptr);
     if (tmpptr != null && !tmpptr.isEmpty()) {
       if (strCmp(Handler.fname(tmpptr), "a") == 0
           || strCmp(Handler.fname(tmpptr), "an") == 0
           || strCmp(Handler.fname(tmpptr), "the") == 0) {
-        op.shortDescription = LOWER(tmpptr.charAt(0)) + tmpptr.substring(1);
+        op.setShortDescription(LOWER(tmpptr.charAt(0)) + tmpptr.substring(1));
       }
     }
 
-    tmpptr = op.description = freadString(objF, buf2);
+    tmpptr = freadString(objF, buf2);
+    op.setDescription(tmpptr);
     if (tmpptr != null && !tmpptr.isEmpty()) {
-      op.description = CAP(tmpptr);
+      op.setDescription(CAP(tmpptr));
     }
-    op.actionDescription = freadString(objF, buf2);
+    op.setActionDescription(freadString(objF, buf2));
 
     /* *** numeric data *** */
     if (getLine(objF, line) == 0) {
@@ -1652,8 +1655,8 @@ public final class Db {
     /* *** extra descriptions and affect fields *** */
 
     for (j = 0; j < MAX_OBJ_AFFECT; j++) {
-      op.affected[j].location = ApplyType.NONE;
-      op.affected[j].modifier = 0;
+      op.getAffected(j).location = ApplyType.NONE;
+      op.getAffected(j).modifier = 0;
     }
 
     buf2 =
@@ -1670,8 +1673,8 @@ public final class Db {
           newDescr = new ExtraDescrData();
           newDescr.keyword = freadString(objF, buf2);
           newDescr.description = freadString(objF, buf2);
-          newDescr.next = op.exDescription;
-          op.exDescription = newDescr;
+          newDescr.next = op.getExDescription();
+          op.setExDescription(newDescr);
           break;
         case 'A':
           if (j >= MAX_OBJ_AFFECT) {
@@ -1695,8 +1698,8 @@ public final class Db {
                 buf2, retval, line);
             exit(1);
           }
-          op.affected[j].location = ApplyType.fromValue(r.i(0));
-          op.affected[j].modifier = r.i(1);
+          op.getAffected(j).location = ApplyType.fromValue(r.i(0));
+          op.getAffected(j).modifier = r.i(1);
           j++;
           break;
         case '$':
@@ -1978,10 +1981,10 @@ public final class Db {
     ch.nextFighting = null;
     ch.nextInRoom = null;
     ch.setFighting(null);
-    ch.charSpecials.position = Position.STANDING;
-    ch.mobSpecials.defaultPos = Position.STANDING;
-    ch.charSpecials.carryWeight = 0;
-    ch.charSpecials.carryItems = 0;
+    ch.setPos(Position.STANDING);
+    ch.setDefaultPos(Position.STANDING);
+    ch.setCarryWeight(0);
+    ch.setCarryItems(0);
 
     if (ch.getHit() <= 0) {
       ch.setHit(1);
@@ -2020,20 +2023,20 @@ public final class Db {
     ch.nr = NOBODY; /* GET_MOB_RNUM(ch) = NOBODY */
     ch.setWasIn(NOWHERE);
     ch.setPos(Position.STANDING);
-    ch.mobSpecials.defaultPos = Position.STANDING;
+    ch.setDefaultPos(Position.STANDING);
 
     ch.setAc(100); /* Basic Armor */
-    if (ch.points.maxMana < 100) {
-      ch.points.maxMana = 100;
+    if (ch.getMaxMana() < 100) {
+      ch.setMaxMana(100);
     }
   }
 
   public static void clearObject(ObjData obj) {
     memset0(obj, new ObjData());
 
-    obj.itemNumber = NOTHING;
+    obj.setRnum(NOTHING);
     obj.inRoom = NOWHERE;
-    obj.wornOn = NOWHERE;
+    obj.setWornOn(NOWHERE);
   }
 
   /* returns the real number of the room with given virtual number */
@@ -2049,13 +2052,13 @@ public final class Db {
     for (; ; ) {
       mid = (bot + top) / 2;
 
-      if (game.world[mid].number == vnum) {
+      if (game.world[mid].getNumber() == vnum) {
         return mid;
       }
       if (bot >= top) {
         return NOWHERE;
       }
-      if (game.world[mid].number > vnum) {
+      if (game.world[mid].getNumber() > vnum) {
         top = mid - 1;
       } else {
         bot = mid + 1;
@@ -2169,16 +2172,16 @@ public final class Db {
     if (obj.getWeight() < 0 && (error = true)) {
       log(
           "SYSERR: Object #%d (%s) has negative weight (%d).",
-          obj.getVnum(), obj.shortDescription, obj.getWeight());
+          obj.getVnum(), obj.getShortDescription(), obj.getWeight());
     }
 
     if (obj.getRent() < 0 && (error = true)) {
       log(
           "SYSERR: Object #%d (%s) has negative cost/day (%d).",
-          obj.getVnum(), obj.shortDescription, obj.getRent());
+          obj.getVnum(), obj.getShortDescription(), obj.getRent());
     }
 
-    objname = Printf.format("Object #%d (%s)", obj.getVnum(), obj.shortDescription);
+    objname = Printf.format("Object #%d (%s)", obj.getVnum(), obj.getShortDescription());
     error |=
         checkBitvectorNames(obj.wearFlags().bits(), wearBitsCount, objname, "object wear") != 0;
     error |=
@@ -2190,14 +2193,16 @@ public final class Db {
     switch (obj.getType()) {
       case DRINKCON:
         {
-          int space = obj.name.lastIndexOf(' ');
+          int space = obj.getName().lastIndexOf(' ');
           String onealias =
-              strlcpyCopy(space >= 0 ? obj.name.substring(space + 1) : obj.name, MAX_INPUT_LENGTH);
+              strlcpyCopy(
+                  space >= 0 ? obj.getName().substring(space + 1) : obj.getName(),
+                  MAX_INPUT_LENGTH);
 
           if (searchBlock(onealias, Liquid.KEYWORDS, TRUE) < 0 && (error = true)) {
             log(
                 "SYSERR: Object #%d (%s) doesn't have drink type as last alias. (%s)",
-                obj.getVnum(), obj.shortDescription, obj.name);
+                obj.getVnum(), obj.getShortDescription(), obj.getName());
           }
         }
       /* Fall through. */
@@ -2205,7 +2210,7 @@ public final class Db {
         if (obj.getVal(1) > obj.getVal(0) && (error = true)) {
           log(
               "SYSERR: Object #%d (%s) contains (%d) more than maximum (%d).",
-              obj.getVnum(), obj.shortDescription, obj.getVal(1), obj.getVal(0));
+              obj.getVnum(), obj.getShortDescription(), obj.getVal(1), obj.getVal(0));
         }
         break;
       case SCROLL:
@@ -2222,7 +2227,7 @@ public final class Db {
         if (obj.getVal(2) > obj.getVal(1) && (error = true)) {
           log(
               "SYSERR: Object #%d (%s) has more charges (%d) than maximum (%d).",
-              obj.getVnum(), obj.shortDescription, obj.getVal(2), obj.getVal(1));
+              obj.getVnum(), obj.getShortDescription(), obj.getVal(2), obj.getVal(1));
         }
         break;
       default:
@@ -2256,7 +2261,7 @@ public final class Db {
     if (error) {
       log(
           "SYSERR: Object #%d (%s) has out of range spell #%d.",
-          obj.getVnum(), obj.shortDescription, obj.getVal(val));
+          obj.getVnum(), obj.getShortDescription(), obj.getVal(val));
     }
 
     if (game.scheck != 0) /* Spell names don't exist in syntax check mode. */ {
@@ -2270,7 +2275,7 @@ public final class Db {
         && (error = true)) {
       log(
           "SYSERR: Object #%d (%s) uses '%s' spell #%d.",
-          obj.getVnum(), obj.shortDescription, spellname, obj.getVal(val));
+          obj.getVnum(), obj.getShortDescription(), spellname, obj.getVal(val));
     }
 
     return error ? 1 : 0;
@@ -2282,7 +2287,7 @@ public final class Db {
     if ((obj.getVal(val) < 0 || obj.getVal(val) > LVL_IMPL) && (error = true)) {
       log(
           "SYSERR: Object #%d (%s) has out of range level #%d.",
-          obj.getVnum(), obj.shortDescription, obj.getVal(val));
+          obj.getVnum(), obj.getShortDescription(), obj.getVal(val));
     }
 
     return error ? 1 : 0;
@@ -2426,7 +2431,7 @@ public final class Db {
     int found = 0;
 
     for (nr = 0; nr <= game.topOfMobt; nr++) {
-      if (Handler.isname(searchname, game.mobProto[nr].player.name) != 0) {
+      if (Handler.isname(searchname, game.mobProto[nr].getPcName()) != 0) {
         Comm.sendToChar(
             ch,
             "%3d. [%5d] %s\r\n",
@@ -2444,13 +2449,13 @@ public final class Db {
     int found = 0;
 
     for (nr = 0; nr <= game.topOfObjt; nr++) {
-      if (Handler.isname(searchname, game.objProto[nr].name) != 0) {
+      if (Handler.isname(searchname, game.objProto[nr].getName()) != 0) {
         Comm.sendToChar(
             ch,
             "%3d. [%5d] %s\r\n",
             ++found,
             game.objIndex[nr].vnum,
-            game.objProto[nr].shortDescription);
+            game.objProto[nr].getShortDescription());
       }
     }
 
@@ -2507,15 +2512,15 @@ public final class Db {
     mob.next = game.characterList;
     game.characterList = mob;
 
-    if (mob.points.maxHit == 0) {
-      mob.points.maxHit = dice(mob.points.hit, mob.points.mana) + mob.points.move;
+    if (mob.getMaxHit() == 0) {
+      mob.setMaxHit(dice(mob.getHit(), mob.getMana()) + mob.getMove());
     } else {
-      mob.points.maxHit = randNumber(mob.points.hit, mob.points.mana);
+      mob.setMaxHit(randNumber(mob.getHit(), mob.getMana()));
     }
 
-    mob.points.hit = mob.points.maxHit;
-    mob.points.mana = mob.points.maxMana;
-    mob.points.move = mob.points.maxMove;
+    mob.setHit(mob.getMaxHit());
+    mob.setMana(mob.getMaxMana());
+    mob.setMove(mob.getMaxMove());
 
     mob.player.time.birth = time(0);
     mob.player.time.played = 0;
@@ -2572,14 +2577,14 @@ public final class Db {
     clearObject(obj);
     /* *obj = obj_proto[i]: value copy of obj_flags and affected[] */
     structAssign(obj, game.objProto[i]);
-    obj.objFlags = new ObjFlagData();
-    structAssign(obj.objFlags, game.objProto[i].objFlags);
-    obj.objFlags.value = game.objProto[i].objFlags.value.clone();
-    obj.affected = new ObjAffectedType[MAX_OBJ_AFFECT];
+    obj.setObjFlags(new ObjFlagData());
+    structAssign(obj.getObjFlags(), game.objProto[i].getObjFlags());
+    obj.getObjFlags().value = game.objProto[i].getObjFlags().value.clone();
+    obj.setAffected(new ObjAffectedType[MAX_OBJ_AFFECT]);
     for (int k = 0; k < MAX_OBJ_AFFECT; k++) {
-      obj.affected[k] = new ObjAffectedType();
-      obj.affected[k].location = game.objProto[i].affected[k].location;
-      obj.affected[k].modifier = game.objProto[i].affected[k].modifier;
+      obj.setAffected(k, new ObjAffectedType());
+      obj.getAffected(k).location = game.objProto[i].getAffected(k).location;
+      obj.getAffected(k).modifier = game.objProto[i].getAffected(k).modifier;
     }
     obj.next = game.objectList;
     game.objectList = obj;
@@ -2775,12 +2780,12 @@ public final class Db {
         case 'D': /* set state of door */
           if (ZCMD.arg2 < 0
               || ZCMD.arg2 >= NUM_OF_DIRS
-              || (game.world[ZCMD.arg1].dirOption[ZCMD.arg2] == null)) {
+              || (game.world[ZCMD.arg1].getDirOption(ZCMD.arg2) == null)) {
             logZoneError(zone, cmdNo, "door does not exist, command disabled");
             lastCmd = 0;
             ZCMD.command = '*';
           } else {
-            RoomDirectionData dd = game.world[ZCMD.arg1].dirOption[ZCMD.arg2];
+            RoomDirectionData dd = game.world[ZCMD.arg1].getDirOption(ZCMD.arg2);
             switch (ZCMD.arg3) {
               case 0:
                 dd.removeFlag(ExitFlag.LOCKED);
@@ -2826,7 +2831,7 @@ public final class Db {
       if (i.character.getLevel() >= LVL_IMMORT) {
         continue;
       }
-      if (game.world[i.character.getInRoom()].zone != zoneNr) {
+      if (game.world[i.character.getInRoom()].getZone() != zoneNr) {
         continue;
       }
 
@@ -2983,16 +2988,16 @@ public final class Db {
 
     ch.player.shortDescr = null;
     ch.player.longDescr = null;
-    ch.player.title = st.title;
+    ch.setTitle(st.title);
     ch.player.description = st.description;
 
-    ch.player.hometown = st.hometown;
+    ch.setHome(st.hometown);
     ch.player.time.birth = st.birth;
     ch.player.time.played = st.played;
     ch.player.time.logon = time(0);
 
-    ch.player.weight = st.weight;
-    ch.player.height = st.height;
+    ch.setWeight(st.weight);
+    ch.setHeight(st.height);
 
     ch.realAbils = structCopy(st.abilities);
     ch.affAbils = structCopy(st.abilities);
@@ -3003,18 +3008,18 @@ public final class Db {
     ch.setPoofout(null);
     ch.setLastTell(NOBODY);
 
-    if (ch.points.maxMana < 100) {
-      ch.points.maxMana = 100;
+    if (ch.getMaxMana() < 100) {
+      ch.setMaxMana(100);
     }
 
-    ch.charSpecials.carryWeight = 0;
-    ch.charSpecials.carryItems = 0;
-    ch.points.armor = 100;
-    ch.points.hitroll = 0;
-    ch.points.damroll = 0;
+    ch.setCarryWeight(0);
+    ch.setCarryItems(0);
+    ch.setAc(100);
+    ch.setHitroll(0);
+    ch.setDamroll(0);
 
-    ch.player.name = st.name;
-    ch.player.passwd = strlcpyCopy(st.pwd, chPasswdSize());
+    ch.setPcName(st.name);
+    ch.setPasswd(strlcpyCopy(st.pwd, chPasswdSize()));
 
     /* Add all spell effects */
     for (i = 0; i < MAX_AFFECT; i++) {
@@ -3089,7 +3094,7 @@ public final class Db {
     ch.player.time.played = st.played;
     ch.player.time.logon = time(0);
 
-    st.hometown = ch.player.hometown;
+    st.hometown = ch.getHome();
     st.weight = ch.getWeight();
     st.height = ch.getHeight();
     st.sex = ch.getSex().value();

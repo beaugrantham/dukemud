@@ -332,7 +332,7 @@ public final class ActComm {
       Comm.act("$p is no good for writing with.", FALSE, ch, pen, null, Comm.TO_CHAR);
     } else if (paper.getType() != ItemType.NOTE) {
       Comm.act("You can't write on $p.", FALSE, ch, paper, null, Comm.TO_CHAR);
-    } else if (paper.actionDescription != null) {
+    } else if (paper.getActionDescription() != null) {
       Comm.sendToChar(ch, "There's something written on it already.\r\n");
     } else {
       /* we can write - hooray! */
@@ -341,7 +341,7 @@ public final class ActComm {
       Comm.act("$n begins to jot down a note.", TRUE, ch, null, null, Comm.TO_ROOM);
       Modify.stringWrite(
           ch.desc,
-          StrRef.of(() -> p.actionDescription, v -> p.actionDescription = v),
+          StrRef.of(() -> p.getActionDescription(), v -> p.setActionDescription(v)),
           MAX_NOTE_LENGTH,
           0,
           null);
@@ -486,7 +486,8 @@ public final class ActComm {
           && !game.world[i.character.getInRoom()].isFlagged(RoomFlag.SOUNDPROOF)) {
 
         if (subcmd == Interpreter.SCMD_SHOUT
-            && ((game.world[ch.getInRoom()].zone != game.world[i.character.getInRoom()].zone)
+            && ((game.world[ch.getInRoom()].getZone()
+                    != game.world[i.character.getInRoom()].getZone())
                 || !i.character.isAwake())) {
           continue;
         }

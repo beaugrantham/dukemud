@@ -1468,11 +1468,11 @@ public final class PlayerClass {
         break;
     }
 
-    ch.points.maxHit += Utils.MAX(1, addHp);
-    ch.points.maxMove += Utils.MAX(1, addMove);
+    ch.setMaxHit(ch.getMaxHit() + Utils.MAX(1, addHp));
+    ch.setMaxMove(ch.getMaxMove() + Utils.MAX(1, addMove));
 
     if (ch.getLevel() > 1) {
-      ch.points.maxMana += addMana;
+      ch.setMaxMana(ch.getMaxMana() + addMana);
     }
 
     if (ch.isMagicUser() || ch.isCleric()) {

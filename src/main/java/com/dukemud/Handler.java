@@ -273,8 +273,8 @@ public final class Handler {
         for (j = 0; j < MAX_OBJ_AFFECT; j++) {
           affectModify(
               ch,
-              ch.getEq(i).affected[j].location,
-              ch.getEq(i).affected[j].modifier,
+              ch.getEq(i).getAffected(j).location,
+              ch.getEq(i).getAffected(j).modifier,
               ch.getEq(i).affectFlags(),
               false);
         }
@@ -292,8 +292,8 @@ public final class Handler {
         for (j = 0; j < MAX_OBJ_AFFECT; j++) {
           affectModify(
               ch,
-              ch.getEq(i).affected[j].location,
-              ch.getEq(i).affected[j].modifier,
+              ch.getEq(i).getAffected(j).location,
+              ch.getEq(i).getAffected(j).modifier,
               ch.getEq(i).affectFlags(),
               true);
         }
@@ -456,7 +456,7 @@ public final class Handler {
     if (ch.getEq(WearPosition.LIGHT) != null) {
       if ((ch.getEq(WearPosition.LIGHT)).getType() == ItemType.LIGHT) {
         if ((ch.getEq(WearPosition.LIGHT)).getVal(2) != 0) /* Light is ON */ {
-          game.world[ch.getInRoom()].light--;
+          game.world[ch.getInRoom()].setLight(game.world[ch.getInRoom()].getLight() - 1);
         }
       }
     }
@@ -492,7 +492,7 @@ public final class Handler {
       if (ch.getEq(WearPosition.LIGHT) != null) {
         if ((ch.getEq(WearPosition.LIGHT)).getType() == ItemType.LIGHT) {
           if ((ch.getEq(WearPosition.LIGHT)).getVal(2) != 0) /* Light ON */ {
-            game.world[room].light++;
+            game.world[room].setLight(game.world[room].getLight() + 1);
           }
         }
       }
@@ -610,7 +610,7 @@ public final class Handler {
     }
 
     if (ch.getEq(pos) != null) {
-      log("SYSERR: Char is already equipped: %s, %s", ch.getName(), obj.shortDescription);
+      log("SYSERR: Char is already equipped: %s, %s", ch.getName(), obj.getShortDescription());
       return;
     }
     if (obj.carriedBy != null) {
@@ -633,7 +633,7 @@ public final class Handler {
 
     ch.setEq(pos, obj);
     obj.wornBy = ch;
-    obj.wornOn = pos.value();
+    obj.setWornOn(pos.value());
 
     if (obj.getType() == ItemType.ARMOR) {
       ch.setAc(ch.getAc() - applyAc(ch, pos));
@@ -642,7 +642,7 @@ public final class Handler {
     if (ch.getInRoom() != NOWHERE) {
       if (pos == WearPosition.LIGHT && obj.getType() == ItemType.LIGHT) {
         if (obj.getVal(2) != 0) /* if light is ON */ {
-          game.world[ch.getInRoom()].light++;
+          game.world[ch.getInRoom()].setLight(game.world[ch.getInRoom()].getLight() + 1);
         }
       }
     } else {
@@ -650,7 +650,8 @@ public final class Handler {
     }
 
     for (j = 0; j < MAX_OBJ_AFFECT; j++) {
-      affectModify(ch, obj.affected[j].location, obj.affected[j].modifier, obj.affectFlags(), true);
+      affectModify(
+          ch, obj.getAffected(j).location, obj.getAffected(j).modifier, obj.affectFlags(), true);
     }
 
     affectTotal(ch);
@@ -667,7 +668,7 @@ public final class Handler {
 
     obj = ch.getEq(pos);
     obj.wornBy = null;
-    obj.wornOn = -1;
+    obj.setWornOn(-1);
 
     if (obj.getType() == ItemType.ARMOR) {
       ch.setAc(ch.getAc() + applyAc(ch, pos));
@@ -676,7 +677,7 @@ public final class Handler {
     if (ch.getInRoom() != NOWHERE) {
       if (pos == WearPosition.LIGHT && obj.getType() == ItemType.LIGHT) {
         if (obj.getVal(2) != 0) /* if light is ON */ {
-          game.world[ch.getInRoom()].light--;
+          game.world[ch.getInRoom()].setLight(game.world[ch.getInRoom()].getLight() - 1);
         }
       }
     } else {
@@ -687,7 +688,7 @@ public final class Handler {
 
     for (j = 0; j < MAX_OBJ_AFFECT; j++) {
       affectModify(
-          ch, obj.affected[j].location, obj.affected[j].modifier, obj.affectFlags(), false);
+          ch, obj.getAffected(j).location, obj.getAffected(j).modifier, obj.affectFlags(), false);
     }
 
     affectTotal(ch);
@@ -764,7 +765,7 @@ public final class Handler {
     }
 
     for (i = game.world[room].people; i != null && number.value != 0; i = i.nextInRoom) {
-      if (isname(name, i.player.name) != 0) {
+      if (isname(name, i.getPcName()) != 0) {
         if (--number.value == 0) {
           return i;
         }
@@ -914,7 +915,7 @@ public final class Handler {
     ObjData temp;
 
     if (obj.wornBy != null) {
-      if (unequipChar(obj.wornBy, WearPosition.fromValue(obj.wornOn)) != obj) {
+      if (unequipChar(obj.wornBy, WearPosition.fromValue(obj.getWornOn())) != obj) {
         log("SYSERR: Inconsistent worn_by and worn_on pointers!!");
       }
     }
@@ -976,7 +977,7 @@ public final class Handler {
           } else if (i == 0) {
             Comm.sendToChar(ch, "Your light sputters out and dies.\r\n");
             Comm.act("$n's light sputters out and dies.", FALSE, ch, null, null, Comm.TO_ROOM);
-            game.world[ch.getInRoom()].light--;
+            game.world[ch.getInRoom()].setLight(game.world[ch.getInRoom()].getLight() - 1);
           }
         }
       }
@@ -1204,7 +1205,7 @@ public final class Handler {
       if (inroom == FIND_CHAR_ROOM && i.getInRoom() != ch.getInRoom()) {
         continue;
       }
-      if (strCmp(i.player.name, name) != 0) /* If not same, continue */ {
+      if (strCmp(i.getPcName(), name) != 0) /* If not same, continue */ {
         continue;
       }
       if (!ch.canSee(i)) {
@@ -1239,7 +1240,7 @@ public final class Handler {
     }
 
     for (i = game.world[ch.getInRoom()].people; i != null && number.value != 0; i = i.nextInRoom) {
-      if (isname(name, i.player.name) != 0) {
+      if (isname(name, i.getPcName()) != 0) {
         if (ch.canSee(i)) {
           if (--number.value == 0) {
             return i;
@@ -1272,7 +1273,7 @@ public final class Handler {
       if (ch.getInRoom() == i.getInRoom()) {
         continue;
       }
-      if (isname(name, i.player.name) == 0) {
+      if (isname(name, i.getPcName()) == 0) {
         continue;
       }
       if (!ch.canSee(i)) {
@@ -1311,7 +1312,7 @@ public final class Handler {
     }
 
     for (i = list; i != null && number.value != 0; i = i.nextContent) {
-      if (isname(name, i.name) != 0) {
+      if (isname(name, i.getName()) != 0) {
         if (ch.canSeeObj(i)) {
           if (--number.value == 0) {
             return i;
@@ -1349,7 +1350,7 @@ public final class Handler {
 
     /* ok.. no luck yet. scan the entire obj list   */
     for (i = game.objectList; i != null && number.value != 0; i = i.next) {
-      if (isname(name, i.name) != 0) {
+      if (isname(name, i.getName()) != 0) {
         if (ch.canSeeObj(i)) {
           if (--number.value == 0) {
             return i;
@@ -1378,7 +1379,7 @@ public final class Handler {
     for (j = 0; j < NUM_WEARS; j++) {
       if (equipment[j] != null
           && ch.canSeeObj(equipment[j])
-          && isname(arg, equipment[j].name) != 0) {
+          && isname(arg, equipment[j].getName()) != 0) {
         if (--number.value == 0) {
           return equipment[j];
         }
@@ -1405,7 +1406,7 @@ public final class Handler {
     for (j = 0; j < NUM_WEARS; j++) {
       if (equipment[j] != null
           && ch.canSeeObj(equipment[j])
-          && isname(arg, equipment[j].name) != 0) {
+          && isname(arg, equipment[j].getName()) != 0) {
         if (--number.value == 0) {
           return j;
         }
@@ -1466,16 +1467,16 @@ public final class Handler {
     newDescr = new ExtraDescrData();
 
     if (amount == 1) {
-      obj.name = "coin gold";
-      obj.shortDescription = "a gold coin";
-      obj.description = "One miserable gold coin is lying here.";
+      obj.setName("coin gold");
+      obj.setShortDescription("a gold coin");
+      obj.setDescription("One miserable gold coin is lying here.");
       newDescr.keyword = "coin gold";
       newDescr.description = "It's just one miserable little gold coin.";
     } else {
-      obj.name = "coins gold";
-      obj.shortDescription = moneyDesc(amount);
+      obj.setName("coins gold");
+      obj.setShortDescription(moneyDesc(amount));
       buf = Printf.format("%s is lying here.", moneyDesc(amount));
-      obj.description = CAP(buf);
+      obj.setDescription(CAP(buf));
 
       newDescr.keyword = "coins gold";
       if (amount < 10) {
@@ -1496,13 +1497,13 @@ public final class Handler {
     }
 
     newDescr.next = null;
-    obj.exDescription = newDescr;
+    obj.setExDescription(newDescr);
 
     obj.setType(ItemType.MONEY);
     obj.wearFlags(Flags.of(ObjWearFlag.TAKE));
     obj.setVal(0, amount);
     obj.setCost(amount);
-    obj.itemNumber = NOTHING;
+    obj.setRnum(NOTHING);
 
     return obj;
   }
@@ -1562,7 +1563,9 @@ public final class Handler {
 
     if (IS_SET(bitvector, FIND_OBJ_EQUIP)) {
       for (found = FALSE, i = 0; i < NUM_WEARS && found == 0; i++) {
-        if (ch.getEq(i) != null && isname(name, ch.getEq(i).name) != 0 && --number.value == 0) {
+        if (ch.getEq(i) != null
+            && isname(name, ch.getEq(i).getName()) != 0
+            && --number.value == 0) {
           tarObj[0] = ch.getEq(i);
           found = TRUE;
         }

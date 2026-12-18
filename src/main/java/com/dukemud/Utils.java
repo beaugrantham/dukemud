@@ -267,7 +267,7 @@ public final class Utils {
         "%s hit death trap #%d (%s)",
         ch.getName(),
         GET_ROOM_VNUM(ch.getInRoom()),
-        game.world[ch.getInRoom()].name);
+        game.world[ch.getInRoom()].getName());
   }
 
   /* the "touch" command, essentially. */
@@ -886,7 +886,7 @@ public final class Utils {
   /* room utils ************************************************************/
 
   public static SectorType SECT(int room) {
-    return VALID_ROOM_RNUM(room) ? game.world[room].sectorType : SectorType.INSIDE;
+    return VALID_ROOM_RNUM(room) ? game.world[room].getSectorType() : SectorType.INSIDE;
   }
 
   public static boolean IS_DARK(int room) {
@@ -902,11 +902,11 @@ public final class Utils {
   }
 
   public static int GET_ROOM_VNUM(int rnum) {
-    return VALID_ROOM_RNUM(rnum) ? game.world[rnum].number : NOWHERE;
+    return VALID_ROOM_RNUM(rnum) ? game.world[rnum].getNumber() : NOWHERE;
   }
 
   public static Special GET_ROOM_SPEC(int room) {
-    return VALID_ROOM_RNUM(room) ? game.world[room].func : null;
+    return VALID_ROOM_RNUM(room) ? game.world[room].getFunc() : null;
   }
 
   /* utils.c: room_is_dark() */
@@ -916,7 +916,7 @@ public final class Utils {
       return false;
     }
 
-    if (game.world[room].light != 0) {
+    if (game.world[room].getLight() != 0) {
       return false;
     }
 

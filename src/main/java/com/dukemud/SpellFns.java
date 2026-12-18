@@ -159,8 +159,8 @@ public final class SpellFns {
                 + "%s failed because you have summon protection on.\r\n"
                 + "Type NOSUMMON to allow other players to summon you.\r\n",
             ch.getName(),
-            game.world[ch.getInRoom()].name,
-            (ch.player.sex == Sex.MALE) ? "He" : "She");
+            game.world[ch.getInRoom()].getName(),
+            (ch.getSex() == Sex.MALE) ? "He" : "She");
 
         sendToChar(ch, "You failed because %s has summon protection on.\r\n", victim.getName());
         mudlog(
@@ -170,7 +170,7 @@ public final class SpellFns {
             "%s failed summoning %s to %s.",
             ch.getName(),
             victim.getName(),
-            game.world[ch.getInRoom()].name);
+            game.world[ch.getInRoom()].getName());
         return;
       }
     }
@@ -202,23 +202,23 @@ public final class SpellFns {
      * Since we're passed the object and not the keyword we can only guess
      * at what the player originally meant to search for. -gg
      */
-    name = Handler.fname(obj.name);
+    name = Handler.fname(obj.getName());
     j = level / 2;
 
     for (i = game.objectList; i != null && (j > 0); i = i.next) {
-      if (Handler.isname(name, i.name) == 0) {
+      if (Handler.isname(name, i.getName()) == 0) {
         continue;
       }
 
       /* C prints "%c%s" with UPPER(*short_description) and the whole string. */
-      sendToChar(ch, "%c%s", UPPER(i.shortDescription.charAt(0)), i.shortDescription);
+      sendToChar(ch, "%c%s", UPPER(i.getShortDescription().charAt(0)), i.getShortDescription());
 
       if (i.carriedBy != null) {
         sendToChar(ch, " is being carried by %s.\r\n", i.carriedBy.pers(ch));
       } else if (i.inRoom != NOWHERE) {
-        sendToChar(ch, " is in %s.\r\n", game.world[i.inRoom].name);
+        sendToChar(ch, " is in %s.\r\n", game.world[i.inRoom].getName());
       } else if (i.inObj != null) {
-        sendToChar(ch, " is in %s.\r\n", i.inObj.shortDescription);
+        sendToChar(ch, " is in %s.\r\n", i.inObj.getShortDescription());
       } else if (i.wornBy != null) {
         sendToChar(ch, " is being worn by %s.\r\n", i.wornBy.pers(ch));
       } else {
@@ -299,7 +299,7 @@ public final class SpellFns {
       sendToChar(
           ch,
           "You feel informed:\r\nObject '%s', Item type: %s\r\n",
-          obj.shortDescription,
+          obj.getShortDescription(),
           bitbuf.toString());
 
       if (obj.affectFlags().bits() != 0) {
@@ -381,13 +381,15 @@ public final class SpellFns {
       }
       found = false;
       for (i = 0; i < MAX_OBJ_AFFECT; i++) {
-        if ((obj.affected[i].location != ApplyType.NONE) && (obj.affected[i].modifier != 0)) {
+        if ((obj.getAffected(i).location != ApplyType.NONE) && (obj.getAffected(i).modifier != 0)) {
           if (!found) {
             sendToChar(ch, "Can affect you as :\r\n");
             found = true;
           }
-          sprinttype(obj.affected[i].location.value(), ApplyType.NAMES, bitbuf, MAX_STRING_LENGTH);
-          sendToChar(ch, "   Affects: %s By %d\r\n", bitbuf.toString(), obj.affected[i].modifier);
+          sprinttype(
+              obj.getAffected(i).location.value(), ApplyType.NAMES, bitbuf, MAX_STRING_LENGTH);
+          sendToChar(
+              ch, "   Affects: %s By %d\r\n", bitbuf.toString(), obj.getAffected(i).modifier);
         }
       }
     } else if (victim != null) {
@@ -449,18 +451,18 @@ public final class SpellFns {
 
     /* Make sure no other affections. */
     for (i = 0; i < MAX_OBJ_AFFECT; i++) {
-      if (obj.affected[i].location != ApplyType.NONE) {
+      if (obj.getAffected(i).location != ApplyType.NONE) {
         return;
       }
     }
 
     obj.setExtraFlag(ObjExtraFlag.MAGIC);
 
-    obj.affected[0].location = ApplyType.HITROLL;
-    obj.affected[0].modifier = 1 + (level >= 18 ? 1 : 0);
+    obj.getAffected(0).location = ApplyType.HITROLL;
+    obj.getAffected(0).modifier = 1 + (level >= 18 ? 1 : 0);
 
-    obj.affected[1].location = ApplyType.DAMROLL;
-    obj.affected[1].modifier = 1 + (level >= 20 ? 1 : 0);
+    obj.getAffected(1).location = ApplyType.DAMROLL;
+    obj.getAffected(1).modifier = 1 + (level >= 20 ? 1 : 0);
 
     if (ch.isGood()) {
       obj.setExtraFlag(ObjExtraFlag.ANTI_EVIL);

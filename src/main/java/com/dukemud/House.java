@@ -280,7 +280,8 @@ public final class House {
     while (!fl.feof()) {
       object = ObjSave.freadObject(fl);
       if (!fl.feof() && object != null && (obj = ObjSave.objFromStore(object, i)) != null) {
-        sendToChar(ch, " [%5d] (%5dau) %s\r\n", obj.getVnum(), obj.getRent(), obj.shortDescription);
+        sendToChar(
+            ch, " [%5d] (%5dau) %s\r\n", obj.getVnum(), obj.getRent(), obj.getShortDescription());
         freeObj(obj);
       }
     }

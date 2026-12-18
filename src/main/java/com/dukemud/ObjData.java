@@ -34,20 +34,20 @@ import com.dukemud.type.ObjWearFlag;
 
 /* ================== Memory Structure for Objects ================== */
 public class ObjData {
-  public int itemNumber; /* Where in data-base */
+  private int itemNumber; /* Where in data-base */
   public int inRoom; /* In what room -1 when conta/carr */
 
-  public ObjFlagData objFlags = new ObjFlagData(); /* Object information               */
-  public ObjAffectedType[] affected = new ObjAffectedType[MAX_OBJ_AFFECT]; /* affects */
+  private ObjFlagData objFlags = new ObjFlagData(); /* Object information               */
+  private ObjAffectedType[] affected = new ObjAffectedType[MAX_OBJ_AFFECT]; /* affects */
 
-  public String name; /* Title of object :get etc.        */
-  public String description; /* When in room                     */
-  public String shortDescription; /* when worn/carry/in cont.         */
-  public String actionDescription; /* What to write when used          */
-  public ExtraDescrData exDescription; /* extra descriptions     */
+  private String name; /* Title of object :get etc.        */
+  private String description; /* When in room                     */
+  private String shortDescription; /* when worn/carry/in cont.         */
+  private String actionDescription; /* What to write when used          */
+  private ExtraDescrData exDescription; /* extra descriptions     */
   public CharData carriedBy; /* Carried by :NULL in room/conta   */
   public CharData wornBy; /* Worn by?       */
-  public int wornOn; /* Worn where?       */
+  private int wornOn; /* Worn where?       */
 
   public ObjData inObj; /* In what object NULL when none    */
   public ObjData contains; /* Contains objects                 */
@@ -59,6 +59,86 @@ public class ObjData {
     for (int i = 0; i < MAX_OBJ_AFFECT; i++) {
       affected[i] = new ObjAffectedType();
     }
+  }
+
+  /** C: obj->name (keywords) */
+  public String getName() {
+    return name;
+  }
+
+  public void setName(String value) {
+    name = value;
+  }
+
+  /** C: obj->description (shown in a room) */
+  public String getDescription() {
+    return description;
+  }
+
+  public void setDescription(String value) {
+    description = value;
+  }
+
+  /** C: obj->short_description */
+  public String getShortDescription() {
+    return shortDescription;
+  }
+
+  public void setShortDescription(String value) {
+    shortDescription = value;
+  }
+
+  /** C: obj->action_description */
+  public String getActionDescription() {
+    return actionDescription;
+  }
+
+  public void setActionDescription(String value) {
+    actionDescription = value;
+  }
+
+  /** C: obj->ex_description */
+  public ExtraDescrData getExDescription() {
+    return exDescription;
+  }
+
+  public void setExDescription(ExtraDescrData value) {
+    exDescription = value;
+  }
+
+  /** C: obj->worn_on */
+  public int getWornOn() {
+    return wornOn;
+  }
+
+  public void setWornOn(int value) {
+    wornOn = value;
+  }
+
+  /** C: obj->obj_flags, the raw struct (most callers want getType() and the other accessors) */
+  public ObjFlagData getObjFlags() {
+    return objFlags;
+  }
+
+  public void setObjFlags(ObjFlagData value) {
+    objFlags = value;
+  }
+
+  /** C: obj->affected, the MAX_OBJ_AFFECT slots. */
+  public ObjAffectedType[] getAffected() {
+    return affected;
+  }
+
+  public ObjAffectedType getAffected(int i) {
+    return affected[i];
+  }
+
+  public void setAffected(ObjAffectedType[] value) {
+    affected = value;
+  }
+
+  public void setAffected(int i, ObjAffectedType value) {
+    affected[i] = value;
   }
 
   /* container flags: kept in value[1] of a container (CONT_*) */

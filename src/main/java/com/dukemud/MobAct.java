@@ -106,7 +106,8 @@ public final class MobAct {
           && ch.canGo(door)
           && !game.world[ch.exit(door).toRoom].isFlagged(RoomFlag.NOMOB, RoomFlag.DEATH)
           && (!ch.isMobFlagged(MobFlag.STAY_ZONE)
-              || (game.world[ch.exit(door).toRoom].zone == game.world[ch.getInRoom()].zone))) {
+              || (game.world[ch.exit(door).toRoom].getZone()
+                  == game.world[ch.getInRoom()].getZone()))) {
         ActMovement.performMove(ch, door, 1);
       }
 

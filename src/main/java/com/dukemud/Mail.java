@@ -766,20 +766,20 @@ public final class Mail {
     }
     while (hasMail(ch.getIdnum()) != 0) {
       obj = createObj();
-      obj.itemNumber = NOTHING;
-      obj.name = "mail paper letter";
-      obj.shortDescription = "a piece of mail";
-      obj.description = "Someone has left a piece of mail here.";
+      obj.setRnum(NOTHING);
+      obj.setName("mail paper letter");
+      obj.setShortDescription("a piece of mail");
+      obj.setDescription("Someone has left a piece of mail here.");
 
       obj.setType(ItemType.NOTE);
       obj.wearFlags(Flags.of(ObjWearFlag.TAKE, ObjWearFlag.HOLD));
       obj.setWeight(1);
       obj.setCost(30);
       obj.setRent(10);
-      obj.actionDescription = readDelete(ch.getIdnum());
+      obj.setActionDescription(readDelete(ch.getIdnum()));
 
-      if (obj.actionDescription == null) {
-        obj.actionDescription = "Mail system error - please report.  Error #11.\r\n";
+      if (obj.getActionDescription() == null) {
+        obj.setActionDescription("Mail system error - please report.  Error #11.\r\n");
       }
 
       objToChar(obj, ch);

@@ -413,7 +413,7 @@ public final class Castle {
   public static void fryVictim(CharData ch) {
     CharData tch;
 
-    if (ch.points.mana < 10) {
+    if (ch.getMana() < 10) {
       return;
     }
 
@@ -450,7 +450,7 @@ public final class Castle {
         break;
     }
 
-    ch.points.mana -= 10;
+    ch.setMana(ch.getMana() - 10);
 
     return;
   }

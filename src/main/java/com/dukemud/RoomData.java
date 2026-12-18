@@ -28,22 +28,116 @@ import com.dukemud.type.SectorType;
 
 /* ================== Memory Structure for room ======================= */
 public class RoomData {
-  public int number; /* Rooms number (vnum)       */
-  public int zone; /* Room zone (for resetting)          */
-  public SectorType sectorType = SectorType.INSIDE; /* sector type (move/hide)            */
-  public String name; /* Rooms name 'You are ...'           */
-  public String description; /* Shown when entered                 */
-  public ExtraDescrData exDescription; /* for examine/look       */
-  public RoomDirectionData[] dirOption = new RoomDirectionData[NUM_OF_DIRS]; /* Directions */
+  private int number; /* Rooms number (vnum)       */
+  private int zone; /* Room zone (for resetting)          */
+  private SectorType sectorType = SectorType.INSIDE; /* sector type (move/hide)            */
+  private String name; /* Rooms name 'You are ...'           */
+  private String description; /* Shown when entered                 */
+  private ExtraDescrData exDescription; /* for examine/look       */
+  private RoomDirectionData[] dirOption = new RoomDirectionData[NUM_OF_DIRS]; /* Directions */
+
+  /** C: room->number (the vnum) */
+  public int getNumber() {
+    return number;
+  }
+
+  public void setNumber(int value) {
+    number = value;
+  }
+
+  /** C: room->zone */
+  public int getZone() {
+    return zone;
+  }
+
+  public void setZone(int value) {
+    zone = value;
+  }
+
+  /** C: room->sector_type */
+  public SectorType getSectorType() {
+    return sectorType;
+  }
+
+  public void setSectorType(SectorType value) {
+    sectorType = value;
+  }
+
+  /** C: room->name */
+  public String getName() {
+    return name;
+  }
+
+  public void setName(String value) {
+    name = value;
+  }
+
+  /** C: room->description */
+  public String getDescription() {
+    return description;
+  }
+
+  public void setDescription(String value) {
+    description = value;
+  }
+
+  /** C: room->ex_description */
+  public ExtraDescrData getExDescription() {
+    return exDescription;
+  }
+
+  public void setExDescription(ExtraDescrData value) {
+    exDescription = value;
+  }
+
+  /** C: room->room_flags as a raw bitvector (see flags()) */
+  public int getRoomFlags() {
+    return roomFlags;
+  }
+
+  public void setRoomFlags(int value) {
+    roomFlags = value;
+  }
+
+  /** C: room->light */
+  public int getLight() {
+    return light;
+  }
+
+  public void setLight(int value) {
+    light = value;
+  }
+
+  /** C: room->func */
+  public Special getFunc() {
+    return func;
+  }
+
+  public void setFunc(Special value) {
+    func = value;
+  }
+
+  /** C: room->dir_option[], indexed by direction number; null where there is no exit. */
+  public RoomDirectionData[] getDirOption() {
+    return dirOption;
+  }
+
+  public RoomDirectionData getDirOption(int dir) {
+    return dirOption[dir];
+  }
+
+  public void setDirOption(int dir, RoomDirectionData value) {
+    dirOption[dir] = value;
+  }
 
   public RoomDirectionData exit(Direction d) {
     return dirOption[d.value()];
   }
 
-  public int roomFlags; /* DEATH,DARK ... etc (raw bitvector, see flags()) */
+  private int roomFlags; /* DEATH,DARK ... etc (raw bitvector, see flags()) */
 
-  public int light; /* Number of lightsources in room     */
-  public Special func;
+  private int light; /* Number of lightsources in room     */
+  private Special func;
 
   public ObjData contents; /* List of items in room              */
   public CharData people; /* List of NPC / PC in room           */

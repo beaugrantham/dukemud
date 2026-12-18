@@ -240,7 +240,7 @@ public final class Olc {
       case OLC_NAME:
         switch (mode) {
           case OLC_ROOM:
-            olcString(StrRef.of(() -> fr.name, v -> fr.name = v), MAX_ROOM_NAME, arg);
+            olcString(StrRef.of(() -> fr.getName(), v -> fr.setName(v)), MAX_ROOM_NAME, arg);
             break;
           case OLC_MOB:
             olcString(
@@ -250,7 +250,7 @@ public final class Olc {
             break;
           case OLC_OBJ:
             olcString(
-                StrRef.of(() -> fo.shortDescription, v -> fo.shortDescription = v),
+                StrRef.of(() -> fo.getShortDescription(), v -> fo.setShortDescription(v)),
                 MAX_OBJ_NAME,
                 arg);
             break;
@@ -262,7 +262,10 @@ public final class Olc {
       case OLC_DESC:
         switch (mode) {
           case OLC_ROOM:
-            olcString(StrRef.of(() -> fr.description, v -> fr.description = v), MAX_ROOM_DESC, arg);
+            olcString(
+                StrRef.of(() -> fr.getDescription(), v -> fr.setDescription(v)),
+                MAX_ROOM_DESC,
+                arg);
             break;
           case OLC_MOB:
             olcString(
@@ -271,7 +274,8 @@ public final class Olc {
                 arg);
             break;
           case OLC_OBJ:
-            olcString(StrRef.of(() -> fo.description, v -> fo.description = v), MAX_OBJ_DESC, arg);
+            olcString(
+                StrRef.of(() -> fo.getDescription(), v -> fo.setDescription(v)), MAX_OBJ_DESC, arg);
             break;
           default:
             break;

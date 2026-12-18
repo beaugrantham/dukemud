@@ -54,8 +54,8 @@ public class CharData {
   public int pfilepos; /* playerfile pos   */
   public int nr; /* Mob's rnum   */
   public int inRoom; /* Location (real room number)   */
-  public int wasInRoom; /* location for linkdead people  */
-  public int wait; /* wait for how many loops   */
+  private int wasInRoom; /* location for linkdead people  */
+  private int wait; /* wait for how many loops   */
 
   public CharPlayerData player = new CharPlayerData(); /* Normal data                   */
   public CharAbilityData realAbils = new CharAbilityData(); /* Abilities without modifiers   */

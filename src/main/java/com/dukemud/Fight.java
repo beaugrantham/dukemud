@@ -268,7 +268,7 @@ public final class Fight {
         "PC Killer bit set on %s for initiating attack on %s at %s.",
         ch.getName(),
         vict.getName(),
-        game.world[vict.getInRoom()].name);
+        game.world[vict.getInRoom()].getName());
   }
 
   /* start one char fighting another (yes, it is horrible, I know... )  */
@@ -332,15 +332,15 @@ public final class Fight {
 
     corpse = Db.createObj();
 
-    corpse.itemNumber = NOTHING;
+    corpse.setRnum(NOTHING);
     corpse.inRoom = NOWHERE;
-    corpse.name = "corpse";
+    corpse.setName("corpse");
 
     buf2 = Printf.format("The corpse of %s is lying here.", ch.getName());
-    corpse.description = buf2;
+    corpse.setDescription(buf2);
 
     buf2 = Printf.format("the corpse of %s", ch.getName());
-    corpse.shortDescription = buf2;
+    corpse.setShortDescription(buf2);
 
     corpse.setType(ItemType.CONTAINER);
     corpse.wearFlags(Flags.of(ObjWearFlag.TAKE));
@@ -916,7 +916,7 @@ public final class Fight {
             "%s killed by %s at %s",
             victim.getName(),
             ch.getName(),
-            game.world[victim.getInRoom()].name);
+            game.world[victim.getInRoom()].getName());
         if (ch.isMobFlagged(MobFlag.MEMORY)) {
           MobAct.forget(ch, victim);
         }

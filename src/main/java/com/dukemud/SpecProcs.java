@@ -762,9 +762,9 @@ public final class SpecProcs {
           pet.setAffectFlag(AffectFlag.CHARM);
 
           if (petName.length() != 0) {
-            String nb = Printf.format("%s %s", pet.player.name, petName);
+            String nb = Printf.format("%s %s", pet.getPcName(), petName);
             /* free(pet->player.name); don't free the prototype! */
-            pet.player.name = strlcpyCopy(nb, MAX_STRING_LENGTH);
+            pet.setPcName(strlcpyCopy(nb, MAX_STRING_LENGTH));
 
             nb =
                 Printf.format(

@@ -458,27 +458,30 @@ public final class ActWizard {
     ObjData j;
     CharData k;
 
-    sendToChar(ch, "Room name: %s%s%s\r\n", CCCYN(ch, cNRM), rm.name, CCNRM(ch, cNRM));
+    sendToChar(ch, "Room name: %s%s%s\r\n", CCCYN(ch, cNRM), rm.getName(), CCNRM(ch, cNRM));
 
-    sprinttype(rm.sectorType.value(), SectorType.NAMES, buf2, MAX_STRING_LENGTH);
+    sprinttype(rm.getSectorType().value(), SectorType.NAMES, buf2, MAX_STRING_LENGTH);
     sendToChar(
         ch,
         "Zone: [%3d], VNum: [%s%5d%s], RNum: [%5d], Type: %s\r\n",
-        game.zoneTable[rm.zone].number,
+        game.zoneTable[rm.getZone()].number,
         CCGRN(ch, cNRM),
-        rm.number,
+        rm.getNumber(),
         CCNRM(ch, cNRM),
         ch.getInRoom(),
         buf2);
 
     sprintbit(rm.flags().bits(), RoomFlag.NAMES, buf2, MAX_STRING_LENGTH);
-    sendToChar(ch, "SpecProc: %s, Flags: %s\r\n", rm.func == null ? "None" : "Exists", buf2);
+    sendToChar(ch, "SpecProc: %s, Flags: %s\r\n", rm.getFunc() == null ? "None" : "Exists", buf2);
 
-    sendToChar(ch, "Description:\r\n%s", rm.description != null ? rm.description : "  None.\r\n");
+    sendToChar(
+        ch,
+        "Description:\r\n%s",
+        rm.getDescription() != null ? rm.getDescription() : "  None.\r\n");
 
-    if (rm.exDescription != null) {
+    if (rm.getExDescription() != null) {
       sendToChar(ch, "Extra descs:%s", CCCYN(ch, cNRM));
-      for (desc = rm.exDescription; desc != null; desc = desc.next) {
+      for (desc = rm.getExDescription(); desc != null; desc = desc.next) {
         sendToChar(ch, " %s", desc.keyword);
       }
       sendToChar(ch, "%s\r\n", CCNRM(ch, cNRM));
@@ -515,7 +518,7 @@ public final class ActWizard {
           continue;
         }
 
-        column += sendToChar(ch, "%s %s", found++ != 0 ? "," : "", j.shortDescription);
+        column += sendToChar(ch, "%s %s", found++ != 0 ? "," : "", j.getShortDescription());
         if (column >= 62) {
           sendToChar(ch, "%s\r\n", j.nextContent != null ? "," : "");
           found = FALSE;
@@ -572,9 +575,9 @@ public final class ActWizard {
         ch,
         "Name: '%s%s%s', Aliases: %s\r\n",
         CCYEL(ch, cNRM),
-        j.shortDescription != null ? j.shortDescription : "<None>",
+        j.getShortDescription() != null ? j.getShortDescription() : "<None>",
         CCNRM(ch, cNRM),
-        j.name);
+        j.getName());
 
     sprinttype(j.getType().value(), ItemType.NAMES, buf, MAX_STRING_LENGTH);
     sendToChar(
@@ -587,9 +590,9 @@ public final class ActWizard {
         buf,
         j.getSpec() != null ? "Exists" : "None");
 
-    if (j.exDescription != null) {
+    if (j.getExDescription() != null) {
       sendToChar(ch, "Extra descs:%s", CCCYN(ch, cNRM));
-      for (desc = j.exDescription; desc != null; desc = desc.next) {
+      for (desc = j.getExDescription(); desc != null; desc = desc.next) {
         sendToChar(ch, " %s", desc.keyword);
       }
       sendToChar(ch, "%s\r\n", CCNRM(ch, cNRM));
@@ -616,13 +619,13 @@ public final class ActWizard {
         ch,
         "In room: %d (%s), ",
         GET_ROOM_VNUM(j.inRoom),
-        j.inRoom == NOWHERE ? "Nowhere" : game.world[j.inRoom].name);
+        j.inRoom == NOWHERE ? "Nowhere" : game.world[j.inRoom].getName());
 
     /*
      * NOTE: In order to make it this far, we must already be able to see the
      *       character holding the object. Therefore, we do not need CAN_SEE().
      */
-    sendToChar(ch, "In object: %s, ", j.inObj != null ? j.inObj.shortDescription : "None");
+    sendToChar(ch, "In object: %s, ", j.inObj != null ? j.inObj.getShortDescription() : "None");
     sendToChar(ch, "Carried by: %s, ", j.carriedBy != null ? j.carriedBy.getName() : "Nobody");
     sendToChar(ch, "Worn by: %s\r\n", j.wornBy != null ? j.wornBy.getName() : "Nobody");
 
@@ -719,7 +722,7 @@ public final class ActWizard {
       column = 9; /* ^^^ strlen ^^^ */
 
       for (found = 0, j2 = j.contains; j2 != null; j2 = j2.nextContent) {
-        column += sendToChar(ch, "%s %s", found++ != 0 ? "," : "", j2.shortDescription);
+        column += sendToChar(ch, "%s %s", found++ != 0 ? "," : "", j2.getShortDescription());
         if (column >= 62) {
           sendToChar(ch, "%s\r\n", j2.nextContent != null ? "," : "");
           found = FALSE;
@@ -732,9 +735,9 @@ public final class ActWizard {
     found = FALSE;
     sendToChar(ch, "Affections:");
     for (i = 0; i < MAX_OBJ_AFFECT; i++) {
-      if (j.affected[i].modifier != 0) {
-        sprinttype(j.affected[i].location.value(), ApplyType.NAMES, buf, MAX_STRING_LENGTH);
-        sendToChar(ch, "%s %+d to %s", found++ != 0 ? "," : "", j.affected[i].modifier, buf);
+      if (j.getAffected(i).modifier != 0) {
+        sprinttype(j.getAffected(i).location.value(), ApplyType.NAMES, buf, MAX_STRING_LENGTH);
+        sendToChar(ch, "%s %+d to %s", found++ != 0 ? "," : "", j.getAffected(i).modifier, buf);
       }
     }
     if (found == 0) {
@@ -768,17 +771,17 @@ public final class ActWizard {
       sendToChar(
           ch,
           "Alias: %s, VNum: [%5d], RNum: [%5d]\r\n",
-          k.player.name,
+          k.getPcName(),
           k.getMobVnum(),
           k.getMobRnum());
     }
 
-    sendToChar(ch, "Title: %s\r\n", k.player.title != null ? k.player.title : "<None>");
+    sendToChar(ch, "Title: %s\r\n", k.getTitle() != null ? k.getTitle() : "<None>");
 
     sendToChar(ch, "L-Des: %s", k.player.longDescr != null ? k.player.longDescr : "<None>\r\n");
 
     sprinttype(
-        k.player.chclass.value(),
+        k.getCharClass().value(),
         k.isNpc() ? npcClassTypes : PlayerClass.pcClassTypes,
         buf,
         MAX_STRING_LENGTH);
@@ -816,7 +819,7 @@ public final class ActWizard {
       sendToChar(
           ch,
           "Hometown: [%d], Speaks: [%d/%d/%d], (STL[%d]/per[%d]/NSTL[%d])\r\n",
-          k.player.hometown,
+          k.getHome(),
           k.getTalk(0) ? 1 : 0,
           k.getTalk(1) ? 1 : 0,
           k.getTalk(2) ? 1 : 0,
@@ -879,8 +882,8 @@ public final class ActWizard {
         "AC: [%d%+d/10], Hitroll: [%2d], Damroll: [%2d], Saving throws: [%d/%d/%d/%d/%d]\r\n",
         k.getAc(),
         dexApp[k.getDex()].defensive,
-        k.points.hitroll,
-        k.points.damroll,
+        k.getHitroll(),
+        k.getDamroll(),
         k.getSave(0),
         k.getSave(1),
         k.getSave(2),
@@ -904,7 +907,7 @@ public final class ActWizard {
     }
 
     if (k.isNpc()) {
-      sprinttype(k.mobSpecials.defaultPos.value(), Position.NAMES, buf, MAX_STRING_LENGTH);
+      sprinttype(k.getDefaultPos().value(), Position.NAMES, buf, MAX_STRING_LENGTH);
       sendToChar(ch, ", Default position: %s\r\n", buf);
       sprintbit(k.mobFlags().bits(), MobFlag.NAMES, buf, MAX_STRING_LENGTH);
       sendToChar(ch, "NPC flags: %s%s%s\r\n", CCCYN(ch, cNRM), buf, CCNRM(ch, cNRM));
@@ -2080,7 +2083,7 @@ public final class ActWizard {
           ch.getName());
       return;
     } else if (arg.charAt(0) == '.') {
-      i = game.world[ch.getInRoom()].zone;
+      i = game.world[ch.getInRoom()].getZone();
     } else {
       j = atoi(arg.toString());
       for (i = 0; i <= game.topOfZoneTable; i++) {
@@ -2378,7 +2381,7 @@ public final class ActWizard {
       case 1:
         /* tightened up by JE 4/6/93 */
         if (self) {
-          buf.append(printZoneToBuf(game.world[ch.getInRoom()].zone));
+          buf.append(printZoneToBuf(game.world[ch.getInRoom()].getZone()));
         } else if (!value.isEmpty() && isNumber(value) != 0) {
           for (zvn = atoi(value), zrn = 0;
               zrn <= game.topOfZoneTable && game.zoneTable[zrn].number != zvn;
@@ -2503,7 +2506,7 @@ public final class ActWizard {
                       len,
                       SIZEOF_BUF,
                       Printf.format(
-                          "%2d: [%5d] %s\r\n", ++k, GET_ROOM_VNUM(i), game.world[i].name));
+                          "%2d: [%5d] %s\r\n", ++k, GET_ROOM_VNUM(i), game.world[i].getName()));
               if (len + nlen >= SIZEOF_BUF) {
                 break;
               }
@@ -2525,7 +2528,8 @@ public final class ActWizard {
                     buf,
                     len,
                     SIZEOF_BUF,
-                    Printf.format("%2d: [%5d] %s\r\n", ++j, GET_ROOM_VNUM(i), game.world[i].name));
+                    Printf.format(
+                        "%2d: [%5d] %s\r\n", ++j, GET_ROOM_VNUM(i), game.world[i].getName()));
             if (len + nlen >= SIZEOF_BUF) {
               break;
             }
@@ -2546,7 +2550,8 @@ public final class ActWizard {
                     buf,
                     len,
                     SIZEOF_BUF,
-                    Printf.format("%2d: [%5d] %s\r\n", ++j, GET_ROOM_VNUM(i), game.world[i].name));
+                    Printf.format(
+                        "%2d: [%5d] %s\r\n", ++j, GET_ROOM_VNUM(i), game.world[i].getName()));
             if (len + nlen >= SIZEOF_BUF) {
               break;
             }
@@ -2762,32 +2767,32 @@ public final class ActWizard {
         break;
       case 4:
         value = RANGE(1, 5000, value);
-        vict.points.maxHit = value;
+        vict.setMaxHit(value);
         affectTotal(vict);
         break;
       case 5:
         value = RANGE(1, 5000, value);
-        vict.points.maxMana = value;
+        vict.setMaxMana(value);
         affectTotal(vict);
         break;
       case 6:
         value = RANGE(1, 5000, value);
-        vict.points.maxMove = value;
+        vict.setMaxMove(value);
         affectTotal(vict);
         break;
       case 7:
-        value = RANGE(-9, vict.points.maxHit, value);
-        vict.points.hit = value;
+        value = RANGE(-9, vict.getMaxHit(), value);
+        vict.setHit(value);
         affectTotal(vict);
         break;
       case 8:
-        value = RANGE(0, vict.points.maxMana, value);
-        vict.points.mana = value;
+        value = RANGE(0, vict.getMaxMana(), value);
+        vict.setMana(value);
         affectTotal(vict);
         break;
       case 9:
-        value = RANGE(0, vict.points.maxMove, value);
-        vict.points.move = value;
+        value = RANGE(0, vict.getMaxMove(), value);
+        vict.setMove(value);
         affectTotal(vict);
         break;
       case 10:
@@ -2860,7 +2865,7 @@ public final class ActWizard {
         break;
       case 18:
         value = RANGE(-100, 100, value);
-        vict.points.armor = value;
+        vict.setAc(value);
         affectTotal(vict);
         break;
       case 19:
@@ -2873,16 +2878,16 @@ public final class ActWizard {
         break;
       case 21:
         value = RANGE(0, 50000000, value);
-        vict.points.exp = value;
+        vict.setExp(value);
         break;
       case 22:
         value = RANGE(-20, 20, value);
-        vict.points.hitroll = value;
+        vict.setHitroll(value);
         affectTotal(vict);
         break;
       case 23:
         value = RANGE(-20, 20, value);
-        vict.points.damroll = value;
+        vict.setDamroll(value);
         affectTotal(vict);
         break;
       case 24:
@@ -2956,7 +2961,7 @@ public final class ActWizard {
           return (0);
         }
         value = RANGE(0, LVL_IMPL, value);
-        vict.player.level = value;
+        vict.setLevel(value);
         break;
       case 35:
         if ((rnum = realRoom(value)) == NOWHERE) {

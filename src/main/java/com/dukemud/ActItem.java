@@ -190,7 +190,7 @@ public final class ActItem {
             nextObj = obj.nextContent;
             if (obj != cont
                 && ch.canSeeObj(obj)
-                && (objDotmode == FIND_ALL || isname(theobj.v, obj.name) != 0)) {
+                && (objDotmode == FIND_ALL || isname(theobj.v, obj.getName()) != 0)) {
               found = 1;
               performPut(ch, obj, cont);
             }
@@ -293,7 +293,7 @@ public final class ActItem {
       }
       for (obj = cont.contains; obj != null; obj = nextObj) {
         nextObj = obj.nextContent;
-        if (ch.canSeeObj(obj) && (objDotmode == FIND_ALL || isname(arg, obj.name) != 0)) {
+        if (ch.canSeeObj(obj) && (objDotmode == FIND_ALL || isname(arg, obj.getName()) != 0)) {
           found = 1;
           performGetFromContainer(ch, obj, cont, mode);
         }
@@ -349,7 +349,7 @@ public final class ActItem {
       }
       for (obj = game.world[ch.getInRoom()].contents; obj != null; obj = nextObj) {
         nextObj = obj.nextContent;
-        if (ch.canSeeObj(obj) && (dotmode == FIND_ALL || isname(arg, obj.name) != 0)) {
+        if (ch.canSeeObj(obj) && (dotmode == FIND_ALL || isname(arg, obj.getName()) != 0)) {
           found = 1;
           performGetFromRoom(ch, obj);
         }
@@ -417,7 +417,8 @@ public final class ActItem {
           return;
         }
         for (cont = ch.carrying; cont != null; cont = cont.nextContent) {
-          if (ch.canSeeObj(cont) && (contDotmode == FIND_ALL || isname(arg2, cont.name) != 0)) {
+          if (ch.canSeeObj(cont)
+              && (contDotmode == FIND_ALL || isname(arg2, cont.getName()) != 0)) {
             if (cont.getType() == ItemType.CONTAINER) {
               found = 1;
               getFromContainer(ch, cont, a1, FIND_OBJ_INV, amount);
@@ -428,7 +429,8 @@ public final class ActItem {
           }
         }
         for (cont = game.world[ch.getInRoom()].contents; cont != null; cont = cont.nextContent) {
-          if (ch.canSeeObj(cont) && (contDotmode == FIND_ALL || isname(arg2, cont.name) != 0)) {
+          if (ch.canSeeObj(cont)
+              && (contDotmode == FIND_ALL || isname(arg2, cont.getName()) != 0)) {
             if (cont.getType() == ItemType.CONTAINER) {
               getFromContainer(ch, cont, a1, FIND_OBJ_ROOM, amount);
               found = 1;
@@ -788,7 +790,7 @@ public final class ActItem {
         } else {
           for (obj = ch.carrying; obj != null; obj = nextObj) {
             nextObj = obj.nextContent;
-            if (ch.canSeeObj(obj) && ((dotmode == FIND_ALL || isname(arg, obj.name) != 0))) {
+            if (ch.canSeeObj(obj) && ((dotmode == FIND_ALL || isname(arg, obj.getName()) != 0))) {
               performGive(ch, vict, obj);
             }
           }
@@ -826,10 +828,10 @@ public final class ActItem {
     }
 
     liqname = obj.getLiquid().keyword();
-    if (isname(liqname, obj.name) == 0) {
+    if (isname(liqname, obj.getName()) == 0) {
       log(
           "SYSERR: Can't remove liquid '%s' from '%s' (%d) item.",
-          liqname, obj.name, obj.itemNumber);
+          liqname, obj.getName(), obj.getRnum());
       return;
     }
 
@@ -838,7 +840,7 @@ public final class ActItem {
 
     int cur = 0;
     int next;
-    String name = obj.name;
+    String name = obj.getName();
     for (; cur >= 0; cur = next) {
       if (cur < name.length() && name.charAt(cur) == ' ') {
         cur++;
@@ -860,7 +862,7 @@ public final class ActItem {
       newName.append(name, cur, cur + cpylen);
     }
 
-    obj.name = newName.toString();
+    obj.setName(newName.toString());
   }
 
   public static void nameToDrinkcon(ObjData obj, Liquid type) {
@@ -868,7 +870,7 @@ public final class ActItem {
       return;
     }
 
-    obj.name = obj.name + " " + type.keyword();
+    obj.setName(obj.getName() + " " + type.keyword());
   }
 
   public static void doDrink(CharData ch, String argument, Command cmd, int subcmd) {
@@ -1527,7 +1529,7 @@ public final class ActItem {
         for (i = 0; i < NUM_WEARS; i++) {
           if (ch.getEq(i) != null
               && ch.canSeeObj(ch.getEq(i))
-              && isname(arg, ch.getEq(i).name) != 0) {
+              && isname(arg, ch.getEq(i).getName()) != 0) {
             performRemove(ch, WearPosition.fromValue(i));
             found = 1;
           }

@@ -495,7 +495,7 @@ public final class Shop {
             }
           }
           if (ObjExtraFlag.NAMES[eindex].charAt(0) == '\n') {
-            push(vals, isname(name, obj.name));
+            push(vals, isname(name, obj.getName()));
           }
         } else {
           if (temp != OPER_OPEN_PAREN) {
@@ -571,8 +571,8 @@ public final class Shop {
     }
 
     for (aindex = 0; aindex < MAX_OBJ_AFFECT; aindex++) {
-      if ((obj1.affected[aindex].location != obj2.affected[aindex].location)
-          || (obj1.affected[aindex].modifier != obj2.affected[aindex].modifier)) {
+      if ((obj1.getAffected(aindex).location != obj2.getAffected(aindex).location)
+          || (obj1.getAffected(aindex).modifier != obj2.getAffected(aindex).modifier)) {
         return (FALSE);
       }
     }
@@ -619,8 +619,8 @@ public final class Shop {
     String ptr;
 
     if (obj != null) {
-      len = obj.shortDescription.length(); /* strlcpy returns strlen(src) */
-      buf = sn(obj.shortDescription, 256);
+      len = obj.getShortDescription().length(); /* strlcpy returns strlen(src) */
+      buf = sn(obj.getShortDescription(), 256);
     } else {
       int dot = name.indexOf('.');
       if (dot < 0) {
@@ -652,7 +652,7 @@ public final class Shop {
     }
 
     for (i = list, j = 1; i != null && (j <= number); i = i.nextContent) {
-      if (isname(tmp.get(), i.name) != 0) {
+      if (isname(tmp.get(), i.getName()) != 0) {
         if (ch.canSeeObj(i) && sameObj(lastMatch, i) == 0) {
           if (j == number) {
             return (i);
@@ -808,11 +808,11 @@ public final class Shop {
       }
     }
     if (ch.getCarryItems() + 1 > ch.canCarryN()) {
-      sendToChar(ch, "%s: You can't carry any more items.\r\n", fname(obj.name));
+      sendToChar(ch, "%s: You can't carry any more items.\r\n", fname(obj.getName()));
       return;
     }
     if (ch.getCarryWeight() + obj.getWeight() > ch.canCarryW()) {
-      sendToChar(ch, "%s: You can't carry that much weight.\r\n", fname(obj.name));
+      sendToChar(ch, "%s: You can't carry that much weight.\r\n", fname(obj.getName()));
       return;
     }
     while (obj != null
@@ -1154,10 +1154,11 @@ public final class Shop {
         if (obj.getVal(1) != 0) {
           itemname =
               sn(
-                  Printf.format("%s of %s", obj.shortDescription, obj.getLiquid().displayName()),
+                  Printf.format(
+                      "%s of %s", obj.getShortDescription(), obj.getLiquid().displayName()),
                   128);
         } else {
-          itemname = sn(obj.shortDescription, 128);
+          itemname = sn(obj.getShortDescription(), 128);
         }
         break;
 
@@ -1167,12 +1168,13 @@ public final class Shop {
             sn(
                 Printf.format(
                     "%s%s",
-                    obj.shortDescription, obj.getVal(2) < obj.getVal(1) ? " (partially used)" : ""),
+                    obj.getShortDescription(),
+                    obj.getVal(2) < obj.getVal(1) ? " (partially used)" : ""),
                 128);
         break;
 
       default:
-        itemname = sn(obj.shortDescription, 128);
+        itemname = sn(obj.getShortDescription(), 128);
         break;
     }
     itemname = CAP(itemname);
@@ -1232,7 +1234,7 @@ public final class Shop {
             cnt++;
           } else {
             lindex++;
-            if (name.isEmpty() || isname(name, lastObj.name) != 0) {
+            if (name.isEmpty() || isname(name, lastObj.getName()) != 0) {
               strncat(
                   buf,
                   listObject(lastObj, cnt, lindex, shopNr, keeper, ch),
@@ -1255,7 +1257,7 @@ public final class Shop {
     } else if (!name.isEmpty() && found == 0) /* nothing the char was looking for was found */ {
       sendToChar(ch, "Presently, none of those are for sale.\r\n");
     } else {
-      if (name.isEmpty() || isname(name, lastObj.name) != 0) /* show last obj */ {
+      if (name.isEmpty() || isname(name, lastObj.getName()) != 0) /* show last obj */ {
         if (len < SIZEOF_BUF) {
           strncat(buf, listObject(lastObj, cnt, lindex, shopNr, keeper, ch), SIZEOF_BUF - len - 1);
         }
@@ -1792,7 +1794,7 @@ public final class Shop {
       }
 
       if ((temp = realRoom(SHOP_ROOM(shopNr, sindex))) != NOWHERE) {
-        buf1 = Printf.format("%s (#%d)", game.world[temp].name, GET_ROOM_VNUM(temp));
+        buf1 = Printf.format("%s (#%d)", game.world[temp].getName(), GET_ROOM_VNUM(temp));
       } else {
         buf1 = Printf.format("<UNKNOWN> (#%d)", SHOP_ROOM(shopNr, sindex));
       }
@@ -1854,7 +1856,7 @@ public final class Shop {
       buf1 =
           Printf.format(
               "%s (#%d)",
-              game.objProto[SHOP_PRODUCT(shopNr, sindex)].shortDescription,
+              game.objProto[SHOP_PRODUCT(shopNr, sindex)].getShortDescription(),
               game.objIndex[SHOP_PRODUCT(shopNr, sindex)].vnum);
       linelen = buf1.length();
       buf1 = sn(buf1, 128);

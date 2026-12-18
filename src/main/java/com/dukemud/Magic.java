@@ -867,7 +867,7 @@ public final class Magic {
       mob.setAffectFlag(AffectFlag.CHARM);
       if (spellnum == SPELL_CLONE) {
         /* Don't mess up the prototype; use new string copies. */
-        mob.player.name = ch.getName();
+        mob.setPcName(ch.getName());
         mob.player.shortDescr = ch.getName();
       }
       act(magSummonMsgs[msg], FALSE, ch, null, mob, TO_ROOM);

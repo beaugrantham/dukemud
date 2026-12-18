@@ -391,7 +391,7 @@ public final class Boards {
 
     oneArgument(arg, tmp);
 
-    if (tmp.length() == 0 || isname(tmp.toString(), board.name) == 0) {
+    if (tmp.length() == 0 || isname(tmp.toString(), board.getName()) == 0) {
       return (0);
     }
 
@@ -467,7 +467,7 @@ public final class Boards {
     if (number.length() == 0) {
       return (0);
     }
-    if (isname(number.toString(), board.name) != 0) /* so "read board" works */ {
+    if (isname(number.toString(), board.getName()) != 0) /* so "read board" works */ {
       return (boardShowBoard(boardType, ch, arg, board));
     }
     if (isNumber(number.toString()) == 0) /* read 2.mail, look 2.sword */ {

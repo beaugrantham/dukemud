@@ -1009,7 +1009,7 @@ public final class Interpreter {
               d.character.playerSpecials = new Structs.PlayerSpecialData();
               d.character.desc = d;
               tn = CAP(tn); /* CAP() capitalizes tmp_name in place in C */
-              d.character.player.name = tn;
+              d.character.setPcName(tn);
               d.character.setPfilepos(playerI);
               Comm.writeToOutput(d, "Did I get that right, %s (Y/N)? ", tn);
               d.setState(ConnectionState.NAME_CNFRM);
@@ -1031,7 +1031,7 @@ public final class Interpreter {
               return;
             }
             tn = CAP(tn); /* CAP() capitalizes tmp_name in place in C */
-            d.character.player.name = tn;
+            d.character.setPcName(tn);
 
             Comm.writeToOutput(d, "Did I get that right, %s (Y/N)? ", tn);
             d.setState(ConnectionState.NAME_CNFRM);
@@ -1236,11 +1236,11 @@ public final class Interpreter {
         switch (arg.isEmpty() ? '\0' : arg.charAt(0)) {
           case 'm':
           case 'M':
-            d.character.player.sex = Sex.MALE;
+            d.character.setSex(Sex.MALE);
             break;
           case 'f':
           case 'F':
-            d.character.player.sex = Sex.FEMALE;
+            d.character.setSex(Sex.FEMALE);
             break;
           default:
             Comm.writeToOutput(d, "That is not a sex..\r\n" + "What IS your sex? ");

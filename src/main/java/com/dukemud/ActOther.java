@@ -248,7 +248,7 @@ public final class ActOther {
 
         for (eqPos = 0; eqPos < NUM_WEARS; eqPos++) {
           if (vict.getEq(eqPos) != null
-              && (isname(objName.toString(), vict.getEq(eqPos).name) != 0)
+              && (isname(objName.toString(), vict.getEq(eqPos).getName()) != 0)
               && ch.canSeeObj(vict.getEq(eqPos))) {
             obj = vict.getEq(eqPos);
             break;
@@ -678,7 +678,7 @@ public final class ActOther {
     }
     magItem = ch.getEq(WearPosition.HOLD);
 
-    if (magItem == null || isname(arg.toString(), magItem.name) == 0) {
+    if (magItem == null || isname(arg.toString(), magItem.getName()) == 0) {
       switch (subcmd) {
         case Interpreter.SCMD_RECITE:
         case Interpreter.SCMD_QUAFF:

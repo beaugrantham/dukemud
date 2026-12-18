@@ -109,20 +109,20 @@ public final class ActInformative {
 
     switch (mode) {
       case SHOW_OBJ_LONG:
-        Comm.sendToChar(ch, "%s", obj.description);
+        Comm.sendToChar(ch, "%s", obj.getDescription());
         break;
 
       case SHOW_OBJ_SHORT:
-        Comm.sendToChar(ch, "%s", obj.shortDescription);
+        Comm.sendToChar(ch, "%s", obj.getShortDescription());
         break;
 
       case SHOW_OBJ_ACTION:
         switch (obj.getType()) {
           case NOTE:
-            if (obj.actionDescription != null) {
+            if (obj.getActionDescription() != null) {
               String notebuf =
                   Printf.format(
-                      "There is something written on it:\r\n\r\n%s", obj.actionDescription);
+                      "There is something written on it:\r\n\r\n%s", obj.getActionDescription());
               if (notebuf.length()
                   > MAX_NOTE_LENGTH + 63) /* snprintf(notebuf, sizeof(notebuf)) */ {
                 notebuf = notebuf.substring(0, MAX_NOTE_LENGTH + 63);
@@ -313,7 +313,7 @@ public final class ActInformative {
       Comm.sendToChar(
           ch, "%c%s", UPPER(i.player.shortDescr.charAt(0)), i.player.shortDescr.substring(1));
     } else {
-      Comm.sendToChar(ch, "%s %s", i.player.name, i.getTitle());
+      Comm.sendToChar(ch, "%s %s", i.getPcName(), i.getTitle());
     }
 
     if (i.isAffectFlagged(AffectFlag.INVISIBLE)) {
@@ -424,7 +424,7 @@ public final class ActInformative {
             "%-5s - [%5d] %s\r\n",
             door.displayName(),
             GET_ROOM_VNUM(ch.exit(door).toRoom),
-            game.world[ch.exit(door).toRoom].name);
+            game.world[ch.exit(door).toRoom].getName());
       } else {
         Comm.sendToChar(
             ch,
@@ -432,7 +432,7 @@ public final class ActInformative {
             door.displayName(),
             IS_DARK(ch.exit(door).toRoom) && !ch.canSeeInDark()
                 ? "Too dark to tell."
-                : game.world[ch.exit(door).toRoom].name);
+                : game.world[ch.exit(door).toRoom].getName());
       }
     }
 
@@ -461,10 +461,10 @@ public final class ActInformative {
           ch,
           "[%5d] %s [ %s]",
           GET_ROOM_VNUM(ch.getInRoom()),
-          game.world[ch.getInRoom()].name,
+          game.world[ch.getInRoom()].getName(),
           buf);
     } else {
-      Comm.sendToChar(ch, "%s", game.world[ch.getInRoom()].name);
+      Comm.sendToChar(ch, "%s", game.world[ch.getInRoom()].getName());
     }
 
     Comm.sendToChar(ch, "%s\r\n", CCNRM(ch, cNRM));
@@ -472,7 +472,7 @@ public final class ActInformative {
     if ((!ch.isNpc() && !ch.isPrefFlagged(PrefFlag.BRIEF))
         || ignoreBrief != 0
         || game.world[ch.getInRoom()].isFlagged(RoomFlag.DEATH)) {
-      Comm.sendToChar(ch, "%s", game.world[ch.getInRoom()].description);
+      Comm.sendToChar(ch, "%s", game.world[ch.getInRoom()].getDescription());
     }
 
     /* autoexits */
@@ -527,7 +527,7 @@ public final class ActInformative {
         if (obj[0].isContainerFlagged(ContainerFlag.CLOSED)) {
           Comm.sendToChar(ch, "It is closed.\r\n");
         } else {
-          Comm.sendToChar(ch, "%s", fname(obj[0].name));
+          Comm.sendToChar(ch, "%s", fname(obj[0].getName()));
           switch (bits) {
             case FIND_OBJ_INV:
               Comm.sendToChar(ch, " (carried): \r\n");
@@ -632,7 +632,8 @@ public final class ActInformative {
     arg = argh[0];
 
     /* Does the argument match an extra desc in the room? */
-    if ((desc = findExdesc(arg, game.world[ch.getInRoom()].exDescription)) != null && ++i == fnum) {
+    if ((desc = findExdesc(arg, game.world[ch.getInRoom()].getExDescription())) != null
+        && ++i == fnum) {
       Modify.pageString(ch.desc, desc, FALSE);
       return;
     }
@@ -640,7 +641,7 @@ public final class ActInformative {
     /* Does the argument match an extra desc in the char's equipment? */
     for (j = 0; j < NUM_WEARS && !found; j++) {
       if (ch.getEq(j) != null && ch.canSeeObj(ch.getEq(j))) {
-        if ((desc = findExdesc(arg, ch.getEq(j).exDescription)) != null && ++i == fnum) {
+        if ((desc = findExdesc(arg, ch.getEq(j).getExDescription())) != null && ++i == fnum) {
           Comm.sendToChar(ch, "%s", desc);
           found = true;
         }
@@ -650,7 +651,7 @@ public final class ActInformative {
     /* Does the argument match an extra desc in the char's inventory? */
     for (obj = ch.carrying; obj != null && !found; obj = obj.nextContent) {
       if (ch.canSeeObj(obj)) {
-        if ((desc = findExdesc(arg, obj.exDescription)) != null && ++i == fnum) {
+        if ((desc = findExdesc(arg, obj.getExDescription())) != null && ++i == fnum) {
           Comm.sendToChar(ch, "%s", desc);
           found = true;
         }
@@ -660,7 +661,7 @@ public final class ActInformative {
     /* Does the argument match an extra desc of an object in the room? */
     for (obj = game.world[ch.getInRoom()].contents; obj != null && !found; obj = obj.nextContent) {
       if (ch.canSeeObj(obj)) {
-        if ((desc = findExdesc(arg, obj.exDescription)) != null && ++i == fnum) {
+        if ((desc = findExdesc(arg, obj.getExDescription())) != null && ++i == fnum) {
           Comm.sendToChar(ch, "%s", desc);
           found = true;
         }
@@ -1195,7 +1196,8 @@ public final class ActInformative {
       if (questwho != 0 && !tch.isPrefFlagged(PrefFlag.QUEST)) {
         continue;
       }
-      if (localwho != 0 && game.world[ch.getInRoom()].zone != game.world[tch.getInRoom()].zone) {
+      if (localwho != 0
+          && game.world[ch.getInRoom()].getZone() != game.world[tch.getInRoom()].getZone()) {
         continue;
       }
       if (whoRoom != 0 && (tch.getInRoom() != ch.getInRoom())) {
@@ -1438,10 +1440,10 @@ public final class ActInformative {
               "%3d %-7s %-12s %-14s %-3s %-8s ",
               d.descNum,
               classname,
-              d.original != null && d.original.player.name != null
-                  ? d.original.player.name
-                  : d.character != null && d.character.player.name != null
-                      ? d.character.player.name
+              d.original != null && d.original.getPcName() != null
+                  ? d.original.getPcName()
+                  : d.character != null && d.character.getPcName() != null
+                      ? d.character.getPcName()
                       : "UNDEFINED",
               state,
               idletime,
@@ -1528,10 +1530,10 @@ public final class ActInformative {
         if (i.getInRoom() == NOWHERE || !ch.canSee(i)) {
           continue;
         }
-        if (game.world[ch.getInRoom()].zone != game.world[i.getInRoom()].zone) {
+        if (game.world[ch.getInRoom()].getZone() != game.world[i.getInRoom()].getZone()) {
           continue;
         }
-        Comm.sendToChar(ch, "%-20s - %s\r\n", i.getName(), game.world[i.getInRoom()].name);
+        Comm.sendToChar(ch, "%-20s - %s\r\n", i.getName(), game.world[i.getInRoom()].getName());
       }
     } else {
       /* print only FIRST char, not all. */
@@ -1539,13 +1541,14 @@ public final class ActInformative {
         if (i.getInRoom() == NOWHERE || i == ch) {
           continue;
         }
-        if (!ch.canSee(i) || game.world[i.getInRoom()].zone != game.world[ch.getInRoom()].zone) {
+        if (!ch.canSee(i)
+            || game.world[i.getInRoom()].getZone() != game.world[ch.getInRoom()].getZone()) {
           continue;
         }
-        if (isname(arg, i.player.name) == 0) {
+        if (isname(arg, i.getPcName()) == 0) {
           continue;
         }
-        Comm.sendToChar(ch, "%-25s - %s\r\n", i.getName(), game.world[i.getInRoom()].name);
+        Comm.sendToChar(ch, "%-25s - %s\r\n", i.getName(), game.world[i.getInRoom()].getName());
         return;
       }
       Comm.sendToChar(ch, "Nobody around by that name.\r\n");
@@ -1554,20 +1557,24 @@ public final class ActInformative {
 
   public static void printObjectLocation(int num, ObjData obj, CharData ch, int recur) {
     if (num > 0) {
-      Comm.sendToChar(ch, "O%3d. %-25s - ", num, obj.shortDescription);
+      Comm.sendToChar(ch, "O%3d. %-25s - ", num, obj.getShortDescription());
     } else {
       Comm.sendToChar(ch, "%33s", " - ");
     }
 
     if (obj.inRoom != NOWHERE) {
-      Comm.sendToChar(ch, "[%5d] %s\r\n", GET_ROOM_VNUM(obj.inRoom), game.world[obj.inRoom].name);
+      Comm.sendToChar(
+          ch, "[%5d] %s\r\n", GET_ROOM_VNUM(obj.inRoom), game.world[obj.inRoom].getName());
     } else if (obj.carriedBy != null) {
       Comm.sendToChar(ch, "carried by %s\r\n", obj.carriedBy.pers(ch));
     } else if (obj.wornBy != null) {
       Comm.sendToChar(ch, "worn by %s\r\n", obj.wornBy.pers(ch));
     } else if (obj.inObj != null) {
       Comm.sendToChar(
-          ch, "inside %s%s\r\n", obj.inObj.shortDescription, (recur != 0 ? ", which is" : " "));
+          ch,
+          "inside %s%s\r\n",
+          obj.inObj.getShortDescription(),
+          (recur != 0 ? ", which is" : " "));
       if (recur != 0) {
         printObjectLocation(0, obj.inObj, ch, recur);
       }
@@ -1595,7 +1602,7 @@ public final class ActInformative {
                   "%-20s - [%5d] %s (in %s)\r\n",
                   i.getName(),
                   GET_ROOM_VNUM(d.character.getInRoom()),
-                  game.world[d.character.getInRoom()].name,
+                  game.world[d.character.getInRoom()].getName(),
                   d.character.getName());
             } else {
               Comm.sendToChar(
@@ -1603,14 +1610,14 @@ public final class ActInformative {
                   "%-20s - [%5d] %s\r\n",
                   i.getName(),
                   GET_ROOM_VNUM(i.getInRoom()),
-                  game.world[i.getInRoom()].name);
+                  game.world[i.getInRoom()].getName());
             }
           }
         }
       }
     } else {
       for (i = game.characterList; i != null; i = i.next) {
-        if (ch.canSee(i) && i.getInRoom() != NOWHERE && isname(arg, i.player.name) != 0) {
+        if (ch.canSee(i) && i.getInRoom() != NOWHERE && isname(arg, i.getPcName()) != 0) {
           found = 1;
           Comm.sendToChar(
               ch,
@@ -1618,11 +1625,11 @@ public final class ActInformative {
               ++num,
               i.getName(),
               GET_ROOM_VNUM(i.getInRoom()),
-              game.world[i.getInRoom()].name);
+              game.world[i.getInRoom()].getName());
         }
       }
       for (num = 0, k = game.objectList; k != null; k = k.next) {
-        if (ch.canSeeObj(k) && isname(arg, k.name) != 0) {
+        if (ch.canSeeObj(k) && isname(arg, k.getName()) != 0) {
           found = 1;
           printObjectLocation(++num, k, ch, TRUE);
         }

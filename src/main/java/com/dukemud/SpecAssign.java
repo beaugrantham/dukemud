@@ -64,7 +64,7 @@ public final class SpecAssign {
     int rnum;
 
     if ((rnum = realRoom(room)) != NOWHERE) {
-      game.world[rnum].func = fname;
+      game.world[rnum].setFunc(fname);
     } else if (game.miniMud == 0) {
       log("SYSERR: Attempt to assign spec to non-existant room #%d", room);
     }
@@ -293,7 +293,7 @@ public final class SpecAssign {
     if (Config.dtsAreDumps != 0) {
       for (i = 0; i <= game.topOfWorld; i++) {
         if (game.world[i].isFlagged(RoomFlag.DEATH)) {
-          game.world[i].func = SpecProcs.dump;
+          game.world[i].setFunc(SpecProcs.dump);
         }
       }
     }

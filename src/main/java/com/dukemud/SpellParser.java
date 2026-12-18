@@ -1253,8 +1253,8 @@ public final class SpellParser {
     switch (obj.getType()) {
       case STAFF:
         Comm.act("You tap $p three times on the ground.", FALSE, ch, obj, null, Comm.TO_CHAR);
-        if (obj.actionDescription != null) {
-          Comm.act(obj.actionDescription, FALSE, ch, obj, null, Comm.TO_ROOM);
+        if (obj.getActionDescription() != null) {
+          Comm.act(obj.getActionDescription(), FALSE, ch, obj, null, Comm.TO_ROOM);
         } else {
           Comm.act("$n taps $p three times on the ground.", FALSE, ch, obj, null, Comm.TO_ROOM);
         }
@@ -1300,16 +1300,16 @@ public final class SpellParser {
             Comm.act("$n points $p at $mself.", FALSE, ch, obj, null, Comm.TO_ROOM);
           } else {
             Comm.act("You point $p at $N.", FALSE, ch, obj, tch[0], Comm.TO_CHAR);
-            if (obj.actionDescription != null) {
-              Comm.act(obj.actionDescription, FALSE, ch, obj, tch[0], Comm.TO_ROOM);
+            if (obj.getActionDescription() != null) {
+              Comm.act(obj.getActionDescription(), FALSE, ch, obj, tch[0], Comm.TO_ROOM);
             } else {
               Comm.act("$n points $p at $N.", TRUE, ch, obj, tch[0], Comm.TO_ROOM);
             }
           }
         } else if (tobj[0] != null) {
           Comm.act("You point $p at $P.", FALSE, ch, obj, tobj[0], Comm.TO_CHAR);
-          if (obj.actionDescription != null) {
-            Comm.act(obj.actionDescription, FALSE, ch, obj, tobj[0], Comm.TO_ROOM);
+          if (obj.getActionDescription() != null) {
+            Comm.act(obj.getActionDescription(), FALSE, ch, obj, tobj[0], Comm.TO_ROOM);
           } else {
             Comm.act("$n points $p at $P.", TRUE, ch, obj, tobj[0], Comm.TO_ROOM);
           }
@@ -1347,8 +1347,8 @@ public final class SpellParser {
         }
 
         Comm.act("You recite $p which dissolves.", TRUE, ch, obj, null, Comm.TO_CHAR);
-        if (obj.actionDescription != null) {
-          Comm.act(obj.actionDescription, FALSE, ch, obj, null, Comm.TO_ROOM);
+        if (obj.getActionDescription() != null) {
+          Comm.act(obj.getActionDescription(), FALSE, ch, obj, null, Comm.TO_ROOM);
         } else {
           Comm.act("$n recites $p.", FALSE, ch, obj, null, Comm.TO_ROOM);
         }
@@ -1367,8 +1367,8 @@ public final class SpellParser {
       case POTION:
         tch[0] = ch;
         Comm.act("You quaff $p.", FALSE, ch, obj, null, Comm.TO_CHAR);
-        if (obj.actionDescription != null) {
-          Comm.act(obj.actionDescription, FALSE, ch, obj, null, Comm.TO_ROOM);
+        if (obj.getActionDescription() != null) {
+          Comm.act(obj.getActionDescription(), FALSE, ch, obj, null, Comm.TO_ROOM);
         } else {
           Comm.act("$n quaffs $p.", TRUE, ch, obj, null, Comm.TO_ROOM);
         }
@@ -1547,7 +1547,7 @@ public final class SpellParser {
 
       if (!target && IS_SET(SINFO.targets, TAR_OBJ_EQUIP)) {
         for (i = 0; !target && i < NUM_WEARS; i++) {
-          if (ch.getEq(i) != null && Handler.isname(t, ch.getEq(i).name) != 0) {
+          if (ch.getEq(i) != null && Handler.isname(t, ch.getEq(i).getName()) != 0) {
             tobj = ch.getEq(i);
             target = true;
           }
