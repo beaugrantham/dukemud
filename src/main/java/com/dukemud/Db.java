@@ -1724,7 +1724,6 @@ public final class Db {
     StringBuilder buf = new StringBuilder();
     String ptr;
     String zname;
-    String buf2;
     ZoneData Z = game.zoneTable[zone];
 
     zname = strlcpyCopy(zonename, READ_SIZE);
@@ -1765,7 +1764,6 @@ public final class Db {
       exit(1);
     }
     Z.number = r.i(0);
-    buf2 = Printf.format("beginning of zone #%d", Z.number);
 
     lineNum += getLine(fl, buf);
     String nm = buf.toString();

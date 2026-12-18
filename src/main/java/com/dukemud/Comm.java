@@ -197,8 +197,6 @@ public final class Comm {
    * Java: the dequeued text is placed in 'dest' (cleared first); 'aliased' receives the flag.
    */
   public static int getFromQ(TxtQ queue, StringBuilder dest, IntRef aliased) {
-    TxtBlock tmp;
-
     /* queue empty? */
     if (queue.head == null) {
       return 0;
@@ -208,7 +206,6 @@ public final class Comm {
     dest.append(new String(queue.head.text, java.nio.charset.StandardCharsets.ISO_8859_1));
     aliased.value = queue.head.aliased;
 
-    tmp = queue.head;
     queue.head = queue.head.next;
 
     return 1;

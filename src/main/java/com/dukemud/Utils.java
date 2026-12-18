@@ -861,15 +861,10 @@ public final class Utils {
    * it for every other single mob in the game.  If we didn't specifically check
    * for it, 'wimpy' would be an extremely bad thing for a mob to do, as an
    * example.  If you really couldn't care less, change CHECK_PLAYER_SPECIAL.
-   */
-  /* CHECK_PLAYER_SPECIAL(ch, var): logs (with the caller's file:line) if ch is a mob. */
-  private static PlayerSpecialData CHECK_PLAYER_SPECIAL(CharData ch, String var) {
-    return checkPlayerSpecial(ch, var, 3);
-  }
-
-  /**
-   * Same check for callers outside Utils (the CharData accessors); callerDepth is the index of the
-   * call site in the stack trace taken inside this method (0 = this method).
+   *
+   * <p>CHECK_PLAYER_SPECIAL(ch, var): logs (with the caller's file:line) if ch is a mob. The
+   * CharData accessors call it; callerDepth is the index of the call site in the stack trace taken
+   * inside this method (0 = this method).
    */
   static PlayerSpecialData checkPlayerSpecial(CharData ch, String var, int callerDepth) {
     if (ch.playerSpecials == game.dummyMob) {

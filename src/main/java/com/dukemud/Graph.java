@@ -93,8 +93,6 @@ public final class Graph {
   }
 
   public static void bfsDequeue() {
-    BfsQueueStruct curr = game.queueHead;
-
     if ((game.queueHead = game.queueHead.next) == null) {
       game.queueTail = null;
     }

@@ -192,7 +192,6 @@ public final class Olc {
 
   /* OLC interpreter command; called by do_olc */
   public static void olcInterpreter(Object targ, int mode, String arg) {
-    int error = 0;
     int command;
     StringBuilder commandString = new StringBuilder();
     CharData olcMob = null;
@@ -235,7 +234,6 @@ public final class Olc {
           case OLC_OBJ:
             break;
           default:
-            error = 1;
             break;
         }
         break;
@@ -257,7 +255,6 @@ public final class Olc {
                 arg);
             break;
           default:
-            error = 1;
             break;
         }
         break;
@@ -277,7 +274,6 @@ public final class Olc {
             olcString(StrRef.of(() -> fo.description, v -> fo.description = v), MAX_OBJ_DESC, arg);
             break;
           default:
-            error = 1;
             break;
         }
         break;
@@ -291,7 +287,6 @@ public final class Olc {
           case OLC_OBJ:
             break;
           default:
-            error = 1;
             break;
         }
       default:

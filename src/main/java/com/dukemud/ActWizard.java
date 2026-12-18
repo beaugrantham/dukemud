@@ -453,7 +453,6 @@ public final class ActWizard {
     StringBuilder buf2 = new StringBuilder();
     ExtraDescrData desc;
     RoomData rm = game.world[ch.getInRoom()];
-    int i;
     int found;
     int column;
     ObjData j;
@@ -3113,7 +3112,6 @@ public final class ActWizard {
     StringBuilder name = new StringBuilder();
     StringBuilder buf = new StringBuilder();
     int mode;
-    int len;
     int playerI = 0;
     int retval;
     boolean isFile = false;
@@ -3184,7 +3182,6 @@ public final class ActWizard {
     }
 
     /* find the command in the list */
-    len = field.length();
     for (mode = 0; setFields[mode].cmd.charAt(0) != '\n'; mode++) {
       if (setFields[mode].cmd.startsWith(field.toString())) {
         break;
