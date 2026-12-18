@@ -460,10 +460,7 @@ public final class Magic {
         break;
 
       case SPELL_INVISIBLE:
-        if (victim == null) {
-          victim = ch;
-        }
-
+        /* C also defaults a null victim to ch here, but victim was checked at the top. */
         af[0].duration = 12 + (ch.getLevel() / 4);
         af[0].modifier = -40;
         af[0].location = ApplyType.AC;
@@ -971,7 +968,6 @@ public final class Magic {
 
   public static void magAlterObjs(int level, CharData ch, ObjData obj, int spellnum, int savetype) {
     String toChar = null;
-    String toRoom = null;
 
     if (obj == null) {
       return;
@@ -1036,9 +1032,8 @@ public final class Magic {
       act(toChar, TRUE, ch, obj, null, TO_CHAR);
     }
 
-    if (toRoom != null) {
-      act(toRoom, TRUE, ch, obj, null, TO_ROOM);
-    } else if (toChar != null) {
+    /* C also has a to_room message here, but no spell ever sets one. */
+    if (toChar != null) {
       act(toChar, TRUE, ch, obj, null, TO_ROOM);
     }
   }
