@@ -120,6 +120,11 @@ public final class Mail {
     public long mailTime;
     public byte[] txt = new byte[HEADER_BLOCK_DATASIZE + 1];
 
+    /** C: sizeof(header_block_type). */
+    public static int sizeOf() {
+      return SIZEOF_BLOCK_TYPE;
+    }
+
     byte[] toBytes() {
       ByteBuffer b = ByteBuffer.allocate(SIZEOF_BLOCK_TYPE).order(ByteOrder.LITTLE_ENDIAN);
       b.putLong(0, blockType);
@@ -148,6 +153,11 @@ public final class Mail {
   public static final class DataBlockType {
     public long blockType;
     public byte[] txt = new byte[DATA_BLOCK_DATASIZE + 1];
+
+    /** C: sizeof(data_block_type). */
+    public static int sizeOf() {
+      return SIZEOF_BLOCK_TYPE;
+    }
 
     byte[] toBytes() {
       ByteBuffer b = ByteBuffer.allocate(SIZEOF_BLOCK_TYPE).order(ByteOrder.LITTLE_ENDIAN);
@@ -192,6 +202,10 @@ public final class Mail {
   /* ---------------------------------------------------------------- mail.c */
 
   /* local globals */
+
+  private static String plural(int n) {
+    return n == 1 ? "" : "s";
+  }
 
   public static int mailRecipOk(String name) {
     CharFileU tmpStore = new CharFileU();
@@ -439,7 +453,8 @@ public final class Mail {
     int bytesWritten;
     int totalLength = msg.length;
 
-    if ((SIZEOF_BLOCK_TYPE != SIZEOF_BLOCK_TYPE) || (SIZEOF_BLOCK_TYPE != BLOCK_SIZE)) {
+    if ((HeaderBlockType.sizeOf() != DataBlockType.sizeOf())
+        || (HeaderBlockType.sizeOf() != BLOCK_SIZE)) {
       coreDumpReal("mail.c", 313);
       return;
     }
@@ -691,7 +706,7 @@ public final class Mail {
           Printf.format(
               "$n tells you, 'A stamp costs %d coin%s.'\r\n"
                   + "$n tells you, '...which I see you can't afford.'",
-              STAMP_PRICE, STAMP_PRICE == 1 ? "" : "s");
+              STAMP_PRICE, plural(STAMP_PRICE));
       act(msg, FALSE, mailman, null, ch, TO_VICT);
       return;
     }

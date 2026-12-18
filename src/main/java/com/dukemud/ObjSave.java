@@ -157,12 +157,10 @@ public final class ObjSave {
    * AutoEQ by Burkhard Knopf <burkhard.knopf@informatik.tu-clausthal.de>
    */
   public static void autoEquip(CharData ch, ObjData obj, int location) {
-    int j = 0;
-
     /* Lots of checks... */
     if (location > 0) {
       /* Was wearing it. */
-      WearPosition pos = WearPosition.fromValue(j = (location - 1));
+      WearPosition pos = WearPosition.fromValue(location - 1);
       if (pos == null) /* not a wear position: the C default case */ {
         location = LOC_INVENTORY;
       } else {
