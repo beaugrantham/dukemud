@@ -39,27 +39,6 @@ public final class Constants {
 
   /* strings corresponding to ordinals/bitvectors in structs.h ***********/
 
-  public static final String[] wearWhere = {
-    "<used as light>      ",
-    "<worn on finger>     ",
-    "<worn on finger>     ",
-    "<worn around neck>   ",
-    "<worn around neck>   ",
-    "<worn on body>       ",
-    "<worn on head>       ",
-    "<worn on legs>       ",
-    "<worn on feet>       ",
-    "<worn on hands>      ",
-    "<worn on arms>       ",
-    "<worn as shield>     ",
-    "<worn about body>    ",
-    "<worn about waist>   ",
-    "<worn around wrist>  ",
-    "<worn around wrist>  ",
-    "<wielded>            ",
-    "<held>               "
-  };
-
   public static final String[] fullness = {"less than half ", "about half ", "more than half ", ""};
 
   public static final StrAppType[] strApp = {
