@@ -1009,9 +1009,7 @@ public final class Castle {
           return (FALSE);
         }
 
-        if ((gambler1 = ch) == null) {
-          return (FALSE);
-        }
+        gambler1 = ch; /* C tests this for NULL, but ch was already used above */
 
         if ((gambler2 = findNpcByName(ch, "Michael", 7)) == null) {
           return (FALSE);
