@@ -23,15 +23,8 @@ import static com.dukemud.Structs.NOWHERE;
 import static com.dukemud.Structs.NUM_WEARS;
 
 import com.dukemud.Structs.AffectedType;
-import com.dukemud.Structs.CharAbilityData;
-import com.dukemud.Structs.CharPlayerData;
-import com.dukemud.Structs.CharPointData;
-import com.dukemud.Structs.CharSpecialData;
 import com.dukemud.Structs.FollowType;
 import com.dukemud.Structs.MemoryRec;
-import com.dukemud.Structs.MobSpecialData;
-import com.dukemud.Structs.PlayerSpecialData;
-import com.dukemud.Structs.PlayerSpecialDataSaved;
 import com.dukemud.Structs.RoomDirectionData;
 import com.dukemud.Structs.Special;
 import com.dukemud.type.AffectFlag;

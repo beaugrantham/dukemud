@@ -971,7 +971,7 @@ public final class Interpreter {
         if (d.character == null) {
           d.character = new CharData();
           Db.clearChar(d.character);
-          d.character.playerSpecials = new Structs.PlayerSpecialData();
+          d.character.playerSpecials = new PlayerSpecialData();
           d.character.desc = d;
         }
         if (arg.isEmpty()) {
@@ -1006,7 +1006,7 @@ public final class Interpreter {
               }
               d.character = new CharData();
               Db.clearChar(d.character);
-              d.character.playerSpecials = new Structs.PlayerSpecialData();
+              d.character.playerSpecials = new PlayerSpecialData();
               d.character.desc = d;
               tn = CAP(tn); /* CAP() capitalizes tmp_name in place in C */
               d.character.setPcName(tn);
