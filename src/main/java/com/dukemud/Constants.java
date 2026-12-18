@@ -35,7 +35,7 @@ import com.dukemud.type.RoomFlag;
 public final class Constants {
   private Constants() {}
 
-  public static final String circlemudVersion = "DukeMUD, version 1.0";
+  public static final String circlemudVersion = "DukeMUD, version 1.1";
 
   /* strings corresponding to ordinals/bitvectors in structs.h ***********/
 
