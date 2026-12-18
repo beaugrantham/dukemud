@@ -1,4 +1,5 @@
-// Original CircleMUD notices, preserved as required by the CircleMUD and DikuMUD licenses (see LICENSE).
+// Original CircleMUD notices, preserved as required by the CircleMUD and DikuMUD licenses (see
+// LICENSE).
 // This file is a Java port of the CircleMUD 3.1 source file(s): structs.h
 // and remains subject to the CircleMUD and DikuMUD licenses.
 //
@@ -15,133 +16,270 @@
 
 package com.dukemud;
 
+import static com.dukemud.Game.game;
+import static com.dukemud.Structs.MAX_OBJ_AFFECT;
+import static com.dukemud.Structs.NOTHING;
+
+import com.dukemud.Structs.ExtraDescrData;
+import com.dukemud.Structs.ObjAffectedType;
+import com.dukemud.Structs.ObjFlagData;
+import com.dukemud.Structs.Special;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ContainerFlag;
 import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
+import com.dukemud.type.Liquid;
 import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.ObjWearFlag;
-import com.dukemud.type.Liquid;
-
-import static com.dukemud.Structs.*;
-import static com.dukemud.Game.game;
 
 /* ================== Memory Structure for Objects ================== */
 public class ObjData {
-	public int itemNumber;			/* Where in data-base			*/
-	public int inRoom;			/* In what room -1 when conta/carr	*/
+  public int itemNumber; /* Where in data-base */
+  public int inRoom; /* In what room -1 when conta/carr */
 
-	public ObjFlagData objFlags = new ObjFlagData();	/* Object information               */
-	public ObjAffectedType[] affected = new ObjAffectedType[MAX_OBJ_AFFECT];	/* affects */
+  public ObjFlagData objFlags = new ObjFlagData(); /* Object information               */
+  public ObjAffectedType[] affected = new ObjAffectedType[MAX_OBJ_AFFECT]; /* affects */
 
-	public String name;			/* Title of object :get etc.        */
-	public String description;		/* When in room                     */
-	public String shortDescription;	/* when worn/carry/in cont.         */
-	public String actionDescription;	/* What to write when used          */
-	public ExtraDescrData exDescription;	/* extra descriptions     */
-	public CharData carriedBy;		/* Carried by :NULL in room/conta   */
-	public CharData wornBy;		/* Worn by?			      */
-	public int wornOn;			/* Worn where?			      */
+  public String name; /* Title of object :get etc.        */
+  public String description; /* When in room                     */
+  public String shortDescription; /* when worn/carry/in cont.         */
+  public String actionDescription; /* What to write when used          */
+  public ExtraDescrData exDescription; /* extra descriptions     */
+  public CharData carriedBy; /* Carried by :NULL in room/conta   */
+  public CharData wornBy; /* Worn by?       */
+  public int wornOn; /* Worn where?       */
 
-	public ObjData inObj;			/* In what object NULL when none    */
-	public ObjData contains;		/* Contains objects                 */
+  public ObjData inObj; /* In what object NULL when none    */
+  public ObjData contains; /* Contains objects                 */
 
-	public ObjData nextContent;		/* For 'contains' lists             */
-	public ObjData next;			/* For the object list              */
+  public ObjData nextContent; /* For 'contains' lists             */
+  public ObjData next; /* For the object list              */
 
-	public ObjData() {
-		for (int i = 0; i < MAX_OBJ_AFFECT; i++)
-			affected[i] = new ObjAffectedType();
-	}
+  public ObjData() {
+    for (int i = 0; i < MAX_OBJ_AFFECT; i++) {
+      affected[i] = new ObjAffectedType();
+    }
+  }
 
-	/* container flags: kept in value[1] of a container (CONT_*) */
-	public Flags<ContainerFlag> containerFlags() { return Flags.fromBits(objFlags.value[1]); }
-	public void containerFlags(Flags<ContainerFlag> f) { objFlags.value[1] = (int) f.bits(); }
-	/** True if any of the flags is set. */
-	public boolean isContainerFlagged(ContainerFlag... f) { return containerFlags().hasAny(f); }
-	public void setContainerFlag(ContainerFlag... f) { containerFlags(containerFlags().with(f)); }
-	public void removeContainerFlag(ContainerFlag... f) { containerFlags(containerFlags().without(f)); }
-	public void toggleContainerFlag(ContainerFlag f) { containerFlags(containerFlags().toggled(f)); }
+  /* container flags: kept in value[1] of a container (CONT_*) */
+  public Flags<ContainerFlag> containerFlags() {
+    return Flags.fromBits(objFlags.value[1]);
+  }
 
-	/* extra flags: obj_flags.extra_flags (ITEM_GLOW ...) */
-	public Flags<ObjExtraFlag> extraFlags() { return Flags.fromBits(objFlags.extraFlags); }
-	public void extraFlags(Flags<ObjExtraFlag> f) { objFlags.extraFlags = (int) f.bits(); }
-	/** True if any of the flags is set. */
-	public boolean isExtraFlagged(ObjExtraFlag... f) { return extraFlags().hasAny(f); }
-	public void setExtraFlag(ObjExtraFlag... f) { extraFlags(extraFlags().with(f)); }
-	public void removeExtraFlag(ObjExtraFlag... f) { extraFlags(extraFlags().without(f)); }
-	public void toggleExtraFlag(ObjExtraFlag f) { extraFlags(extraFlags().toggled(f)); }
+  public void containerFlags(Flags<ContainerFlag> f) {
+    objFlags.value[1] = (int) f.bits();
+  }
 
-	/* wear flags: obj_flags.wear_flags (ITEM_WEAR_TAKE ...) */
-	public Flags<ObjWearFlag> wearFlags() { return Flags.fromBits(objFlags.wearFlags); }
-	public void wearFlags(Flags<ObjWearFlag> f) { objFlags.wearFlags = (int) f.bits(); }
-	/** True if the object can be worn in any of the given ways (C CAN_WEAR). */
-	public boolean canWear(ObjWearFlag... f) { return wearFlags().hasAny(f); }
-	public void setWearFlag(ObjWearFlag... f) { wearFlags(wearFlags().with(f)); }
-	public void removeWearFlag(ObjWearFlag... f) { wearFlags(wearFlags().without(f)); }
-	public void toggleWearFlag(ObjWearFlag f) { wearFlags(wearFlags().toggled(f)); }
+  /** True if any of the flags is set. */
+  public boolean isContainerFlagged(ContainerFlag... f) {
+    return containerFlags().hasAny(f);
+  }
 
-	/* affect flags: obj_flags.bitvector (AFF_*), applied to the wearer */
-	public Flags<AffectFlag> affectFlags() { return Flags.fromBits(objFlags.bitvector); }
-	public void affectFlags(Flags<AffectFlag> f) { objFlags.bitvector = f.bits(); }
-	public boolean isAffectFlagged(AffectFlag... f) { return affectFlags().hasAny(f); }
+  public void setContainerFlag(ContainerFlag... f) {
+    containerFlags(containerFlags().with(f));
+  }
 
-	/* ---- Accessors and helpers (C macros from utils.h) ---- */
+  public void removeContainerFlag(ContainerFlag... f) {
+    containerFlags(containerFlags().without(f));
+  }
 
-	/** C: GET_OBJ_TYPE */
-	public ItemType getType() { return objFlags.typeFlag; }
-	/** C: GET_OBJ_TYPE (assigned) */
-	public void setType(ItemType value) { objFlags.typeFlag = value; }
-	/** C: GET_OBJ_COST */
-	public int getCost() { return objFlags.cost; }
-	/** C: GET_OBJ_COST (assigned) */
-	public void setCost(int value) { objFlags.cost = value; }
-	/** C: GET_OBJ_RENT */
-	public int getRent() { return objFlags.costPerDay; }
-	/** C: GET_OBJ_RENT (assigned) */
-	public void setRent(int value) { objFlags.costPerDay = value; }
-	/** C: GET_OBJ_VAL */
-	public int getVal(int i) { return objFlags.value[i]; }
-	/** C: GET_OBJ_VAL (assigned) */
-	public void setVal(int i, int value) { objFlags.value[i] = value; }
-	/** The liquid of a drink container or fountain (C: GET_OBJ_VAL(obj, 2)) */
-	public Liquid getLiquid() { return Liquid.fromValue(objFlags.value[2]); }
-	/** C: GET_OBJ_VAL(obj, 2) (assigned) of a drink container or fountain */
-	public void setLiquid(Liquid liquid) { objFlags.value[2] = liquid.value(); }
-	/** C: GET_OBJ_WEIGHT */
-	public int getWeight() { return objFlags.weight; }
-	/** C: GET_OBJ_WEIGHT (assigned) */
-	public void setWeight(int value) { objFlags.weight = value; }
-	/** C: GET_OBJ_TIMER */
-	public int getTimer() { return objFlags.timer; }
-	/** C: GET_OBJ_TIMER (assigned) */
-	public void setTimer(int value) { objFlags.timer = value; }
-	/** C: GET_OBJ_RNUM */
-	public int getRnum() { return itemNumber; }
-	/** C: GET_OBJ_RNUM (assigned) */
-	public void setRnum(int value) { itemNumber = value; }
-	/**
-	 * C: VALID_OBJ_RNUM. Check for NOWHERE or the top array index?
-	 * If using unsigned types, the top array index will catch everything.
-	 * If using signed types, NOTHING will catch the majority of bad accesses.
-	 */
-	public boolean hasValidRnum() { return getRnum() <= game.topOfObjt && getRnum() != NOTHING; }
-	/** C: GET_OBJ_VNUM */
-	public int getVnum() { return hasValidRnum() ? game.objIndex[getRnum()].vnum : NOTHING; }
-	/** C: GET_OBJ_SPEC */
-	public Special getSpec() { return hasValidRnum() ? game.objIndex[getRnum()].func : null; }
-	/** C: IS_CORPSE */
-	public boolean isCorpse() { return getType() == ItemType.CONTAINER && getVal(3) == 1; }
+  public void toggleContainerFlag(ContainerFlag f) {
+    containerFlags(containerFlags().toggled(f));
+  }
 
-	private boolean startsWithVowel() {
-		return name.isEmpty() || "aeiouAEIOU".indexOf(name.charAt(0)) >= 0;	/* strchr() matches the NUL too */
-	}
-	/** C: ANA ("An" or "A" before the object's name) */
-	public String ana() { return startsWithVowel() ? "An" : "A"; }
-	/** C: SANA ("an" or "a" before the object's name) */
-	public String sana() { return startsWithVowel() ? "an" : "a"; }
-	/** C: OBJS: the short description as seen by vict */
-	public String shortDescFor(CharData vict) { return vict.canSeeObj(this) ? shortDescription : "something"; }
-	/** C: OBJN: the first keyword as seen by vict */
-	public String nameFor(CharData vict) { return vict.canSeeObj(this) ? Handler.fname(name) : "something"; }
+  /* extra flags: obj_flags.extra_flags (ITEM_GLOW ...) */
+  public Flags<ObjExtraFlag> extraFlags() {
+    return Flags.fromBits(objFlags.extraFlags);
+  }
+
+  public void extraFlags(Flags<ObjExtraFlag> f) {
+    objFlags.extraFlags = (int) f.bits();
+  }
+
+  /** True if any of the flags is set. */
+  public boolean isExtraFlagged(ObjExtraFlag... f) {
+    return extraFlags().hasAny(f);
+  }
+
+  public void setExtraFlag(ObjExtraFlag... f) {
+    extraFlags(extraFlags().with(f));
+  }
+
+  public void removeExtraFlag(ObjExtraFlag... f) {
+    extraFlags(extraFlags().without(f));
+  }
+
+  public void toggleExtraFlag(ObjExtraFlag f) {
+    extraFlags(extraFlags().toggled(f));
+  }
+
+  /* wear flags: obj_flags.wear_flags (ITEM_WEAR_TAKE ...) */
+  public Flags<ObjWearFlag> wearFlags() {
+    return Flags.fromBits(objFlags.wearFlags);
+  }
+
+  public void wearFlags(Flags<ObjWearFlag> f) {
+    objFlags.wearFlags = (int) f.bits();
+  }
+
+  /** True if the object can be worn in any of the given ways (C CAN_WEAR). */
+  public boolean canWear(ObjWearFlag... f) {
+    return wearFlags().hasAny(f);
+  }
+
+  public void setWearFlag(ObjWearFlag... f) {
+    wearFlags(wearFlags().with(f));
+  }
+
+  public void removeWearFlag(ObjWearFlag... f) {
+    wearFlags(wearFlags().without(f));
+  }
+
+  public void toggleWearFlag(ObjWearFlag f) {
+    wearFlags(wearFlags().toggled(f));
+  }
+
+  /* affect flags: obj_flags.bitvector (AFF_*), applied to the wearer */
+  public Flags<AffectFlag> affectFlags() {
+    return Flags.fromBits(objFlags.bitvector);
+  }
+
+  public void affectFlags(Flags<AffectFlag> f) {
+    objFlags.bitvector = f.bits();
+  }
+
+  public boolean isAffectFlagged(AffectFlag... f) {
+    return affectFlags().hasAny(f);
+  }
+
+  /* ---- Accessors and helpers (C macros from utils.h) ---- */
+
+  /** C: GET_OBJ_TYPE */
+  public ItemType getType() {
+    return objFlags.typeFlag;
+  }
+
+  /** C: GET_OBJ_TYPE (assigned) */
+  public void setType(ItemType value) {
+    objFlags.typeFlag = value;
+  }
+
+  /** C: GET_OBJ_COST */
+  public int getCost() {
+    return objFlags.cost;
+  }
+
+  /** C: GET_OBJ_COST (assigned) */
+  public void setCost(int value) {
+    objFlags.cost = value;
+  }
+
+  /** C: GET_OBJ_RENT */
+  public int getRent() {
+    return objFlags.costPerDay;
+  }
+
+  /** C: GET_OBJ_RENT (assigned) */
+  public void setRent(int value) {
+    objFlags.costPerDay = value;
+  }
+
+  /** C: GET_OBJ_VAL */
+  public int getVal(int i) {
+    return objFlags.value[i];
+  }
+
+  /** C: GET_OBJ_VAL (assigned) */
+  public void setVal(int i, int value) {
+    objFlags.value[i] = value;
+  }
+
+  /** The liquid of a drink container or fountain (C: GET_OBJ_VAL(obj, 2)) */
+  public Liquid getLiquid() {
+    return Liquid.fromValue(objFlags.value[2]);
+  }
+
+  /** C: GET_OBJ_VAL(obj, 2) (assigned) of a drink container or fountain */
+  public void setLiquid(Liquid liquid) {
+    objFlags.value[2] = liquid.value();
+  }
+
+  /** C: GET_OBJ_WEIGHT */
+  public int getWeight() {
+    return objFlags.weight;
+  }
+
+  /** C: GET_OBJ_WEIGHT (assigned) */
+  public void setWeight(int value) {
+    objFlags.weight = value;
+  }
+
+  /** C: GET_OBJ_TIMER */
+  public int getTimer() {
+    return objFlags.timer;
+  }
+
+  /** C: GET_OBJ_TIMER (assigned) */
+  public void setTimer(int value) {
+    objFlags.timer = value;
+  }
+
+  /** C: GET_OBJ_RNUM */
+  public int getRnum() {
+    return itemNumber;
+  }
+
+  /** C: GET_OBJ_RNUM (assigned) */
+  public void setRnum(int value) {
+    itemNumber = value;
+  }
+
+  /**
+   * C: VALID_OBJ_RNUM. Check for NOWHERE or the top array index? If using unsigned types, the top
+   * array index will catch everything. If using signed types, NOTHING will catch the majority of
+   * bad accesses.
+   */
+  public boolean hasValidRnum() {
+    return getRnum() <= game.topOfObjt && getRnum() != NOTHING;
+  }
+
+  /** C: GET_OBJ_VNUM */
+  public int getVnum() {
+    return hasValidRnum() ? game.objIndex[getRnum()].vnum : NOTHING;
+  }
+
+  /** C: GET_OBJ_SPEC */
+  public Special getSpec() {
+    return hasValidRnum() ? game.objIndex[getRnum()].func : null;
+  }
+
+  /** C: IS_CORPSE */
+  public boolean isCorpse() {
+    return getType() == ItemType.CONTAINER && getVal(3) == 1;
+  }
+
+  private boolean startsWithVowel() {
+    return name.isEmpty()
+        || "aeiouAEIOU".indexOf(name.charAt(0)) >= 0; /* strchr() matches the NUL too */
+  }
+
+  /** C: ANA ("An" or "A" before the object's name) */
+  public String ana() {
+    return startsWithVowel() ? "An" : "A";
+  }
+
+  /** C: SANA ("an" or "a" before the object's name) */
+  public String sana() {
+    return startsWithVowel() ? "an" : "a";
+  }
+
+  /** C: OBJS: the short description as seen by vict */
+  public String shortDescFor(CharData vict) {
+    return vict.canSeeObj(this) ? shortDescription : "something";
+  }
+
+  /** C: OBJN: the first keyword as seen by vict */
+  public String nameFor(CharData vict) {
+    return vict.canSeeObj(this) ? Handler.fname(name) : "something";
+  }
 }

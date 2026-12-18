@@ -1,4 +1,5 @@
-// Original CircleMUD notices, preserved as required by the CircleMUD and DikuMUD licenses (see LICENSE).
+// Original CircleMUD notices, preserved as required by the CircleMUD and DikuMUD licenses (see
+// LICENSE).
 // This file is a Java port of the CircleMUD 3.1 source file(s): constants.c
 // and remains subject to the CircleMUD and DikuMUD licenses.
 //
@@ -15,284 +16,274 @@
 
 package com.dukemud;
 
+import com.dukemud.Structs.ConAppType;
+import com.dukemud.Structs.DexAppType;
+import com.dukemud.Structs.DexSkillType;
+import com.dukemud.Structs.IntAppType;
+import com.dukemud.Structs.StrAppType;
+import com.dukemud.Structs.WisAppType;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.MobFlag;
 import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.ObjWearFlag;
 import com.dukemud.type.RoomFlag;
 
-import com.dukemud.Structs.*;
-
 /**
- * Port of CircleMUD 3.1 constants.h / constants.c.
- * (Tables generated mechanically from constants.c.)
+ * Port of CircleMUD 3.1 constants.h / constants.c. (Tables generated mechanically from
+ * constants.c.)
  */
 public final class Constants {
-	private Constants() {}
+  private Constants() {}
 
-	public static final String circlemudVersion = "DukeMUD, version 1.0";
+  public static final String circlemudVersion = "DukeMUD, version 1.0";
 
-	/* strings corresponding to ordinals/bitvectors in structs.h ***********/
+  /* strings corresponding to ordinals/bitvectors in structs.h ***********/
 
+  public static final String[] wearWhere = {
+    "<used as light>      ",
+    "<worn on finger>     ",
+    "<worn on finger>     ",
+    "<worn around neck>   ",
+    "<worn around neck>   ",
+    "<worn on body>       ",
+    "<worn on head>       ",
+    "<worn on legs>       ",
+    "<worn on feet>       ",
+    "<worn on hands>      ",
+    "<worn on arms>       ",
+    "<worn as shield>     ",
+    "<worn about body>    ",
+    "<worn about waist>   ",
+    "<worn around wrist>  ",
+    "<worn around wrist>  ",
+    "<wielded>            ",
+    "<held>               "
+  };
 
+  public static final String[] fullness = {"less than half ", "about half ", "more than half ", ""};
 
-	public static final String[] wearWhere = {
-		"<used as light>      ",
-		"<worn on finger>     ",
-		"<worn on finger>     ",
-		"<worn around neck>   ",
-		"<worn around neck>   ",
-		"<worn on body>       ",
-		"<worn on head>       ",
-		"<worn on legs>       ",
-		"<worn on feet>       ",
-		"<worn on hands>      ",
-		"<worn on arms>       ",
-		"<worn as shield>     ",
-		"<worn about body>    ",
-		"<worn about waist>   ",
-		"<worn around wrist>  ",
-		"<worn around wrist>  ",
-		"<wielded>            ",
-		"<held>               "
-	};
+  public static final StrAppType[] strApp = {
+    new StrAppType(-5, -4, 0, 0),
+    new StrAppType(-5, -4, 3, 1),
+    new StrAppType(-3, -2, 3, 2),
+    new StrAppType(-3, -1, 10, 3),
+    new StrAppType(-2, -1, 25, 4),
+    new StrAppType(-2, -1, 55, 5),
+    new StrAppType(-1, 0, 80, 6),
+    new StrAppType(-1, 0, 90, 7),
+    new StrAppType(0, 0, 100, 8),
+    new StrAppType(0, 0, 100, 9),
+    new StrAppType(0, 0, 115, 10),
+    new StrAppType(0, 0, 115, 11),
+    new StrAppType(0, 0, 140, 12),
+    new StrAppType(0, 0, 140, 13),
+    new StrAppType(0, 0, 170, 14),
+    new StrAppType(0, 0, 170, 15),
+    new StrAppType(0, 1, 195, 16),
+    new StrAppType(1, 1, 220, 18),
+    new StrAppType(1, 2, 255, 20),
+    new StrAppType(3, 7, 640, 40),
+    new StrAppType(3, 8, 700, 40),
+    new StrAppType(4, 9, 810, 40),
+    new StrAppType(4, 10, 970, 40),
+    new StrAppType(5, 11, 1130, 40),
+    new StrAppType(6, 12, 1440, 40),
+    new StrAppType(7, 14, 1750, 40),
+    new StrAppType(1, 3, 280, 22),
+    new StrAppType(2, 3, 305, 24),
+    new StrAppType(2, 4, 330, 26),
+    new StrAppType(2, 5, 380, 28),
+    new StrAppType(3, 6, 480, 30)
+  };
 
+  public static final DexSkillType[] dexAppSkill = {
+    new DexSkillType(-99, -99, -90, -99, -60),
+    new DexSkillType(-90, -90, -60, -90, -50),
+    new DexSkillType(-80, -80, -40, -80, -45),
+    new DexSkillType(-70, -70, -30, -70, -40),
+    new DexSkillType(-60, -60, -30, -60, -35),
+    new DexSkillType(-50, -50, -20, -50, -30),
+    new DexSkillType(-40, -40, -20, -40, -25),
+    new DexSkillType(-30, -30, -15, -30, -20),
+    new DexSkillType(-20, -20, -15, -20, -15),
+    new DexSkillType(-15, -10, -10, -20, -10),
+    new DexSkillType(-10, -5, -10, -15, -5),
+    new DexSkillType(-5, 0, -5, -10, 0),
+    new DexSkillType(0, 0, 0, -5, 0),
+    new DexSkillType(0, 0, 0, 0, 0),
+    new DexSkillType(0, 0, 0, 0, 0),
+    new DexSkillType(0, 0, 0, 0, 0),
+    new DexSkillType(0, 5, 0, 0, 0),
+    new DexSkillType(5, 10, 0, 5, 5),
+    new DexSkillType(10, 15, 5, 10, 10),
+    new DexSkillType(15, 20, 10, 15, 15),
+    new DexSkillType(15, 20, 10, 15, 15),
+    new DexSkillType(20, 25, 10, 15, 20),
+    new DexSkillType(20, 25, 15, 20, 20),
+    new DexSkillType(25, 25, 15, 20, 20),
+    new DexSkillType(25, 30, 15, 25, 25),
+    new DexSkillType(25, 30, 15, 25, 25)
+  };
 
+  public static final DexAppType[] dexApp = {
+    new DexAppType(-7, -7, 6),
+    new DexAppType(-6, -6, 5),
+    new DexAppType(-4, -4, 5),
+    new DexAppType(-3, -3, 4),
+    new DexAppType(-2, -2, 3),
+    new DexAppType(-1, -1, 2),
+    new DexAppType(0, 0, 1),
+    new DexAppType(0, 0, 0),
+    new DexAppType(0, 0, 0),
+    new DexAppType(0, 0, 0),
+    new DexAppType(0, 0, 0),
+    new DexAppType(0, 0, 0),
+    new DexAppType(0, 0, 0),
+    new DexAppType(0, 0, 0),
+    new DexAppType(0, 0, 0),
+    new DexAppType(0, 0, -1),
+    new DexAppType(1, 1, -2),
+    new DexAppType(2, 2, -3),
+    new DexAppType(2, 2, -4),
+    new DexAppType(3, 3, -4),
+    new DexAppType(3, 3, -4),
+    new DexAppType(4, 4, -5),
+    new DexAppType(4, 4, -5),
+    new DexAppType(4, 4, -5),
+    new DexAppType(5, 5, -6),
+    new DexAppType(5, 5, -6)
+  };
 
+  public static final ConAppType[] conApp = {
+    new ConAppType(-4, 20),
+    new ConAppType(-3, 25),
+    new ConAppType(-2, 30),
+    new ConAppType(-2, 35),
+    new ConAppType(-1, 40),
+    new ConAppType(-1, 45),
+    new ConAppType(-1, 50),
+    new ConAppType(0, 55),
+    new ConAppType(0, 60),
+    new ConAppType(0, 65),
+    new ConAppType(0, 70),
+    new ConAppType(0, 75),
+    new ConAppType(0, 80),
+    new ConAppType(0, 85),
+    new ConAppType(0, 88),
+    new ConAppType(1, 90),
+    new ConAppType(2, 95),
+    new ConAppType(2, 97),
+    new ConAppType(3, 99),
+    new ConAppType(3, 99),
+    new ConAppType(4, 99),
+    new ConAppType(5, 99),
+    new ConAppType(5, 99),
+    new ConAppType(5, 99),
+    new ConAppType(6, 99),
+    new ConAppType(6, 99)
+  };
 
-	public static final String[] fullness = {
-		"less than half ",
-		"about half ",
-		"more than half ",
-		""
-	};
+  public static final IntAppType[] intApp = {
+    new IntAppType(3),
+    new IntAppType(5),
+    new IntAppType(7),
+    new IntAppType(8),
+    new IntAppType(9),
+    new IntAppType(10),
+    new IntAppType(11),
+    new IntAppType(12),
+    new IntAppType(13),
+    new IntAppType(15),
+    new IntAppType(17),
+    new IntAppType(19),
+    new IntAppType(22),
+    new IntAppType(25),
+    new IntAppType(30),
+    new IntAppType(35),
+    new IntAppType(40),
+    new IntAppType(45),
+    new IntAppType(50),
+    new IntAppType(53),
+    new IntAppType(55),
+    new IntAppType(56),
+    new IntAppType(57),
+    new IntAppType(58),
+    new IntAppType(59),
+    new IntAppType(60)
+  };
 
-	public static final StrAppType[] strApp = {
-		new StrAppType(-5, -4, 0, 0),
-		new StrAppType(-5, -4, 3, 1),
-		new StrAppType(-3, -2, 3, 2),
-		new StrAppType(-3, -1, 10, 3),
-		new StrAppType(-2, -1, 25, 4),
-		new StrAppType(-2, -1, 55, 5),
-		new StrAppType(-1, 0, 80, 6),
-		new StrAppType(-1, 0, 90, 7),
-		new StrAppType(0, 0, 100, 8),
-		new StrAppType(0, 0, 100, 9),
-		new StrAppType(0, 0, 115, 10),
-		new StrAppType(0, 0, 115, 11),
-		new StrAppType(0, 0, 140, 12),
-		new StrAppType(0, 0, 140, 13),
-		new StrAppType(0, 0, 170, 14),
-		new StrAppType(0, 0, 170, 15),
-		new StrAppType(0, 1, 195, 16),
-		new StrAppType(1, 1, 220, 18),
-		new StrAppType(1, 2, 255, 20),
-		new StrAppType(3, 7, 640, 40),
-		new StrAppType(3, 8, 700, 40),
-		new StrAppType(4, 9, 810, 40),
-		new StrAppType(4, 10, 970, 40),
-		new StrAppType(5, 11, 1130, 40),
-		new StrAppType(6, 12, 1440, 40),
-		new StrAppType(7, 14, 1750, 40),
-		new StrAppType(1, 3, 280, 22),
-		new StrAppType(2, 3, 305, 24),
-		new StrAppType(2, 4, 330, 26),
-		new StrAppType(2, 5, 380, 28),
-		new StrAppType(3, 6, 480, 30)
-	};
+  public static final WisAppType[] wisApp = {
+    new WisAppType(0),
+    new WisAppType(0),
+    new WisAppType(0),
+    new WisAppType(0),
+    new WisAppType(0),
+    new WisAppType(0),
+    new WisAppType(0),
+    new WisAppType(0),
+    new WisAppType(0),
+    new WisAppType(0),
+    new WisAppType(0),
+    new WisAppType(0),
+    new WisAppType(2),
+    new WisAppType(2),
+    new WisAppType(3),
+    new WisAppType(3),
+    new WisAppType(3),
+    new WisAppType(4),
+    new WisAppType(5),
+    new WisAppType(6),
+    new WisAppType(6),
+    new WisAppType(6),
+    new WisAppType(6),
+    new WisAppType(7),
+    new WisAppType(7),
+    new WisAppType(7)
+  };
 
-	public static final DexSkillType[] dexAppSkill = {
-		new DexSkillType(-99, -99, -90, -99, -60),
-		new DexSkillType(-90, -90, -60, -90, -50),
-		new DexSkillType(-80, -80, -40, -80, -45),
-		new DexSkillType(-70, -70, -30, -70, -40),
-		new DexSkillType(-60, -60, -30, -60, -35),
-		new DexSkillType(-50, -50, -20, -50, -30),
-		new DexSkillType(-40, -40, -20, -40, -25),
-		new DexSkillType(-30, -30, -15, -30, -20),
-		new DexSkillType(-20, -20, -15, -20, -15),
-		new DexSkillType(-15, -10, -10, -20, -10),
-		new DexSkillType(-10, -5, -10, -15, -5),
-		new DexSkillType(-5, 0, -5, -10, 0),
-		new DexSkillType(0, 0, 0, -5, 0),
-		new DexSkillType(0, 0, 0, 0, 0),
-		new DexSkillType(0, 0, 0, 0, 0),
-		new DexSkillType(0, 0, 0, 0, 0),
-		new DexSkillType(0, 5, 0, 0, 0),
-		new DexSkillType(5, 10, 0, 5, 5),
-		new DexSkillType(10, 15, 5, 10, 10),
-		new DexSkillType(15, 20, 10, 15, 15),
-		new DexSkillType(15, 20, 10, 15, 15),
-		new DexSkillType(20, 25, 10, 15, 20),
-		new DexSkillType(20, 25, 15, 20, 20),
-		new DexSkillType(25, 25, 15, 20, 20),
-		new DexSkillType(25, 30, 15, 25, 25),
-		new DexSkillType(25, 30, 15, 25, 25)
-	};
+  public static final String[] npcClassTypes = {"Normal", "Undead", "\n"};
 
-	public static final DexAppType[] dexApp = {
-		new DexAppType(-7, -7, 6),
-		new DexAppType(-6, -6, 5),
-		new DexAppType(-4, -4, 5),
-		new DexAppType(-3, -3, 4),
-		new DexAppType(-2, -2, 3),
-		new DexAppType(-1, -1, 2),
-		new DexAppType(0, 0, 1),
-		new DexAppType(0, 0, 0),
-		new DexAppType(0, 0, 0),
-		new DexAppType(0, 0, 0),
-		new DexAppType(0, 0, 0),
-		new DexAppType(0, 0, 0),
-		new DexAppType(0, 0, 0),
-		new DexAppType(0, 0, 0),
-		new DexAppType(0, 0, 0),
-		new DexAppType(0, 0, -1),
-		new DexAppType(1, 1, -2),
-		new DexAppType(2, 2, -3),
-		new DexAppType(2, 2, -4),
-		new DexAppType(3, 3, -4),
-		new DexAppType(3, 3, -4),
-		new DexAppType(4, 4, -5),
-		new DexAppType(4, 4, -5),
-		new DexAppType(4, 4, -5),
-		new DexAppType(5, 5, -6),
-		new DexAppType(5, 5, -6)
-	};
+  public static final int[] movementLoss = {1, 1, 2, 3, 4, 6, 4, 1, 1, 5};
 
-	public static final ConAppType[] conApp = {
-		new ConAppType(-4, 20),
-		new ConAppType(-3, 25),
-		new ConAppType(-2, 30),
-		new ConAppType(-2, 35),
-		new ConAppType(-1, 40),
-		new ConAppType(-1, 45),
-		new ConAppType(-1, 50),
-		new ConAppType(0, 55),
-		new ConAppType(0, 60),
-		new ConAppType(0, 65),
-		new ConAppType(0, 70),
-		new ConAppType(0, 75),
-		new ConAppType(0, 80),
-		new ConAppType(0, 85),
-		new ConAppType(0, 88),
-		new ConAppType(1, 90),
-		new ConAppType(2, 95),
-		new ConAppType(2, 97),
-		new ConAppType(3, 99),
-		new ConAppType(3, 99),
-		new ConAppType(4, 99),
-		new ConAppType(5, 99),
-		new ConAppType(5, 99),
-		new ConAppType(5, 99),
-		new ConAppType(6, 99),
-		new ConAppType(6, 99)
-	};
+  public static final String[] weekdays = {
+    "the Day of the Moon",
+    "the Day of the Bull",
+    "the Day of the Deception",
+    "the Day of Thunder",
+    "the Day of Freedom",
+    "the Day of the Great Gods",
+    "the Day of the Sun"
+  };
 
-	public static final IntAppType[] intApp = {
-		new IntAppType(3),
-		new IntAppType(5),
-		new IntAppType(7),
-		new IntAppType(8),
-		new IntAppType(9),
-		new IntAppType(10),
-		new IntAppType(11),
-		new IntAppType(12),
-		new IntAppType(13),
-		new IntAppType(15),
-		new IntAppType(17),
-		new IntAppType(19),
-		new IntAppType(22),
-		new IntAppType(25),
-		new IntAppType(30),
-		new IntAppType(35),
-		new IntAppType(40),
-		new IntAppType(45),
-		new IntAppType(50),
-		new IntAppType(53),
-		new IntAppType(55),
-		new IntAppType(56),
-		new IntAppType(57),
-		new IntAppType(58),
-		new IntAppType(59),
-		new IntAppType(60)
-	};
+  public static final String[] monthName = {
+    "Month of Winter",
+    "Month of the Winter Wolf",
+    "Month of the Frost Giant",
+    "Month of the Old Forces",
+    "Month of the Grand Struggle",
+    "Month of the Spring",
+    "Month of Nature",
+    "Month of Futility",
+    "Month of the Dragon",
+    "Month of the Sun",
+    "Month of the Heat",
+    "Month of the Battle",
+    "Month of the Dark Shades",
+    "Month of the Shadows",
+    "Month of the Long Shadows",
+    "Month of the Ancient Darkness",
+    "Month of the Great Evil"
+  };
 
-	public static final WisAppType[] wisApp = {
-		new WisAppType(0),
-		new WisAppType(0),
-		new WisAppType(0),
-		new WisAppType(0),
-		new WisAppType(0),
-		new WisAppType(0),
-		new WisAppType(0),
-		new WisAppType(0),
-		new WisAppType(0),
-		new WisAppType(0),
-		new WisAppType(0),
-		new WisAppType(0),
-		new WisAppType(2),
-		new WisAppType(2),
-		new WisAppType(3),
-		new WisAppType(3),
-		new WisAppType(3),
-		new WisAppType(4),
-		new WisAppType(5),
-		new WisAppType(6),
-		new WisAppType(6),
-		new WisAppType(6),
-		new WisAppType(6),
-		new WisAppType(7),
-		new WisAppType(7),
-		new WisAppType(7)
-	};
+  /* --- End of constants arrays. --- */
 
-	public static final String[] npcClassTypes = {
-		"Normal",
-		"Undead",
-		"\n"
-	};
-
-	public static final int[] movementLoss = { 1, 1, 2, 3, 4, 6, 4, 1, 1, 5 };
-
-	public static final String[] weekdays = {
-		"the Day of the Moon",
-		"the Day of the Bull",
-		"the Day of the Deception",
-		"the Day of Thunder",
-		"the Day of Freedom",
-		"the Day of the Great Gods",
-		"the Day of the Sun"
-	};
-
-	public static final String[] monthName = {
-		"Month of Winter",
-		"Month of the Winter Wolf",
-		"Month of the Frost Giant",
-		"Month of the Old Forces",
-		"Month of the Grand Struggle",
-		"Month of the Spring",
-		"Month of Nature",
-		"Month of Futility",
-		"Month of the Dragon",
-		"Month of the Sun",
-		"Month of the Heat",
-		"Month of the Battle",
-		"Month of the Dark Shades",
-		"Month of the Shadows",
-		"Month of the Long Shadows",
-		"Month of the Ancient Darkness",
-		"Month of the Great Evil"
-	};
-
-	/* --- End of constants arrays. --- */
-
-	/*
-	 * Various arrays we count so we can check the world files.
-	 * (C: sizeof(x)/sizeof(x[0]) - 1, i.e. excluding the "\n" terminator.)
-	 */
-	public static final int roomBitsCount = RoomFlag.NAMES.length - 1,
-		actionBitsCount = MobFlag.NAMES.length - 1,
-		affectedBitsCount = AffectFlag.NAMES.length - 1,
-		extraBitsCount = ObjExtraFlag.NAMES.length - 1,
-		wearBitsCount = ObjWearFlag.NAMES.length - 1;
+  /*
+   * Various arrays we count so we can check the world files.
+   * (C: sizeof(x)/sizeof(x[0]) - 1, i.e. excluding the "\n" terminator.)
+   */
+  public static final int roomBitsCount = RoomFlag.NAMES.length - 1;
+  public static final int actionBitsCount = MobFlag.NAMES.length - 1;
+  public static final int affectedBitsCount = AffectFlag.NAMES.length - 1;
+  public static final int extraBitsCount = ObjExtraFlag.NAMES.length - 1;
+  public static final int wearBitsCount = ObjWearFlag.NAMES.length - 1;
 }

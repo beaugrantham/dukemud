@@ -12,6 +12,8 @@
     <maven.compiler.source>21</maven.compiler.source>
     <maven.compiler.target>21</maven.compiler.target>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- Keep google-java-format at the version tools/format.sh in dukemud-compat uses, so both give identical output. -->
+    <google-java-format.version>2.0.0</google-java-format.version>
   </properties>
   <build>
     <plugins>
@@ -35,6 +37,29 @@
             </manifest>
           </archive>
         </configuration>
+      </plugin>
+      <!-- Google Java Style: `mvn spotless:apply` formats src in place, `mvn spotless:check` lists unformatted files.
+           `check` also runs in the verify phase (after package), so `mvn verify` fails on badly formatted code. -->
+      <plugin>
+        <groupId>com.diffplug.spotless</groupId>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <version>3.0.0</version>
+        <configuration>
+          <java>
+            <googleJavaFormat>
+              <version>${google-java-format.version}</version>
+              <style>GOOGLE</style>
+              <reflowLongStrings>true</reflowLongStrings>
+            </googleJavaFormat>
+          </java>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>check</goal>
+            </goals>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>
