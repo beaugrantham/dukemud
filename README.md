@@ -5,7 +5,7 @@ DukeMUD is a Java (21+) implementation of [CircleMUD 3.1](https://www.circlemud.
 ## Build and run
 
     mvn package
-    java -jar target/dukemud-1.0.0.jar -d ./lib 4000
+    java -jar target/dukemud-1.1.0-SNAPSHOT.jar -d ./lib 4000
 
 Code follows the Google Java Style Guide.  `mvn spotless:apply` formats the sources in place, `mvn spotless:check` only reports
 unformatted files, and `mvn verify` runs the check.
