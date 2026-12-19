@@ -32,7 +32,6 @@ import static com.dukemud.Structs.MAX_STRING_LENGTH;
 import static com.dukemud.Structs.NOWHERE;
 
 import com.dukemud.Structs.FollowType;
-import com.dukemud.Structs.PlayerSpecialData;
 import com.dukemud.Structs.Special;
 import com.dukemud.Structs.TimeInfoData;
 import com.dukemud.type.AffectFlag;

@@ -38,7 +38,6 @@ import com.dukemud.Db.ZoneData;
 import com.dukemud.House.HouseControlRec;
 import com.dukemud.Structs.IndexData;
 import com.dukemud.Structs.MessageList;
-import com.dukemud.Structs.PlayerSpecialData;
 import com.dukemud.Structs.TimeInfoData;
 import com.dukemud.Structs.WeatherData;
 

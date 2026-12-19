@@ -87,18 +87,11 @@ import static com.dukemud.Utils.time;
 import static com.dukemud.Utils.touch;
 
 import com.dukemud.Structs.AffectedType;
-import com.dukemud.Structs.CharAbilityData;
 import com.dukemud.Structs.CharFileU;
-import com.dukemud.Structs.CharPlayerData;
-import com.dukemud.Structs.CharPointData;
-import com.dukemud.Structs.CharSpecialData;
-import com.dukemud.Structs.CharSpecialDataSaved;
 import com.dukemud.Structs.ExtraDescrData;
 import com.dukemud.Structs.IndexData;
-import com.dukemud.Structs.MobSpecialData;
 import com.dukemud.Structs.ObjAffectedType;
 import com.dukemud.Structs.ObjFlagData;
-import com.dukemud.Structs.PlayerSpecialData;
 import com.dukemud.Structs.RoomDirectionData;
 import com.dukemud.Structs.StrRef;
 import com.dukemud.Structs.TimeData;
