@@ -230,7 +230,7 @@ public final class Castle {
     CharData ch;
 
     for (ch = game.world[chAtChar.getInRoom()].people; ch != null; ch = ch.nextInRoom) {
-      if (ch.isNpc() && strncmp0(pszName, ch.player.shortDescr, iLen)) {
+      if (ch.isNpc() && strncmp0(pszName, ch.player.getShortDescr(), iLen)) {
         return (ch);
       }
     }
@@ -372,7 +372,8 @@ public final class Castle {
       return (FALSE);
     }
 
-    if (ch.player.shortDescr != null && strncmp0(ch.player.shortDescr, "King Welmar", 11)) {
+    if (ch.player.getShortDescr() != null
+        && strncmp0(ch.player.getShortDescr(), "King Welmar", 11)) {
       return (FALSE);
     }
 

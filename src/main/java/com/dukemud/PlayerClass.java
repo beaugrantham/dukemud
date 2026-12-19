@@ -690,42 +690,42 @@ public final class PlayerClass {
       }
     }
 
-    ch.realAbils.strAdd = 0;
+    ch.realAbils.setStrAdd(0);
 
     switch (ch.getCharClass()) {
       case MAGIC_USER:
-        ch.realAbils.intel = table[0];
-        ch.realAbils.wis = table[1];
-        ch.realAbils.dex = table[2];
-        ch.realAbils.str = table[3];
-        ch.realAbils.con = table[4];
-        ch.realAbils.cha = table[5];
+        ch.realAbils.setIntel(table[0]);
+        ch.realAbils.setWis(table[1]);
+        ch.realAbils.setDex(table[2]);
+        ch.realAbils.setStr(table[3]);
+        ch.realAbils.setCon(table[4]);
+        ch.realAbils.setCha(table[5]);
         break;
       case CLERIC:
-        ch.realAbils.wis = table[0];
-        ch.realAbils.intel = table[1];
-        ch.realAbils.str = table[2];
-        ch.realAbils.dex = table[3];
-        ch.realAbils.con = table[4];
-        ch.realAbils.cha = table[5];
+        ch.realAbils.setWis(table[0]);
+        ch.realAbils.setIntel(table[1]);
+        ch.realAbils.setStr(table[2]);
+        ch.realAbils.setDex(table[3]);
+        ch.realAbils.setCon(table[4]);
+        ch.realAbils.setCha(table[5]);
         break;
       case THIEF:
-        ch.realAbils.dex = table[0];
-        ch.realAbils.str = table[1];
-        ch.realAbils.con = table[2];
-        ch.realAbils.intel = table[3];
-        ch.realAbils.wis = table[4];
-        ch.realAbils.cha = table[5];
+        ch.realAbils.setDex(table[0]);
+        ch.realAbils.setStr(table[1]);
+        ch.realAbils.setCon(table[2]);
+        ch.realAbils.setIntel(table[3]);
+        ch.realAbils.setWis(table[4]);
+        ch.realAbils.setCha(table[5]);
         break;
       case WARRIOR:
-        ch.realAbils.str = table[0];
-        ch.realAbils.dex = table[1];
-        ch.realAbils.con = table[2];
-        ch.realAbils.wis = table[3];
-        ch.realAbils.intel = table[4];
-        ch.realAbils.cha = table[5];
-        if (ch.realAbils.str == 18) {
-          ch.realAbils.strAdd = Utils.randNumber(0, 100);
+        ch.realAbils.setStr(table[0]);
+        ch.realAbils.setDex(table[1]);
+        ch.realAbils.setCon(table[2]);
+        ch.realAbils.setWis(table[3]);
+        ch.realAbils.setIntel(table[4]);
+        ch.realAbils.setCha(table[5]);
+        if (ch.realAbils.getStr() == 18) {
+          ch.realAbils.setStrAdd(Utils.randNumber(0, 100));
         }
         break;
       default:

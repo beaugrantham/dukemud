@@ -29,12 +29,12 @@ import java.nio.ByteBuffer;
 public class CharSpecialDataSaved {
   public static final int SIZE = 48;
 
-  public int alignment; /* +-1000 for alignments                */
-  public long idnum; /* player's idnum; -1 for mobiles */
-  public long act; /* act flag for NPC's; player flag for PC's */
+  private int alignment; /* +-1000 for alignments                */
+  private long idnum; /* player's idnum; -1 for mobiles */
+  private long act; /* act flag for NPC's; player flag for PC's */
 
-  public long affectedBy; /* Bitvector for spells/skills affected by */
-  public int[] applySavingThrow = new int[5]; /* Saving throw (Bonuses) */
+  private long affectedBy; /* Bitvector for spells/skills affected by */
+  private int[] applySavingThrow = new int[5]; /* Saving throw (Bonuses) */
 
   static CharSpecialDataSaved read(ByteBuffer b, int o) {
     CharSpecialDataSaved s = new CharSpecialDataSaved();
@@ -56,5 +56,53 @@ public class CharSpecialDataSaved {
     for (int i = 0; i < 5; i++) {
       b.putShort(o + 32 + 2 * i, (short) applySavingThrow[i]);
     }
+  }
+
+  public int getAlignment() {
+    return alignment;
+  }
+
+  public void setAlignment(int value) {
+    this.alignment = value;
+  }
+
+  public long getIdnum() {
+    return idnum;
+  }
+
+  public void setIdnum(long value) {
+    this.idnum = value;
+  }
+
+  public long getAct() {
+    return act;
+  }
+
+  public void setAct(long value) {
+    this.act = value;
+  }
+
+  public long getAffectedBy() {
+    return affectedBy;
+  }
+
+  public void setAffectedBy(long value) {
+    this.affectedBy = value;
+  }
+
+  public int[] getApplySavingThrow() {
+    return applySavingThrow;
+  }
+
+  public void setApplySavingThrow(int[] value) {
+    this.applySavingThrow = value;
+  }
+
+  public int getApplySavingThrow(int i) {
+    return applySavingThrow[i];
+  }
+
+  public void setApplySavingThrow(int i, int value) {
+    this.applySavingThrow[i] = value;
   }
 }

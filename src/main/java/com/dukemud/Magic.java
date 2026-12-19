@@ -868,7 +868,7 @@ public final class Magic {
       if (spellnum == SPELL_CLONE) {
         /* Don't mess up the prototype; use new string copies. */
         mob.setPcName(ch.getName());
-        mob.player.shortDescr = ch.getName();
+        mob.player.setShortDescr(ch.getName());
       }
       act(magSummonMsgs[msg], FALSE, ch, null, mob, TO_ROOM);
       addFollower(mob, ch);

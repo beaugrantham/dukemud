@@ -1455,7 +1455,7 @@ public final class Comm {
 
         if (d.character != null) {
           /* Reset the idle timer & pull char back from void if necessary */
-          d.character.charSpecials.timer = 0;
+          d.character.charSpecials.setTimer(0);
           if (d.getState() == ConnectionState.PLAYING && d.character.getWasIn() != NOWHERE) {
             if (d.character.getInRoom() != NOWHERE) {
               Handler.charFromRoom(d.character);

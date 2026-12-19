@@ -22,20 +22,20 @@ import java.nio.ByteBuffer;
 public class CharPointData {
   public static final int SIZE = 32;
 
-  public int mana;
-  public int maxMana; /* Max mana for PC/NPC    */
-  public int hit;
-  public int maxHit; /* Max hit for PC/NPC                      */
-  public int move;
-  public int maxMove; /* Max move for PC/NPC                     */
+  private int mana;
+  private int maxMana; /* Max mana for PC/NPC    */
+  private int hit;
+  private int maxHit; /* Max hit for PC/NPC                      */
+  private int move;
+  private int maxMove; /* Max move for PC/NPC                     */
 
-  public int armor; /* Internal -100..100, external -10..10 AC */
-  public int gold; /* Money carried                           */
-  public int bankGold; /* Gold the char has in a bank account    */
-  public int exp; /* The experience of the player            */
+  private int armor; /* Internal -100..100, external -10..10 AC */
+  private int gold; /* Money carried                           */
+  private int bankGold; /* Gold the char has in a bank account    */
+  private int exp; /* The experience of the player            */
 
-  public int hitroll; /* Any bonus or penalty to the hit roll    */
-  public int damroll; /* Any bonus or penalty to the damage roll */
+  private int hitroll; /* Any bonus or penalty to the hit roll    */
+  private int damroll; /* Any bonus or penalty to the damage roll */
 
   static CharPointData read(ByteBuffer b, int o) {
     CharPointData p = new CharPointData();
@@ -83,5 +83,101 @@ public class CharPointData {
     exp = s.exp;
     hitroll = s.hitroll;
     damroll = s.damroll;
+  }
+
+  public int getMana() {
+    return mana;
+  }
+
+  public void setMana(int value) {
+    this.mana = value;
+  }
+
+  public int getMaxMana() {
+    return maxMana;
+  }
+
+  public void setMaxMana(int value) {
+    this.maxMana = value;
+  }
+
+  public int getHit() {
+    return hit;
+  }
+
+  public void setHit(int value) {
+    this.hit = value;
+  }
+
+  public int getMaxHit() {
+    return maxHit;
+  }
+
+  public void setMaxHit(int value) {
+    this.maxHit = value;
+  }
+
+  public int getMove() {
+    return move;
+  }
+
+  public void setMove(int value) {
+    this.move = value;
+  }
+
+  public int getMaxMove() {
+    return maxMove;
+  }
+
+  public void setMaxMove(int value) {
+    this.maxMove = value;
+  }
+
+  public int getArmor() {
+    return armor;
+  }
+
+  public void setArmor(int value) {
+    this.armor = value;
+  }
+
+  public int getGold() {
+    return gold;
+  }
+
+  public void setGold(int value) {
+    this.gold = value;
+  }
+
+  public int getBankGold() {
+    return bankGold;
+  }
+
+  public void setBankGold(int value) {
+    this.bankGold = value;
+  }
+
+  public int getExp() {
+    return exp;
+  }
+
+  public void setExp(int value) {
+    this.exp = value;
+  }
+
+  public int getHitroll() {
+    return hitroll;
+  }
+
+  public void setHitroll(int value) {
+    this.hitroll = value;
+  }
+
+  public int getDamroll() {
+    return damroll;
+  }
+
+  public void setDamroll(int value) {
+    this.damroll = value;
   }
 }

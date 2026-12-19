@@ -194,7 +194,7 @@ public final class Handler {
         break;
 
       case AGE:
-        ch.player.time.birth -= ((long) mod * SECS_PER_MUD_YEAR);
+        ch.player.getTime().birth -= ((long) mod * SECS_PER_MUD_YEAR);
         break;
 
       case CHAR_WEIGHT:

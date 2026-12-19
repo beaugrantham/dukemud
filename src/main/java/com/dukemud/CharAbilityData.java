@@ -22,13 +22,13 @@ import java.nio.ByteBuffer;
 public class CharAbilityData {
   public static final int SIZE = 7;
 
-  public int str;
-  public int strAdd; /* 000 - 100 if strength 18             */
-  public int intel;
-  public int wis;
-  public int dex;
-  public int con;
-  public int cha;
+  private int str;
+  private int strAdd; /* 000 - 100 if strength 18             */
+  private int intel;
+  private int wis;
+  private int dex;
+  private int con;
+  private int cha;
 
   static CharAbilityData read(ByteBuffer b, int o) {
     CharAbilityData a = new CharAbilityData();
@@ -61,5 +61,61 @@ public class CharAbilityData {
     dex = s.dex;
     con = s.con;
     cha = s.cha;
+  }
+
+  public int getStr() {
+    return str;
+  }
+
+  public void setStr(int value) {
+    this.str = value;
+  }
+
+  public int getStrAdd() {
+    return strAdd;
+  }
+
+  public void setStrAdd(int value) {
+    this.strAdd = value;
+  }
+
+  public int getIntel() {
+    return intel;
+  }
+
+  public void setIntel(int value) {
+    this.intel = value;
+  }
+
+  public int getWis() {
+    return wis;
+  }
+
+  public void setWis(int value) {
+    this.wis = value;
+  }
+
+  public int getDex() {
+    return dex;
+  }
+
+  public void setDex(int value) {
+    this.dex = value;
+  }
+
+  public int getCon() {
+    return con;
+  }
+
+  public void setCon(int value) {
+    this.con = value;
+  }
+
+  public int getCha() {
+    return cha;
+  }
+
+  public void setCha(int value) {
+    this.cha = value;
   }
 }

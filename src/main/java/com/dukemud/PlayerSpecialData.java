@@ -24,12 +24,68 @@ package com.dukemud;
  * player_special_data_saved will corrupt the playerfile.
  */
 public class PlayerSpecialData {
-  public PlayerSpecialDataSaved saved = new PlayerSpecialDataSaved();
+  private PlayerSpecialDataSaved saved = new PlayerSpecialDataSaved();
 
-  public String poofin; /* Description on arrival of a god.     */
-  public String poofout; /* Description upon a god's exit.       */
-  public Interpreter.AliasData aliases; /* Character's aliases */
-  public long lastTell; /* idnum of last tell from */
-  public Object lastOlcTarg; /* olc control */
-  public int lastOlcMode; /* olc control */
+  private String poofin; /* Description on arrival of a god.     */
+  private String poofout; /* Description upon a god's exit.       */
+  private Interpreter.AliasData aliases; /* Character's aliases */
+  private long lastTell; /* idnum of last tell from */
+  private Object lastOlcTarg; /* olc control */
+  private int lastOlcMode; /* olc control */
+
+  public PlayerSpecialDataSaved getSaved() {
+    return saved;
+  }
+
+  public void setSaved(PlayerSpecialDataSaved value) {
+    this.saved = value;
+  }
+
+  public String getPoofin() {
+    return poofin;
+  }
+
+  public void setPoofin(String value) {
+    this.poofin = value;
+  }
+
+  public String getPoofout() {
+    return poofout;
+  }
+
+  public void setPoofout(String value) {
+    this.poofout = value;
+  }
+
+  public Interpreter.AliasData getAliases() {
+    return aliases;
+  }
+
+  public void setAliases(Interpreter.AliasData value) {
+    this.aliases = value;
+  }
+
+  public long getLastTell() {
+    return lastTell;
+  }
+
+  public void setLastTell(long value) {
+    this.lastTell = value;
+  }
+
+  public Object getLastOlcTarg() {
+    return lastOlcTarg;
+  }
+
+  public void setLastOlcTarg(Object value) {
+    this.lastOlcTarg = value;
+  }
+
+  public int getLastOlcMode() {
+    return lastOlcMode;
+  }
+
+  public void setLastOlcMode(int value) {
+    this.lastOlcMode = value;
+  }
 }
