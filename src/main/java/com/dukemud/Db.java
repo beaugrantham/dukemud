@@ -635,8 +635,8 @@ public final class Db {
         lc.append(LOWER(dummy.name.charAt(i)));
       }
       game.playerTable[nr].name = lc.toString();
-      game.playerTable[nr].id = dummy.charSpecialsSaved.idnum;
-      game.topIdnum = MAX((int) game.topIdnum, (int) dummy.charSpecialsSaved.idnum);
+      game.playerTable[nr].id = dummy.charSpecialsSaved.getIdnum();
+      game.topIdnum = MAX((int) game.topIdnum, (int) dummy.charSpecialsSaved.getIdnum());
     }
 
     game.topOfPTable = nr;
@@ -1212,12 +1212,12 @@ public final class Db {
     StringBuilder line = new StringBuilder();
     CharData mp = game.mobProto[i];
 
-    mp.realAbils.str = 11;
-    mp.realAbils.intel = 11;
-    mp.realAbils.wis = 11;
-    mp.realAbils.dex = 11;
-    mp.realAbils.con = 11;
-    mp.realAbils.cha = 11;
+    mp.realAbils.setStr(11);
+    mp.realAbils.setIntel(11);
+    mp.realAbils.setWis(11);
+    mp.realAbils.setDex(11);
+    mp.realAbils.setCon(11);
+    mp.realAbils.setCha(11);
 
     if (getLine(mobF, line) == 0) {
       log("SYSERR: Format error in mob #%d, file ended after S flag!", nr);
@@ -1249,8 +1249,8 @@ public final class Db {
     mp.setMaxMana(10);
     mp.setMaxMove(50);
 
-    mp.mobSpecials.damnodice = t[6];
-    mp.mobSpecials.damsizedice = t[7];
+    mp.mobSpecials.setDamnodice(t[6]);
+    mp.mobSpecials.setDamsizedice(t[7]);
     mp.setDamroll(t[8]);
 
     if (getLine(mobF, line) == 0) {
@@ -1339,42 +1339,42 @@ public final class Db {
     /* CASE(test): if (value && !matched && !str_cmp(keyword, test) && (matched = TRUE)) */
     if (value != null && !matched && strCmp(keyword, "BareHandAttack") == 0 && (matched = true)) {
       numArg = RANGE(0, 99, numArg);
-      game.mobProto[i].mobSpecials.attackType = numArg;
+      game.mobProto[i].mobSpecials.setAttackType(numArg);
     }
 
     if (value != null && !matched && strCmp(keyword, "Str") == 0 && (matched = true)) {
       numArg = RANGE(3, 25, numArg);
-      game.mobProto[i].realAbils.str = numArg;
+      game.mobProto[i].realAbils.setStr(numArg);
     }
 
     if (value != null && !matched && strCmp(keyword, "StrAdd") == 0 && (matched = true)) {
       numArg = RANGE(0, 100, numArg);
-      game.mobProto[i].realAbils.strAdd = numArg;
+      game.mobProto[i].realAbils.setStrAdd(numArg);
     }
 
     if (value != null && !matched && strCmp(keyword, "Int") == 0 && (matched = true)) {
       numArg = RANGE(3, 25, numArg);
-      game.mobProto[i].realAbils.intel = numArg;
+      game.mobProto[i].realAbils.setIntel(numArg);
     }
 
     if (value != null && !matched && strCmp(keyword, "Wis") == 0 && (matched = true)) {
       numArg = RANGE(3, 25, numArg);
-      game.mobProto[i].realAbils.wis = numArg;
+      game.mobProto[i].realAbils.setWis(numArg);
     }
 
     if (value != null && !matched && strCmp(keyword, "Dex") == 0 && (matched = true)) {
       numArg = RANGE(3, 25, numArg);
-      game.mobProto[i].realAbils.dex = numArg;
+      game.mobProto[i].realAbils.setDex(numArg);
     }
 
     if (value != null && !matched && strCmp(keyword, "Con") == 0 && (matched = true)) {
       numArg = RANGE(3, 25, numArg);
-      game.mobProto[i].realAbils.con = numArg;
+      game.mobProto[i].realAbils.setCon(numArg);
     }
 
     if (value != null && !matched && strCmp(keyword, "Cha") == 0 && (matched = true)) {
       numArg = RANGE(3, 25, numArg);
-      game.mobProto[i].realAbils.cha = numArg;
+      game.mobProto[i].realAbils.setCha(numArg);
     }
 
     if (!matched) {
@@ -1447,16 +1447,17 @@ public final class Db {
 
     /***** String data *****/
     mp.setPcName(freadString(mobF, buf2));
-    tmpptr = mp.player.shortDescr = freadString(mobF, buf2);
+    tmpptr = freadString(mobF, buf2);
+    mp.player.setShortDescr(tmpptr);
     if (tmpptr != null && !tmpptr.isEmpty()) {
       if (strCmp(Handler.fname(tmpptr), "a") == 0
           || strCmp(Handler.fname(tmpptr), "an") == 0
           || strCmp(Handler.fname(tmpptr), "the") == 0) {
-        mp.player.shortDescr = LOWER(tmpptr.charAt(0)) + tmpptr.substring(1);
+        mp.player.setShortDescr(LOWER(tmpptr.charAt(0)) + tmpptr.substring(1));
       }
     }
-    mp.player.longDescr = freadString(mobF, buf2);
-    mp.player.description = freadString(mobF, buf2);
+    mp.player.setLongDescr(freadString(mobF, buf2));
+    mp.player.setDescription(freadString(mobF, buf2));
     mp.setTitle(null);
 
     /* *** Numeric data *** */
@@ -1530,13 +1531,13 @@ public final class Db {
   /* struct assignment: mob_proto[i].aff_abils = mob_proto[i].real_abils; */
   public static CharAbilityData copyAbils(CharAbilityData s) {
     CharAbilityData d = new CharAbilityData();
-    d.str = s.str;
-    d.strAdd = s.strAdd;
-    d.intel = s.intel;
-    d.wis = s.wis;
-    d.dex = s.dex;
-    d.con = s.con;
-    d.cha = s.cha;
+    d.setStr(s.getStr());
+    d.setStrAdd(s.getStrAdd());
+    d.setIntel(s.getIntel());
+    d.setWis(s.getWis());
+    d.setDex(s.getDex());
+    d.setCon(s.getCon());
+    d.setCha(s.getCha());
     return d;
   }
 
@@ -2430,7 +2431,7 @@ public final class Db {
             "%3d. [%5d] %s\r\n",
             ++found,
             game.mobIndex[nr].vnum,
-            game.mobProto[nr].player.shortDescr);
+            game.mobProto[nr].player.getShortDescr());
       }
     }
 
@@ -2515,9 +2516,9 @@ public final class Db {
     mob.setMana(mob.getMaxMana());
     mob.setMove(mob.getMaxMove());
 
-    mob.player.time.birth = time(0);
-    mob.player.time.played = 0;
-    mob.player.time.logon = time(0);
+    mob.player.getTime().birth = time(0);
+    mob.player.getTime().played = 0;
+    mob.player.getTime().logon = time(0);
 
     game.mobIndex[i].number++;
 
@@ -2529,17 +2530,19 @@ public final class Db {
     structAssign(dst, src);
     dst.player = new CharPlayerData();
     structAssign(dst.player, src.player);
-    dst.player.time = new TimeData();
-    structAssign(dst.player.time, src.player.time);
+    dst.player.setTime(new TimeData());
+    structAssign(dst.player.getTime(), src.player.getTime());
     dst.realAbils = copyAbils(src.realAbils);
     dst.affAbils = copyAbils(src.affAbils);
     dst.points = new CharPointData();
     structAssign(dst.points, src.points);
     dst.charSpecials = new CharSpecialData();
     structAssign(dst.charSpecials, src.charSpecials);
-    dst.charSpecials.saved = new CharSpecialDataSaved();
-    structAssign(dst.charSpecials.saved, src.charSpecials.saved);
-    dst.charSpecials.saved.applySavingThrow = src.charSpecials.saved.applySavingThrow.clone();
+    dst.charSpecials.setSaved(new CharSpecialDataSaved());
+    structAssign(dst.charSpecials.getSaved(), src.charSpecials.getSaved());
+    dst.charSpecials
+        .getSaved()
+        .setApplySavingThrow(src.charSpecials.getSaved().getApplySavingThrow().clone());
     dst.mobSpecials = new MobSpecialData();
     structAssign(dst.mobSpecials, src.mobSpecials);
     dst.equipment = src.equipment.clone();
@@ -2979,15 +2982,15 @@ public final class Db {
     ch.setCharClass(CharClass.fromValue(st.chclass));
     ch.setLevel(st.level);
 
-    ch.player.shortDescr = null;
-    ch.player.longDescr = null;
+    ch.player.setShortDescr(null);
+    ch.player.setLongDescr(null);
     ch.setTitle(st.title);
-    ch.player.description = st.description;
+    ch.player.setDescription(st.description);
 
     ch.setHome(st.hometown);
-    ch.player.time.birth = st.birth;
-    ch.player.time.played = st.played;
-    ch.player.time.logon = time(0);
+    ch.player.getTime().birth = st.birth;
+    ch.player.getTime().played = st.played;
+    ch.player.getTime().logon = time(0);
 
     ch.setWeight(st.weight);
     ch.setHeight(st.height);
@@ -2995,8 +2998,8 @@ public final class Db {
     ch.realAbils = structCopy(st.abilities);
     ch.affAbils = structCopy(st.abilities);
     ch.points = structCopy(st.points);
-    ch.charSpecials.saved = structCopy(st.charSpecialsSaved);
-    ch.playerSpecials.saved = structCopy(st.playerSpecialsSaved);
+    ch.charSpecials.setSaved(structCopy(st.charSpecialsSaved));
+    ch.playerSpecials.setSaved(structCopy(st.playerSpecialsSaved));
     ch.setPoofin(null);
     ch.setPoofout(null);
     ch.setLastTell(NOBODY);
@@ -3079,13 +3082,13 @@ public final class Db {
 
     ch.affAbils = structCopy(ch.realAbils);
 
-    st.birth = ch.player.time.birth;
-    st.played = ch.player.time.played;
-    st.played += (int) (time(0) - ch.player.time.logon);
+    st.birth = ch.player.getTime().birth;
+    st.played = ch.player.getTime().played;
+    st.played += (int) (time(0) - ch.player.getTime().logon);
     st.lastLogon = time(0);
 
-    ch.player.time.played = st.played;
-    ch.player.time.logon = time(0);
+    ch.player.getTime().played = st.played;
+    ch.player.getTime().logon = time(0);
 
     st.hometown = ch.getHome();
     st.weight = ch.getWeight();
@@ -3095,12 +3098,12 @@ public final class Db {
     st.level = ch.getLevel();
     st.abilities = structCopy(ch.realAbils);
     st.points = structCopy(ch.points);
-    st.charSpecialsSaved = structCopy(ch.charSpecials.saved);
-    st.playerSpecialsSaved = structCopy(ch.playerSpecials.saved);
+    st.charSpecialsSaved = structCopy(ch.charSpecials.getSaved());
+    st.playerSpecialsSaved = structCopy(ch.playerSpecials.getSaved());
 
-    st.points.armor = 100;
-    st.points.hitroll = 0;
-    st.points.damroll = 0;
+    st.points.setArmor(100);
+    st.points.setHitroll(0);
+    st.points.setDamroll(0);
 
     if (ch.getTitle() != null) {
       st.title = strlcpyCopy(ch.getTitle(), MAX_TITLE_LENGTH);
@@ -3108,14 +3111,15 @@ public final class Db {
       st.title = "";
     }
 
-    if (ch.player.description != null) {
-      if (ch.player.description.length() >= EXDSCR_LENGTH) {
+    if (ch.player.getDescription() != null) {
+      if (ch.player.getDescription().length() >= EXDSCR_LENGTH) {
         log(
             "SYSERR: char_to_store: %s's description length: %d, max: %d! " + "Truncated.",
-            ch.getPcName(), ch.player.description.length(), EXDSCR_LENGTH);
-        ch.player.description = ch.player.description.substring(0, EXDSCR_LENGTH - 3) + "\r\n";
+            ch.getPcName(), ch.player.getDescription().length(), EXDSCR_LENGTH);
+        ch.player.setDescription(
+            ch.player.getDescription().substring(0, EXDSCR_LENGTH - 3) + "\r\n");
       }
-      st.description = ch.player.description;
+      st.description = ch.player.getDescription();
     } else {
       st.description = "";
     }
@@ -3198,13 +3202,13 @@ public final class Db {
     }
 
     Limits.setTitle(ch, null);
-    ch.player.shortDescr = null;
-    ch.player.longDescr = null;
-    ch.player.description = null;
+    ch.player.setShortDescr(null);
+    ch.player.setLongDescr(null);
+    ch.player.setDescription(null);
 
-    ch.player.time.birth = time(0);
-    ch.player.time.logon = time(0);
-    ch.player.time.played = 0;
+    ch.player.getTime().birth = time(0);
+    ch.player.getTime().logon = time(0);
+    ch.player.getTime().played = 0;
 
     ch.setHome(1);
     ch.setAc(100);
@@ -3250,13 +3254,13 @@ public final class Db {
       ch.setSave(i, 0);
     }
 
-    ch.realAbils.intel = 25;
-    ch.realAbils.wis = 25;
-    ch.realAbils.dex = 25;
-    ch.realAbils.str = 25;
-    ch.realAbils.strAdd = 100;
-    ch.realAbils.con = 25;
-    ch.realAbils.cha = 25;
+    ch.realAbils.setIntel(25);
+    ch.realAbils.setWis(25);
+    ch.realAbils.setDex(25);
+    ch.realAbils.setStr(25);
+    ch.realAbils.setStrAdd(100);
+    ch.realAbils.setCon(25);
+    ch.realAbils.setCha(25);
 
     for (i = 0; i < 3; i++) {
       ch.setCond(i, (ch.getLevel() == LVL_IMPL ? -1 : 24));

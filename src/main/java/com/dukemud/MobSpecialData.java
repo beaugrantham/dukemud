@@ -21,9 +21,49 @@ import com.dukemud.type.Position;
 
 /* Specials used by NPCs, not PCs */
 public class MobSpecialData {
-  public MemoryRec memory; /* List of attackers to remember        */
-  public int attackType; /* The Attack Type Bitvector for NPC's     */
-  public Position defaultPos = Position.DEAD; /* Default position for NPC                */
-  public int damnodice; /* The number of damage dice's        */
-  public int damsizedice; /* The size of the damage dice's           */
+  private MemoryRec memory; /* List of attackers to remember        */
+  private int attackType; /* The Attack Type Bitvector for NPC's     */
+  private Position defaultPos = Position.DEAD; /* Default position for NPC                */
+  private int damnodice; /* The number of damage dice's        */
+  private int damsizedice; /* The size of the damage dice's           */
+
+  public MemoryRec getMemory() {
+    return memory;
+  }
+
+  public void setMemory(MemoryRec value) {
+    this.memory = value;
+  }
+
+  public int getAttackType() {
+    return attackType;
+  }
+
+  public void setAttackType(int value) {
+    this.attackType = value;
+  }
+
+  public Position getDefaultPos() {
+    return defaultPos;
+  }
+
+  public void setDefaultPos(Position value) {
+    this.defaultPos = value;
+  }
+
+  public int getDamnodice() {
+    return damnodice;
+  }
+
+  public void setDamnodice(int value) {
+    this.damnodice = value;
+  }
+
+  public int getDamsizedice() {
+    return damsizedice;
+  }
+
+  public void setDamsizedice(int value) {
+    this.damsizedice = value;
+  }
 }

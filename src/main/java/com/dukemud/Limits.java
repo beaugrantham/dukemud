@@ -356,7 +356,8 @@ public final class Limits {
   }
 
   public static void checkIdling(CharData ch) {
-    if (++(ch.charSpecials.timer) > Config.idleVoid) {
+    ch.charSpecials.setTimer(ch.charSpecials.getTimer() + 1);
+    if (ch.charSpecials.getTimer() > Config.idleVoid) {
       if (ch.getWasIn() == NOWHERE && ch.getInRoom() != NOWHERE) {
         ch.setWasIn(ch.getInRoom());
         if (ch.getFighting() != null) {
@@ -369,7 +370,7 @@ public final class Limits {
         ObjSave.crashCrashsave(ch);
         Handler.charFromRoom(ch);
         Handler.charToRoom(ch, 1);
-      } else if (ch.charSpecials.timer > Config.idleRentTime) {
+      } else if (ch.charSpecials.getTimer() > Config.idleRentTime) {
         if (ch.getInRoom() != NOWHERE) {
           Handler.charFromRoom(ch);
         }

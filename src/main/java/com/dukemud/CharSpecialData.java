@@ -20,14 +20,70 @@ import com.dukemud.type.Position;
 
 /* Special playing constants shared by PCs and NPCs which aren't in pfile */
 public class CharSpecialData {
-  public CharData fighting; /* Opponent */
-  public CharData hunting; /* Char hunted by this char */
+  private CharData fighting; /* Opponent */
+  private CharData hunting; /* Char hunted by this char */
 
-  public Position position = Position.DEAD; /* Standing, fighting, sleeping, etc. */
+  private Position position = Position.DEAD; /* Standing, fighting, sleeping, etc. */
 
-  public int carryWeight; /* Carried weight */
-  public int carryItems; /* Number of items carried */
-  public int timer; /* Timer for update */
+  private int carryWeight; /* Carried weight */
+  private int carryItems; /* Number of items carried */
+  private int timer; /* Timer for update */
 
-  public CharSpecialDataSaved saved = new CharSpecialDataSaved(); /* constants saved in plrfile */
+  private CharSpecialDataSaved saved = new CharSpecialDataSaved(); /* constants saved in plrfile */
+
+  public CharData getFighting() {
+    return fighting;
+  }
+
+  public void setFighting(CharData value) {
+    this.fighting = value;
+  }
+
+  public CharData getHunting() {
+    return hunting;
+  }
+
+  public void setHunting(CharData value) {
+    this.hunting = value;
+  }
+
+  public Position getPosition() {
+    return position;
+  }
+
+  public void setPosition(Position value) {
+    this.position = value;
+  }
+
+  public int getCarryWeight() {
+    return carryWeight;
+  }
+
+  public void setCarryWeight(int value) {
+    this.carryWeight = value;
+  }
+
+  public int getCarryItems() {
+    return carryItems;
+  }
+
+  public void setCarryItems(int value) {
+    this.carryItems = value;
+  }
+
+  public int getTimer() {
+    return timer;
+  }
+
+  public void setTimer(int value) {
+    this.timer = value;
+  }
+
+  public CharSpecialDataSaved getSaved() {
+    return saved;
+  }
+
+  public void setSaved(CharSpecialDataSaved value) {
+    this.saved = value;
+  }
 }

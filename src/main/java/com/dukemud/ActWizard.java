@@ -778,7 +778,8 @@ public final class ActWizard {
 
     sendToChar(ch, "Title: %s\r\n", k.getTitle() != null ? k.getTitle() : "<None>");
 
-    sendToChar(ch, "L-Des: %s", k.player.longDescr != null ? k.player.longDescr : "<None>\r\n");
+    sendToChar(
+        ch, "L-Des: %s", k.player.getLongDescr() != null ? k.player.getLongDescr() : "<None>\r\n");
 
     sprinttype(
         k.getCharClass().value(),
@@ -802,8 +803,8 @@ public final class ActWizard {
       String buf1;
       String buf2;
 
-      buf1 = strlcpyCopy(asctime(k.player.time.birth), 64);
-      buf2 = strlcpyCopy(asctime(k.player.time.logon), 64);
+      buf1 = strlcpyCopy(asctime(k.player.getTime().birth), 64);
+      buf2 = strlcpyCopy(asctime(k.player.getTime().logon), 64);
       buf1 = buf1.substring(0, 10);
       buf2 = buf2.substring(0, 10);
 
@@ -812,8 +813,8 @@ public final class ActWizard {
           "Created: [%s], Last Logon: [%s], Played [%dh %dm], Age [%d]\r\n",
           buf1,
           buf2,
-          k.player.time.played / 3600,
-          ((k.player.time.played % 3600) / 60),
+          k.player.getTime().played / 3600,
+          ((k.player.getTime().played % 3600) / 60),
           age(k).year);
 
       sendToChar(
@@ -898,7 +899,8 @@ public final class ActWizard {
         k.getFighting() != null ? (k.getFighting()).getName() : "Nobody");
 
     if (k.isNpc()) {
-      sendToChar(ch, ", Attack type: %s", Fight.attackHitText[k.mobSpecials.attackType].singular);
+      sendToChar(
+          ch, ", Attack type: %s", Fight.attackHitText[k.mobSpecials.getAttackType()].singular);
     }
 
     if (k.desc != null) {
@@ -912,7 +914,7 @@ public final class ActWizard {
       sprintbit(k.mobFlags().bits(), MobFlag.NAMES, buf, MAX_STRING_LENGTH);
       sendToChar(ch, "NPC flags: %s%s%s\r\n", CCCYN(ch, cNRM), buf, CCNRM(ch, cNRM));
     } else {
-      sendToChar(ch, ", Idle Timer (in tics) [%d]\r\n", k.charSpecials.timer);
+      sendToChar(ch, ", Idle Timer (in tics) [%d]\r\n", k.charSpecials.getTimer());
 
       sprintbit(k.playerFlags().bits(), PlayerFlag.NAMES, buf, MAX_STRING_LENGTH);
       sendToChar(ch, "PLR: %s%s%s\r\n", CCCYN(ch, cNRM), buf, CCNRM(ch, cNRM));
@@ -926,8 +928,8 @@ public final class ActWizard {
           ch,
           "Mob Spec-Proc: %s, NPC Bare Hand Dam: %dd%d\r\n",
           (game.mobIndex[k.getMobRnum()].func != null ? "Exists" : "None"),
-          k.mobSpecials.damnodice,
-          k.mobSpecials.damsizedice);
+          k.mobSpecials.getDamnodice(),
+          k.mobSpecials.getDamsizedice());
     }
 
     for (i = 0, j = k.carrying; j != null; j = j.nextContent, i++) {}
@@ -1049,7 +1051,7 @@ public final class ActWizard {
         clearChar(victim);
         if (loadChar(buf2.toString(), tmpStore) >= 0) {
           storeToChar(tmpStore, victim);
-          victim.player.time.logon = tmpStore.lastLogon;
+          victim.player.getTime().logon = tmpStore.lastLogon;
           charToRoom(victim, 0);
           if (victim.getLevel() > ch.getLevel()) {
             sendToChar(ch, "Sorry, you can't do that.\r\n");
@@ -1573,13 +1575,13 @@ public final class ActWizard {
         }
 
         if (vict.getLevel() >= LVL_GRGOD) {
-          vict.realAbils.strAdd = 100;
-          vict.realAbils.intel = 25;
-          vict.realAbils.wis = 25;
-          vict.realAbils.dex = 25;
-          vict.realAbils.str = 25;
-          vict.realAbils.con = 25;
-          vict.realAbils.cha = 25;
+          vict.realAbils.setStrAdd(100);
+          vict.realAbils.setIntel(25);
+          vict.realAbils.setWis(25);
+          vict.realAbils.setDex(25);
+          vict.realAbils.setStr(25);
+          vict.realAbils.setCon(25);
+          vict.realAbils.setCha(25);
         }
       }
       Fight.updatePos(vict);
@@ -1857,7 +1859,7 @@ public final class ActWizard {
     sendToChar(
         ch,
         "[%5d] [%2d %s] %-12s : %-18s : %-20s\r\n",
-        chdata.charSpecialsSaved.idnum,
+        chdata.charSpecialsSaved.getIdnum(),
         chdata.level,
         PlayerClass.classAbbrevs[chdata.chclass],
         chdata.name,
@@ -2426,11 +2428,11 @@ public final class ActWizard {
         sendToChar(
             ch,
             "Au: %-8d  Bal: %-8d  Exp: %-8d  Align: %-5d  Lessons: %-3d\r\n",
-            vbuf.points.gold,
-            vbuf.points.bankGold,
-            vbuf.points.exp,
-            vbuf.charSpecialsSaved.alignment,
-            vbuf.playerSpecialsSaved.spellsToLearn);
+            vbuf.points.getGold(),
+            vbuf.points.getBankGold(),
+            vbuf.points.getExp(),
+            vbuf.charSpecialsSaved.getAlignment(),
+            vbuf.playerSpecialsSaved.getSpellsToLearn());
         /* ctime() uses static buffer: do not combine. */
         sendToChar(ch, "Started: %-20.16s  ", asctime(vbuf.birth));
         sendToChar(
@@ -2806,15 +2808,15 @@ public final class ActWizard {
         } else {
           value = RANGE(3, 18, value);
         }
-        vict.realAbils.str = value;
-        vict.realAbils.strAdd = 0;
+        vict.realAbils.setStr(value);
+        vict.realAbils.setStrAdd(0);
         affectTotal(vict);
         break;
       case 12:
         value = RANGE(0, 100, value);
-        vict.realAbils.strAdd = value;
+        vict.realAbils.setStrAdd(value);
         if (value > 0) {
-          vict.realAbils.str = 18;
+          vict.realAbils.setStr(18);
         }
         affectTotal(vict);
         break;
@@ -2824,7 +2826,7 @@ public final class ActWizard {
         } else {
           value = RANGE(3, 18, value);
         }
-        vict.realAbils.intel = value;
+        vict.realAbils.setIntel(value);
         affectTotal(vict);
         break;
       case 14:
@@ -2833,7 +2835,7 @@ public final class ActWizard {
         } else {
           value = RANGE(3, 18, value);
         }
-        vict.realAbils.wis = value;
+        vict.realAbils.setWis(value);
         affectTotal(vict);
         break;
       case 15:
@@ -2842,7 +2844,7 @@ public final class ActWizard {
         } else {
           value = RANGE(3, 18, value);
         }
-        vict.realAbils.dex = value;
+        vict.realAbils.setDex(value);
         affectTotal(vict);
         break;
       case 16:
@@ -2851,7 +2853,7 @@ public final class ActWizard {
         } else {
           value = RANGE(3, 18, value);
         }
-        vict.realAbils.con = value;
+        vict.realAbils.setCon(value);
         affectTotal(vict);
         break;
       case 17:
@@ -2860,7 +2862,7 @@ public final class ActWizard {
         } else {
           value = RANGE(3, 18, value);
         }
-        vict.realAbils.cha = value;
+        vict.realAbils.setCha(value);
         affectTotal(vict);
         break;
       case 18:
@@ -3088,7 +3090,7 @@ public final class ActWizard {
          * division used elsewhere in the code.  Seems to only happen for
          * some values below the starting age (17) anyway. -gg 5/27/98
          */
-        vict.player.time.birth = time(0) - ((long) (value - 17) * SECS_PER_MUD_YEAR);
+        vict.player.getTime().birth = time(0) - ((long) (value - 17) * SECS_PER_MUD_YEAR);
         break;
 
       case 49: /* Blame/Thank Rick Glover. :) */

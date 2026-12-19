@@ -909,7 +909,7 @@ public final class Interpreter {
     d.character = target;
     d.character.desc = d;
     d.original = null;
-    d.character.charSpecials.timer = 0;
+    d.character.charSpecials.setTimer(0);
     d.character.removePlayerFlag(PlayerFlag.MAILING, PlayerFlag.WRITING);
     d.character.removeAffectFlag(AffectFlag.GROUP);
     d.setState(ConnectionState.PLAYING);
@@ -1351,9 +1351,10 @@ public final class Interpreter {
               break;
 
             case '2':
-              if (d.character.player.description != null) {
-                Comm.writeToOutput(d, "Old description:\r\n%s", d.character.player.description);
-                d.character.player.description = null;
+              if (d.character.player.getDescription() != null) {
+                Comm.writeToOutput(
+                    d, "Old description:\r\n%s", d.character.player.getDescription());
+                d.character.player.setDescription(null);
               }
               Comm.writeToOutput(
                   d,
@@ -1361,7 +1362,8 @@ public final class Interpreter {
                       + "Terminate with a '@' on a new line.\r\n");
               final CharData fch = d.character;
               d.str =
-                  Structs.StrRef.of(() -> fch.player.description, v -> fch.player.description = v);
+                  Structs.StrRef.of(
+                      () -> fch.player.getDescription(), v -> fch.player.setDescription(v));
               d.maxStr = Structs.EXDSCR_LENGTH;
               d.setState(ConnectionState.EXDESC);
               break;

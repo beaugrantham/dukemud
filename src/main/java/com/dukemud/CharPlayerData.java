@@ -22,17 +22,121 @@ import com.dukemud.type.Sex;
 
 /* general player-related info, usually PC's and NPC's */
 public class CharPlayerData {
-  public String passwd; /* character's password      */
-  public String name; /* PC / NPC s name (kill ...  )         */
-  public String shortDescr; /* for NPC 'actions'                    */
-  public String longDescr; /* for 'look'        */
-  public String description; /* Extra descriptions                   */
-  public String title; /* PC / NPC's title                     */
-  public Sex sex = Sex.NEUTRAL; /* PC / NPC's sex                       */
-  public CharClass chclass = CharClass.MAGIC_USER; /* PC / NPC's class (NPCs are 0, as in C)  */
-  public int level; /* PC / NPC's level                     */
-  public int hometown; /* PC s Hometown (zone)                 */
-  public TimeData time = new TimeData(); /* PC's AGE in days                 */
-  public int weight; /* PC / NPC's weight                    */
-  public int height; /* PC / NPC's height                    */
+  private String passwd; /* character's password      */
+  private String name; /* PC / NPC s name (kill ...  )         */
+  private String shortDescr; /* for NPC 'actions'                    */
+  private String longDescr; /* for 'look'        */
+  private String description; /* Extra descriptions                   */
+  private String title; /* PC / NPC's title                     */
+  private Sex sex = Sex.NEUTRAL; /* PC / NPC's sex                       */
+  private CharClass chclass = CharClass.MAGIC_USER; /* PC / NPC's class (NPCs are 0, as in C)  */
+  private int level; /* PC / NPC's level                     */
+  private int hometown; /* PC s Hometown (zone)                 */
+  private TimeData time = new TimeData(); /* PC's AGE in days                 */
+  private int weight; /* PC / NPC's weight                    */
+  private int height; /* PC / NPC's height                    */
+
+  public String getPasswd() {
+    return passwd;
+  }
+
+  public void setPasswd(String value) {
+    this.passwd = value;
+  }
+
+  public String getName() {
+    return name;
+  }
+
+  public void setName(String value) {
+    this.name = value;
+  }
+
+  public String getShortDescr() {
+    return shortDescr;
+  }
+
+  public void setShortDescr(String value) {
+    this.shortDescr = value;
+  }
+
+  public String getLongDescr() {
+    return longDescr;
+  }
+
+  public void setLongDescr(String value) {
+    this.longDescr = value;
+  }
+
+  public String getDescription() {
+    return description;
+  }
+
+  public void setDescription(String value) {
+    this.description = value;
+  }
+
+  public String getTitle() {
+    return title;
+  }
+
+  public void setTitle(String value) {
+    this.title = value;
+  }
+
+  public Sex getSex() {
+    return sex;
+  }
+
+  public void setSex(Sex value) {
+    this.sex = value;
+  }
+
+  public CharClass getChclass() {
+    return chclass;
+  }
+
+  public void setChclass(CharClass value) {
+    this.chclass = value;
+  }
+
+  public int getLevel() {
+    return level;
+  }
+
+  public void setLevel(int value) {
+    this.level = value;
+  }
+
+  public int getHometown() {
+    return hometown;
+  }
+
+  public void setHometown(int value) {
+    this.hometown = value;
+  }
+
+  public TimeData getTime() {
+    return time;
+  }
+
+  public void setTime(TimeData value) {
+    this.time = value;
+  }
+
+  public int getWeight() {
+    return weight;
+  }
+
+  public void setWeight(int value) {
+    this.weight = value;
+  }
+
+  public int getHeight() {
+    return height;
+  }
+
+  public void setHeight(int value) {
+    this.height = value;
+  }
 }

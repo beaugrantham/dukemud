@@ -483,7 +483,7 @@ public final class Utils {
   }
 
   public static TimeInfoData age(CharData ch) {
-    TimeInfoData playerAge = mudTimePassed(time(0), ch.player.time.birth);
+    TimeInfoData playerAge = mudTimePassed(time(0), ch.player.getTime().birth);
 
     playerAge.year += 17; /* All players start at 17 */
 

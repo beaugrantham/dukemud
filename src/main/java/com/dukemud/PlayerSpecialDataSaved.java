@@ -32,42 +32,42 @@ import java.nio.ByteBuffer;
 public class PlayerSpecialDataSaved {
   public static final int SIZE = 328;
 
-  public int[] skills = new int[MAX_SKILLS + 1]; /* array of skills plus skill 0 */
-  public int PADDING0; /* used to be spells_to_learn */
-  public boolean[] talks = new boolean[MAX_TONGUE]; /* PC s Tongues 0 for NPC */
-  public int wimpLevel; /* Below this # of hit points, flee! */
-  public int freezeLevel; /* Level of god who froze char, if any */
-  public int invisLevel; /* level of invisibility */
-  public int loadRoom; /* Which room to place char in */
-  public long pref; /* preference flags for PC's. */
-  public int badPws; /* number of bad password attemps */
-  public int[] conditions = new int[3]; /* Drunk, full, thirsty */
+  private int[] skills = new int[MAX_SKILLS + 1]; /* array of skills plus skill 0 */
+  private int PADDING0; /* used to be spells_to_learn */
+  private boolean[] talks = new boolean[MAX_TONGUE]; /* PC s Tongues 0 for NPC */
+  private int wimpLevel; /* Below this # of hit points, flee! */
+  private int freezeLevel; /* Level of god who froze char, if any */
+  private int invisLevel; /* level of invisibility */
+  private int loadRoom; /* Which room to place char in */
+  private long pref; /* preference flags for PC's. */
+  private int badPws; /* number of bad password attemps */
+  private int[] conditions = new int[3]; /* Drunk, full, thirsty */
 
   /* spares below for future expansion.  You can change the names from
   'sparen' to something meaningful, but don't change the order.  */
 
-  public int spare0;
-  public int spare1;
-  public int spare2;
-  public int spare3;
-  public int spare4;
-  public int spare5;
-  public int spellsToLearn; /* How many can you learn yet this level*/
-  public int spare7;
-  public int spare8;
-  public int spare9;
-  public int spare10;
-  public int spare11;
-  public int spare12;
-  public int spare13;
-  public int spare14;
-  public int spare15;
-  public int spare16;
-  public long spare17;
-  public long spare18;
-  public long spare19;
-  public long spare20;
-  public long spare21;
+  private int spare0;
+  private int spare1;
+  private int spare2;
+  private int spare3;
+  private int spare4;
+  private int spare5;
+  private int spellsToLearn; /* How many can you learn yet this level*/
+  private int spare7;
+  private int spare8;
+  private int spare9;
+  private int spare10;
+  private int spare11;
+  private int spare12;
+  private int spare13;
+  private int spare14;
+  private int spare15;
+  private int spare16;
+  private long spare17;
+  private long spare18;
+  private long spare19;
+  private long spare20;
+  private long spare21;
 
   static PlayerSpecialDataSaved read(ByteBuffer b, int o0) {
     PlayerSpecialDataSaved s = new PlayerSpecialDataSaved();
@@ -155,5 +155,117 @@ public class PlayerSpecialDataSaved {
     b.putLong(o + 304, spare19);
     b.putLong(o + 312, spare20);
     b.putLong(o + 320, spare21);
+  }
+
+  public int[] getSkills() {
+    return skills;
+  }
+
+  public void setSkills(int[] value) {
+    this.skills = value;
+  }
+
+  public int getSkills(int i) {
+    return skills[i];
+  }
+
+  public void setSkills(int i, int value) {
+    this.skills[i] = value;
+  }
+
+  public int getPadding0() {
+    return PADDING0;
+  }
+
+  public void setPadding0(int value) {
+    this.PADDING0 = value;
+  }
+
+  public boolean[] getTalks() {
+    return talks;
+  }
+
+  public void setTalks(boolean[] value) {
+    this.talks = value;
+  }
+
+  public boolean getTalks(int i) {
+    return talks[i];
+  }
+
+  public void setTalks(int i, boolean value) {
+    this.talks[i] = value;
+  }
+
+  public int getWimpLevel() {
+    return wimpLevel;
+  }
+
+  public void setWimpLevel(int value) {
+    this.wimpLevel = value;
+  }
+
+  public int getFreezeLevel() {
+    return freezeLevel;
+  }
+
+  public void setFreezeLevel(int value) {
+    this.freezeLevel = value;
+  }
+
+  public int getInvisLevel() {
+    return invisLevel;
+  }
+
+  public void setInvisLevel(int value) {
+    this.invisLevel = value;
+  }
+
+  public int getLoadRoom() {
+    return loadRoom;
+  }
+
+  public void setLoadRoom(int value) {
+    this.loadRoom = value;
+  }
+
+  public long getPref() {
+    return pref;
+  }
+
+  public void setPref(long value) {
+    this.pref = value;
+  }
+
+  public int getBadPws() {
+    return badPws;
+  }
+
+  public void setBadPws(int value) {
+    this.badPws = value;
+  }
+
+  public int[] getConditions() {
+    return conditions;
+  }
+
+  public void setConditions(int[] value) {
+    this.conditions = value;
+  }
+
+  public int getConditions(int i) {
+    return conditions[i];
+  }
+
+  public void setConditions(int i, int value) {
+    this.conditions[i] = value;
+  }
+
+  public int getSpellsToLearn() {
+    return spellsToLearn;
+  }
+
+  public void setSpellsToLearn(int value) {
+    this.spellsToLearn = value;
   }
 }

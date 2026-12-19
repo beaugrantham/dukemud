@@ -74,15 +74,15 @@ public class CharData {
   /* The one 64-bit "act" word holds the mob flags for an NPC and the player flags for a PC. */
   /** True if this character is a mob (C IS_NPC: the ISNPC bit of the act word). */
   public boolean isNpc() {
-    return (charSpecials.saved.act & MobFlag.ISNPC.mask()) != 0;
+    return (charSpecials.getSaved().getAct() & MobFlag.ISNPC.mask()) != 0;
   }
 
   public Flags<MobFlag> mobFlags() {
-    return Flags.fromBits(charSpecials.saved.act);
+    return Flags.fromBits(charSpecials.getSaved().getAct());
   }
 
   public void mobFlags(Flags<MobFlag> f) {
-    charSpecials.saved.act = f.bits();
+    charSpecials.getSaved().setAct(f.bits());
   }
 
   /** True for a mob with any of the flags set (C MOB_FLAGGED: false for a player). */
@@ -104,11 +104,11 @@ public class CharData {
   }
 
   public Flags<PlayerFlag> playerFlags() {
-    return Flags.fromBits(charSpecials.saved.act);
+    return Flags.fromBits(charSpecials.getSaved().getAct());
   }
 
   public void playerFlags(Flags<PlayerFlag> f) {
-    charSpecials.saved.act = f.bits();
+    charSpecials.getSaved().setAct(f.bits());
   }
 
   /** True for a player with any of the flags set (C PLR_FLAGGED: false for a mob). */
@@ -134,44 +134,44 @@ public class CharData {
    * Each method reads the storage through prefSaved() directly so the log names the real call site.
    */
   private PlayerSpecialDataSaved prefSaved() {
-    return Utils.checkPlayerSpecial(this, "ch.player_specials.saved.pref", 3).saved;
+    return Utils.checkPlayerSpecial(this, "ch.player_specials.saved.pref", 3).getSaved();
   }
 
   public Flags<PrefFlag> prefFlags() {
-    return Flags.fromBits(prefSaved().pref);
+    return Flags.fromBits(prefSaved().getPref());
   }
 
   public void prefFlags(Flags<PrefFlag> f) {
-    prefSaved().pref = f.bits();
+    prefSaved().setPref(f.bits());
   }
 
   /** True if any of the flags is set (C PRF_FLAGGED). */
   public boolean isPrefFlagged(PrefFlag... f) {
-    return Flags.<PrefFlag>fromBits(prefSaved().pref).hasAny(f);
+    return Flags.<PrefFlag>fromBits(prefSaved().getPref()).hasAny(f);
   }
 
   public void setPrefFlag(PrefFlag... f) {
     PlayerSpecialDataSaved s = prefSaved();
-    s.pref = Flags.<PrefFlag>fromBits(s.pref).with(f).bits();
+    s.setPref(Flags.<PrefFlag>fromBits(s.getPref()).with(f).bits());
   }
 
   public void removePrefFlag(PrefFlag... f) {
     PlayerSpecialDataSaved s = prefSaved();
-    s.pref = Flags.<PrefFlag>fromBits(s.pref).without(f).bits();
+    s.setPref(Flags.<PrefFlag>fromBits(s.getPref()).without(f).bits());
   }
 
   public void togglePrefFlag(PrefFlag f) {
     PlayerSpecialDataSaved s = prefSaved();
-    s.pref = Flags.<PrefFlag>fromBits(s.pref).toggled(f).bits();
+    s.setPref(Flags.<PrefFlag>fromBits(s.getPref()).toggled(f).bits());
   }
 
   /* Affect flags: charSpecials.saved.affectedBy */
   public Flags<AffectFlag> affectFlags() {
-    return Flags.fromBits(charSpecials.saved.affectedBy);
+    return Flags.fromBits(charSpecials.getSaved().getAffectedBy());
   }
 
   public void affectFlags(Flags<AffectFlag> f) {
-    charSpecials.saved.affectedBy = f.bits();
+    charSpecials.getSaved().setAffectedBy(f.bits());
   }
 
   /** True if any of the flags is set (C AFF_FLAGGED / IS_AFFECTED). */
@@ -194,67 +194,67 @@ public class CharData {
   /* Vitals */
   /** C: GET_HIT */
   public int getHit() {
-    return points.hit;
+    return points.getHit();
   }
 
   /** C: GET_HIT (assigned) */
   public void setHit(int value) {
-    points.hit = value;
+    points.setHit(value);
   }
 
   /** C: GET_MAX_HIT */
   public int getMaxHit() {
-    return points.maxHit;
+    return points.getMaxHit();
   }
 
   /** C: GET_MAX_HIT (assigned) */
   public void setMaxHit(int value) {
-    points.maxHit = value;
+    points.setMaxHit(value);
   }
 
   /** C: GET_MANA */
   public int getMana() {
-    return points.mana;
+    return points.getMana();
   }
 
   /** C: GET_MANA (assigned) */
   public void setMana(int value) {
-    points.mana = value;
+    points.setMana(value);
   }
 
   /** C: GET_MAX_MANA */
   public int getMaxMana() {
-    return points.maxMana;
+    return points.getMaxMana();
   }
 
   /** C: GET_MAX_MANA (assigned) */
   public void setMaxMana(int value) {
-    points.maxMana = value;
+    points.setMaxMana(value);
   }
 
   /** C: GET_MOVE */
   public int getMove() {
-    return points.move;
+    return points.getMove();
   }
 
   /** C: GET_MOVE (assigned) */
   public void setMove(int value) {
-    points.move = value;
+    points.setMove(value);
   }
 
   /** C: GET_MAX_MOVE */
   public int getMaxMove() {
-    return points.maxMove;
+    return points.getMaxMove();
   }
 
   /** C: GET_MAX_MOVE (assigned) */
   public void setMaxMove(int value) {
-    points.maxMove = value;
+    points.setMaxMove(value);
   }
 
   /** C: AWAKE (position above sleeping) */
   public boolean isAwake() {
-    return charSpecials.position.isAbove(Position.SLEEPING);
+    return charSpecials.getPosition().isAbove(Position.SLEEPING);
   }
 
   /*
@@ -264,157 +264,157 @@ public class CharData {
    * site.
    */
   private PlayerSpecialDataSaved invisSaved() {
-    return Utils.checkPlayerSpecial(this, "saved.invis_level", 3).saved;
+    return Utils.checkPlayerSpecial(this, "saved.invis_level", 3).getSaved();
   }
 
   /** C: GET_INVIS_LEV */
   public int getInvisLevel() {
-    return invisSaved().invisLevel;
+    return invisSaved().getInvisLevel();
   }
 
   /** C: GET_INVIS_LEV (assigned) */
   public void setInvisLevel(int value) {
-    invisSaved().invisLevel = value;
+    invisSaved().setInvisLevel(value);
   }
 
   /** C: GET_STR */
   public int getStr() {
-    return affAbils.str;
+    return affAbils.getStr();
   }
 
   /** C: GET_STR (assigned) */
   public void setStr(int value) {
-    affAbils.str = value;
+    affAbils.setStr(value);
   }
 
   /** C: GET_ADD */
   public int getAdd() {
-    return affAbils.strAdd;
+    return affAbils.getStrAdd();
   }
 
   /** C: GET_ADD (assigned) */
   public void setAdd(int value) {
-    affAbils.strAdd = value;
+    affAbils.setStrAdd(value);
   }
 
   /** C: GET_DEX */
   public int getDex() {
-    return affAbils.dex;
+    return affAbils.getDex();
   }
 
   /** C: GET_DEX (assigned) */
   public void setDex(int value) {
-    affAbils.dex = value;
+    affAbils.setDex(value);
   }
 
   /** C: GET_INT */
   public int getInt() {
-    return affAbils.intel;
+    return affAbils.getIntel();
   }
 
   /** C: GET_INT (assigned) */
   public void setInt(int value) {
-    affAbils.intel = value;
+    affAbils.setIntel(value);
   }
 
   /** C: GET_WIS */
   public int getWis() {
-    return affAbils.wis;
+    return affAbils.getWis();
   }
 
   /** C: GET_WIS (assigned) */
   public void setWis(int value) {
-    affAbils.wis = value;
+    affAbils.setWis(value);
   }
 
   /** C: GET_CON */
   public int getCon() {
-    return affAbils.con;
+    return affAbils.getCon();
   }
 
   /** C: GET_CON (assigned) */
   public void setCon(int value) {
-    affAbils.con = value;
+    affAbils.setCon(value);
   }
 
   /** C: GET_CHA */
   public int getCha() {
-    return affAbils.cha;
+    return affAbils.getCha();
   }
 
   /** C: GET_CHA (assigned) */
   public void setCha(int value) {
-    affAbils.cha = value;
+    affAbils.setCha(value);
   }
 
   /** C: GET_EXP */
   public int getExp() {
-    return points.exp;
+    return points.getExp();
   }
 
   /** C: GET_EXP (assigned) */
   public void setExp(int value) {
-    points.exp = value;
+    points.setExp(value);
   }
 
   /** C: GET_AC */
   public int getAc() {
-    return points.armor;
+    return points.getArmor();
   }
 
   /** C: GET_AC (assigned) */
   public void setAc(int value) {
-    points.armor = value;
+    points.setArmor(value);
   }
 
   /** C: GET_GOLD */
   public int getGold() {
-    return points.gold;
+    return points.getGold();
   }
 
   /** C: GET_GOLD (assigned) */
   public void setGold(int value) {
-    points.gold = value;
+    points.setGold(value);
   }
 
   /** C: GET_BANK_GOLD */
   public int getBankGold() {
-    return points.bankGold;
+    return points.getBankGold();
   }
 
   /** C: GET_BANK_GOLD (assigned) */
   public void setBankGold(int value) {
-    points.bankGold = value;
+    points.setBankGold(value);
   }
 
   /** C: GET_HITROLL */
   public int getHitroll() {
-    return points.hitroll;
+    return points.getHitroll();
   }
 
   /** C: GET_HITROLL (assigned) */
   public void setHitroll(int value) {
-    points.hitroll = value;
+    points.setHitroll(value);
   }
 
   /** C: GET_DAMROLL */
   public int getDamroll() {
-    return points.damroll;
+    return points.getDamroll();
   }
 
   /** C: GET_DAMROLL (assigned) */
   public void setDamroll(int value) {
-    points.damroll = value;
+    points.setDamroll(value);
   }
 
   /** C: GET_ALIGNMENT */
   public int getAlignment() {
-    return charSpecials.saved.alignment;
+    return charSpecials.getSaved().getAlignment();
   }
 
   /** C: GET_ALIGNMENT (assigned) */
   public void setAlignment(int value) {
-    charSpecials.saved.alignment = value;
+    charSpecials.getSaved().setAlignment(value);
   }
 
   /** C: IS_GOOD */
@@ -454,42 +454,42 @@ public class CharData {
 
   /** C: GET_PC_NAME */
   public String getPcName() {
-    return player.name;
+    return player.getName();
   }
 
   /** C: GET_PC_NAME (assigned) */
   public void setPcName(String value) {
-    player.name = value;
+    player.setName(value);
   }
 
   /** C: GET_TITLE */
   public String getTitle() {
-    return player.title;
+    return player.getTitle();
   }
 
   /** C: GET_TITLE (assigned) */
   public void setTitle(String value) {
-    player.title = value;
+    player.setTitle(value);
   }
 
   /** C: GET_LEVEL */
   public int getLevel() {
-    return player.level;
+    return player.getLevel();
   }
 
   /** C: GET_LEVEL (assigned) */
   public void setLevel(int value) {
-    player.level = value;
+    player.setLevel(value);
   }
 
   /** C: GET_PASSWD */
   public String getPasswd() {
-    return player.passwd;
+    return player.getPasswd();
   }
 
   /** C: GET_PASSWD (assigned) */
   public void setPasswd(String value) {
-    player.passwd = value;
+    player.setPasswd(value);
   }
 
   /** C: GET_PFILEPOS */
@@ -504,112 +504,112 @@ public class CharData {
 
   /** C: GET_CLASS */
   public CharClass getCharClass() {
-    return player.chclass;
+    return player.getChclass();
   }
 
   /** C: GET_CLASS (assigned) */
   public void setCharClass(CharClass value) {
-    player.chclass = value;
+    player.setChclass(value);
   }
 
   /** C: GET_HOME */
   public int getHome() {
-    return player.hometown;
+    return player.getHometown();
   }
 
   /** C: GET_HOME (assigned) */
   public void setHome(int value) {
-    player.hometown = value;
+    player.setHometown(value);
   }
 
   /** C: GET_HEIGHT */
   public int getHeight() {
-    return player.height;
+    return player.getHeight();
   }
 
   /** C: GET_HEIGHT (assigned) */
   public void setHeight(int value) {
-    player.height = value;
+    player.setHeight(value);
   }
 
   /** C: GET_WEIGHT */
   public int getWeight() {
-    return player.weight;
+    return player.getWeight();
   }
 
   /** C: GET_WEIGHT (assigned) */
   public void setWeight(int value) {
-    player.weight = value;
+    player.setWeight(value);
   }
 
   /** C: GET_SEX */
   public Sex getSex() {
-    return player.sex;
+    return player.getSex();
   }
 
   /** C: GET_SEX (assigned) */
   public void setSex(Sex value) {
-    player.sex = value;
+    player.setSex(value);
   }
 
   /** C: GET_POS */
   public Position getPos() {
-    return charSpecials.position;
+    return charSpecials.getPosition();
   }
 
   /** C: GET_POS (assigned) */
   public void setPos(Position value) {
-    charSpecials.position = value;
+    charSpecials.setPosition(value);
   }
 
   /** C: GET_IDNUM */
   public long getIdnum() {
-    return charSpecials.saved.idnum;
+    return charSpecials.getSaved().getIdnum();
   }
 
   /** C: GET_IDNUM (assigned) */
   public void setIdnum(long value) {
-    charSpecials.saved.idnum = value;
+    charSpecials.getSaved().setIdnum(value);
   }
 
   /** C: IS_CARRYING_W */
   public int getCarryWeight() {
-    return charSpecials.carryWeight;
+    return charSpecials.getCarryWeight();
   }
 
   /** C: IS_CARRYING_W (assigned) */
   public void setCarryWeight(int value) {
-    charSpecials.carryWeight = value;
+    charSpecials.setCarryWeight(value);
   }
 
   /** C: IS_CARRYING_N */
   public int getCarryItems() {
-    return charSpecials.carryItems;
+    return charSpecials.getCarryItems();
   }
 
   /** C: IS_CARRYING_N (assigned) */
   public void setCarryItems(int value) {
-    charSpecials.carryItems = value;
+    charSpecials.setCarryItems(value);
   }
 
   /** C: FIGHTING */
   public CharData getFighting() {
-    return charSpecials.fighting;
+    return charSpecials.getFighting();
   }
 
   /** C: FIGHTING (assigned) */
   public void setFighting(CharData value) {
-    charSpecials.fighting = value;
+    charSpecials.setFighting(value);
   }
 
   /** C: HUNTING */
   public CharData getHunting() {
-    return charSpecials.hunting;
+    return charSpecials.getHunting();
   }
 
   /** C: HUNTING (assigned) */
   public void setHunting(CharData value) {
-    charSpecials.hunting = value;
+    charSpecials.setHunting(value);
   }
 
   /** C: GET_WAIT_STATE */
@@ -624,7 +624,7 @@ public class CharData {
 
   /** C: GET_NAME (a mob's short description, a player's name) */
   public String getName() {
-    return isNpc() ? player.shortDescr : getPcName();
+    return isNpc() ? player.getShortDescr() : getPcName();
   }
 
   /** C: GET_EQ */
@@ -653,132 +653,132 @@ public class CharData {
    */
   /** C: GET_COND (player only; using it on a mob is logged) */
   public int getCond(int i) {
-    return Utils.checkPlayerSpecial(this, "saved.conditions[i]", 2).saved.conditions[i];
+    return Utils.checkPlayerSpecial(this, "saved.conditions[i]", 2).getSaved().getConditions(i);
   }
 
   /** C: GET_COND (assigned) */
   public void setCond(int i, int value) {
-    Utils.checkPlayerSpecial(this, "saved.conditions[i]", 2).saved.conditions[i] = value;
+    Utils.checkPlayerSpecial(this, "saved.conditions[i]", 2).getSaved().setConditions(i, value);
   }
 
   /** C: GET_LOADROOM (player only; using it on a mob is logged) */
   public int getLoadRoom() {
-    return Utils.checkPlayerSpecial(this, "saved.load_room", 2).saved.loadRoom;
+    return Utils.checkPlayerSpecial(this, "saved.load_room", 2).getSaved().getLoadRoom();
   }
 
   /** C: GET_LOADROOM (assigned) */
   public void setLoadRoom(int value) {
-    Utils.checkPlayerSpecial(this, "saved.load_room", 2).saved.loadRoom = value;
+    Utils.checkPlayerSpecial(this, "saved.load_room", 2).getSaved().setLoadRoom(value);
   }
 
   /** C: GET_PRACTICES (player only; using it on a mob is logged) */
   public int getPractices() {
-    return Utils.checkPlayerSpecial(this, "saved.spells_to_learn", 2).saved.spellsToLearn;
+    return Utils.checkPlayerSpecial(this, "saved.spells_to_learn", 2).getSaved().getSpellsToLearn();
   }
 
   /** C: GET_PRACTICES (assigned) */
   public void setPractices(int value) {
-    Utils.checkPlayerSpecial(this, "saved.spells_to_learn", 2).saved.spellsToLearn = value;
+    Utils.checkPlayerSpecial(this, "saved.spells_to_learn", 2).getSaved().setSpellsToLearn(value);
   }
 
   /** C: GET_WIMP_LEV (player only; using it on a mob is logged) */
   public int getWimpLevel() {
-    return Utils.checkPlayerSpecial(this, "saved.wimp_level", 2).saved.wimpLevel;
+    return Utils.checkPlayerSpecial(this, "saved.wimp_level", 2).getSaved().getWimpLevel();
   }
 
   /** C: GET_WIMP_LEV (assigned) */
   public void setWimpLevel(int value) {
-    Utils.checkPlayerSpecial(this, "saved.wimp_level", 2).saved.wimpLevel = value;
+    Utils.checkPlayerSpecial(this, "saved.wimp_level", 2).getSaved().setWimpLevel(value);
   }
 
   /** C: GET_FREEZE_LEV (player only; using it on a mob is logged) */
   public int getFreezeLevel() {
-    return Utils.checkPlayerSpecial(this, "saved.freeze_level", 2).saved.freezeLevel;
+    return Utils.checkPlayerSpecial(this, "saved.freeze_level", 2).getSaved().getFreezeLevel();
   }
 
   /** C: GET_FREEZE_LEV (assigned) */
   public void setFreezeLevel(int value) {
-    Utils.checkPlayerSpecial(this, "saved.freeze_level", 2).saved.freezeLevel = value;
+    Utils.checkPlayerSpecial(this, "saved.freeze_level", 2).getSaved().setFreezeLevel(value);
   }
 
   /** C: GET_BAD_PWS (player only; using it on a mob is logged) */
   public int getBadPws() {
-    return Utils.checkPlayerSpecial(this, "saved.bad_pws", 2).saved.badPws;
+    return Utils.checkPlayerSpecial(this, "saved.bad_pws", 2).getSaved().getBadPws();
   }
 
   /** C: GET_BAD_PWS (assigned) */
   public void setBadPws(int value) {
-    Utils.checkPlayerSpecial(this, "saved.bad_pws", 2).saved.badPws = value;
+    Utils.checkPlayerSpecial(this, "saved.bad_pws", 2).getSaved().setBadPws(value);
   }
 
   /** C: GET_TALK (player only; using it on a mob is logged) */
   public boolean getTalk(int i) {
-    return Utils.checkPlayerSpecial(this, "saved.talks[i]", 2).saved.talks[i];
+    return Utils.checkPlayerSpecial(this, "saved.talks[i]", 2).getSaved().getTalks(i);
   }
 
   /** C: GET_TALK (assigned) */
   public void setTalk(int i, boolean value) {
-    Utils.checkPlayerSpecial(this, "saved.talks[i]", 2).saved.talks[i] = value;
+    Utils.checkPlayerSpecial(this, "saved.talks[i]", 2).getSaved().setTalks(i, value);
   }
 
   /** C: POOFIN (player only; using it on a mob is logged) */
   public String getPoofin() {
-    return Utils.checkPlayerSpecial(this, "poofin", 2).poofin;
+    return Utils.checkPlayerSpecial(this, "poofin", 2).getPoofin();
   }
 
   /** C: POOFIN (assigned) */
   public void setPoofin(String value) {
-    Utils.checkPlayerSpecial(this, "poofin", 2).poofin = value;
+    Utils.checkPlayerSpecial(this, "poofin", 2).setPoofin(value);
   }
 
   /** C: POOFOUT (player only; using it on a mob is logged) */
   public String getPoofout() {
-    return Utils.checkPlayerSpecial(this, "poofout", 2).poofout;
+    return Utils.checkPlayerSpecial(this, "poofout", 2).getPoofout();
   }
 
   /** C: POOFOUT (assigned) */
   public void setPoofout(String value) {
-    Utils.checkPlayerSpecial(this, "poofout", 2).poofout = value;
+    Utils.checkPlayerSpecial(this, "poofout", 2).setPoofout(value);
   }
 
   /** C: GET_LAST_OLC_TARG (player only; using it on a mob is logged) */
   public Object getLastOlcTarg() {
-    return Utils.checkPlayerSpecial(this, "last_olc_targ", 2).lastOlcTarg;
+    return Utils.checkPlayerSpecial(this, "last_olc_targ", 2).getLastOlcTarg();
   }
 
   /** C: GET_LAST_OLC_TARG (assigned) */
   public void setLastOlcTarg(Object value) {
-    Utils.checkPlayerSpecial(this, "last_olc_targ", 2).lastOlcTarg = value;
+    Utils.checkPlayerSpecial(this, "last_olc_targ", 2).setLastOlcTarg(value);
   }
 
   /** C: GET_LAST_OLC_MODE (player only; using it on a mob is logged) */
   public int getLastOlcMode() {
-    return Utils.checkPlayerSpecial(this, "last_olc_mode", 2).lastOlcMode;
+    return Utils.checkPlayerSpecial(this, "last_olc_mode", 2).getLastOlcMode();
   }
 
   /** C: GET_LAST_OLC_MODE (assigned) */
   public void setLastOlcMode(int value) {
-    Utils.checkPlayerSpecial(this, "last_olc_mode", 2).lastOlcMode = value;
+    Utils.checkPlayerSpecial(this, "last_olc_mode", 2).setLastOlcMode(value);
   }
 
   /** C: GET_ALIASES (player only; using it on a mob is logged) */
   public Interpreter.AliasData getAliases() {
-    return Utils.checkPlayerSpecial(this, "aliases", 2).aliases;
+    return Utils.checkPlayerSpecial(this, "aliases", 2).getAliases();
   }
 
   /** C: GET_ALIASES (assigned) */
   public void setAliases(Interpreter.AliasData value) {
-    Utils.checkPlayerSpecial(this, "aliases", 2).aliases = value;
+    Utils.checkPlayerSpecial(this, "aliases", 2).setAliases(value);
   }
 
   /** C: GET_LAST_TELL (player only; using it on a mob is logged) */
   public long getLastTell() {
-    return Utils.checkPlayerSpecial(this, "last_tell", 2).lastTell;
+    return Utils.checkPlayerSpecial(this, "last_tell", 2).getLastTell();
   }
 
   /** C: GET_LAST_TELL (assigned) */
   public void setLastTell(long value) {
-    Utils.checkPlayerSpecial(this, "last_tell", 2).lastTell = value;
+    Utils.checkPlayerSpecial(this, "last_tell", 2).setLastTell(value);
   }
 
   /* ---- Computed helpers ---- */
@@ -800,12 +800,12 @@ public class CharData {
 
   /** C: GET_SAVE */
   public int getSave(int i) {
-    return charSpecials.saved.applySavingThrow[i];
+    return charSpecials.getSaved().getApplySavingThrow(i);
   }
 
   /** C: GET_SAVE (assigned) */
   public void setSave(int i, int value) {
-    charSpecials.saved.applySavingThrow[i] = value;
+    charSpecials.getSaved().setApplySavingThrow(i, value);
   }
 
   /*
@@ -814,17 +814,17 @@ public class CharData {
    */
   /** C: GET_SKILL (player only; using it on a mob is logged) */
   public int getSkill(int i) {
-    PlayerSpecialDataSaved sv = Utils.checkPlayerSpecial(this, "saved.skills[i]", 2).saved;
-    return i == MAX_SKILLS + 1 ? sv.PADDING0 : sv.skills[i];
+    PlayerSpecialDataSaved sv = Utils.checkPlayerSpecial(this, "saved.skills[i]", 2).getSaved();
+    return i == MAX_SKILLS + 1 ? sv.getPadding0() : sv.getSkills(i);
   }
 
   /** C: GET_SKILL (assigned) / SET_SKILL */
   public void setSkill(int i, int value) {
-    PlayerSpecialDataSaved sv = Utils.checkPlayerSpecial(this, "saved.skills[i]", 2).saved;
+    PlayerSpecialDataSaved sv = Utils.checkPlayerSpecial(this, "saved.skills[i]", 2).getSaved();
     if (i == MAX_SKILLS + 1) {
-      sv.PADDING0 = value;
+      sv.setPadding0(value);
     } else {
-      sv.skills[i] = value;
+      sv.setSkills(i, value);
     }
   }
 
@@ -845,22 +845,22 @@ public class CharData {
 
   /** C: GET_DEFAULT_POS */
   public Position getDefaultPos() {
-    return mobSpecials.defaultPos;
+    return mobSpecials.getDefaultPos();
   }
 
   /** C: GET_DEFAULT_POS (assigned) */
   public void setDefaultPos(Position value) {
-    mobSpecials.defaultPos = value;
+    mobSpecials.setDefaultPos(value);
   }
 
   /** C: MEMORY */
   public MemoryRec getMemory() {
-    return mobSpecials.memory;
+    return mobSpecials.getMemory();
   }
 
   /** C: MEMORY (assigned) */
   public void setMemory(MemoryRec value) {
-    mobSpecials.memory = value;
+    mobSpecials.setMemory(value);
   }
 
   /** C: STRENGTH_APPLY_INDEX */

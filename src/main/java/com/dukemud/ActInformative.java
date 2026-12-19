@@ -231,8 +231,8 @@ public final class ActInformative {
       return;
     }
 
-    if (i.player.description != null) {
-      Comm.sendToChar(ch, "%s", i.player.description);
+    if (i.player.getDescription() != null) {
+      Comm.sendToChar(ch, "%s", i.player.getDescription());
     } else {
       Comm.act("You see nothing special about $m.", FALSE, i, null, ch, Comm.TO_VICT);
     }
@@ -285,7 +285,7 @@ public final class ActInformative {
   };
 
   public static void listOneChar(CharData i, CharData ch) {
-    if (i.isNpc() && i.player.longDescr != null && i.getPos() == i.getDefaultPos()) {
+    if (i.isNpc() && i.player.getLongDescr() != null && i.getPos() == i.getDefaultPos()) {
       if (i.isAffectFlagged(AffectFlag.INVISIBLE)) {
         Comm.sendToChar(ch, "*");
       }
@@ -297,7 +297,7 @@ public final class ActInformative {
           Comm.sendToChar(ch, "(Blue Aura) ");
         }
       }
-      Comm.sendToChar(ch, "%s", i.player.longDescr);
+      Comm.sendToChar(ch, "%s", i.player.getLongDescr());
 
       if (i.isAffectFlagged(AffectFlag.SANCTUARY)) {
         Comm.act("...$e glows with a bright light!", FALSE, i, null, ch, Comm.TO_VICT);
@@ -311,7 +311,10 @@ public final class ActInformative {
 
     if (i.isNpc()) {
       Comm.sendToChar(
-          ch, "%c%s", UPPER(i.player.shortDescr.charAt(0)), i.player.shortDescr.substring(1));
+          ch,
+          "%c%s",
+          UPPER(i.player.getShortDescr().charAt(0)),
+          i.player.getShortDescr().substring(1));
     } else {
       Comm.sendToChar(ch, "%s %s", i.getPcName(), i.getTitle());
     }
@@ -837,7 +840,8 @@ public final class ActInformative {
           PlayerClass.levelExp(ch.getCharClass(), ch.getLevel() + 1) - ch.getExp());
     }
 
-    playingTime = realTimePassed((time(0) - ch.player.time.logon) + ch.player.time.played, 0);
+    playingTime =
+        realTimePassed((time(0) - ch.player.getTime().logon) + ch.player.getTime().played, 0);
     Comm.sendToChar(
         ch,
         "You have been playing for %d day%s and %d hour%s.\r\n",
@@ -1430,7 +1434,7 @@ public final class ActInformative {
           && d.character.getLevel() < LVL_GOD) {
         idletime =
             Printf.format(
-                "%3d", d.character.charSpecials.timer * SECS_PER_MUD_HOUR / SECS_PER_REAL_MIN);
+                "%3d", d.character.charSpecials.getTimer() * SECS_PER_MUD_HOUR / SECS_PER_REAL_MIN);
       } else {
         idletime = "";
       }
