@@ -113,6 +113,14 @@ import static com.dukemud.Interpreter.SCMD_WHOAMI;
 import static com.dukemud.Interpreter.SCMD_WIZHELP;
 import static com.dukemud.Interpreter.SCMD_WIZLIST;
 
+import com.dukemud.act.ActComm;
+import com.dukemud.act.ActInformative;
+import com.dukemud.act.ActItem;
+import com.dukemud.act.ActMovement;
+import com.dukemud.act.ActOffensive;
+import com.dukemud.act.ActOther;
+import com.dukemud.act.ActSocial;
+import com.dukemud.act.ActWizard;
 import com.dukemud.type.Position;
 import java.util.List;
 

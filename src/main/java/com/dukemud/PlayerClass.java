@@ -81,6 +81,7 @@ import static com.dukemud.Structs.LVL_GRGOD;
 import static com.dukemud.Structs.LVL_IMMORT;
 import static com.dukemud.Structs.LVL_IMPL;
 
+import com.dukemud.act.ActWizard;
 import com.dukemud.model.CharData;
 import com.dukemud.model.GuildInfoType;
 import com.dukemud.model.ObjData;

@@ -14,7 +14,7 @@
 // ************************************************************************ */
 //
 
-package com.dukemud;
+package com.dukemud.act;
 
 import static com.dukemud.Game.game;
 import static com.dukemud.Handler.FIND_CHAR_ROOM;
@@ -38,7 +38,13 @@ import static com.dukemud.Structs.NOBODY;
 import static com.dukemud.Utils.AN;
 import static com.dukemud.Utils.UPPER;
 
+import com.dukemud.Comm;
+import com.dukemud.Command;
+import com.dukemud.Config;
+import com.dukemud.Interpreter;
+import com.dukemud.Modify;
 import com.dukemud.Structs.StrRef;
+import com.dukemud.Utils;
 import com.dukemud.model.CharData;
 import com.dukemud.model.DescriptorData;
 import com.dukemud.model.FollowType;

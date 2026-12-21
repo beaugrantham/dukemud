@@ -47,6 +47,7 @@ import static com.dukemud.Utils.time;
 
 import com.dukemud.Structs.IntRef;
 import com.dukemud.Structs.Special;
+import com.dukemud.act.ActSocial;
 import com.dukemud.model.CharData;
 import com.dukemud.model.DescriptorData;
 import com.dukemud.model.ObjData;

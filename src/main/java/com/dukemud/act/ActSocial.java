@@ -14,10 +14,20 @@
 // ************************************************************************ */
 //
 
-package com.dukemud;
+package com.dukemud.act;
 
 import static com.dukemud.Game.game;
 
+import com.dukemud.CFile;
+import com.dukemud.Comm;
+import com.dukemud.Command;
+import com.dukemud.CommandRegistry;
+import com.dukemud.Db;
+import com.dukemud.Handler;
+import com.dukemud.Interpreter;
+import com.dukemud.Scanf;
+import com.dukemud.Structs;
+import com.dukemud.Utils;
 import com.dukemud.model.CharData;
 import com.dukemud.type.Position;
 import com.dukemud.type.Sex;

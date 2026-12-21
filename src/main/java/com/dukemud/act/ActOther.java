@@ -14,7 +14,7 @@
 // ************************************************************************ */
 //
 
-package com.dukemud;
+package com.dukemud.act;
 
 import static com.dukemud.Game.game;
 import static com.dukemud.Handler.FIND_CHAR_ROOM;
@@ -46,6 +46,22 @@ import static com.dukemud.Utils.randNumber;
 import static com.dukemud.Utils.stopFollower;
 import static com.dukemud.Utils.strCmp;
 
+import com.dukemud.Alias;
+import com.dukemud.CFile;
+import com.dukemud.Comm;
+import com.dukemud.Command;
+import com.dukemud.Config;
+import com.dukemud.Constants;
+import com.dukemud.Db;
+import com.dukemud.Fight;
+import com.dukemud.House;
+import com.dukemud.Interpreter;
+import com.dukemud.Limits;
+import com.dukemud.ObjSave;
+import com.dukemud.Printf;
+import com.dukemud.Shop;
+import com.dukemud.SpecProcs;
+import com.dukemud.SpellParser;
 import com.dukemud.model.AffectedType;
 import com.dukemud.model.CharData;
 import com.dukemud.model.FollowType;

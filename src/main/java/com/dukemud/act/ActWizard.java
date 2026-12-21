@@ -14,7 +14,7 @@
 // ************************************************************************ */
 //
 
-package com.dukemud;
+package com.dukemud.act;
 
 import static com.dukemud.Comm.TO_CHAR;
 import static com.dukemud.Comm.TO_NOTVICT;
@@ -129,8 +129,25 @@ import static com.dukemud.Utils.strlcpyCopy;
 import static com.dukemud.Utils.time;
 import static com.dukemud.Utils.touch;
 
+import com.dukemud.CFile;
+import com.dukemud.Comm;
+import com.dukemud.Command;
+import com.dukemud.Config;
+import com.dukemud.Fight;
+import com.dukemud.House;
+import com.dukemud.Interpreter;
+import com.dukemud.Limits;
+import com.dukemud.Modify;
+import com.dukemud.ObjSave;
+import com.dukemud.PlayerClass;
+import com.dukemud.Printf;
+import com.dukemud.Shop;
+import com.dukemud.SpellParser;
+import com.dukemud.Structs;
 import com.dukemud.Structs.IntRef;
 import com.dukemud.Structs.StrRef;
+import com.dukemud.UnixCrypt;
+import com.dukemud.Utils;
 import com.dukemud.model.AffectedType;
 import com.dukemud.model.CharData;
 import com.dukemud.model.CharFileU;
