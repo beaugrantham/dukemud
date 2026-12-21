@@ -495,7 +495,7 @@ public final class Utils {
   public static boolean circleFollow(CharData ch, CharData victim) {
     CharData k;
 
-    for (k = victim; k != null; k = k.master) {
+    for (k = victim; k != null; k = k.getMaster()) {
       if (k == ch) {
         return true;
       }
@@ -510,39 +510,39 @@ public final class Utils {
     FollowType j;
     FollowType k;
 
-    if (ch.master == null) {
+    if (ch.getMaster() == null) {
       coreDump();
       return;
     }
 
     if (ch.isAffectFlagged(AffectFlag.CHARM)) {
-      Comm.act("You realize that $N is a jerk!", false, ch, null, ch.master, Comm.TO_CHAR);
-      Comm.act("$n realizes that $N is a jerk!", false, ch, null, ch.master, Comm.TO_NOTVICT);
-      Comm.act("$n hates your guts!", false, ch, null, ch.master, Comm.TO_VICT);
+      Comm.act("You realize that $N is a jerk!", false, ch, null, ch.getMaster(), Comm.TO_CHAR);
+      Comm.act("$n realizes that $N is a jerk!", false, ch, null, ch.getMaster(), Comm.TO_NOTVICT);
+      Comm.act("$n hates your guts!", false, ch, null, ch.getMaster(), Comm.TO_VICT);
       if (Handler.affectedBySpell(ch, Spells.SPELL_CHARM)) {
         Handler.affectFromChar(ch, Spells.SPELL_CHARM);
       }
     } else {
-      Comm.act("You stop following $N.", false, ch, null, ch.master, Comm.TO_CHAR);
-      Comm.act("$n stops following $N.", true, ch, null, ch.master, Comm.TO_NOTVICT);
-      Comm.act("$n stops following you.", true, ch, null, ch.master, Comm.TO_VICT);
+      Comm.act("You stop following $N.", false, ch, null, ch.getMaster(), Comm.TO_CHAR);
+      Comm.act("$n stops following $N.", true, ch, null, ch.getMaster(), Comm.TO_NOTVICT);
+      Comm.act("$n stops following you.", true, ch, null, ch.getMaster(), Comm.TO_VICT);
     }
 
-    if (ch.master.followers.follower == ch) {
+    if (ch.getMaster().getFollowers().follower == ch) {
       /* Head of follower-list? */
-      k = ch.master.followers;
-      ch.master.followers = k.next;
+      k = ch.getMaster().getFollowers();
+      ch.getMaster().setFollowers(k.next);
       /* free(k); */
     } else {
       /* locate follower who is not head of list */
-      for (k = ch.master.followers; k.next.follower != ch; k = k.next) {}
+      for (k = ch.getMaster().getFollowers(); k.next.follower != ch; k = k.next) {}
 
       j = k.next;
       k.next = j.next;
       /* free(j); */
     }
 
-    ch.master = null;
+    ch.setMaster(null);
     ch.removeAffectFlag(AffectFlag.CHARM, AffectFlag.GROUP);
   }
 
@@ -550,8 +550,8 @@ public final class Utils {
     FollowType lackey;
     int total = 0;
 
-    for (lackey = ch.followers; lackey != null; lackey = lackey.next) {
-      if (lackey.follower.isAffectFlagged(AffectFlag.CHARM) && lackey.follower.master == ch) {
+    for (lackey = ch.getFollowers(); lackey != null; lackey = lackey.next) {
+      if (lackey.follower.isAffectFlagged(AffectFlag.CHARM) && lackey.follower.getMaster() == ch) {
         total++;
       }
     }
@@ -564,11 +564,11 @@ public final class Utils {
     FollowType j;
     FollowType k;
 
-    if (ch.master != null) {
+    if (ch.getMaster() != null) {
       stopFollower(ch);
     }
 
-    for (k = ch.followers; k != null; k = j) {
+    for (k = ch.getFollowers(); k != null; k = j) {
       j = k.next;
       stopFollower(k.follower);
     }
@@ -579,18 +579,18 @@ public final class Utils {
   public static void addFollower(CharData ch, CharData leader) {
     FollowType k;
 
-    if (ch.master != null) {
+    if (ch.getMaster() != null) {
       coreDump();
       return;
     }
 
-    ch.master = leader;
+    ch.setMaster(leader);
 
     k = new FollowType();
 
     k.follower = ch;
-    k.next = leader.followers;
-    leader.followers = k;
+    k.next = leader.getFollowers();
+    leader.setFollowers(k);
 
     Comm.act("You now follow $N.", false, ch, null, leader, Comm.TO_CHAR);
     if (leader.canSee(ch)) {
@@ -720,7 +720,7 @@ public final class Utils {
     int i = 0;
     CharData ch;
 
-    for (ch = room.people; ch != null; ch = ch.nextInRoom) {
+    for (ch = room.people; ch != null; ch = ch.getNextInRoom()) {
       if (!ch.isNpc()) {
         i++;
       }

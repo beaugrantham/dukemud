@@ -879,11 +879,11 @@ public final class ObjSave {
       }
     }
 
-    if (!crashSave(ch.carrying, fp, 0)) {
+    if (!crashSave(ch.getCarrying(), fp, 0)) {
       fp.fclose();
       return;
     }
-    crashRestoreWeight(ch.carrying);
+    crashRestoreWeight(ch.getCarrying());
 
     fp.fclose();
     ch.removePlayerFlag(PlayerFlag.CRASH);
@@ -909,10 +909,10 @@ public final class ObjSave {
     }
 
     crashExtractNorentEq(ch);
-    crashExtractNorents(ch.carrying);
+    crashExtractNorents(ch.getCarrying());
 
     cost.value = 0;
-    crashCalculateRent(ch.carrying, cost);
+    crashCalculateRent(ch.getCarrying(), cost);
 
     costEq.value = 0;
     for (j = 0; j < NUM_WEARS; j++) {
@@ -929,15 +929,15 @@ public final class ObjSave {
         }
       }
 
-      while ((cost.value > ch.getGold() + ch.getBankGold()) && ch.carrying != null) {
-        crashExtractExpensive(ch.carrying);
+      while ((cost.value > ch.getGold() + ch.getBankGold()) && ch.getCarrying() != null) {
+        crashExtractExpensive(ch.getCarrying());
         cost.value = 0;
-        crashCalculateRent(ch.carrying, cost);
+        crashCalculateRent(ch.getCarrying(), cost);
         cost.value *= 2;
       }
     }
 
-    if (ch.carrying == null) {
+    if (ch.getCarrying() == null) {
       for (j = 0; j < NUM_WEARS && ch.getEq(j) == null; j++) /* Nothing */ {}
       if (j == NUM_WEARS) {
         /* No equipment or inventory. */
@@ -966,13 +966,13 @@ public final class ObjSave {
         crashExtractObjs(ch.getEq(j));
       }
     }
-    if (!crashSave(ch.carrying, fp, 0)) {
+    if (!crashSave(ch.getCarrying(), fp, 0)) {
       fp.fclose();
       return;
     }
     fp.fclose();
 
-    crashExtractObjs(ch.carrying);
+    crashExtractObjs(ch.getCarrying());
   }
 
   public static void crashRentsave(CharData ch, int cost) {
@@ -993,7 +993,7 @@ public final class ObjSave {
     }
 
     crashExtractNorentEq(ch);
-    crashExtractNorents(ch.carrying);
+    crashExtractNorents(ch.getCarrying());
 
     rent.netCostPerDiem = cost;
     rent.setCode(RentCode.RENTED);
@@ -1014,13 +1014,13 @@ public final class ObjSave {
         crashExtractObjs(ch.getEq(j));
       }
     }
-    if (!crashSave(ch.carrying, fp, 0)) {
+    if (!crashSave(ch.getCarrying(), fp, 0)) {
       fp.fclose();
       return;
     }
     fp.fclose();
 
-    crashExtractObjs(ch.carrying);
+    crashExtractObjs(ch.getCarrying());
   }
 
   public static void crashCryosave(CharData ch, int cost) {
@@ -1041,7 +1041,7 @@ public final class ObjSave {
     }
 
     crashExtractNorentEq(ch);
-    crashExtractNorents(ch.carrying);
+    crashExtractNorents(ch.getCarrying());
 
     ch.setGold(MAX(0, ch.getGold() - cost));
 
@@ -1064,13 +1064,13 @@ public final class ObjSave {
         crashExtractObjs(ch.getEq(j));
       }
     }
-    if (!crashSave(ch.carrying, fp, 0)) {
+    if (!crashSave(ch.getCarrying(), fp, 0)) {
       fp.fclose();
       return;
     }
     fp.fclose();
 
-    crashExtractObjs(ch.carrying);
+    crashExtractObjs(ch.getCarrying());
     ch.setPlayerFlag(PlayerFlag.CRYO);
   }
 
@@ -1146,7 +1146,7 @@ public final class ObjSave {
     long[] numitems = {0};
     long norent;
 
-    norent = crashReportUnrentables(ch, recep, ch.carrying);
+    norent = crashReportUnrentables(ch, recep, ch.getCarrying());
     for (i = 0; i < NUM_WEARS; i++) {
       norent += crashReportUnrentables(ch, recep, ch.getEq(i));
     }
@@ -1157,7 +1157,7 @@ public final class ObjSave {
 
     totalcost[0] = Config.minRentCost * factor;
 
-    crashReportRent(ch, recep, ch.carrying, totalcost, numitems, display, factor);
+    crashReportRent(ch, recep, ch.getCarrying(), totalcost, numitems, display, factor);
 
     for (i = 0; i < NUM_WEARS; i++) {
       crashReportRent(ch, recep, ch.getEq(i), totalcost, numitems, display, factor);
@@ -1222,7 +1222,7 @@ public final class ObjSave {
       return false;
     }
 
-    if (ch.desc == null || ch.isNpc()) {
+    if (ch.getDesc() == null || ch.isNpc()) {
       return false;
     }
 

@@ -1061,8 +1061,8 @@ public final class SpellParser {
     buf1 = Printf.format(format, skillName(spellnum));
     buf2 = Printf.format(format, buf.toString());
 
-    for (i = game.world[ch.getInRoom()].people; i != null; i = i.nextInRoom) {
-      if (i == ch || i == tch || i.desc == null || !i.isAwake()) {
+    for (i = game.world[ch.getInRoom()].people; i != null; i = i.getNextInRoom()) {
+      if (i == ch || i == tch || i.getDesc() == null || !i.isAwake()) {
         continue;
       }
       if (ch.getCharClass() == i.getCharClass()) {
@@ -1276,7 +1276,7 @@ public final class SpellParser {
           if (HAS_SPELL_ROUTINE(obj.getVal(3), MAG_MASSES | MAG_AREAS)) {
             for (i = 0, tch[0] = game.world[ch.getInRoom()].people;
                 tch[0] != null;
-                tch[0] = tch[0].nextInRoom) {
+                tch[0] = tch[0].getNextInRoom()) {
               i++;
             }
             while (i-- > 0) {
@@ -1284,7 +1284,7 @@ public final class SpellParser {
             }
           } else {
             for (tch[0] = game.world[ch.getInRoom()].people; tch[0] != null; tch[0] = nextTch) {
-              nextTch = tch[0].nextInRoom;
+              nextTch = tch[0].getNextInRoom();
               if (ch != tch[0]) {
                 callMagic(ch, tch[0], null, obj.getVal(3), k, CAST_STAFF);
               }
@@ -1425,7 +1425,7 @@ public final class SpellParser {
       }
       return 0;
     }
-    if (ch.isAffectFlagged(AffectFlag.CHARM) && (ch.master == tch)) {
+    if (ch.isAffectFlagged(AffectFlag.CHARM) && (ch.getMaster() == tch)) {
       Comm.sendToChar(ch, "You are afraid you might hurt your master!\r\n");
       return 0;
     }
@@ -1539,7 +1539,7 @@ public final class SpellParser {
       }
 
       if (!target && IS_SET(SINFO.targets, TAR_OBJ_INV)) {
-        if ((tobj = Handler.getObjInListVis(ch, t, null, ch.carrying)) != null) {
+        if ((tobj = Handler.getObjInListVis(ch, t, null, ch.getCarrying())) != null) {
           target = true;
         }
       }

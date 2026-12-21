@@ -740,7 +740,7 @@ public final class Interpreter {
     }
 
     /* special in inventory? */
-    for (i = ch.carrying; i != null; i = i.getNextContent()) {
+    for (i = ch.getCarrying(); i != null; i = i.getNextContent()) {
       if (i.getSpec() != null) {
         if (i.getSpec().call(ch, i, cmd, arg)) {
           return true;
@@ -749,7 +749,7 @@ public final class Interpreter {
     }
 
     /* special in mobile present? */
-    for (k = game.world[ch.getInRoom()].people; k != null; k = k.nextInRoom) {
+    for (k = game.world[ch.getInRoom()].people; k != null; k = k.getNextInRoom()) {
       if (!k.isMobFlagged(MobFlag.NOTDEADYET)) {
         if (k.getMobSpec() != null && k.getMobSpec().call(ch, k, cmd, arg)) {
           return true;
@@ -830,7 +830,7 @@ public final class Interpreter {
           mode = UNSWITCH;
         }
         if (k.character != null) {
-          k.character.desc = null;
+          k.character.setDesc(null);
         }
         k.character = null;
         k.original = null;
@@ -846,7 +846,7 @@ public final class Interpreter {
           target = k.character;
           mode = USURP;
         }
-        k.character.desc = null;
+        k.character.setDesc(null);
         k.character = null;
         k.original = null;
         Comm.writeToOutput(k, "\r\nMultiple login detected -- disconnecting.\r\n");
@@ -864,7 +864,7 @@ public final class Interpreter {
      */
 
     for (ch = game.characterList; ch != null; ch = nextCh) {
-      nextCh = ch.next;
+      nextCh = ch.getNext();
 
       if (ch.isNpc()) {
         continue;
@@ -874,7 +874,7 @@ public final class Interpreter {
       }
 
       /* ignore chars with descriptors (already handled by above step) */
-      if (ch.desc != null) {
+      if (ch.getDesc() != null) {
         continue;
       }
 
@@ -906,7 +906,7 @@ public final class Interpreter {
     /* Okay, we've found a target.  Connect d to target. */
     Db.freeChar(d.character); /* get rid of the old char */
     d.character = target;
-    d.character.desc = d;
+    d.character.setDesc(d);
     d.original = null;
     d.character.charSpecials.setTimer(0);
     d.character.removePlayerFlag(PlayerFlag.MAILING, PlayerFlag.WRITING);
@@ -971,7 +971,7 @@ public final class Interpreter {
           d.character = new CharData();
           Db.clearChar(d.character);
           d.character.playerSpecials = new PlayerSpecialData();
-          d.character.desc = d;
+          d.character.setDesc(d);
         }
         if (arg.isEmpty()) {
           d.setState(ConnectionState.CLOSE);
@@ -1006,7 +1006,7 @@ public final class Interpreter {
               d.character = new CharData();
               Db.clearChar(d.character);
               d.character.playerSpecials = new PlayerSpecialData();
-              d.character.desc = d;
+              d.character.setDesc(d);
               tn = CAP(tn); /* CAP() capitalizes tmp_name in place in C */
               d.character.setPcName(tn);
               d.character.setPfilepos(playerI);
@@ -1317,7 +1317,7 @@ public final class Interpreter {
               }
 
               Comm.sendToChar(d.character, "%s", Config.WELC_MESSG);
-              d.character.next = game.characterList;
+              d.character.setNext(game.characterList);
               game.characterList = d.character;
               Handler.charToRoom(d.character, loadRoom);
               loadResult = ObjSave.crashLoad(d.character);

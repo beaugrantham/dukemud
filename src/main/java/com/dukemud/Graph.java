@@ -229,7 +229,7 @@ public final class Graph {
     }
 
     /* make sure the char still exists */
-    for (found = false, tmp = game.characterList; tmp != null && !found; tmp = tmp.next) {
+    for (found = false, tmp = game.characterList; tmp != null && !found; tmp = tmp.getNext()) {
       if (ch.getHunting() == tmp) {
         found = true;
       }

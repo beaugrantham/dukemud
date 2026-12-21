@@ -78,7 +78,7 @@ public final class ActMovement {
     }
 
     /* non-wearable boats in inventory will do it */
-    for (obj = ch.carrying; obj != null; obj = obj.getNextContent()) {
+    for (obj = ch.getCarrying(); obj != null; obj = obj.getNextContent()) {
       if (obj.getType() == ItemType.BOAT && (ActItem.findEqPos(ch, obj, null) == null)) {
         return true;
       }
@@ -116,8 +116,8 @@ public final class ActMovement {
 
     /* charmed? */
     if (ch.isAffectFlagged(AffectFlag.CHARM)
-        && ch.master != null
-        && ch.getInRoom() == ch.master.getInRoom()) {
+        && ch.getMaster() != null
+        && ch.getInRoom() == ch.getMaster().getInRoom()) {
       Comm.sendToChar(ch, "The thought of leaving your master makes you weep.\r\n");
       Comm.act("$n bursts into tears.", false, ch, null, null, Comm.TO_ROOM);
       return false;
@@ -139,7 +139,7 @@ public final class ActMovement {
             / 2;
 
     if (ch.getMove() < needMovement && !ch.isNpc()) {
-      if (needSpecialsCheck && ch.master != null) {
+      if (needSpecialsCheck && ch.getMaster() != null) {
         Comm.sendToChar(ch, "You are too exhausted to follow.\r\n");
       } else {
         Comm.sendToChar(ch, "You are too exhausted.\r\n");
@@ -185,7 +185,7 @@ public final class ActMovement {
       Comm.act("$n has arrived.", true, ch, null, null, Comm.TO_ROOM);
     }
 
-    if (ch.desc != null) {
+    if (ch.getDesc() != null) {
       ActInformative.lookAtRoom(ch, false);
     }
 
@@ -214,7 +214,7 @@ public final class ActMovement {
         Comm.sendToChar(ch, "It seems to be closed.\r\n");
       }
     } else {
-      if (ch.followers == null) {
+      if (ch.getFollowers() == null) {
         return doSimpleMove(ch, dir, needSpecialsCheck);
       }
 
@@ -223,7 +223,7 @@ public final class ActMovement {
         return false;
       }
 
-      for (k = ch.followers; k != null; k = next) {
+      for (k = ch.getFollowers(); k != null; k = next) {
         next = k.next;
         if ((k.follower.getInRoom() == wasIn)
             && (k.follower.getPos().isAtLeast(Position.STANDING))) {
@@ -298,7 +298,7 @@ public final class ActMovement {
   public static boolean hasKey(CharData ch, int key) {
     ObjData o;
 
-    for (o = ch.carrying; o != null; o = o.getNextContent()) {
+    for (o = ch.getCarrying(); o != null; o = o.getNextContent()) {
       if (o.getVnum() == key) {
         return true;
       }
@@ -784,16 +784,17 @@ public final class ActMovement {
       return;
     }
 
-    if (ch.master == leader) {
+    if (ch.getMaster() == leader) {
       Comm.act("You are already following $M.", false, ch, null, leader, Comm.TO_CHAR);
       return;
     }
-    if (ch.isAffectFlagged(AffectFlag.CHARM) && (ch.master != null)) {
-      Comm.act("But you only feel like following $N!", false, ch, null, ch.master, Comm.TO_CHAR);
+    if (ch.isAffectFlagged(AffectFlag.CHARM) && (ch.getMaster() != null)) {
+      Comm.act(
+          "But you only feel like following $N!", false, ch, null, ch.getMaster(), Comm.TO_CHAR);
     } else {
       /* Not Charmed follow person */
       if (leader == ch) {
-        if (ch.master == null) {
+        if (ch.getMaster() == null) {
           Comm.sendToChar(ch, "You are already following yourself.\r\n");
           return;
         }
@@ -803,7 +804,7 @@ public final class ActMovement {
           Comm.sendToChar(ch, "Sorry, but following in loops is not allowed.\r\n");
           return;
         }
-        if (ch.master != null) {
+        if (ch.getMaster() != null) {
           stopFollower(ch);
         }
         ch.removeAffectFlag(AffectFlag.GROUP);

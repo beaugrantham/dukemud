@@ -227,7 +227,7 @@ public final class Castle {
   public static CharData findNpcByName(CharData chAtChar, String pszName, int iLen) {
     CharData ch;
 
-    for (ch = game.world[chAtChar.getInRoom()].people; ch != null; ch = ch.nextInRoom) {
+    for (ch = game.world[chAtChar.getInRoom()].people; ch != null; ch = ch.getNextInRoom()) {
       if (ch.isNpc() && strncmp0(pszName, ch.player.getShortDescr(), iLen)) {
         return (ch);
       }
@@ -245,7 +245,7 @@ public final class Castle {
   public static CharData findGuard(CharData chAtChar) {
     CharData ch;
 
-    for (ch = game.world[chAtChar.getInRoom()].people; ch != null; ch = ch.nextInRoom) {
+    for (ch = game.world[chAtChar.getInRoom()].people; ch != null; ch = ch.getNextInRoom()) {
       if (ch.getFighting() == null && memberOfRoyalGuard(ch)) {
         return (ch);
       }
@@ -266,7 +266,7 @@ public final class Castle {
     int iNum_bad_guys = 0;
     int iVictim;
 
-    for (ch = game.world[chAtChar.getInRoom()].people; ch != null; ch = ch.nextInRoom) {
+    for (ch = game.world[chAtChar.getInRoom()].people; ch != null; ch = ch.getNextInRoom()) {
       if (ch.getFighting() != null && memberOfStaff(ch.getFighting())) {
         iNum_bad_guys++;
       }
@@ -283,7 +283,7 @@ public final class Castle {
 
     iNum_bad_guys = 0;
 
-    for (ch = game.world[chAtChar.getInRoom()].people; ch != null; ch = ch.nextInRoom) {
+    for (ch = game.world[chAtChar.getInRoom()].people; ch != null; ch = ch.getNextInRoom()) {
       if (ch.getFighting() == null) {
         continue;
       }
@@ -337,7 +337,7 @@ public final class Castle {
 
     for (chBadGuy = game.world[chHero.getInRoom()].people;
         chBadGuy != null && (chBadGuy.getFighting() != chVictim);
-        chBadGuy = chBadGuy.nextInRoom) {}
+        chBadGuy = chBadGuy.getNextInRoom()) {}
 
     /* NO WAY I'll rescue the one I'm fighting! */
     if (chBadGuy == null || chBadGuy == chHero) {
@@ -805,7 +805,7 @@ public final class Castle {
     }
 
     if ((king = findNpcByName(ch, "King Welmar", 11)) != null) {
-      if (ch.master == null) {
+      if (ch.getMaster() == null) {
         ActMovement.doFollow(ch, "King Welmar", null, 0);
       }
       if (king.getFighting() != null) {

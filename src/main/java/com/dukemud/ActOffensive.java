@@ -68,7 +68,7 @@ public final class ActOffensive {
       } else {
         for (opponent = game.world[ch.getInRoom()].people;
             opponent != null && (opponent.getFighting() != helpee);
-            opponent = opponent.nextInRoom) {}
+            opponent = opponent.getNextInRoom()) {}
       }
 
       if (opponent == null) {
@@ -105,7 +105,7 @@ public final class ActOffensive {
     } else if (vict == ch) {
       Comm.sendToChar(ch, "You hit yourself...OUCH!.\r\n");
       Comm.act("$n hits $mself, and says OUCH!", false, ch, null, vict, Comm.TO_ROOM);
-    } else if (ch.isAffectFlagged(AffectFlag.CHARM) && (ch.master == vict)) {
+    } else if (ch.isAffectFlagged(AffectFlag.CHARM) && (ch.getMaster() == vict)) {
       Comm.act(
           "$N is just such a good friend, you simply can't hit $M.",
           false,
@@ -123,7 +123,7 @@ public final class ActOffensive {
             Fight.checkKiller(ch, vict);
           }
         }
-        if (ch.isAffectFlagged(AffectFlag.CHARM) && !ch.master.isNpc() && !vict.isNpc()) {
+        if (ch.isAffectFlagged(AffectFlag.CHARM) && !ch.getMaster().isNpc() && !vict.isNpc()) {
           return;
         } /* you can't order a charmed pet to attack a player */
       }
@@ -242,7 +242,7 @@ public final class ActOffensive {
         Comm.act(buf, false, vict, null, ch, Comm.TO_CHAR);
         Comm.act("$n gives $N an order.", false, ch, null, vict, Comm.TO_ROOM);
 
-        if ((vict.master != ch) || !vict.isAffectFlagged(AffectFlag.CHARM)) {
+        if ((vict.getMaster() != ch) || !vict.isAffectFlagged(AffectFlag.CHARM)) {
           Comm.act("$n has an indifferent look.", false, vict, null, null, Comm.TO_ROOM);
         } else {
           Comm.sendToChar(ch, "%s", Config.OK);
@@ -253,7 +253,7 @@ public final class ActOffensive {
         String buf = Printf.format("$n issues the order '%s'.", message);
         Comm.act(buf, false, ch, null, null, Comm.TO_ROOM);
 
-        for (k = ch.followers; k != null; k = k.next) {
+        for (k = ch.getFollowers(); k != null; k = k.next) {
           if (ch.getInRoom() == k.follower.getInRoom()) {
             if (k.follower.isAffectFlagged(AffectFlag.CHARM)) {
               found = true;
@@ -392,7 +392,7 @@ public final class ActOffensive {
     }
     for (tmpCh = game.world[ch.getInRoom()].people;
         tmpCh != null && (tmpCh.getFighting() != vict);
-        tmpCh = tmpCh.nextInRoom) {}
+        tmpCh = tmpCh.getNextInRoom()) {}
 
     if (tmpCh == null) {
       Comm.act("But nobody is fighting $M!", false, ch, null, vict, Comm.TO_CHAR);

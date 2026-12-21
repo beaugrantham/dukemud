@@ -279,7 +279,7 @@ public final class Handler {
       }
     }
 
-    for (af = ch.affected; af != null; af = af.next) {
+    for (af = ch.getAffected(); af != null; af = af.next) {
       affectModify(ch, af.location, af.modifier, af.flags(), false);
     }
 
@@ -298,7 +298,7 @@ public final class Handler {
       }
     }
 
-    for (af = ch.affected; af != null; af = af.next) {
+    for (af = ch.getAffected(); af != null; af = af.next) {
       affectModify(ch, af.location, af.modifier, af.flags(), true);
     }
 
@@ -334,8 +334,8 @@ public final class Handler {
     affectedAlloc.modifier = af.modifier;
     affectedAlloc.location = af.location;
     affectedAlloc.bitvector = af.bitvector;
-    affectedAlloc.next = ch.affected;
-    ch.affected = affectedAlloc;
+    affectedAlloc.next = ch.getAffected();
+    ch.setAffected(affectedAlloc);
 
     affectModify(ch, af.location, af.modifier, af.flags(), true);
     affectTotal(ch);
@@ -349,17 +349,17 @@ public final class Handler {
   public static void affectRemove(CharData ch, AffectedType af) {
     AffectedType temp;
 
-    if (ch.affected == null) {
+    if (ch.getAffected() == null) {
       coreDump();
       return;
     }
 
     affectModify(ch, af.location, af.modifier, af.flags(), false);
     /* REMOVE_FROM_LIST(af, ch->affected, next); */
-    if (af == ch.affected) {
-      ch.affected = af.next;
+    if (af == ch.getAffected()) {
+      ch.setAffected(af.next);
     } else {
-      temp = ch.affected;
+      temp = ch.getAffected();
       while (temp != null && temp.next != af) {
         temp = temp.next;
       }
@@ -375,7 +375,7 @@ public final class Handler {
     AffectedType hjp;
     AffectedType next;
 
-    for (hjp = ch.affected; hjp != null; hjp = next) {
+    for (hjp = ch.getAffected(); hjp != null; hjp = next) {
       next = hjp.next;
       if (hjp.type == type) {
         affectRemove(ch, hjp);
@@ -390,7 +390,7 @@ public final class Handler {
   public static boolean affectedBySpell(CharData ch, int type) {
     AffectedType hjp;
 
-    for (hjp = ch.affected; hjp != null; hjp = hjp.next) {
+    for (hjp = ch.getAffected(); hjp != null; hjp = hjp.next) {
       if (hjp.type == type) {
         return true;
       }
@@ -410,7 +410,7 @@ public final class Handler {
     AffectedType next;
     boolean found = false;
 
-    for (hjp = ch.affected; !found && hjp != null; hjp = next) {
+    for (hjp = ch.getAffected(); !found && hjp != null; hjp = next) {
       next = hjp.next;
 
       if ((hjp.type == af.type) && (hjp.location == af.location)) {
@@ -462,18 +462,18 @@ public final class Handler {
     /* REMOVE_FROM_LIST(ch, world[IN_ROOM(ch)].people, next_in_room); */
     RoomData rm = game.world[ch.getInRoom()];
     if (ch == rm.people) {
-      rm.people = ch.nextInRoom;
+      rm.people = ch.getNextInRoom();
     } else {
       temp = rm.people;
-      while (temp != null && temp.nextInRoom != ch) {
-        temp = temp.nextInRoom;
+      while (temp != null && temp.getNextInRoom() != ch) {
+        temp = temp.getNextInRoom();
       }
       if (temp != null) {
-        temp.nextInRoom = ch.nextInRoom;
+        temp.setNextInRoom(ch.getNextInRoom());
       }
     }
     ch.setInRoom(NOWHERE);
-    ch.nextInRoom = null;
+    ch.setNextInRoom(null);
   }
 
   /* place a character in a room */
@@ -483,7 +483,7 @@ public final class Handler {
           "SYSERR: Illegal value(s) passed to char_to_room. (Room: %d/%d Ch: %p",
           room, game.topOfWorld, ch);
     } else {
-      ch.nextInRoom = game.world[room].people;
+      ch.setNextInRoom(game.world[room].people);
       game.world[room].people = ch;
       ch.setInRoom(room);
 
@@ -506,8 +506,8 @@ public final class Handler {
   /* give an object to a char   */
   public static void objToChar(ObjData object, CharData ch) {
     if (object != null && ch != null) {
-      object.setNextContent(ch.carrying);
-      ch.carrying = object;
+      object.setNextContent(ch.getCarrying());
+      ch.setCarrying(object);
       object.setCarriedBy(ch);
       object.setInRoom(NOWHERE);
       ch.setCarryWeight(ch.getCarryWeight() + object.getWeight());
@@ -532,10 +532,10 @@ public final class Handler {
     }
     /* REMOVE_FROM_LIST(object, object->carried_by->carrying, next_content); */
     CharData cb = object.getCarriedBy();
-    if (object == cb.carrying) {
-      cb.carrying = object.getNextContent();
+    if (object == cb.getCarrying()) {
+      cb.setCarrying(object.getNextContent());
     } else {
-      temp = cb.carrying;
+      temp = cb.getCarrying();
       while (temp != null && temp.getNextContent() != object) {
         temp = temp.getNextContent();
       }
@@ -764,7 +764,7 @@ public final class Handler {
       return null;
     }
 
-    for (i = game.world[room].people; i != null && number.value != 0; i = i.nextInRoom) {
+    for (i = game.world[room].people; i != null && number.value != 0; i = i.getNextInRoom()) {
       if (isname(name, i.getPcName()) != 0) {
         if (--number.value == 0) {
           return i;
@@ -779,7 +779,7 @@ public final class Handler {
   public static CharData getCharNum(int nr) {
     CharData i;
 
-    for (i = game.characterList; i != null; i = i.next) {
+    for (i = game.characterList; i != null; i = i.getNext()) {
       if (i.getMobRnum() == nr) {
         return i;
       }
@@ -991,8 +991,8 @@ public final class Handler {
       }
     }
 
-    if (ch.carrying != null) {
-      updateObject(ch.carrying, 1);
+    if (ch.getCarrying() != null) {
+      updateObject(ch.getCarrying(), 1);
     }
   }
 
@@ -1016,7 +1016,7 @@ public final class Handler {
      * need to stuff them back into their own body.  This will set ch->desc
      * we're checking below this loop to the proper value.
      */
-    if (!ch.isNpc() && ch.desc == null) {
+    if (!ch.isNpc() && ch.getDesc() == null) {
       for (d = game.descriptorList; d != null; d = d.next) {
         if (d.original == ch) {
           ActWizard.doReturn(d.character, null, null, 0);
@@ -1025,7 +1025,7 @@ public final class Handler {
       }
     }
 
-    if (ch.desc != null) {
+    if (ch.getDesc() != null) {
       /*
        * This time we're extracting the body someone has switched into
        * (not the body of someone switching as above) so we need to put
@@ -1034,7 +1034,7 @@ public final class Handler {
        * If this body is not possessed, the owner won't have a
        * body after the removal so dump them to the main menu.
        */
-      if (ch.desc.original != null) {
+      if (ch.getDesc().original != null) {
         ActWizard.doReturn(ch, null, null, 0);
       } else {
         /*
@@ -1045,27 +1045,27 @@ public final class Handler {
          * If we're here, we know it's a player so no IS_NPC check required.
          */
         for (d = game.descriptorList; d != null; d = d.next) {
-          if (d == ch.desc) {
+          if (d == ch.getDesc()) {
             continue;
           }
           if (d.character != null && ch.getIdnum() == d.character.getIdnum()) {
             d.setState(ConnectionState.CLOSE);
           }
         }
-        ch.desc.setState(ConnectionState.MENU);
-        Comm.writeToOutput(ch.desc, "%s", Config.MENU);
+        ch.getDesc().setState(ConnectionState.MENU);
+        Comm.writeToOutput(ch.getDesc(), "%s", Config.MENU);
       }
     }
 
     /* On with the character's assets... */
 
-    if (ch.followers != null || ch.master != null) {
+    if (ch.getFollowers() != null || ch.getMaster() != null) {
       dieFollower(ch);
     }
 
     /* transfer objects to room, if any */
-    while (ch.carrying != null) {
-      obj = ch.carrying;
+    while (ch.getCarrying() != null) {
+      obj = ch.getCarrying();
       objFromChar(obj);
       objToRoom(obj, ch.getInRoom());
     }
@@ -1082,13 +1082,13 @@ public final class Handler {
     }
 
     for (k = game.combatList; k != null; k = temp) {
-      temp = k.nextFighting;
+      temp = k.getNextFighting();
       if (k.getFighting() == ch) {
         Fight.stopFighting(k);
       }
     }
     /* we can't forget the hunters either... */
-    for (temp = game.characterList; temp != null; temp = temp.next) {
+    for (temp = game.characterList; temp != null; temp = temp.getNext()) {
       if (temp.getHunting() == ch) {
         temp.setHunting(null);
       }
@@ -1107,7 +1107,7 @@ public final class Handler {
     }
 
     /* If there's a descriptor, they're in the menu now. */
-    if (ch.isNpc() || ch.desc == null) {
+    if (ch.isNpc() || ch.getDesc() == null) {
       freeChar(ch);
     }
   }
@@ -1157,7 +1157,7 @@ public final class Handler {
     for (vict = game.characterList, prevVict = null;
         vict != null && game.extractionsPending != 0;
         vict = nextVict) {
-      nextVict = vict.next;
+      nextVict = vict.getNext();
 
       if (vict.isMobFlagged(MobFlag.NOTDEADYET)) {
         vict.removeMobFlag(MobFlag.NOTDEADYET);
@@ -1173,7 +1173,7 @@ public final class Handler {
       game.extractionsPending--;
 
       if (prevVict != null) {
-        prevVict.next = nextVict;
+        prevVict.setNext(nextVict);
       } else {
         game.characterList = nextVict;
       }
@@ -1200,7 +1200,7 @@ public final class Handler {
       name = nm.get();
     }
 
-    for (i = game.characterList; i != null; i = i.next) {
+    for (i = game.characterList; i != null; i = i.getNext()) {
       if (i.isNpc()) {
         continue;
       }
@@ -1241,7 +1241,9 @@ public final class Handler {
       return getPlayerVis(ch, name, null, FIND_CHAR_ROOM);
     }
 
-    for (i = game.world[ch.getInRoom()].people; i != null && number.value != 0; i = i.nextInRoom) {
+    for (i = game.world[ch.getInRoom()].people;
+        i != null && number.value != 0;
+        i = i.getNextInRoom()) {
       if (isname(name, i.getPcName()) != 0) {
         if (ch.canSee(i)) {
           if (--number.value == 0) {
@@ -1271,7 +1273,7 @@ public final class Handler {
       return getPlayerVis(ch, name, null, 0);
     }
 
-    for (i = game.characterList; i != null && number.value != 0; i = i.next) {
+    for (i = game.characterList; i != null && number.value != 0; i = i.getNext()) {
       if (ch.getInRoom() == i.getInRoom()) {
         continue;
       }
@@ -1341,7 +1343,7 @@ public final class Handler {
     }
 
     /* scan items carried */
-    if ((i = getObjInListVis(ch, name, number, ch.carrying)) != null) {
+    if ((i = getObjInListVis(ch, name, number, ch.getCarrying())) != null) {
       return i;
     }
 
@@ -1578,7 +1580,7 @@ public final class Handler {
     }
 
     if (IS_SET(bitvector, FIND_OBJ_INV)) {
-      if ((tarObj[0] = getObjInListVis(ch, name, number, ch.carrying)) != null) {
+      if ((tarObj[0] = getObjInListVis(ch, name, number, ch.getCarrying())) != null) {
         return FIND_OBJ_INV;
       }
     }

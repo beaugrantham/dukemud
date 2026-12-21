@@ -652,7 +652,7 @@ public final class Mail {
   /* SPECIAL(postmaster) */
   public static final Special postmaster =
       (ch, me, cmd, argument) -> {
-        if (ch.desc == null || ch.isNpc()) {
+        if (ch.getDesc() == null || ch.isNpc()) {
           return false;
         } /* so mobs don't get caught here */
 
@@ -732,7 +732,7 @@ public final class Mail {
     /* Start writing! */
     mailwrite = new String[1];
     Modify.stringWrite(
-        ch.desc,
+        ch.getDesc(),
         StrRef.of(() -> mailwrite[0], v -> mailwrite[0] = v),
         MAX_MAIL_SIZE,
         recipient,

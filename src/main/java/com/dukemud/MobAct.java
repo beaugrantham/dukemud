@@ -53,7 +53,7 @@ public final class MobAct {
     MemoryRec names;
 
     for (ch = game.characterList; ch != null; ch = nextCh) {
-      nextCh = ch.next;
+      nextCh = ch.getNext();
 
       if (!ch.isMob()) {
         continue;
@@ -115,7 +115,7 @@ public final class MobAct {
         found = false;
         for (vict = game.world[ch.getInRoom()].people;
             vict != null && !found;
-            vict = vict.nextInRoom) {
+            vict = vict.getNextInRoom()) {
           if (vict.isNpc() || !ch.canSee(vict) || vict.isPrefFlagged(PrefFlag.NOHASSLE)) {
             continue;
           }
@@ -130,7 +130,7 @@ public final class MobAct {
               || (ch.isMobFlagged(MobFlag.AGGR_GOOD) && vict.isGood())) {
 
             /* Can a master successfully control the charmed monster? */
-            if (aggressiveMobOnALeash(ch, ch.master, vict)) {
+            if (aggressiveMobOnALeash(ch, ch.getMaster(), vict)) {
               continue;
             }
 
@@ -145,7 +145,7 @@ public final class MobAct {
         found = false;
         for (vict = game.world[ch.getInRoom()].people;
             vict != null && !found;
-            vict = vict.nextInRoom) {
+            vict = vict.getNextInRoom()) {
           if (vict.isNpc() || !ch.canSee(vict) || vict.isPrefFlagged(PrefFlag.NOHASSLE)) {
             continue;
           }
@@ -156,7 +156,7 @@ public final class MobAct {
             }
 
             /* Can a master successfully control the charmed monster? */
-            if (aggressiveMobOnALeash(ch, ch.master, vict)) {
+            if (aggressiveMobOnALeash(ch, ch.getMaster(), vict)) {
               continue;
             }
 
@@ -183,11 +183,11 @@ public final class MobAct {
        * 1-4 = 0, 5-7 = 1, 8-10 = 2, 11-13 = 3, 14-16 = 4, 17-19 = 5, etc.
        */
       if (ch.isAffectFlagged(AffectFlag.CHARM)
-          && ch.master != null
-          && numFollowersCharmed(ch.master) > (ch.master.getCha() - 2) / 3) {
-        if (!aggressiveMobOnALeash(ch, ch.master, ch.master)) {
-          if (ch.canSee(ch.master) && !ch.master.isPrefFlagged(PrefFlag.NOHASSLE)) {
-            Fight.hit(ch, ch.master, Spells.TYPE_UNDEFINED);
+          && ch.getMaster() != null
+          && numFollowersCharmed(ch.getMaster()) > (ch.getMaster().getCha() - 2) / 3) {
+        if (!aggressiveMobOnALeash(ch, ch.getMaster(), ch.getMaster())) {
+          if (ch.canSee(ch.getMaster()) && !ch.getMaster().isPrefFlagged(PrefFlag.NOHASSLE)) {
+            Fight.hit(ch, ch.getMaster(), Spells.TYPE_UNDEFINED);
           }
           stopFollower(ch);
         }
@@ -199,7 +199,7 @@ public final class MobAct {
         found = false;
         for (vict = game.world[ch.getInRoom()].people;
             vict != null && !found;
-            vict = vict.nextInRoom) {
+            vict = vict.getNextInRoom()) {
           if (ch == vict || !vict.isNpc() || vict.getFighting() == null) {
             continue;
           }

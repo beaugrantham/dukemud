@@ -175,7 +175,7 @@ public final class SpecProcs {
       buf2.setLength(bufsize - overflow.length() - 1);
     }
 
-    Modify.pageString(ch.desc, buf2.toString(), true);
+    Modify.pageString(ch.getDesc(), buf2.toString(), true);
   }
 
   /* ********************************************************************
@@ -426,7 +426,7 @@ public final class SpecProcs {
           return false;
         }
 
-        for (cons = game.world[ch.getInRoom()].people; cons != null; cons = cons.nextInRoom) {
+        for (cons = game.world[ch.getInRoom()].people; cons != null; cons = cons.getNextInRoom()) {
           if (!cons.isNpc() && cons.getLevel() < LVL_IMMORT && randNumber(0, 4) == 0) {
             npcSteal(ch, cons);
             return true;
@@ -445,7 +445,7 @@ public final class SpecProcs {
         }
 
         /* pseudo-randomly choose someone in the room who is fighting me */
-        for (vict = game.world[ch.getInRoom()].people; vict != null; vict = vict.nextInRoom) {
+        for (vict = game.world[ch.getInRoom()].people; vict != null; vict = vict.getNextInRoom()) {
           if (vict.getFighting() == ch && randNumber(0, 4) == 0) {
             break;
           }
@@ -646,7 +646,7 @@ public final class SpecProcs {
         minCha = 6;
         spittle = evil = null;
 
-        for (tch = game.world[ch.getInRoom()].people; tch != null; tch = tch.nextInRoom) {
+        for (tch = game.world[ch.getInRoom()].people; tch != null; tch = tch.getNextInRoom()) {
           if (!ch.canSee(tch)) {
             continue;
           }
@@ -733,7 +733,7 @@ public final class SpecProcs {
 
         if (Command.is(cmd, "list")) {
           sendToChar(ch, "Available pets are:\r\n");
-          for (pet = game.world[petRoom].people; pet != null; pet = pet.nextInRoom) {
+          for (pet = game.world[petRoom].people; pet != null; pet = pet.getNextInRoom()) {
             /* No, you can't have the Implementor as a pet if he's in there. */
             if (!pet.isNpc()) {
               continue;

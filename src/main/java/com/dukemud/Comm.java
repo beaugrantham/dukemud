@@ -723,7 +723,7 @@ public final class Comm {
 
     if (d.character != null) {
       /* If we're switched, this resets the mobile taken. */
-      d.character.desc = null;
+      d.character.setDesc(null);
 
       if (d.getState() == ConnectionState.PLAYING || d.getState() == ConnectionState.DISCONNECT) {
         CharData linkChallenged = d.original != null ? d.original : d.character;
@@ -751,8 +751,8 @@ public final class Comm {
     }
 
     /* JE 2/22/95 -- part of my unending quest to make switch stable */
-    if (d.original != null && d.original.desc != null) {
-      d.original.desc = null;
+    if (d.original != null && d.original.getDesc() != null) {
+      d.original.setDesc(null);
     }
   }
 
@@ -777,8 +777,8 @@ public final class Comm {
   }
 
   public static int sendToChar(CharData ch, String messg, Object... args) {
-    if (ch.desc != null && messg != null && !messg.isEmpty()) {
-      return vwriteToOutput(ch.desc, messg, args);
+    if (ch.getDesc() != null && messg != null && !messg.isEmpty()) {
+      return vwriteToOutput(ch.getDesc(), messg, args);
     }
     return 0;
   }
@@ -825,12 +825,12 @@ public final class Comm {
       return;
     }
 
-    for (i = game.world[room].people; i != null; i = i.nextInRoom) {
-      if (i.desc == null) {
+    for (i = game.world[room].people; i != null; i = i.getNextInRoom()) {
+      if (i.getDesc() == null) {
         continue;
       }
 
-      vwriteToOutput(i.desc, messg, args);
+      vwriteToOutput(i.getDesc(), messg, args);
     }
   }
 
@@ -946,11 +946,11 @@ public final class Comm {
 
     buf.append("\r\n");
 
-    writeToOutput(to.desc, "%s", CAP(buf.toString()));
+    writeToOutput(to.getDesc(), "%s", CAP(buf.toString()));
   }
 
   private static boolean SENDOK(CharData ch, int toSleeping) {
-    return ch.desc != null
+    return ch.getDesc() != null
         && (toSleeping != 0 || ch.isAwake())
         && (ch.isNpc() || !ch.isPlayerFlagged(PlayerFlag.WRITING));
   }
@@ -1004,7 +1004,7 @@ public final class Comm {
       return;
     }
 
-    for (; to != null; to = to.nextInRoom) {
+    for (; to != null; to = to.getNextInRoom()) {
       if (!SENDOK(to, toSleeping) || (to == ch)) {
         continue;
       }

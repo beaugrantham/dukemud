@@ -373,14 +373,14 @@ public final class Limits {
           Handler.charFromRoom(ch);
         }
         Handler.charToRoom(ch, 3);
-        if (ch.desc != null) {
-          ch.desc.setState(ConnectionState.DISCONNECT);
+        if (ch.getDesc() != null) {
+          ch.getDesc().setState(ConnectionState.DISCONNECT);
           /*
            * For the 'if (d->character)' test in close_socket().
            * -gg 3/1/98 (Happy anniversary.)
            */
-          ch.desc.character = null;
-          ch.desc = null;
+          ch.getDesc().character = null;
+          ch.setDesc(null);
         }
         if (Config.freeRent) {
           ObjSave.crashRentsave(ch, 0);
@@ -404,7 +404,7 @@ public final class Limits {
 
     /* characters */
     for (i = game.characterList; i != null; i = nextChar) {
-      nextChar = i.next;
+      nextChar = i.getNext();
 
       gainCondition(i, FULL, -1);
       gainCondition(i, DRUNK, -1);
