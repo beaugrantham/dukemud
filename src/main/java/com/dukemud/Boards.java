@@ -295,7 +295,7 @@ public final class Boards {
           game.genBoardLoaded = true;
         }
         if (ch.desc == null) {
-          return (0);
+          return false;
         }
 
         if (cmd != acmdWrite
@@ -303,12 +303,12 @@ public final class Boards {
             && cmd != acmdExamine
             && cmd != acmdRead
             && cmd != acmdRemove) {
-          return (0);
+          return false;
         }
 
         if ((boardType = findBoard(ch)) == -1) {
           log("SYSERR:  degenerate board!  (what the hell...)");
-          return (0);
+          return false;
         }
         if (cmd == acmdWrite) {
           return (boardWriteMessage(boardType, ch, argument, board));
@@ -319,11 +319,11 @@ public final class Boards {
         } else if (cmd == acmdRemove) {
           return (boardRemoveMsg(boardType, ch, argument, board));
         } else {
-          return (0);
+          return false;
         }
       };
 
-  public static int boardWriteMessage(int boardType, CharData ch, String arg, ObjData board) {
+  public static boolean boardWriteMessage(int boardType, CharData ch, String arg, ObjData board) {
     String tmstr;
     long ct;
     String buf;
@@ -331,16 +331,16 @@ public final class Boards {
 
     if (ch.getLevel() < WRITE_LVL(boardType)) {
       sendToChar(ch, "You are not holy enough to write on this board.\r\n");
-      return (1);
+      return true;
     }
     if (numOfMsgs[boardType] >= MAX_BOARD_MESSAGES) {
       sendToChar(ch, "The board is full.\r\n");
-      return (1);
+      return true;
     }
     if ((NEW_MSG_INDEX(boardType).slotNum = findSlot()) == -1) {
       sendToChar(ch, "The board is malfunctioning - sorry.\r\n");
       log("SYSERR: Board: failed to find empty slot on write.");
-      return (1);
+      return true;
     }
     /* skip blanks */
     arg = skipSpaces(arg);
@@ -353,7 +353,7 @@ public final class Boards {
 
     if (arg.isEmpty()) {
       sendToChar(ch, "We must have a headline!\r\n");
-      return (1);
+      return true;
     }
     ct = time(0);
     tmstr = asctime(ct);
@@ -375,27 +375,27 @@ public final class Boards {
         null);
 
     numOfMsgs[boardType]++;
-    return (1);
+    return true;
   }
 
-  public static int boardShowBoard(int boardType, CharData ch, String arg, ObjData board) {
+  public static boolean boardShowBoard(int boardType, CharData ch, String arg, ObjData board) {
     int i;
     StringBuilder tmp = new StringBuilder();
     StringBuilder buf = new StringBuilder();
 
     if (ch.desc == null) {
-      return (0);
+      return false;
     }
 
     oneArgument(arg, tmp);
 
     if (tmp.length() == 0 || isname(tmp.toString(), board.getName()) == 0) {
-      return (0);
+      return false;
     }
 
     if (ch.getLevel() < READ_LVL(boardType)) {
       sendToChar(ch, "You try but fail to understand the holy words.\r\n");
-      return (1);
+      return true;
     }
     act("$n studies the board.", true, ch, null, null, TO_ROOM);
 
@@ -421,7 +421,7 @@ public final class Boards {
           if (MSG_HEADING(boardType, i) == null) {
             log("SYSERR: Board %d is fubar'd.", boardType);
             sendToChar(ch, "Sorry, the board isn't working.\r\n");
-            return (1);
+            return true;
           }
 
           String line =
@@ -438,7 +438,7 @@ public final class Boards {
           if (MSG_HEADING(boardType, i) == null) {
             log("SYSERR: Board %d is fubar'd.", boardType);
             sendToChar(ch, "Sorry, the board isn't working.\r\n");
-            return (1);
+            return true;
           }
 
           String line = Printf.format("%-2d : %s\r\n", i + 1, MSG_HEADING(boardType, i));
@@ -452,10 +452,10 @@ public final class Boards {
       }
       pageString(ch.desc, buf.toString(), true);
     }
-    return (1);
+    return true;
   }
 
-  public static int boardDisplayMsg(int boardType, CharData ch, String arg, ObjData board) {
+  public static boolean boardDisplayMsg(int boardType, CharData ch, String arg, ObjData board) {
     StringBuilder number = new StringBuilder();
     String buffer;
     int msg;
@@ -463,29 +463,29 @@ public final class Boards {
 
     oneArgument(arg, number);
     if (number.length() == 0) {
-      return (0);
+      return false;
     }
     if (isname(number.toString(), board.getName()) != 0) /* so "read board" works */ {
-      return (boardShowBoard(boardType, ch, arg, board));
+      return boardShowBoard(boardType, ch, arg, board);
     }
     if (!isNumber(number.toString())) /* read 2.mail, look 2.sword */ {
-      return (0);
+      return false;
     }
     if ((msg = atoi(number.toString())) == 0) {
-      return (0);
+      return false;
     }
 
     if (ch.getLevel() < READ_LVL(boardType)) {
       sendToChar(ch, "You try but fail to understand the holy words.\r\n");
-      return (1);
+      return true;
     }
     if (numOfMsgs[boardType] == 0) {
       sendToChar(ch, "The board is empty!\r\n");
-      return (1);
+      return true;
     }
     if (msg < 1 || msg > numOfMsgs[boardType]) {
       sendToChar(ch, "That message exists only in your imagination.\r\n");
-      return (1);
+      return true;
     }
     if (NEWEST_AT_TOP) {
       ind = numOfMsgs[boardType] - msg;
@@ -495,15 +495,15 @@ public final class Boards {
     if (MSG_SLOTNUM(boardType, ind) < 0 || MSG_SLOTNUM(boardType, ind) >= INDEX_SIZE) {
       sendToChar(ch, "Sorry, the board is not working.\r\n");
       log("SYSERR: Board is screwed up. (Room #%d)", GET_ROOM_VNUM(ch.getInRoom()));
-      return (1);
+      return true;
     }
     if (MSG_HEADING(boardType, ind) == null) {
       sendToChar(ch, "That message appears to be screwed up.\r\n");
-      return (1);
+      return true;
     }
     if (msgStorage[MSG_SLOTNUM(boardType, ind)].get() == null) {
       sendToChar(ch, "That message seems to be empty.\r\n");
-      return (1);
+      return true;
     }
     buffer =
         sn(
@@ -514,10 +514,10 @@ public final class Boards {
 
     pageString(ch.desc, buffer, true);
 
-    return (1);
+    return true;
   }
 
-  public static int boardRemoveMsg(int boardType, CharData ch, String arg, ObjData board) {
+  public static boolean boardRemoveMsg(int boardType, CharData ch, String arg, ObjData board) {
     int ind;
     int msg;
     int slotNum;
@@ -528,19 +528,19 @@ public final class Boards {
     oneArgument(arg, number);
 
     if (number.length() == 0 || !isNumber(number.toString())) {
-      return (0);
+      return false;
     }
     if ((msg = atoi(number.toString())) == 0) {
-      return (0);
+      return false;
     }
 
     if (numOfMsgs[boardType] == 0) {
       sendToChar(ch, "The board is empty!\r\n");
-      return (1);
+      return true;
     }
     if (msg < 1 || msg > numOfMsgs[boardType]) {
       sendToChar(ch, "That message exists only in your imagination.\r\n");
-      return (1);
+      return true;
     }
     if (NEWEST_AT_TOP) {
       ind = numOfMsgs[boardType] - msg;
@@ -549,27 +549,27 @@ public final class Boards {
     }
     if (MSG_HEADING(boardType, ind) == null) {
       sendToChar(ch, "That message appears to be screwed up.\r\n");
-      return (1);
+      return true;
     }
     buf = sn("(" + ch.getName() + ")", MAX_INPUT_LENGTH);
     if (ch.getLevel() < REMOVE_LVL(boardType) && !(MSG_HEADING(boardType, ind).contains(buf))) {
       sendToChar(ch, "You are not holy enough to remove other people's messages.\r\n");
-      return (1);
+      return true;
     }
     if (ch.getLevel() < MSG_LEVEL(boardType, ind)) {
       sendToChar(ch, "You can't remove a message holier than yourself.\r\n");
-      return (1);
+      return true;
     }
     slotNum = MSG_SLOTNUM(boardType, ind);
     if (slotNum < 0 || slotNum >= INDEX_SIZE) {
       sendToChar(ch, "That message is majorly screwed up.\r\n");
       log("SYSERR: The board is seriously screwed up. (Room #%d)", GET_ROOM_VNUM(ch.getInRoom()));
-      return (1);
+      return true;
     }
     for (d = game.descriptorList; d != null; d = d.next) {
       if (d.getState() == ConnectionState.PLAYING && d.str == msgStorage[slotNum]) {
         sendToChar(ch, "At least wait until the author is finished before removing it!\r\n");
-        return (1);
+        return true;
       }
     }
     msgStorage[slotNum].set(null);
@@ -590,7 +590,7 @@ public final class Boards {
     act(buf, false, ch, null, null, TO_ROOM);
     boardSaveBoard(boardType);
 
-    return (1);
+    return true;
   }
 
   private static byte[] cbytes(String s) {

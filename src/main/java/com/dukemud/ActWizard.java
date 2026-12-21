@@ -110,7 +110,6 @@ import static com.dukemud.Structs.NOWHERE;
 import static com.dukemud.Structs.NUM_WEARS;
 import static com.dukemud.Structs.THIRST;
 import static com.dukemud.Utils.BRF;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.GET_ROOM_VNUM;
 import static com.dukemud.Utils.MAX;
 import static com.dukemud.Utils.MIN;
@@ -488,7 +487,7 @@ public final class ActWizard {
 
     sendToChar(ch, "Chars present:%s", CCYEL(ch, cNRM));
     column = 14; /* ^^^ strlen ^^^ */
-    for (found = FALSE, k = rm.people; k != null; k = k.nextInRoom) {
+    for (found = 0, k = rm.people; k != null; k = k.nextInRoom) {
       if (!ch.canSee(k)) {
         continue;
       }
@@ -502,7 +501,7 @@ public final class ActWizard {
               !k.isNpc() ? "PC" : (!k.isMob() ? "NPC" : "MOB"));
       if (column >= 62) {
         sendToChar(ch, "%s\r\n", k.nextInRoom != null ? "," : "");
-        found = FALSE;
+        found = 0;
         column = 0;
       }
     }
@@ -520,7 +519,7 @@ public final class ActWizard {
         column += sendToChar(ch, "%s %s", found++ != 0 ? "," : "", j.getShortDescription());
         if (column >= 62) {
           sendToChar(ch, "%s\r\n", j.nextContent != null ? "," : "");
-          found = FALSE;
+          found = 0;
           column = 0;
         }
       }
@@ -724,14 +723,14 @@ public final class ActWizard {
         column += sendToChar(ch, "%s %s", found++ != 0 ? "," : "", j2.getShortDescription());
         if (column >= 62) {
           sendToChar(ch, "%s\r\n", j2.nextContent != null ? "," : "");
-          found = FALSE;
+          found = 0;
           column = 0;
         }
       }
       sendToChar(ch, "%s", CCNRM(ch, cNRM));
     }
 
-    found = FALSE;
+    found = 0;
     sendToChar(ch, "Affections:");
     for (i = 0; i < MAX_OBJ_AFFECT; i++) {
       if (j.getAffected(i).modifier != 0) {
@@ -751,7 +750,7 @@ public final class ActWizard {
     int i;
     int i2;
     int column;
-    int found = FALSE;
+    int found = 0;
     ObjData j;
     FollowType fol;
     AffectedType aff;
@@ -965,7 +964,7 @@ public final class ActWizard {
         column += sendToChar(ch, "%s %s", found++ != 0 ? "," : "", fol.follower.pers(ch));
         if (column >= 62) {
           sendToChar(ch, "%s\r\n", fol.next != null ? "," : "");
-          found = FALSE;
+          found = 0;
           column = 0;
         }
       }

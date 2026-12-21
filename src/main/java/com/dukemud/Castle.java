@@ -37,8 +37,6 @@ import static com.dukemud.Spells.SPELL_HEAL;
 import static com.dukemud.Spells.TYPE_UNDEFINED;
 import static com.dukemud.Structs.NOBODY;
 import static com.dukemud.Structs.NOWHERE;
-import static com.dukemud.Utils.FALSE;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.log;
 import static com.dukemud.Utils.randNumber;
 
@@ -162,32 +160,32 @@ public final class Castle {
    * Used to see if a character is a member of the castle staff.
    * Used mainly by BANZAI:ng NPC:s.
    */
-  public static int memberOfStaff(CharData chChar) {
+  public static boolean memberOfStaff(CharData chChar) {
     int chNum;
 
     if (!chChar.isNpc()) {
-      return (FALSE);
+      return false;
     }
 
     chNum = chChar.getMobVnum();
 
     if (chNum == castleVirtual(1)) {
-      return (TRUE);
+      return true;
     }
 
     if (chNum > castleVirtual(2) && chNum < castleVirtual(15)) {
-      return (TRUE);
+      return true;
     }
 
     if (chNum > castleVirtual(15) && chNum < castleVirtual(18)) {
-      return (TRUE);
+      return true;
     }
 
     if (chNum > castleVirtual(18) && chNum < castleVirtual(30)) {
-      return (TRUE);
+      return true;
     }
 
-    return (FALSE);
+    return false;
   }
 
   /*
@@ -196,28 +194,28 @@ public final class Castle {
    * Returns TRUE if the character is a guard on duty, otherwise FALSE.
    * Used by Peter the captain of the royal guard.
    */
-  public static int memberOfRoyalGuard(CharData chChar) {
+  public static boolean memberOfRoyalGuard(CharData chChar) {
     int chNum;
 
     if (chChar == null || !chChar.isNpc()) {
-      return (FALSE);
+      return false;
     }
 
     chNum = chChar.getMobVnum();
 
     if (chNum == castleVirtual(3) || chNum == castleVirtual(6)) {
-      return (TRUE);
+      return true;
     }
 
     if (chNum > castleVirtual(7) && chNum < castleVirtual(12)) {
-      return (TRUE);
+      return true;
     }
 
     if (chNum > castleVirtual(23) && chNum < castleVirtual(26)) {
-      return (TRUE);
+      return true;
     }
 
-    return (FALSE);
+    return false;
   }
 
   /*
@@ -248,7 +246,7 @@ public final class Castle {
     CharData ch;
 
     for (ch = game.world[chAtChar.getInRoom()].people; ch != null; ch = ch.nextInRoom) {
-      if (ch.getFighting() == null && memberOfRoyalGuard(ch) != 0) {
+      if (ch.getFighting() == null && memberOfRoyalGuard(ch)) {
         return (ch);
       }
     }
@@ -269,7 +267,7 @@ public final class Castle {
     int iVictim;
 
     for (ch = game.world[chAtChar.getInRoom()].people; ch != null; ch = ch.nextInRoom) {
-      if (ch.getFighting() != null && memberOfStaff(ch.getFighting()) != 0) {
+      if (ch.getFighting() != null && memberOfStaff(ch.getFighting())) {
         iNum_bad_guys++;
       }
     }
@@ -290,7 +288,7 @@ public final class Castle {
         continue;
       }
 
-      if (memberOfStaff(ch.getFighting()) == 0) {
+      if (!memberOfStaff(ch.getFighting())) {
         continue;
       }
 
@@ -310,11 +308,11 @@ public final class Castle {
    * Makes a character banzaii on attackers of the castle staff.
    * Used by Guards, Tim, Tom, Dick, David, Peter, Master, King and Guards.
    */
-  public static int banzaii(CharData ch) {
+  public static boolean banzaii(CharData ch) {
     CharData chOpponent;
 
     if (!ch.isAwake() || ch.getPos() == Position.FIGHTING || (chOpponent = getVictim(ch)) == null) {
-      return (FALSE);
+      return false;
     }
 
     act(
@@ -325,7 +323,7 @@ public final class Castle {
         null,
         TO_ROOM);
     Fight.hit(ch, chOpponent, TYPE_UNDEFINED);
-    return (TRUE);
+    return true;
   }
 
   /*
@@ -334,7 +332,7 @@ public final class Castle {
    * Makes ch_hero rescue ch_victim.
    * Used by Tim and Tom
    */
-  public static int doNpcRescue(CharData chHero, CharData chVictim) {
+  public static boolean doNpcRescue(CharData chHero, CharData chVictim) {
     CharData chBadGuy;
 
     for (chBadGuy = game.world[chHero.getInRoom()].people;
@@ -343,7 +341,7 @@ public final class Castle {
 
     /* NO WAY I'll rescue the one I'm fighting! */
     if (chBadGuy == null || chBadGuy == chHero) {
-      return (FALSE);
+      return false;
     }
 
     act("You bravely rescue $N.\r\n", false, chHero, null, chVictim, TO_CHAR);
@@ -359,50 +357,50 @@ public final class Castle {
 
     Fight.setFighting(chHero, chBadGuy);
     Fight.setFighting(chBadGuy, chHero);
-    return (TRUE);
+    return true;
   }
 
   /*
    * Procedure to block a person trying to enter a room.
    * Used by Tim/Tom at Kings bedroom and Dick/David at treasury.
    */
-  public static int blockWay(
+  public static boolean blockWay(
       CharData ch, Command cmd, String arg, int iIn_room, int iProhibited_direction) {
     if (cmd == null || cmd.index() != ++iProhibited_direction) {
-      return (FALSE);
+      return false;
     }
 
     if (ch.player.getShortDescr() != null
         && strncmp0(ch.player.getShortDescr(), "King Welmar", 11)) {
-      return (FALSE);
+      return false;
     }
 
     if (ch.getInRoom() != Db.realRoom(iIn_room)) {
-      return (FALSE);
+      return false;
     }
 
-    if (memberOfStaff(ch) == 0) {
+    if (!memberOfStaff(ch)) {
       act("The guard roars at $n and pushes $m back.", false, ch, null, null, TO_ROOM);
     }
 
     sendToChar(ch, "The guard roars: 'Entrance is Prohibited!', and pushes you back.\r\n");
-    return (TRUE);
+    return true;
   }
 
   /*
    * Routine to check if an object is trash...
    * Used by James the Butler and the Cleaning Lady.
    */
-  public static int isTrash(ObjData i) {
+  public static boolean isTrash(ObjData i) {
     if (!i.canWear(ObjWearFlag.TAKE)) {
-      return (FALSE);
+      return false;
     }
 
     if (i.getType() == ItemType.DRINKCON || i.getCost() <= 10) {
-      return (TRUE);
+      return true;
     }
 
-    return (FALSE);
+    return false;
   }
 
   /*
@@ -492,18 +490,18 @@ public final class Castle {
         if (cmd != null
             || (ch.getPos().isBelow(Position.SLEEPING))
             || (ch.getPos() == Position.SLEEPING && !game.kingMove)) {
-          return (FALSE);
+          return false;
         }
 
         if (ch.getPos() == Position.FIGHTING) {
           fryVictim(ch);
-          return (FALSE);
-        } else if (banzaii(ch) != 0) {
-          return (FALSE);
+          return false;
+        } else if (banzaii(ch)) {
+          return false;
         }
 
         if (!game.kingMove) {
-          return (FALSE);
+          return false;
         }
 
         char pc = game.kingPath.charAt(game.kingPathIndex);
@@ -579,7 +577,7 @@ public final class Castle {
         }
 
         game.kingPathIndex++;
-        return (FALSE);
+        return false;
       };
 
   /*
@@ -596,27 +594,27 @@ public final class Castle {
         CharData tch;
 
         if (!ch.isAwake() || (ch.getPos() == Position.FIGHTING)) {
-          return (FALSE);
+          return false;
         }
 
         if (cmd != null) {
-          return (FALSE);
+          return false;
         }
 
-        if (banzaii(ch) != 0 || randNumber(0, 2) != 0) {
-          return (FALSE);
+        if (banzaii(ch) || randNumber(0, 2) != 0) {
+          return false;
         }
 
         if ((pupil1 = findNpcByName(ch, "Brian", 5)) == null) {
-          return (FALSE);
+          return false;
         }
 
         if ((pupil2 = findNpcByName(ch, "Mick", 4)) == null) {
-          return (FALSE);
+          return false;
         }
 
         if (pupil1.getFighting() != null || pupil2.getFighting() != null) {
-          return (FALSE);
+          return false;
         }
 
         if (randNumber(0, 1) != 0) {
@@ -781,7 +779,7 @@ public final class Castle {
             break;
         }
 
-        return (FALSE);
+        return false;
       };
 
   public static final Special tom =
@@ -793,13 +791,13 @@ public final class Castle {
   /*
    * Common routine for the Castle Twins.
    */
-  public static int castleTwinProc(
+  public static boolean castleTwinProc(
       CharData ch, Command cmd, String arg, int ctlnum, String twinname) {
     CharData king;
     CharData twin;
 
     if (!ch.isAwake()) {
-      return (FALSE);
+      return false;
     }
 
     if (cmd != null) {
@@ -825,7 +823,7 @@ public final class Castle {
       banzaii(ch);
     }
 
-    return (FALSE);
+    return false;
   }
 
   /*
@@ -839,15 +837,15 @@ public final class Castle {
   /*
    * Common code for James and the Cleaning Woman.
    */
-  public static int castleCleaner(CharData ch, Command cmd, boolean gripe) {
+  public static boolean castleCleaner(CharData ch, Command cmd, boolean gripe) {
     ObjData i;
 
     if (cmd != null || !ch.isAwake() || ch.getPos() == Position.FIGHTING) {
-      return (FALSE);
+      return false;
     }
 
     for (i = game.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
-      if (isTrash(i) == 0) {
+      if (!isTrash(i)) {
         continue;
       }
 
@@ -863,10 +861,10 @@ public final class Castle {
       }
       objFromRoom(i);
       objToChar(i, ch);
-      return (TRUE);
+      return true;
     }
 
-    return (FALSE);
+    return false;
   }
 
   /*
@@ -883,7 +881,7 @@ public final class Castle {
   public static final Special CastleGuard =
       (ch, me, cmd, argument) -> {
         if (cmd != null || !ch.isAwake() || (ch.getPos() == Position.FIGHTING)) {
-          return (FALSE);
+          return false;
         }
 
         return (banzaii(ch));
@@ -897,7 +895,7 @@ public final class Castle {
   public static final Special DicknDavid =
       (ch, me, cmd, argument) -> {
         if (!ch.isAwake()) {
-          return (FALSE);
+          return false;
         }
 
         if (cmd == null && ch.getPos() != Position.FIGHTING) {
@@ -916,11 +914,11 @@ public final class Castle {
         CharData chGuard = null;
 
         if (cmd != null || !ch.isAwake() || ch.getPos() == Position.FIGHTING) {
-          return (FALSE);
+          return false;
         }
 
-        if (banzaii(ch) != 0) {
-          return (FALSE);
+        if (banzaii(ch)) {
+          return false;
         }
 
         if (randNumber(0, 3) == 0 && (chGuard = findGuard(ch)) != null) {
@@ -985,7 +983,7 @@ public final class Castle {
           }
         }
 
-        return (FALSE);
+        return false;
       };
 
   /*
@@ -999,25 +997,25 @@ public final class Castle {
         CharData tch;
 
         if (!ch.isAwake() || (ch.getPos() == Position.FIGHTING)) {
-          return (FALSE);
+          return false;
         }
 
         if (cmd != null) {
-          return (FALSE);
+          return false;
         }
 
-        if (banzaii(ch) != 0 || randNumber(0, 2) != 0) {
-          return (FALSE);
+        if (banzaii(ch) || randNumber(0, 2) != 0) {
+          return false;
         }
 
         gambler1 = ch; /* C tests this for NULL, but ch was already used above */
 
         if ((gambler2 = findNpcByName(ch, "Michael", 7)) == null) {
-          return (FALSE);
+          return false;
         }
 
         if (gambler1.getFighting() != null || gambler2.getFighting() != null) {
-          return (FALSE);
+          return false;
         }
 
         if (randNumber(0, 1) != 0) {
@@ -1148,6 +1146,6 @@ public final class Castle {
                 TO_VICT);
             break;
         }
-        return (FALSE);
+        return false;
       };
 }

@@ -468,7 +468,7 @@ public final class Db {
     log("Booting mail system.");
     if (!Mail.scanFile()) {
       log("    Mail boot failed -- Mail system disabled");
-      game.noMail = 1;
+      game.noMail = true;
     }
     log("Reading banned site and invalid-name list.");
     Ban.loadBanned();

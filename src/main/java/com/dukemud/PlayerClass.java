@@ -104,24 +104,24 @@ public final class PlayerClass {
    * invalid_class is used by handler.c to determine if a piece of equipment is
    * usable by a particular class, based on the ITEM_ANTI_{class} bitvectors.
    */
-  public static int invalidClass(CharData ch, ObjData obj) {
+  public static boolean invalidClass(CharData ch, ObjData obj) {
     if (obj.isExtraFlagged(ObjExtraFlag.ANTI_MAGIC_USER) && ch.isMagicUser()) {
-      return Utils.TRUE;
+      return true;
     }
 
     if (obj.isExtraFlagged(ObjExtraFlag.ANTI_CLERIC) && ch.isCleric()) {
-      return Utils.TRUE;
+      return true;
     }
 
     if (obj.isExtraFlagged(ObjExtraFlag.ANTI_WARRIOR) && ch.isWarrior()) {
-      return Utils.TRUE;
+      return true;
     }
 
     if (obj.isExtraFlagged(ObjExtraFlag.ANTI_THIEF) && ch.isThief()) {
-      return Utils.TRUE;
+      return true;
     }
 
-    return Utils.FALSE;
+    return false;
   }
 
   public static String titleMale(CharClass chclass, int level) {

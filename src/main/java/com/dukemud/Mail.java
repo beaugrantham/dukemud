@@ -43,8 +43,6 @@ import static com.dukemud.Handler.extractCharFinal;
 import static com.dukemud.Handler.objToChar;
 import static com.dukemud.Interpreter.oneArgument;
 import static com.dukemud.Structs.NOTHING;
-import static com.dukemud.Utils.FALSE;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.asctime;
 import static com.dukemud.Utils.coreDumpReal;
 import static com.dukemud.Utils.log;
@@ -207,10 +205,10 @@ public final class Mail {
     return n == 1 ? "" : "s";
   }
 
-  public static int mailRecipOk(String name) {
+  public static boolean mailRecipOk(String name) {
     CharFileU tmpStore = new CharFileU();
     CharData victim;
-    int ret = FALSE;
+    boolean ret = false;
 
     victim = new CharData();
     clearChar(victim);
@@ -218,7 +216,7 @@ public final class Mail {
       storeToChar(tmpStore, victim);
       charToRoom(victim, 0);
       if (!victim.isPlayerFlagged(PlayerFlag.DELETED)) {
-        ret = TRUE;
+        ret = true;
       }
       extractCharFinal(victim);
     }
@@ -304,12 +302,12 @@ public final class Mail {
 
     if ((filepos % BLOCK_SIZE) != 0) {
       log("SYSERR: Mail system -- fatal error #2!!! (invalid file position %d)", filepos);
-      game.noMail = TRUE;
+      game.noMail = true;
       return;
     }
     if ((mailFile = CFile.fopen(MAIL_FILE, "r+b")) == null) {
       log("SYSERR: Unable to open mail file '%s'.", MAIL_FILE);
-      game.noMail = TRUE;
+      game.noMail = true;
       return;
     }
     mailFile.fseek(filepos, CFile.SEEK_SET);
@@ -335,12 +333,12 @@ public final class Mail {
 
     if ((filepos % BLOCK_SIZE) != 0) {
       log("SYSERR: Mail system -- fatal error #3!!! (invalid filepos read %d)", filepos);
-      game.noMail = TRUE;
+      game.noMail = true;
       return 0;
     }
     if ((mailFile = CFile.fopen(MAIL_FILE, "r+b")) == null) {
       log("SYSERR: Unable to open mail file '%s'.", MAIL_FILE);
-      game.noMail = TRUE;
+      game.noMail = true;
       return 0;
     }
 
@@ -599,7 +597,7 @@ public final class Mail {
 
     if (header.blockType != HEADER_BLOCK) {
       log("SYSERR: Oh dear. (Header block %d != %d)", header.blockType, HEADER_BLOCK);
-      game.noMail = TRUE;
+      game.noMail = true;
       log("SYSERR: Mail system disabled!  -- Error #9. (Invalid header block.)");
       return (null);
     }
@@ -655,29 +653,29 @@ public final class Mail {
   public static final Special postmaster =
       (ch, me, cmd, argument) -> {
         if (ch.desc == null || ch.isNpc()) {
-          return (0);
+          return false;
         } /* so mobs don't get caught here */
 
         if (!(Command.is(cmd, "mail") || Command.is(cmd, "check") || Command.is(cmd, "receive"))) {
-          return (0);
+          return false;
         }
 
-        if (game.noMail != 0) {
+        if (game.noMail) {
           sendToChar(ch, "Sorry, the mail system is having technical difficulties.\r\n");
-          return (0);
+          return false;
         }
 
         if (Command.is(cmd, "mail")) {
           postmasterSendMail(ch, (CharData) me, cmd, argument);
-          return (1);
+          return true;
         } else if (Command.is(cmd, "check")) {
           postmasterCheckMail(ch, (CharData) me, cmd, argument);
-          return (1);
+          return true;
         } else if (Command.is(cmd, "receive")) {
           postmasterReceiveMail(ch, (CharData) me, cmd, argument);
-          return (1);
+          return true;
         } else {
-          return (0);
+          return false;
         }
       };
 
@@ -710,7 +708,7 @@ public final class Mail {
       act(msg, false, mailman, null, ch, TO_VICT);
       return;
     }
-    if ((recipient = getIdByName(buf.toString())) < 0 || mailRecipOk(buf.toString()) == 0) {
+    if ((recipient = getIdByName(buf.toString())) < 0 || !mailRecipOk(buf.toString())) {
       act(
           "$n tells you, 'No one by that name is registered here!'",
           false,

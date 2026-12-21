@@ -44,13 +44,11 @@ import static com.dukemud.Structs.NOTHING;
 import static com.dukemud.Structs.NOWHERE;
 import static com.dukemud.Structs.NUM_WEARS;
 import static com.dukemud.Utils.CAP;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.IS_SET;
 import static com.dukemud.Utils.LOWER;
 import static com.dukemud.Utils.MAX;
 import static com.dukemud.Utils.MIN;
 import static com.dukemud.Utils.SECS_PER_MUD_YEAR;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.coreDump;
 import static com.dukemud.Utils.dieFollower;
 import static com.dukemud.Utils.exit;
@@ -588,17 +586,17 @@ public final class Handler {
     return factor * (ch.getEq(eqPos)).getVal(0);
   }
 
-  public static int invalidAlign(CharData ch, ObjData obj) {
+  public static boolean invalidAlign(CharData ch, ObjData obj) {
     if (obj.isExtraFlagged(ObjExtraFlag.ANTI_EVIL) && ch.isEvil()) {
-      return TRUE;
+      return true;
     }
     if (obj.isExtraFlagged(ObjExtraFlag.ANTI_GOOD) && ch.isGood()) {
-      return TRUE;
+      return true;
     }
     if (obj.isExtraFlagged(ObjExtraFlag.ANTI_NEUTRAL) && ch.isNeutral()) {
-      return TRUE;
+      return true;
     }
-    return FALSE;
+    return false;
   }
 
   public static void equipChar(CharData ch, ObjData obj, WearPosition pos) {
@@ -621,7 +619,7 @@ public final class Handler {
       log("SYSERR: EQUIP: Obj is in_room when equip.");
       return;
     }
-    if (invalidAlign(ch, obj) != 0 || PlayerClass.invalidClass(ch, obj) != 0) {
+    if (invalidAlign(ch, obj) || PlayerClass.invalidClass(ch, obj)) {
       Comm.act(
           "You are zapped by $p and instantly let go of it.", false, ch, obj, null, Comm.TO_CHAR);
       Comm.act(
@@ -1529,7 +1527,7 @@ public final class Handler {
   public static int genericFind(
       String arg, long bitvector, CharData ch, CharData[] tarCh, ObjData[] tarObj) {
     int i;
-    int found;
+    boolean found;
     StringBuilder nameBuf = new StringBuilder();
     IntRef number;
 
@@ -1562,15 +1560,15 @@ public final class Handler {
     }
 
     if (IS_SET(bitvector, FIND_OBJ_EQUIP)) {
-      for (found = FALSE, i = 0; i < NUM_WEARS && found == 0; i++) {
+      for (found = false, i = 0; i < NUM_WEARS && !found; i++) {
         if (ch.getEq(i) != null
             && isname(name, ch.getEq(i).getName()) != 0
             && --number.value == 0) {
           tarObj[0] = ch.getEq(i);
-          found = TRUE;
+          found = true;
         }
       }
-      if (found != 0) {
+      if (found) {
         return FIND_OBJ_EQUIP;
       }
     }

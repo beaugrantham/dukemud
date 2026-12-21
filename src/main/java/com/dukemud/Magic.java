@@ -63,8 +63,6 @@ import static com.dukemud.Spells.SPELL_SLEEP;
 import static com.dukemud.Spells.SPELL_STRENGTH;
 import static com.dukemud.Spells.SPELL_WATERWALK;
 import static com.dukemud.Structs.LVL_IMMORT;
-import static com.dukemud.Utils.FALSE;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.addFollower;
 import static com.dukemud.Utils.dice;
 import static com.dukemud.Utils.randNumber;
@@ -96,7 +94,7 @@ public final class Magic {
    * saving throw instead of the random number of the character as
    * in some other systems.
    */
-  public static int magSavingthrow(CharData ch, int type, int modifier) {
+  public static boolean magSavingthrow(CharData ch, int type, int modifier) {
     /* NPCs use warrior tables according to some book */
     CharClass classSav = CharClass.WARRIOR;
     int save;
@@ -111,11 +109,11 @@ public final class Magic {
 
     /* Throwing a 0 is always a failure. */
     if (Math.max(1, save) < randNumber(0, 99)) {
-      return TRUE;
+      return true;
     }
 
     /* Oops, failed. Sorry. */
-    return FALSE;
+    return false;
   }
 
   /* affect_update: called from comm.c (causes spells to wear off) */
@@ -153,7 +151,7 @@ public final class Magic {
    * it to implement your own spells which require ingredients (i.e., some
    * heal spell which requires a rare herb or some such.)
    */
-  public static int magMaterials(
+  public static boolean magMaterials(
       CharData ch, int item0, int item1, int item2, int extract, int verbose) {
     ObjData tobj;
     ObjData obj0 = null;
@@ -188,7 +186,7 @@ public final class Magic {
             break;
         }
       }
-      return FALSE;
+      return false;
     }
     if (extract != 0) {
       if (item0 < 0) {
@@ -205,7 +203,7 @@ public final class Magic {
       sendToChar(ch, "A puff of smoke rises from your pack.\r\n");
       act("A puff of smoke rises from $n's pack.", true, ch, null, null, TO_ROOM);
     }
-    return TRUE;
+    return true;
   }
 
   /*
@@ -315,7 +313,7 @@ public final class Magic {
     } /* switch(spellnum) */
 
     /* divide damage by two if victim makes his saving throw */
-    if (magSavingthrow(victim, savetype, 0) != 0) {
+    if (magSavingthrow(victim, savetype, 0)) {
       dam /= 2;
     }
 
@@ -357,7 +355,7 @@ public final class Magic {
     switch (spellnum) {
       case SPELL_CHILL_TOUCH:
         af[0].location = ApplyType.STR;
-        if (magSavingthrow(victim, savetype, 0) != 0) {
+        if (magSavingthrow(victim, savetype, 0)) {
           af[0].duration = 1;
         } else {
           af[0].duration = 4;
@@ -389,7 +387,7 @@ public final class Magic {
         break;
 
       case SPELL_BLINDNESS:
-        if (victim.isMobFlagged(MobFlag.NOBLIND) || magSavingthrow(victim, savetype, 0) != 0) {
+        if (victim.isMobFlagged(MobFlag.NOBLIND) || magSavingthrow(victim, savetype, 0)) {
           sendToChar(ch, "You fail.\r\n");
           return;
         }
@@ -409,7 +407,7 @@ public final class Magic {
         break;
 
       case SPELL_CURSE:
-        if (magSavingthrow(victim, savetype, 0) != 0) {
+        if (magSavingthrow(victim, savetype, 0)) {
           sendToChar(ch, "%s", Config.NOEFFECT);
           return;
         }
@@ -471,7 +469,7 @@ public final class Magic {
         break;
 
       case SPELL_POISON:
-        if (magSavingthrow(victim, savetype, 0) != 0) {
+        if (magSavingthrow(victim, savetype, 0)) {
           sendToChar(ch, "%s", Config.NOEFFECT);
           return;
         }
@@ -507,7 +505,7 @@ public final class Magic {
         if (victim.isMobFlagged(MobFlag.NOSLEEP)) {
           return;
         }
-        if (magSavingthrow(victim, savetype, 0) != 0) {
+        if (magSavingthrow(victim, savetype, 0)) {
           return;
         }
 

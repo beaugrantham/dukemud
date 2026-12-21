@@ -68,7 +68,7 @@ public final class MobAct {
           ch.removeMobFlag(MobFlag.SPEC);
         } else {
           String actbuf = "";
-          if (game.mobIndex[ch.getMobRnum()].func.call(ch, ch, null, actbuf) != 0) {
+          if (game.mobIndex[ch.getMobRnum()].func.call(ch, ch, null, actbuf)) {
             continue;
           } /* go to next char */
         }

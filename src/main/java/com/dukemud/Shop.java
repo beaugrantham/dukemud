@@ -58,11 +58,9 @@ import static com.dukemud.Structs.NOTHING;
 import static com.dukemud.Structs.NOWHERE;
 import static com.dukemud.Utils.AN;
 import static com.dukemud.Utils.CAP;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.GET_ROOM_VNUM;
 import static com.dukemud.Utils.IS_SET;
 import static com.dukemud.Utils.MIN;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.YESNO;
 import static com.dukemud.Utils.getLine;
 import static com.dukemud.Utils.isdigit;
@@ -348,16 +346,16 @@ public final class Shop {
 
   public static final String[] shopBits = {"WILL_FIGHT", "USES_BANK", "\n"};
 
-  public static int isOkChar(CharData keeper, CharData ch, int shopNr) {
+  public static boolean isOkChar(CharData keeper, CharData ch, int shopNr) {
     String buf;
 
     if (!keeper.canSee(ch)) {
       String actbuf = MSG_NO_SEE_CHAR;
       ActComm.doSay(keeper, actbuf, cmdSay, 0);
-      return (FALSE);
+      return false;
     }
     if (IS_GOD(ch)) {
-      return (TRUE);
+      return true;
     }
 
     if ((ch.isGood() && NOTRADE_GOOD(shopNr))
@@ -365,10 +363,10 @@ public final class Shop {
         || (ch.isNeutral() && NOTRADE_NEUTRAL(shopNr))) {
       buf = sn(Printf.format("%s %s", ch.getName(), MSG_NO_SELL_ALIGN), MAX_INPUT_LENGTH);
       ActComm.doTell(keeper, buf, cmdTell, 0);
-      return (FALSE);
+      return false;
     }
     if (ch.isNpc()) {
-      return (TRUE);
+      return true;
     }
 
     if ((ch.isMagicUser() && NOTRADE_MAGIC_USER(shopNr))
@@ -377,12 +375,12 @@ public final class Shop {
         || (ch.isWarrior() && NOTRADE_WARRIOR(shopNr))) {
       buf = sn(Printf.format("%s %s", ch.getName(), MSG_NO_SELL_CLASS), MAX_INPUT_LENGTH);
       ActComm.doTell(keeper, buf, cmdTell, 0);
-      return (FALSE);
+      return false;
     }
-    return (TRUE);
+    return true;
   }
 
-  public static int isOpen(CharData keeper, int shopNr, boolean msg) {
+  public static boolean isOpen(CharData keeper, int shopNr, boolean msg) {
     String buf = "";
 
     if (SHOP_OPEN1(shopNr) > game.timeInfo.hours) {
@@ -395,19 +393,19 @@ public final class Shop {
       }
     }
     if (buf.isEmpty()) {
-      return (TRUE);
+      return true;
     }
     if (msg) {
       ActComm.doSay(keeper, buf, cmdTell, 0);
     }
-    return (FALSE);
+    return false;
   }
 
-  public static int isOk(CharData keeper, CharData ch, int shopNr) {
-    if (isOpen(keeper, shopNr, true) != 0) {
+  public static boolean isOk(CharData keeper, CharData ch, int shopNr) {
+    if (isOpen(keeper, shopNr, true)) {
       return (isOkChar(keeper, ch, shopNr));
     } else {
-      return (FALSE);
+      return false;
     }
   }
 
@@ -471,7 +469,7 @@ public final class Shop {
     int eindex;
 
     if (expr == null || expr.isEmpty()) /* Allows opening ( first. */ {
-      return (TRUE);
+      return (1);
     }
 
     ops.len = vals.len = 0;
@@ -507,7 +505,7 @@ public final class Shop {
           if (temp == OPER_CLOSE_PAREN) {
             if ((temp = pop(ops)) != OPER_OPEN_PAREN) {
               log("SYSERR: Illegal parenthesis in shop keyword expression.");
-              return (FALSE);
+              return (0);
             }
           } else {
             push(ops, temp);
@@ -522,7 +520,7 @@ public final class Shop {
     temp = pop(vals);
     if (top(vals) != NOTHING) {
       log("SYSERR: Extra operands left on shop keyword expression stack.");
-      return (FALSE);
+      return (0);
     }
     return (temp);
   }
@@ -551,48 +549,48 @@ public final class Shop {
     return (OBJECT_NOTOK);
   }
 
-  public static int sameObj(ObjData obj1, ObjData obj2) {
+  public static boolean sameObj(ObjData obj1, ObjData obj2) {
     int aindex;
 
     if (obj1 == null || obj2 == null) {
-      return (obj1 == obj2 ? TRUE : FALSE);
+      return obj1 == obj2;
     }
 
     if (obj1.getRnum() != obj2.getRnum()) {
-      return (FALSE);
+      return false;
     }
 
     if (obj1.getCost() != obj2.getCost()) {
-      return (FALSE);
+      return false;
     }
 
     if (obj1.extraFlags().bits() != obj2.extraFlags().bits()) {
-      return (FALSE);
+      return false;
     }
 
     for (aindex = 0; aindex < MAX_OBJ_AFFECT; aindex++) {
       if ((obj1.getAffected(aindex).location != obj2.getAffected(aindex).location)
           || (obj1.getAffected(aindex).modifier != obj2.getAffected(aindex).modifier)) {
-        return (FALSE);
+        return false;
       }
     }
 
-    return (TRUE);
+    return true;
   }
 
-  public static int shopProducing(ObjData item, int shopNr) {
+  public static boolean shopProducing(ObjData item, int shopNr) {
     int counter;
 
     if (item.getRnum() == NOTHING) {
-      return (FALSE);
+      return false;
     }
 
     for (counter = 0; SHOP_PRODUCT(shopNr, counter) != NOTHING; counter++) {
-      if (sameObj(item, game.objProto[SHOP_PRODUCT(shopNr, counter)]) != 0) {
-        return (TRUE);
+      if (sameObj(item, game.objProto[SHOP_PRODUCT(shopNr, counter)])) {
+        return true;
       }
     }
-    return (FALSE);
+    return false;
   }
 
   public static int transactionAmt(StrRef arg) {
@@ -653,7 +651,7 @@ public final class Shop {
 
     for (i = list, j = 1; i != null && (j <= number); i = i.nextContent) {
       if (isname(tmp.get(), i.getName()) != 0) {
-        if (ch.canSeeObj(i) && sameObj(lastMatch, i) == 0) {
+        if (ch.canSeeObj(i) && !sameObj(lastMatch, i)) {
           if (j == number) {
             return (i);
           }
@@ -680,7 +678,7 @@ public final class Shop {
 
     for (loop = list; loop != null; loop = loop.nextContent) {
       if (ch.canSeeObj(loop) && loop.getCost() > 0) {
-        if (sameObj(lastObj, loop) == 0) {
+        if (!sameObj(lastObj, loop)) {
           if (--qindex == 0) {
             return (loop);
           }
@@ -760,7 +758,7 @@ public final class Shop {
     int buynum;
     int bought = 0;
 
-    if (isOk(keeper, ch, shopNr) == 0) {
+    if (!isOk(keeper, ch, shopNr)) {
       return;
     }
 
@@ -824,7 +822,7 @@ public final class Shop {
 
       bought++;
       /* Test if producing shop ! */
-      if (shopProducing(obj, shopNr) != 0) {
+      if (shopProducing(obj, shopNr)) {
         obj = readObject(obj.getRnum(), REAL);
       } else {
         objFromChar(obj);
@@ -840,7 +838,7 @@ public final class Shop {
 
       lastObj = obj;
       obj = getPurchaseObj(ch, arg.get(), keeper, shopNr, false);
-      if (sameObj(obj, lastObj) == 0) {
+      if (!sameObj(obj, lastObj)) {
         break;
       }
     }
@@ -848,7 +846,7 @@ public final class Shop {
     if (bought < buynum) {
       String buf;
 
-      if (obj == null || sameObj(lastObj, obj) == 0) {
+      if (obj == null || !sameObj(lastObj, obj)) {
         buf =
             sn(
                 Printf.format("%s I only have %d to sell you.", ch.getName(), bought),
@@ -960,7 +958,7 @@ public final class Shop {
     }
 
     /* Extract the object if it is identical to one produced */
-    if (shopProducing(obj, shopNr) != 0) {
+    if (shopProducing(obj, shopNr)) {
       temp = obj.getRnum();
       extractObj(obj);
       return (game.objProto[temp]);
@@ -970,7 +968,7 @@ public final class Shop {
     objToChar(obj, keeper);
     keeper.carrying = loop;
     while (loop != null) {
-      if (sameObj(obj, loop) != 0) {
+      if (sameObj(obj, loop)) {
         obj.nextContent = loop.nextContent;
         loop.nextContent = obj;
         return (obj);
@@ -995,8 +993,7 @@ public final class Shop {
     while (list != null) {
       temp = list;
       list = list.nextContent;
-      if (shopProducing(temp, shopNr) != 0
-          && getObjInListNum(temp.getRnum(), keeper.carrying) == null) {
+      if (shopProducing(temp, shopNr) && getObjInListNum(temp.getRnum(), keeper.carrying) == null) {
         objToChar(temp, keeper);
         SHOP_SORT(shopNr, SHOP_SORT(shopNr) + 1);
       } else {
@@ -1015,7 +1012,7 @@ public final class Shop {
     int sold = 0;
     int goldamt = 0;
 
-    if (isOk(keeper, ch, shopNr) == 0) {
+    if (!isOk(keeper, ch, shopNr)) {
       return;
     }
 
@@ -1111,7 +1108,7 @@ public final class Shop {
     StringBuilder nameb = new StringBuilder();
     ObjData obj;
 
-    if (isOk(keeper, ch, shopNr) == 0) {
+    if (!isOk(keeper, ch, shopNr)) {
       return;
     }
 
@@ -1143,7 +1140,7 @@ public final class Shop {
     String itemname;
     String quantity; /* "Unlimited" or "%d" */
 
-    if (shopProducing(obj, shopNr) != 0) {
+    if (shopProducing(obj, shopNr)) {
       quantity = "Unlimited";
     } else {
       quantity = Printf.format("%d", cnt);
@@ -1205,11 +1202,11 @@ public final class Shop {
     ObjData lastObj = null;
     int cnt = 0;
     int lindex = 0;
-    int found = FALSE;
+    boolean found = false;
     int len;
     /* cnt is the number of that particular object available */
 
-    if (isOk(keeper, ch, shopNr) == 0) {
+    if (!isOk(keeper, ch, shopNr)) {
       return;
     }
 
@@ -1230,7 +1227,7 @@ public final class Shop {
           if (lastObj == null) {
             lastObj = obj;
             cnt = 1;
-          } else if (sameObj(lastObj, obj) != 0) {
+          } else if (sameObj(lastObj, obj)) {
             cnt++;
           } else {
             lindex++;
@@ -1243,7 +1240,7 @@ public final class Shop {
               if (len + 1 >= SIZEOF_BUF) {
                 break;
               }
-              found = TRUE;
+              found = true;
             }
             cnt = 1;
             lastObj = obj;
@@ -1254,7 +1251,7 @@ public final class Shop {
     lindex++;
     if (lastObj == null) /* we actually have nothing in our list for sale, period */ {
       sendToChar(ch, "Currently, there is nothing for sale.\r\n");
-    } else if (!name.isEmpty() && found == 0) /* nothing the char was looking for was found */ {
+    } else if (!name.isEmpty() && !found) /* nothing the char was looking for was found */ {
       sendToChar(ch, "Presently, none of those are for sale.\r\n");
     } else {
       if (name.isEmpty() || isname(name, lastObj.getName()) != 0) /* show last obj */ {
@@ -1266,15 +1263,15 @@ public final class Shop {
     }
   }
 
-  public static int okShopRoom(int shopNr, int room) {
+  public static boolean okShopRoom(int shopNr, int room) {
     int mindex;
 
     for (mindex = 0; SHOP_ROOM(shopNr, mindex) != NOWHERE; mindex++) {
       if (SHOP_ROOM(shopNr, mindex) == room) {
-        return (TRUE);
+        return true;
       }
     }
-    return (FALSE);
+    return false;
   }
 
   /* SPECIAL(shop_keeper) */
@@ -1290,12 +1287,12 @@ public final class Shop {
         }
 
         if (shopNr > game.topShop) {
-          return (FALSE);
+          return false;
         }
 
         if (SHOP_FUNC(shopNr) != null) /* Check secondary function */ {
-          if ((SHOP_FUNC(shopNr)).call(ch, me, cmd, argument) != 0) {
-            return (TRUE);
+          if ((SHOP_FUNC(shopNr)).call(ch, me, cmd, argument)) {
+            return true;
           }
         }
 
@@ -1303,14 +1300,14 @@ public final class Shop {
           if (cmd != null) {
             SHOP_SORT(shopNr, 0);
           } /* Safety in case "drop all" */
-          return (FALSE);
+          return false;
         }
-        if (okShopRoom(shopNr, GET_ROOM_VNUM(ch.getInRoom())) == 0) {
-          return (0);
+        if (!okShopRoom(shopNr, GET_ROOM_VNUM(ch.getInRoom()))) {
+          return false;
         }
 
         if (!keeper.isAwake()) {
-          return (FALSE);
+          return false;
         }
 
         if (Command.is(cmd, "steal")) {
@@ -1320,23 +1317,23 @@ public final class Shop {
           act(argm, false, ch, null, keeper, TO_CHAR);
 
           ActSocial.doAction(keeper, ch.getName(), cmdSlap, 0);
-          return (TRUE);
+          return true;
         }
 
         if (Command.is(cmd, "buy")) {
           shoppingBuy(box(argument), ch, keeper, shopNr);
-          return (TRUE);
+          return true;
         } else if (Command.is(cmd, "sell")) {
           shoppingSell(box(argument), ch, keeper, shopNr);
-          return (TRUE);
+          return true;
         } else if (Command.is(cmd, "value")) {
           shoppingValue(argument, ch, keeper, shopNr);
-          return (TRUE);
+          return true;
         } else if (Command.is(cmd, "list")) {
           shoppingList(argument, ch, keeper, shopNr);
-          return (TRUE);
+          return true;
         }
-        return (FALSE);
+        return false;
       };
 
   public static boolean okDamageShopkeeper(CharData ch, CharData victim) {
@@ -1379,12 +1376,12 @@ public final class Shop {
         } else {
           val[0] = NOTHING;
         }
-        return (FALSE);
+        return 0;
       } else {
-        return (TRUE);
+        return 1;
       }
     }
-    return (FALSE);
+    return 0;
   }
 
   public static int endReadList(ShopBuyData[] list, int len, int error) {
@@ -1410,14 +1407,15 @@ public final class Shop {
     return r;
   }
 
-  public static int readList(CFile shopF, ShopBuyData[] list, int newFormat, int max, int type) {
+  public static int readList(
+      CFile shopF, ShopBuyData[] list, boolean newFormat, int max, int type) {
     int count;
     int len = 0;
     int error = 0;
     int[] temp = new int[1];
     int[] lenp = new int[1];
 
-    if (newFormat != 0) {
+    if (newFormat) {
       for (; ; ) {
         temp[0] = readLine(shopF, "%d").i(0);
         if (temp[0] < 0) /* Always "-1" the string. */ {
@@ -1439,7 +1437,7 @@ public final class Shop {
   }
 
   /* END_OF inefficient. */
-  public static int readTypeList(CFile shopF, ShopBuyData[] list, int newFormat, int max) {
+  public static int readTypeList(CFile shopF, ShopBuyData[] list, boolean newFormat, int max) {
     int tindex;
     int len = 0;
     int error = 0;
@@ -1448,8 +1446,8 @@ public final class Shop {
     int ptr;
     StringBuilder buf;
 
-    if (newFormat == 0) {
-      return (readList(shopF, list, 0, max, LIST_TRADE));
+    if (!newFormat) {
+      return (readList(shopF, list, false, max, LIST_TRADE));
     }
 
     do {
@@ -1565,9 +1563,9 @@ public final class Shop {
     String buf2;
     int temp;
     int count;
-    int newFormat = FALSE;
+    boolean newFormat = false;
     ShopBuyData[] list = new ShopBuyData[MAX_SHOP_OBJ + 1];
-    int done = FALSE;
+    boolean done = false;
 
     for (int k = 0; k < list.length; k++) {
       list[k] = new ShopBuyData();
@@ -1575,7 +1573,7 @@ public final class Shop {
 
     buf2 = sn(Printf.format("beginning of shop file %s", filename), 256);
 
-    while (done == 0) {
+    while (!done) {
       buf = freadString(shopF, buf2);
       if (at(buf, 0) == '#') {
         /* New shop */
@@ -1645,9 +1643,9 @@ public final class Shop {
         game.shopIndex[game.topShop].func = null;
       } else {
         if (at(buf, 0) == '$') /* EOF */ {
-          done = TRUE;
+          done = true;
         } else if (buf.contains(VERSION3_TAG)) /* New format marker */ {
-          newFormat = TRUE;
+          newFormat = true;
         }
       }
     }
@@ -1939,7 +1937,7 @@ public final class Shop {
     } else {
       if (strCmp(arg, ".") == 0) {
         for (shopNr = 0; shopNr <= game.topShop; shopNr++) {
-          if (okShopRoom(shopNr, GET_ROOM_VNUM(ch.getInRoom())) != 0) {
+          if (okShopRoom(shopNr, GET_ROOM_VNUM(ch.getInRoom()))) {
             break;
           }
         }

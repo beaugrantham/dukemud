@@ -983,13 +983,6 @@ public final class Utils {
   /* OS compatibility ******************************************************/
 
   /*
-   * C's int-valued TRUE/FALSE are kept for the many functions that take
-   * them as int parameters (act(), etc).  Conditions use Java booleans.
-   */
-  public static final int FALSE = 0;
-  public static final int TRUE = 1;
-
-  /*
    * CRYPT(a,b): crypt(3).  The JDK has none, so UnixCrypt supplies a DES-based
    * implementation that is byte-identical to libcrypt.
    * (CircleMUD uses plain strings when built with NOCRYPT.)

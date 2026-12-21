@@ -174,7 +174,7 @@ public final class SpellFns {
     }
 
     if (victim.isMobFlagged(MobFlag.NOSUMMON)
-        || (victim.isNpc() && Magic.magSavingthrow(victim, SAVING_SPELL, 0) != 0)) {
+        || (victim.isNpc() && Magic.magSavingthrow(victim, SAVING_SPELL, 0))) {
       sendToChar(ch, "%s", SUMMON_FAIL);
       return;
     }
@@ -256,7 +256,7 @@ public final class SpellFns {
       sendToChar(ch, "You fail - shouldn't be doing it anyway.\r\n");
     } else if (circleFollow(victim, ch)) {
       sendToChar(ch, "Sorry, following in circles can not be allowed.\r\n");
-    } else if (Magic.magSavingthrow(victim, SAVING_PARA, 0) != 0) {
+    } else if (Magic.magSavingthrow(victim, SAVING_PARA, 0)) {
       sendToChar(ch, "Your victim resists!\r\n");
     } else {
       if (victim.master != null) {
