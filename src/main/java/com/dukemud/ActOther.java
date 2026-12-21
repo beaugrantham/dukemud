@@ -39,7 +39,6 @@ import static com.dukemud.Utils.CMP;
 import static com.dukemud.Utils.GET_ROOM_VNUM;
 import static com.dukemud.Utils.LOWER;
 import static com.dukemud.Utils.NRM;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.isdigit;
 import static com.dukemud.Utils.log;
 import static com.dukemud.Utils.mudlog;
@@ -200,7 +199,7 @@ public final class ActOther {
     int gold;
     int eqPos;
     boolean pcsteal = false;
-    int ohoh = 0;
+    boolean ohoh = false;
 
     if (ch.isNpc() || ch.getSkill(SKILL_STEAL) == 0) {
       Comm.sendToChar(ch, "You have no idea how to do that.\r\n");
@@ -273,7 +272,7 @@ public final class ActOther {
         percent += obj.getWeight(); /* Make heavy harder */
 
         if (percent > ch.getSkill(SKILL_STEAL)) {
-          ohoh = TRUE;
+          ohoh = true;
           Comm.sendToChar(ch, "Oops..\r\n");
           Comm.act("$n tried to steal something from you!", false, ch, null, vict, Comm.TO_VICT);
           Comm.act("$n tries to steal something from $N.", true, ch, null, vict, Comm.TO_NOTVICT);
@@ -293,7 +292,7 @@ public final class ActOther {
     } else {
       /* Steal some coins */
       if (vict.isAwake() && (percent > ch.getSkill(SKILL_STEAL))) {
-        ohoh = TRUE;
+        ohoh = true;
         Comm.sendToChar(ch, "Oops..\r\n");
         Comm.act(
             "You discover that $n has $s hands in your wallet.",
@@ -321,7 +320,7 @@ public final class ActOther {
       }
     }
 
-    if (ohoh != 0 && vict.isNpc() && vict.isAwake()) {
+    if (ohoh && vict.isNpc() && vict.isAwake()) {
       Fight.hit(vict, ch, TYPE_UNDEFINED);
     }
   }

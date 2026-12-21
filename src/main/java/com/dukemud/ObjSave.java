@@ -34,13 +34,11 @@ import static com.dukemud.Structs.NOTHING;
 import static com.dukemud.Structs.NUM_WEARS;
 import static com.dukemud.Utils.BRF;
 import static com.dukemud.Utils.CRASH_FILE;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.GET_ROOM_VNUM;
 import static com.dukemud.Utils.MAX;
 import static com.dukemud.Utils.MIN;
 import static com.dukemud.Utils.NRM;
 import static com.dukemud.Utils.SECS_PER_REAL_DAY;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.getFilename;
 import static com.dukemud.Utils.log;
 import static com.dukemud.Utils.mudlog;
@@ -258,7 +256,7 @@ public final class ObjSave {
            * Check the characters's alignment to prevent them from being
            * zapped through the auto-equipping.
            */
-          if (invalidAlign(ch, obj) != 0 || PlayerClass.invalidClass(ch, obj) != 0) {
+          if (invalidAlign(ch, obj) || PlayerClass.invalidClass(ch, obj)) {
             location = LOC_INVENTORY;
           } else {
             equipChar(ch, obj, pos);
@@ -743,7 +741,7 @@ public final class ObjSave {
     }
   }
 
-  public static int crashSave(ObjData obj, CFile fp, int location) {
+  public static boolean crashSave(ObjData obj, CFile fp, int location) {
     ObjData tmp;
     boolean result;
 
@@ -757,10 +755,10 @@ public final class ObjSave {
       }
 
       if (!result) {
-        return (0);
+        return false;
       }
     }
-    return (TRUE);
+    return true;
   }
 
   public static void crashRestoreWeight(ObjData obj) {
@@ -873,7 +871,7 @@ public final class ObjSave {
 
     for (j = 0; j < NUM_WEARS; j++) {
       if (ch.getEq(j) != null) {
-        if (crashSave(ch.getEq(j), fp, j + 1) == 0) {
+        if (!crashSave(ch.getEq(j), fp, j + 1)) {
           fp.fclose();
           return;
         }
@@ -881,7 +879,7 @@ public final class ObjSave {
       }
     }
 
-    if (crashSave(ch.carrying, fp, 0) == 0) {
+    if (!crashSave(ch.carrying, fp, 0)) {
       fp.fclose();
       return;
     }
@@ -960,7 +958,7 @@ public final class ObjSave {
     }
     for (j = 0; j < NUM_WEARS; j++) {
       if (ch.getEq(j) != null) {
-        if (crashSave(ch.getEq(j), fp, j + 1) == 0) {
+        if (!crashSave(ch.getEq(j), fp, j + 1)) {
           fp.fclose();
           return;
         }
@@ -968,7 +966,7 @@ public final class ObjSave {
         crashExtractObjs(ch.getEq(j));
       }
     }
-    if (crashSave(ch.carrying, fp, 0) == 0) {
+    if (!crashSave(ch.carrying, fp, 0)) {
       fp.fclose();
       return;
     }
@@ -1008,7 +1006,7 @@ public final class ObjSave {
     }
     for (j = 0; j < NUM_WEARS; j++) {
       if (ch.getEq(j) != null) {
-        if (crashSave(ch.getEq(j), fp, j + 1) == 0) {
+        if (!crashSave(ch.getEq(j), fp, j + 1)) {
           fp.fclose();
           return;
         }
@@ -1016,7 +1014,7 @@ public final class ObjSave {
         crashExtractObjs(ch.getEq(j));
       }
     }
-    if (crashSave(ch.carrying, fp, 0) == 0) {
+    if (!crashSave(ch.carrying, fp, 0)) {
       fp.fclose();
       return;
     }
@@ -1058,7 +1056,7 @@ public final class ObjSave {
     }
     for (j = 0; j < NUM_WEARS; j++) {
       if (ch.getEq(j) != null) {
-        if (crashSave(ch.getEq(j), fp, j + 1) == 0) {
+        if (!crashSave(ch.getEq(j), fp, j + 1)) {
           fp.fclose();
           return;
         }
@@ -1066,7 +1064,7 @@ public final class ObjSave {
         crashExtractObjs(ch.getEq(j));
       }
     }
-    if (crashSave(ch.carrying, fp, 0) == 0) {
+    if (!crashSave(ch.carrying, fp, 0)) {
       fp.fclose();
       return;
     }
@@ -1212,7 +1210,7 @@ public final class ObjSave {
     return ((int) totalcost[0]);
   }
 
-  public static int genReceptionist(
+  public static boolean genReceptionist(
       CharData ch, CharData recep, Command cmd, String arg, int mode) {
     int cost;
     String[] actionTable = {
@@ -1221,20 +1219,20 @@ public final class ObjSave {
 
     if (cmd == null && randNumber(0, 5) == 0) {
       ActSocial.doAction(recep, null, CommandRegistry.find(actionTable[randNumber(0, 8)]), 0);
-      return (FALSE);
+      return false;
     }
 
     if (ch.desc == null || ch.isNpc()) {
-      return (FALSE);
+      return false;
     }
 
     if (!Command.is(cmd, "offer") && !Command.is(cmd, "rent")) {
-      return (FALSE);
+      return false;
     }
 
     if (!recep.isAwake()) {
       Comm.sendToChar(ch, "%s is unable to talk to you...\r\n", recep.heShe());
-      return (TRUE);
+      return true;
     }
 
     if (!recep.canSee(ch)) {
@@ -1245,7 +1243,7 @@ public final class ObjSave {
           null,
           null,
           Comm.TO_ROOM);
-      return (TRUE);
+      return true;
     }
 
     if (Config.freeRent) {
@@ -1256,14 +1254,14 @@ public final class ObjSave {
           null,
           ch,
           Comm.TO_VICT);
-      return (1);
+      return true;
     }
 
     if (Command.is(cmd, "rent")) {
       String buf = "";
 
       if ((cost = crashOfferRent(ch, recep, false, mode)) == 0) {
-        return (TRUE);
+        return true;
       }
       if (mode == RENT_FACTOR) {
         buf = Printf.format("$n tells you, 'Rent will cost you %d gold coins per day.'", cost);
@@ -1280,7 +1278,7 @@ public final class ObjSave {
             null,
             ch,
             Comm.TO_VICT);
-        return (TRUE);
+        return true;
       }
       if (cost != 0 && (mode == RENT_FACTOR)) {
         crashRentDeadline(ch, recep, cost);
@@ -1327,19 +1325,19 @@ public final class ObjSave {
       crashOfferRent(ch, recep, true, mode);
       Comm.act("$N gives $n an offer.", false, ch, null, recep, Comm.TO_ROOM);
     }
-    return (TRUE);
+    return true;
   }
 
   public static final Special receptionist = ObjSave::receptionist;
   public static final Special cryogenicist = ObjSave::cryogenicist;
 
   /* SPECIAL(receptionist) */
-  public static int receptionist(CharData ch, Object me, Command cmd, String argument) {
+  public static boolean receptionist(CharData ch, Object me, Command cmd, String argument) {
     return (genReceptionist(ch, (CharData) me, cmd, argument, RENT_FACTOR));
   }
 
   /* SPECIAL(cryogenicist) */
-  public static int cryogenicist(CharData ch, Object me, Command cmd, String argument) {
+  public static boolean cryogenicist(CharData ch, Object me, Command cmd, String argument) {
     return (genReceptionist(ch, (CharData) me, cmd, argument, CRYO_FACTOR));
   }
 

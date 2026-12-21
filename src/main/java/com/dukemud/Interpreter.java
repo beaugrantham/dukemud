@@ -725,7 +725,7 @@ public final class Interpreter {
 
     /* special in room? */
     if (GET_ROOM_SPEC(ch.getInRoom()) != null) {
-      if (GET_ROOM_SPEC(ch.getInRoom()).call(ch, game.world[ch.getInRoom()], cmd, arg) != 0) {
+      if (GET_ROOM_SPEC(ch.getInRoom()).call(ch, game.world[ch.getInRoom()], cmd, arg)) {
         return true;
       }
     }
@@ -733,7 +733,7 @@ public final class Interpreter {
     /* special in equipment list? */
     for (j = 0; j < Structs.NUM_WEARS; j++) {
       if (ch.getEq(j) != null && (ch.getEq(j)).getSpec() != null) {
-        if ((ch.getEq(j)).getSpec().call(ch, ch.getEq(j), cmd, arg) != 0) {
+        if ((ch.getEq(j)).getSpec().call(ch, ch.getEq(j), cmd, arg)) {
           return true;
         }
       }
@@ -742,7 +742,7 @@ public final class Interpreter {
     /* special in inventory? */
     for (i = ch.carrying; i != null; i = i.nextContent) {
       if (i.getSpec() != null) {
-        if (i.getSpec().call(ch, i, cmd, arg) != 0) {
+        if (i.getSpec().call(ch, i, cmd, arg)) {
           return true;
         }
       }
@@ -751,7 +751,7 @@ public final class Interpreter {
     /* special in mobile present? */
     for (k = game.world[ch.getInRoom()].people; k != null; k = k.nextInRoom) {
       if (!k.isMobFlagged(MobFlag.NOTDEADYET)) {
-        if (k.getMobSpec() != null && k.getMobSpec().call(ch, k, cmd, arg) != 0) {
+        if (k.getMobSpec() != null && k.getMobSpec().call(ch, k, cmd, arg)) {
           return true;
         }
       }
@@ -760,7 +760,7 @@ public final class Interpreter {
     /* special in object present? */
     for (i = game.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
       if (i.getSpec() != null) {
-        if (i.getSpec().call(ch, i, cmd, arg) != 0) {
+        if (i.getSpec().call(ch, i, cmd, arg)) {
           return true;
         }
       }
@@ -1346,7 +1346,7 @@ public final class Interpreter {
                     "\r\n\007You could not afford your rent!\r\n"
                         + "Your possesions have been donated to the Salvation Army!\r\n");
               }
-              d.hasPrompt = 0;
+              d.hasPrompt = false;
               break;
 
             case '2':

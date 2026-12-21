@@ -29,7 +29,6 @@ package com.dukemud;
 import static com.dukemud.Ban.MAX_INVALID_NAMES;
 import static com.dukemud.House.MAX_HOUSES;
 import static com.dukemud.Structs.MAX_MESSAGES;
-import static com.dukemud.Utils.FALSE;
 
 import com.dukemud.Db.HelpIndexElement;
 import com.dukemud.Db.PlayerIndexElement;
@@ -71,7 +70,7 @@ public final class GameState {
   public int topOfPTable = 0; /* ref to top of table  */
   public long topIdnum = 0; /* highest idnum in use  */
 
-  public int noMail = 0; /* mail disabled?  */
+  public boolean noMail = false; /* mail disabled?  */
   public boolean miniMud = false; /* mini-mud mode?  */
   public boolean noRentCheck = false; /* skip rent check on boot?  */
   public long bootTime = 0; /* time of mud boot  */
@@ -116,8 +115,8 @@ public final class GameState {
   public int circleReboot = 0; /* reboot the game after a shutdown */
   public int maxPlayers = 0; /* max descriptors available */
   public volatile int tics = 0; /* for extern checkpointing */
-  public int rereadWizlist = FALSE; /* signal: SIGUSR1 */
-  public int emergencyUnban = FALSE; /* signal: SIGUSR2 */
+  public boolean rereadWizlist = false; /* signal: SIGUSR1 */
+  public boolean emergencyUnban = false; /* signal: SIGUSR2 */
   public CharData combatList = null; /* head of l-list of fighting chars */
   public CharData nextCombatList = null;
   public int extractionsPending = 0;

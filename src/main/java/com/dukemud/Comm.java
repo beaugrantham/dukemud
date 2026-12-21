@@ -63,12 +63,10 @@ import static com.dukemud.Structs.SMALL_BUFSIZE;
 import static com.dukemud.Utils.BRF;
 import static com.dukemud.Utils.CAP;
 import static com.dukemud.Utils.CMP;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.MAX;
 import static com.dukemud.Utils.MIN;
 import static com.dukemud.Utils.NRM;
 import static com.dukemud.Utils.SECS_PER_MUD_HOUR;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.UPPER;
 import static com.dukemud.Utils.exit;
 import static com.dukemud.Utils.isdigit;
@@ -320,8 +318,8 @@ public final class Comm {
      * now, send the output.  If this is an 'interruption', use the prepended
      * CRLF, otherwise send the straight output sans CRLF.
      */
-    if (t.hasPrompt != 0) {
-      t.hasPrompt = FALSE;
+    if (t.hasPrompt) {
+      t.hasPrompt = false;
       result = writeToDescriptor(t, i);
       if (result >= 2) {
         result -= 2;
@@ -1179,11 +1177,11 @@ public final class Comm {
    **************************************************************** */
 
   public static void rereadWizlists() {
-    game.rereadWizlist = TRUE;
+    game.rereadWizlist = true;
   }
 
   public static void unrestrictGame() {
-    game.emergencyUnban = TRUE;
+    game.emergencyUnban = true;
   }
 
   /* Dying anyway... */
@@ -1466,7 +1464,7 @@ public final class Comm {
           }
           d.character.setWaitState(1);
         }
-        d.hasPrompt = FALSE;
+        d.hasPrompt = false;
 
         if (d.str != null) /* Writing boards, mail, etc. */ {
           Modify.stringAdd(d, comm.toString());
@@ -1477,7 +1475,7 @@ public final class Comm {
         } else {
           /* else: we're playing normally. */
           if (aliased.value != 0) /* To prevent recursive aliases. */ {
-            d.hasPrompt = TRUE;
+            d.hasPrompt = true;
           } /* To get newline before next cmd output. */ else if (Interpreter.performAlias(
               d, comm)) /* Run it through aliasing system */ {
             getFromQ(d.input, comm, aliased);
@@ -1494,16 +1492,16 @@ public final class Comm {
 
           processOutput(d);
           if (d.bufptr == 0) /* All output sent. */ {
-            d.hasPrompt = TRUE;
+            d.hasPrompt = true;
           }
         }
       }
 
       /* Print prompts for other descriptors who had no other output */
       for (d = game.descriptorList; d != null; d = d.next) {
-        if (d.hasPrompt == 0 && d.bufptr == 0) {
+        if (!d.hasPrompt && d.bufptr == 0) {
           writeToDescriptor(d, makePrompt(d));
-          d.hasPrompt = TRUE;
+          d.hasPrompt = true;
         }
       }
 
@@ -1539,13 +1537,13 @@ public final class Comm {
       }
 
       /* Check for any signals we may have received. */
-      if (game.rereadWizlist != 0) {
-        game.rereadWizlist = FALSE;
+      if (game.rereadWizlist) {
+        game.rereadWizlist = false;
         mudlog(CMP, LVL_IMMORT, true, "Signal received - rereading wizlists.");
         rebootWizlists();
       }
-      if (game.emergencyUnban != 0) {
-        game.emergencyUnban = FALSE;
+      if (game.emergencyUnban) {
+        game.emergencyUnban = false;
         mudlog(
             BRF, LVL_IMMORT, true, "Received SIGUSR2 - completely unrestricting game (emergent)");
         game.banList = null;
@@ -1686,7 +1684,7 @@ public final class Comm {
     newd.bufspace = SMALL_BUFSIZE - 1;
     newd.loginTime = time(0);
     newd.bufptr = 0;
-    newd.hasPrompt = 1; /* prompt is part of greetings */
+    newd.hasPrompt = true; /* prompt is part of greetings */
     newd.setState(ConnectionState.GET_NAME);
 
     /*

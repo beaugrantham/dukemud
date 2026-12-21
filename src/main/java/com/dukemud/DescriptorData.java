@@ -37,7 +37,7 @@ public class DescriptorData {
   public StrRef str; /* for the modify-str system */
   public long maxStr; /* - */
   public long mailTo; /* name for mail system */
-  public int hasPrompt; /* is the user at a prompt?             */
+  public boolean hasPrompt; /* is the user at a prompt?             */
   public StringBuilder inbuf =
       new StringBuilder(); /* buffer for raw input (C char[MAX_RAW_INPUT_LENGTH]) */
   public String lastInput = ""; /* the last input */

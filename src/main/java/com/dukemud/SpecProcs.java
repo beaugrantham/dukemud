@@ -56,11 +56,9 @@ import static com.dukemud.Structs.MAX_NAME_LENGTH;
 import static com.dukemud.Structs.MAX_SKILLS;
 import static com.dukemud.Structs.MAX_STRING_LENGTH;
 import static com.dukemud.Structs.NOWHERE;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.GET_ROOM_VNUM;
 import static com.dukemud.Utils.MAX;
 import static com.dukemud.Utils.MIN;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.addFollower;
 import static com.dukemud.Utils.randNumber;
 import static com.dukemud.Utils.strlcpyCopy;
@@ -190,18 +188,18 @@ public final class SpecProcs {
         int percent;
 
         if (ch.isNpc() || !Command.is(cmd, "practice")) {
-          return (FALSE);
+          return false;
         }
 
         argument = skipSpaces(argument);
 
         if (argument.isEmpty()) {
           listSkills(ch);
-          return (TRUE);
+          return true;
         }
         if (ch.getPractices() <= 0) {
           sendToChar(ch, "You do not seem to be able to practice now.\r\n");
-          return (TRUE);
+          return true;
         }
 
         skillNum = SpellParser.findSkillNum(argument);
@@ -209,11 +207,11 @@ public final class SpecProcs {
         if (skillNum < 1
             || ch.getLevel() < spellInfo[skillNum].minLevel[ch.getCharClass().value()]) {
           sendToChar(ch, "You do not know of that %s.\r\n", SPLSKL(ch));
-          return (TRUE);
+          return true;
         }
         if (ch.getSkill(skillNum) >= LEARNED(ch)) {
           sendToChar(ch, "You are already learned in that area.\r\n");
-          return (TRUE);
+          return true;
         }
         sendToChar(ch, "You practice for a while...\r\n");
         ch.setPractices(ch.getPractices() - 1);
@@ -227,7 +225,7 @@ public final class SpecProcs {
           sendToChar(ch, "You are now learned in that area.\r\n");
         }
 
-        return (TRUE);
+        return true;
       };
 
   public static final Special dump =
@@ -243,7 +241,7 @@ public final class SpecProcs {
         }
 
         if (!Command.is(cmd, "drop")) {
-          return (FALSE);
+          return false;
         }
 
         ActItem.doDrop(ch, argument, cmd, SCMD_DROP);
@@ -266,7 +264,7 @@ public final class SpecProcs {
             ch.setGold(ch.getGold() + value);
           }
         }
-        return (TRUE);
+        return true;
       };
 
   private static final String mayorOpenPath =
@@ -291,7 +289,7 @@ public final class SpecProcs {
             || !game.mayorMove
             || (ch.getPos().isBelow(Position.SLEEPING))
             || (ch.getPos() == Position.FIGHTING)) {
-          return (FALSE);
+          return false;
         }
 
         switch (game.mayorPath.charAt(game.mayorPathIndex)) {
@@ -368,7 +366,7 @@ public final class SpecProcs {
         }
 
         game.mayorPathIndex++;
-        return (FALSE);
+        return false;
       };
 
   /* ********************************************************************
@@ -407,17 +405,17 @@ public final class SpecProcs {
   public static final Special snake =
       (ch, me, cmd, argument) -> {
         if (cmd != null || ch.getPos() != Position.FIGHTING || ch.getFighting() == null) {
-          return (FALSE);
+          return false;
         }
 
         if ((ch.getFighting()).getInRoom() != ch.getInRoom() || randNumber(0, ch.getLevel()) != 0) {
-          return (FALSE);
+          return false;
         }
 
         act("$n bites $N!", true, ch, null, ch.getFighting(), TO_NOTVICT);
         act("$n bites you!", true, ch, null, ch.getFighting(), TO_VICT);
         SpellParser.callMagic(ch, ch.getFighting(), null, SPELL_POISON, ch.getLevel(), CAST_SPELL);
-        return (TRUE);
+        return true;
       };
 
   public static final Special thief =
@@ -425,17 +423,17 @@ public final class SpecProcs {
         CharData cons;
 
         if (cmd != null || ch.getPos() != Position.STANDING) {
-          return (FALSE);
+          return false;
         }
 
         for (cons = game.world[ch.getInRoom()].people; cons != null; cons = cons.nextInRoom) {
           if (!cons.isNpc() && cons.getLevel() < LVL_IMMORT && randNumber(0, 4) == 0) {
             npcSteal(ch, cons);
-            return (TRUE);
+            return true;
           }
         }
 
-        return (FALSE);
+        return false;
       };
 
   public static final Special magicUser =
@@ -443,7 +441,7 @@ public final class SpecProcs {
         CharData vict;
 
         if (cmd != null || ch.getPos() != Position.FIGHTING) {
-          return (FALSE);
+          return false;
         }
 
         /* pseudo-randomly choose someone in the room who is fighting me */
@@ -460,7 +458,7 @@ public final class SpecProcs {
 
         /* Hm...didn't pick anyone...I'll wait a round. */
         if (vict == null) {
-          return (TRUE);
+          return true;
         }
 
         if (ch.getLevel() > 13 && randNumber(0, 10) == 0) {
@@ -480,7 +478,7 @@ public final class SpecProcs {
         }
 
         if (randNumber(0, 4) != 0) {
-          return (TRUE);
+          return true;
         }
 
         switch (ch.getLevel()) {
@@ -514,7 +512,7 @@ public final class SpecProcs {
             SpellParser.castSpell(ch, vict, null, SPELL_FIREBALL);
             break;
         }
-        return (TRUE);
+        return true;
       };
 
   /* ********************************************************************
@@ -529,11 +527,11 @@ public final class SpecProcs {
         final String buf2 = "The guard humiliates $n, and blocks $s way.";
 
         if (!Command.isMove(cmd) || guard.isAffectFlagged(AffectFlag.BLIND)) {
-          return (FALSE);
+          return false;
         }
 
         if (ch.getLevel() >= LVL_IMMORT) {
-          return (FALSE);
+          return false;
         }
 
         for (i = 0; PlayerClass.guildInfo[i].guildRoom != NOWHERE; i++) {
@@ -550,33 +548,33 @@ public final class SpecProcs {
 
           sendToChar(ch, "%s", buf);
           act(buf2, false, ch, null, null, TO_ROOM);
-          return (TRUE);
+          return true;
         }
 
-        return (FALSE);
+        return false;
       };
 
   public static final Special puff =
       (ch, me, cmd, argument) -> {
         if (cmd != null) {
-          return (FALSE);
+          return false;
         }
 
         switch (randNumber(0, 60)) {
           case 0:
             ActComm.doSay(ch, "My god!  It's full of stars!", null, 0);
-            return (TRUE);
+            return true;
           case 1:
             ActComm.doSay(ch, "How'd all those fish get up here?", null, 0);
-            return (TRUE);
+            return true;
           case 2:
             ActComm.doSay(ch, "I'm a very female dragon.", null, 0);
-            return (TRUE);
+            return true;
           case 3:
             ActComm.doSay(ch, "I've got a peaceful, easy feeling.", null, 0);
-            return (TRUE);
+            return true;
           default:
-            return (FALSE);
+            return false;
         }
       };
 
@@ -587,7 +585,7 @@ public final class SpecProcs {
         ObjData nextObj;
 
         if (cmd != null || !ch.isAwake()) {
-          return (FALSE);
+          return false;
         }
 
         for (i = game.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
@@ -602,10 +600,10 @@ public final class SpecProcs {
             objToRoom(temp, ch.getInRoom());
           }
           extractObj(i);
-          return (TRUE);
+          return true;
         }
 
-        return (FALSE);
+        return false;
       };
 
   public static final Special janitor =
@@ -613,7 +611,7 @@ public final class SpecProcs {
         ObjData i;
 
         if (cmd != null || !ch.isAwake()) {
-          return (FALSE);
+          return false;
         }
 
         for (i = game.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
@@ -626,10 +624,10 @@ public final class SpecProcs {
           act("$n picks up some trash.", false, ch, null, null, TO_ROOM);
           objFromRoom(i);
           objToChar(i, ch);
-          return (TRUE);
+          return true;
         }
 
-        return (FALSE);
+        return false;
       };
 
   public static final Special cityguard =
@@ -641,7 +639,7 @@ public final class SpecProcs {
         int minCha;
 
         if (cmd != null || !ch.isAwake() || ch.getFighting() != null) {
-          return (FALSE);
+          return false;
         }
 
         maxEvil = 1000;
@@ -662,7 +660,7 @@ public final class SpecProcs {
                 null,
                 TO_ROOM);
             Fight.hit(ch, tch, TYPE_UNDEFINED);
-            return (TRUE);
+            return true;
           }
 
           if (!tch.isNpc() && tch.isPlayerFlagged(PlayerFlag.THIEF)) {
@@ -674,7 +672,7 @@ public final class SpecProcs {
                 null,
                 TO_ROOM);
             Fight.hit(ch, tch, TYPE_UNDEFINED);
-            return (TRUE);
+            return true;
           }
 
           if (tch.getFighting() != null
@@ -699,7 +697,7 @@ public final class SpecProcs {
               null,
               TO_ROOM);
           Fight.hit(ch, evil, TYPE_UNDEFINED);
-          return (TRUE);
+          return true;
         }
 
         /* Reward the socially inept. */
@@ -712,11 +710,11 @@ public final class SpecProcs {
             String spitbuf = strlcpyCopy(spittle.getName(), MAX_NAME_LENGTH + 1);
 
             ActSocial.doAction(ch, spitbuf, game.cityguardSpitSocial, 0);
-            return (TRUE);
+            return true;
           }
         }
 
-        return (FALSE);
+        return false;
       };
 
   public static int PET_PRICE(CharData pet) {
@@ -742,18 +740,18 @@ public final class SpecProcs {
             }
             sendToChar(ch, "%8d - %s\r\n", PET_PRICE(pet), pet.getName());
           }
-          return (TRUE);
+          return true;
         } else if (Command.is(cmd, "buy")) {
 
           twoArguments(argument, buf, petName);
 
           if ((pet = getCharRoom(buf.toString(), null, petRoom)) == null || !pet.isNpc()) {
             sendToChar(ch, "There is no such pet!\r\n");
-            return (TRUE);
+            return true;
           }
           if (ch.getGold() < PET_PRICE(pet)) {
             sendToChar(ch, "You don't have enough gold!\r\n");
-            return (TRUE);
+            return true;
           }
           ch.setGold(ch.getGold() - PET_PRICE(pet));
 
@@ -783,11 +781,11 @@ public final class SpecProcs {
           sendToChar(ch, "May you enjoy your pet.\r\n");
           act("$n buys $N as a pet.", false, ch, null, pet, TO_ROOM);
 
-          return (TRUE);
+          return true;
         }
 
         /* All commands except list and buy */
-        return (FALSE);
+        return false;
       };
 
   /* ********************************************************************
@@ -804,37 +802,37 @@ public final class SpecProcs {
           } else {
             sendToChar(ch, "You currently have no money deposited.\r\n");
           }
-          return (TRUE);
+          return true;
         } else if (Command.is(cmd, "deposit")) {
           if ((amount = Db.atoi(argument)) <= 0) {
             sendToChar(ch, "How much do you want to deposit?\r\n");
-            return (TRUE);
+            return true;
           }
           if (ch.getGold() < amount) {
             sendToChar(ch, "You don't have that many coins!\r\n");
-            return (TRUE);
+            return true;
           }
           ch.setGold(ch.getGold() - amount);
           ch.setBankGold(ch.getBankGold() + amount);
           sendToChar(ch, "You deposit %d coins.\r\n", amount);
           act("$n makes a bank transaction.", true, ch, null, null, TO_ROOM);
-          return (TRUE);
+          return true;
         } else if (Command.is(cmd, "withdraw")) {
           if ((amount = Db.atoi(argument)) <= 0) {
             sendToChar(ch, "How much do you want to withdraw?\r\n");
-            return (TRUE);
+            return true;
           }
           if (ch.getBankGold() < amount) {
             sendToChar(ch, "You don't have that many coins deposited!\r\n");
-            return (TRUE);
+            return true;
           }
           ch.setGold(ch.getGold() + amount);
           ch.setBankGold(ch.getBankGold() - amount);
           sendToChar(ch, "You withdraw %d coins.\r\n", amount);
           act("$n makes a bank transaction.", true, ch, null, null, TO_ROOM);
-          return (TRUE);
+          return true;
         } else {
-          return (FALSE);
+          return false;
         }
       };
 }

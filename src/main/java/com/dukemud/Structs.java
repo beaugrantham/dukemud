@@ -57,7 +57,7 @@ public final class Structs {
    * for CircleMUD to be complete but we refuse to break binary file
    * compatibility.
    */
-  public static final int USE_AUTOEQ = 0; /* TRUE/FALSE aren't defined yet. */
+  public static final int USE_AUTOEQ = 0;
 
   /* preamble *************************************************************/
 
@@ -196,7 +196,7 @@ public final class Structs {
   /* SPECIAL(name): int name(struct char_data *ch, void *me, int cmd, char *argument) */
   @FunctionalInterface
   public interface Special {
-    int call(CharData ch, Object me, Command cmd, String argument);
+    boolean call(CharData ch, Object me, Command cmd, String argument);
   }
 
   /*
