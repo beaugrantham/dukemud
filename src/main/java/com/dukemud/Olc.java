@@ -126,7 +126,7 @@ public final class Olc {
         if (argument.length() > 0 && isdigit(argument.charAt(0))) {
           /* room specified.  take the numeric argument off */
           argument = oneArgument(argument, arg);
-          if (isNumber(arg.toString()) == 0) {
+          if (!isNumber(arg.toString())) {
             Comm.sendToChar(ch, "Invalid room vnum '%s'.\r\n", arg.toString());
             return;
           }
@@ -145,7 +145,7 @@ public final class Olc {
         break;
       case OLC_MOB:
         argument = oneArgument(argument, arg);
-        if (isNumber(arg.toString()) == 0) {
+        if (!isNumber(arg.toString())) {
           Comm.sendToChar(ch, "Invalid mob vnum '%s'.\r\n", arg.toString());
           return;
         }
@@ -158,7 +158,7 @@ public final class Olc {
         break;
       case OLC_OBJ:
         argument = oneArgument(argument, arg);
-        if (isNumber(arg.toString()) == 0) {
+        if (!isNumber(arg.toString())) {
           Comm.sendToChar(ch, "Invalid obj vnum '%s'\r\n", arg.toString());
           return;
         }
@@ -178,7 +178,7 @@ public final class Olc {
       return;
     }
 
-    if (canModify(ch, vnum) == 0) {
+    if (!canModify(ch, vnum)) {
       Comm.sendToChar(ch, "You can't modify that.\r\n");
       return;
     }
@@ -299,8 +299,8 @@ public final class Olc {
   }
 
   /* can_modify: determine if a particular char can modify a vnum */
-  public static int canModify(CharData ch, int vnum) {
-    return (1);
+  public static boolean canModify(CharData ch, int vnum) {
+    return true;
   }
 
   /* generic fn for modifying a string */

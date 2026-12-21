@@ -129,7 +129,7 @@ public final class Alias {
   public static void deleteAliases(String charname) {
     StringBuilder filename = new StringBuilder();
 
-    if (getFilename(filename, 4096, ALIAS_FILE, charname) == 0) {
+    if (!getFilename(filename, 4096, ALIAS_FILE, charname)) {
       return;
     }
 

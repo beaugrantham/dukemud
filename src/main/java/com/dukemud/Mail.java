@@ -382,7 +382,7 @@ public final class Mail {
    * This is called once during boot-up.  It scans through the mail file
    * and indexes all entries currently in the mail file.
    */
-  public static int scanFile() {
+  public static boolean scanFile() {
     CFile mailFile;
     HeaderBlockType nextBlock = new HeaderBlockType();
     int totalMessages = 0;
@@ -392,7 +392,7 @@ public final class Mail {
     if ((mailFile = CFile.fopen(MAIL_FILE, "rb")) == null) {
       log("   Mail file non-existant... creating new file.");
       touch(MAIL_FILE);
-      return (1);
+      return true;
     }
     /* fread(&next_block, sizeof(header_block_type), 1, mail_file) is 1 only for a whole block */
     while (true) {
@@ -416,10 +416,10 @@ public final class Mail {
     if ((game.fileEndPos % BLOCK_SIZE) != 0) {
       log("SYSERR: Error booting mail system -- Mail file corrupt!");
       log("SYSERR: Mail disabled!");
-      return (0);
+      return false;
     }
     log("   Mail file read -- %d messages.", totalMessages);
-    return (1);
+    return true;
   } /* end of scan_file */
 
   /*

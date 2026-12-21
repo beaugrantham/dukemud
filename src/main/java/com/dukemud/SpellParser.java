@@ -181,7 +181,7 @@ public final class SpellParser {
     String tempbuf;
 
     for (skindex = 1; skindex <= TOP_SPELL_DEFINE; skindex++) {
-      if (Interpreter.isAbbrev(name, spellInfo[skindex].name) != 0) {
+      if (Interpreter.isAbbrev(name, spellInfo[skindex].name)) {
         return skindex;
       }
 
@@ -190,7 +190,7 @@ public final class SpellParser {
       temp = Interpreter.anyOneArg(tempbuf, first);
       temp2 = Interpreter.anyOneArg(name, first2);
       while (first.length() > 0 && first2.length() > 0 && ok) {
-        if (Interpreter.isAbbrev(first2.toString(), first.toString()) == 0) {
+        if (!Interpreter.isAbbrev(first2.toString(), first.toString())) {
           ok = false;
         }
         temp = Interpreter.anyOneArg(temp, first);
@@ -1614,7 +1614,7 @@ public final class SpellParser {
     /* You throws the dice and you takes your chances.. 101% is total failure */
     if (randNumber(0, 101) > ch.getSkill(spellnum)) {
       ch.setWaitState(PULSE_VIOLENCE);
-      if (tch == null || Fight.skillMessage(0, ch, tch, spellnum) == 0) {
+      if (tch == null || !Fight.skillMessage(0, ch, tch, spellnum)) {
         Comm.sendToChar(ch, "You lost your concentration!\r\n");
       }
       if (mana > 0) {

@@ -640,7 +640,7 @@ public final class Fight {
    *  message for doing damage with a spell or skill
    *  C3.0: Also used for weapon damage on miss and death blows
    */
-  public static int skillMessage(int dam, CharData ch, CharData vict, int attacktype) {
+  public static boolean skillMessage(int dam, CharData ch, CharData vict, int attacktype) {
     int i;
     int j;
     int nr;
@@ -703,10 +703,10 @@ public final class Fight {
 
           Comm.act(msg.missMsg.roomMsg, FALSE, ch, weap, vict, Comm.TO_NOTVICT);
         }
-        return 1;
+        return true;
       }
     }
-    return 0;
+    return false;
   }
 
   /*
@@ -810,7 +810,7 @@ public final class Fight {
       skillMessage(dam, ch, victim, attacktype);
     } else {
       if (victim.getPos() == Position.DEAD || dam == 0) {
-        if (skillMessage(dam, ch, victim, attacktype) == 0) {
+        if (!skillMessage(dam, ch, victim, attacktype)) {
           damMessage(dam, ch, victim, attacktype);
         }
       } else {

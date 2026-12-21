@@ -630,7 +630,8 @@ public final class Utils {
     return lines;
   }
 
-  public static int getFilename(StringBuilder filename, int fbufsize, int mode, String origName) {
+  public static boolean getFilename(
+      StringBuilder filename, int fbufsize, int mode, String origName) {
     String prefix;
     String middle;
     String suffix;
@@ -640,7 +641,7 @@ public final class Utils {
       log(
           "SYSERR: NULL pointer or empty string passed to get_filename(), %p or %p.",
           origName, filename);
-      return 0;
+      return false;
     }
 
     switch (mode) {
@@ -657,7 +658,7 @@ public final class Utils {
         suffix = Db.SUF_TEXT;
         break;
       default:
-        return 0;
+        return false;
     }
 
     StringBuilder nm = new StringBuilder();
@@ -712,7 +713,7 @@ public final class Utils {
     filename.append(
         strlcpyCopy(
             Printf.format("%s%s" + Db.SLASH + "%s.%s", prefix, middle, name, suffix), fbufsize));
-    return 1;
+    return true;
   }
 
   public static int numPcInRoom(RoomData room) {

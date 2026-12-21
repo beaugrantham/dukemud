@@ -63,18 +63,18 @@ public final class Graph {
     return game.world[x].exit(y).isFlagged(ExitFlag.CLOSED);
   }
 
-  public static int VALID_EDGE(int x, Direction y) {
+  public static boolean VALID_EDGE(int x, Direction y) {
     if (game.world[x].exit(y) == null || TOROOM(x, y) == NOWHERE) {
-      return 0;
+      return false;
     }
     if (!Config.trackThroughDoors && IS_CLOSED(x, y)) {
-      return 0;
+      return false;
     }
     if (game.world[TOROOM(x, y)].isFlagged(RoomFlag.NOTRACK) || IS_MARKED(TOROOM(x, y))) {
-      return 0;
+      return false;
     }
 
-    return 1;
+    return true;
   }
 
   public static void bfsEnqueue(int room, int dir) {
@@ -132,7 +132,7 @@ public final class Graph {
 
     /* first, enqueue the first steps, saving which direction we're going. */
     for (Direction d : Direction.values()) {
-      if (VALID_EDGE(src, d) != 0) {
+      if (VALID_EDGE(src, d)) {
         MARK(TOROOM(src, d));
         bfsEnqueue(TOROOM(src, d), d.value());
       }
@@ -146,7 +146,7 @@ public final class Graph {
         return (currDir);
       } else {
         for (Direction d : Direction.values()) {
-          if (VALID_EDGE(game.queueHead.room, d) != 0) {
+          if (VALID_EDGE(game.queueHead.room, d)) {
             MARK(TOROOM(game.queueHead.room, d));
             bfsEnqueue(TOROOM(game.queueHead.room, d), game.queueHead.dir);
           }

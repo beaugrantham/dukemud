@@ -714,14 +714,14 @@ public final class ActInformative {
       }
       if (arg.length() == 0) /* "look" alone, without an argument at all */ {
         lookAtRoom(ch, true);
-      } else if (Interpreter.isAbbrev(arg.toString(), "in") != 0) {
+      } else if (Interpreter.isAbbrev(arg.toString(), "in")) {
         lookInObj(ch, arg2.toString());
       }
       /* did the char type 'look <direction>?' */
       else if ((lookDir = Direction.fromValue(Interpreter.searchBlock(arg, Direction.NAMES, FALSE)))
           != null) {
         lookInDirection(ch, lookDir);
-      } else if (Interpreter.isAbbrev(arg.toString(), "at") != 0) {
+      } else if (Interpreter.isAbbrev(arg.toString(), "at")) {
         lookAtTarget(ch, arg2.toString());
       } else {
         lookAtTarget(ch, arg.toString());

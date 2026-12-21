@@ -196,10 +196,10 @@ public final class Comm {
    * NOTE: 'dest' must be at least MAX_INPUT_LENGTH big.
    * Java: the dequeued text is placed in 'dest' (cleared first); 'aliased' receives the flag.
    */
-  public static int getFromQ(TxtQ queue, StringBuilder dest, IntRef aliased) {
+  public static boolean getFromQ(TxtQ queue, StringBuilder dest, IntRef aliased) {
     /* queue empty? */
     if (queue.head == null) {
-      return 0;
+      return false;
     }
 
     dest.setLength(0);
@@ -208,7 +208,7 @@ public final class Comm {
 
     queue.head = queue.head.next;
 
-    return 1;
+    return true;
   }
 
   /* Empty the queues before closing connection */
@@ -586,7 +586,7 @@ public final class Comm {
 
         commandln = Interpreter.skipSpaces(commandln);
         for (; cnt != startingPos; cnt--) {
-          if (t.history[cnt] != null && Interpreter.isAbbrev(commandln, t.history[cnt]) != 0) {
+          if (t.history[cnt] != null && Interpreter.isAbbrev(commandln, t.history[cnt])) {
             tmp.setLength(0);
             tmp.append(t.history[cnt]);
             t.lastInput = tmp.toString();
@@ -1449,7 +1449,7 @@ public final class Comm {
           }
         }
 
-        if (getFromQ(d.input, comm, aliased) == 0) {
+        if (!getFromQ(d.input, comm, aliased)) {
           continue;
         }
 

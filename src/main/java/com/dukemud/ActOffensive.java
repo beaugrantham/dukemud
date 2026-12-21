@@ -229,7 +229,7 @@ public final class ActOffensive {
     if (name.length() == 0 || message.length() == 0) {
       Comm.sendToChar(ch, "Order who to do what?\r\n");
     } else if ((vict = getCharVis(ch, name.toString(), null, FIND_CHAR_ROOM)) == null
-        && Interpreter.isAbbrev(name.toString(), "followers") == 0) {
+        && !Interpreter.isAbbrev(name.toString(), "followers")) {
       Comm.sendToChar(ch, "That person isn't here.\r\n");
     } else if (ch == vict) {
       Comm.sendToChar(ch, "You obviously suffer from skitzofrenia.\r\n");
@@ -289,7 +289,7 @@ public final class ActOffensive {
       if (ch.canGo(attempt) && !game.world[ch.exit(attempt).toRoom].isFlagged(RoomFlag.DEATH)) {
         Comm.act("$n panics, and attempts to flee!", Utils.TRUE, ch, null, null, Comm.TO_ROOM);
         wasFighting = ch.getFighting();
-        if (ActMovement.doSimpleMove(ch, attempt, Utils.TRUE) != 0) {
+        if (ActMovement.doSimpleMove(ch, attempt, Utils.TRUE)) {
           Comm.sendToChar(ch, "You flee head over heels.\r\n");
           if (wasFighting != null && !ch.isNpc()) {
             loss = wasFighting.getMaxHit() - wasFighting.getHit();
