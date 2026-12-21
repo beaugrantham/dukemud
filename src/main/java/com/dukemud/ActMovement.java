@@ -125,7 +125,7 @@ public final class ActMovement {
 
     /* if this room or the one we're going to needs a boat, check for one */
     if ((SECT(ch.getInRoom()) == SectorType.WATER_NOSWIM)
-        || (SECT(ch.exit(dir).toRoom) == SectorType.WATER_NOSWIM)) {
+        || (SECT(ch.exit(dir).getToRoom()) == SectorType.WATER_NOSWIM)) {
       if (!hasBoat(ch)) {
         Comm.sendToChar(ch, "You need a boat to go there.\r\n");
         return false;
@@ -135,7 +135,7 @@ public final class ActMovement {
     /* move points needed is avg. move loss for src and destination sect type */
     needMovement =
         (movementLoss[SECT(ch.getInRoom()).value()]
-                + movementLoss[SECT(ch.exit(dir).toRoom).value()])
+                + movementLoss[SECT(ch.exit(dir).getToRoom()).value()])
             / 2;
 
     if (ch.getMove() < needMovement && !ch.isNpc()) {
@@ -148,13 +148,13 @@ public final class ActMovement {
       return false;
     }
     if (game.world[ch.getInRoom()].isFlagged(RoomFlag.ATRIUM)) {
-      if (!House.houseCanEnter(ch, GET_ROOM_VNUM(ch.exit(dir).toRoom))) {
+      if (!House.houseCanEnter(ch, GET_ROOM_VNUM(ch.exit(dir).getToRoom()))) {
         Comm.sendToChar(ch, "That's private property -- no trespassing!\r\n");
         return false;
       }
     }
-    if (game.world[ch.exit(dir).toRoom].isFlagged(RoomFlag.TUNNEL)
-        && numPcInRoom(game.world[ch.exit(dir).toRoom]) >= Config.tunnelSize) {
+    if (game.world[ch.exit(dir).getToRoom()].isFlagged(RoomFlag.TUNNEL)
+        && numPcInRoom(game.world[ch.exit(dir).getToRoom()]) >= Config.tunnelSize) {
       if (Config.tunnelSize > 1) {
         Comm.sendToChar(ch, "There isn't enough room for you to go there!\r\n");
       } else {
@@ -163,7 +163,8 @@ public final class ActMovement {
       return false;
     }
     /* Mortals and low level gods cannot enter greater god rooms. */
-    if (game.world[ch.exit(dir).toRoom].isFlagged(RoomFlag.GODROOM) && ch.getLevel() < LVL_GRGOD) {
+    if (game.world[ch.exit(dir).getToRoom()].isFlagged(RoomFlag.GODROOM)
+        && ch.getLevel() < LVL_GRGOD) {
       Comm.sendToChar(ch, "You aren't godly enough to use that room!\r\n");
       return false;
     }
@@ -179,7 +180,7 @@ public final class ActMovement {
     }
     wasIn = ch.getInRoom();
     charFromRoom(ch);
-    charToRoom(ch, game.world[wasIn].exit(dir).toRoom);
+    charToRoom(ch, game.world[wasIn].exit(dir).getToRoom());
 
     if (!ch.isAffectFlagged(AffectFlag.SNEAK)) {
       Comm.act("$n has arrived.", true, ch, null, null, Comm.TO_ROOM);
@@ -205,11 +206,11 @@ public final class ActMovement {
 
     if (ch == null || dir == null || ch.getFighting() != null) {
       return false;
-    } else if (ch.exit(dir) == null || ch.exit(dir).toRoom == NOWHERE) {
+    } else if (ch.exit(dir) == null || ch.exit(dir).getToRoom() == NOWHERE) {
       Comm.sendToChar(ch, "Alas, you cannot go that way...\r\n");
     } else if (ch.exit(dir).isFlagged(ExitFlag.CLOSED)) {
-      if (ch.exit(dir).keyword != null) {
-        Comm.sendToChar(ch, "The %s seems to be closed.\r\n", fname(ch.exit(dir).keyword));
+      if (ch.exit(dir).getKeyword() != null) {
+        Comm.sendToChar(ch, "The %s seems to be closed.\r\n", fname(ch.exit(dir).getKeyword()));
       } else {
         Comm.sendToChar(ch, "It seems to be closed.\r\n");
       }
@@ -224,11 +225,11 @@ public final class ActMovement {
       }
 
       for (k = ch.getFollowers(); k != null; k = next) {
-        next = k.next;
-        if ((k.follower.getInRoom() == wasIn)
-            && (k.follower.getPos().isAtLeast(Position.STANDING))) {
-          Comm.act("You follow $N.\r\n", false, k.follower, null, ch, Comm.TO_CHAR);
-          performMove(k.follower, dir, true);
+        next = k.getNext();
+        if ((k.getFollower().getInRoom() == wasIn)
+            && (k.getFollower().getPos().isAtLeast(Position.STANDING))) {
+          Comm.act("You follow $N.\r\n", false, k.getFollower(), null, ch, Comm.TO_CHAR);
+          performMove(k.getFollower(), dir, true);
         }
       }
       return true;
@@ -260,8 +261,8 @@ public final class ActMovement {
       }
       if (ch.exit(door) != null) {
         /* Braces added according to indent. -gg */
-        if (ch.exit(door).keyword != null) {
-          if (isname(type, ch.exit(door).keyword) != 0) {
+        if (ch.exit(door).getKeyword() != null) {
+          if (isname(type, ch.exit(door).getKeyword()) != 0) {
             return door;
           } else {
             Comm.sendToChar(ch, "I see no %s there.\r\n", type);
@@ -282,8 +283,8 @@ public final class ActMovement {
       }
       for (Direction d : Direction.values()) {
         if (ch.exit(d) != null) {
-          if (ch.exit(d).keyword != null) {
-            if (isname(type, ch.exit(d).keyword) != 0) {
+          if (ch.exit(d).getKeyword() != null) {
+            if (isname(type, ch.exit(d).getKeyword()) != 0) {
               return d;
             }
           }
@@ -379,9 +380,9 @@ public final class ActMovement {
     RoomDirectionData back = null;
 
     buf = Printf.format("$n %ss ", cmdDoor[scmd]);
-    if (obj == null && ((otherRoom = ch.exit(door).toRoom) != NOWHERE)) {
+    if (obj == null && ((otherRoom = ch.exit(door).getToRoom()) != NOWHERE)) {
       if ((back = game.world[otherRoom].exit(door.opposite())) != null) {
-        if (back.toRoom != ch.getInRoom()) {
+        if (back.getToRoom() != ch.getInRoom()) {
           back = null;
         }
       }
@@ -438,17 +439,17 @@ public final class ActMovement {
             + Printf.format(
                 "%s%s.",
                 obj != null ? "" : "the ",
-                obj != null ? "$p" : ch.exit(door).keyword != null ? "$F" : "door");
+                obj != null ? "$p" : ch.exit(door).getKeyword() != null ? "$F" : "door");
     if (obj == null || obj.getInRoom() != NOWHERE) {
-      Comm.act(buf, false, ch, obj, obj != null ? null : ch.exit(door).keyword, Comm.TO_ROOM);
+      Comm.act(buf, false, ch, obj, obj != null ? null : ch.exit(door).getKeyword(), Comm.TO_ROOM);
     }
 
     /* Notify the other room */
     if (back != null && (scmd == Interpreter.SCMD_OPEN || scmd == Interpreter.SCMD_CLOSE)) {
       Comm.sendToRoom(
-          ch.exit(door).toRoom,
+          ch.exit(door).getToRoom(),
           "The %s is %s%s from the other side.",
-          back.keyword != null ? fname(back.keyword) : "door",
+          back.getKeyword() != null ? fname(back.getKeyword()) : "door",
           cmdDoor[scmd],
           scmd == Interpreter.SCMD_CLOSE ? "d" : "ed");
     }
@@ -511,7 +512,7 @@ public final class ActMovement {
   }
 
   private static int DOOR_KEY(CharData ch, ObjData obj, Direction door) {
-    return obj != null ? obj.getVal(2) : ch.exit(door).key;
+    return obj != null ? obj.getVal(2) : ch.exit(door).getKey();
   }
 
   public static void doGenDoor(CharData ch, String argument, Command cmd, int subcmd) {
@@ -564,8 +565,8 @@ public final class ActMovement {
       /* an argument was supplied, search for door keyword */
       for (Direction door : Direction.values()) {
         if (ch.exit(door) != null) {
-          if (ch.exit(door).keyword != null) {
-            if (strCmp(ch.exit(door).keyword, buf.toString()) == 0) {
+          if (ch.exit(door).getKeyword() != null) {
+            if (strCmp(ch.exit(door).getKeyword(), buf.toString()) == 0) {
               performMove(ch, door, true);
               return;
             }
@@ -579,9 +580,9 @@ public final class ActMovement {
       /* try to locate an entrance */
       for (Direction door : Direction.values()) {
         if (ch.exit(door) != null) {
-          if (ch.exit(door).toRoom != NOWHERE) {
+          if (ch.exit(door).getToRoom() != NOWHERE) {
             if (!ch.exit(door).isFlagged(ExitFlag.CLOSED)
-                && game.world[ch.exit(door).toRoom].isFlagged(RoomFlag.INDOORS)) {
+                && game.world[ch.exit(door).getToRoom()].isFlagged(RoomFlag.INDOORS)) {
               performMove(ch, door, true);
               return;
             }
@@ -598,9 +599,9 @@ public final class ActMovement {
     } else {
       for (Direction door : Direction.values()) {
         if (ch.exit(door) != null) {
-          if (ch.exit(door).toRoom != NOWHERE) {
+          if (ch.exit(door).getToRoom() != NOWHERE) {
             if (!ch.exit(door).isFlagged(ExitFlag.CLOSED)
-                && !game.world[ch.exit(door).toRoom].isFlagged(RoomFlag.INDOORS)) {
+                && !game.world[ch.exit(door).getToRoom()].isFlagged(RoomFlag.INDOORS)) {
               performMove(ch, door, true);
               return;
             }

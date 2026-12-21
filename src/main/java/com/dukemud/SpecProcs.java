@@ -275,11 +275,11 @@ public final class SpecProcs {
   public static final Special mayor =
       (ch, me, cmd, argument) -> {
         if (!game.mayorMove) {
-          if (game.timeInfo.hours == 6) {
+          if (game.timeInfo.getHours() == 6) {
             game.mayorMove = true;
             game.mayorPath = mayorOpenPath;
             game.mayorPathIndex = 0;
-          } else if (game.timeInfo.hours == 20) {
+          } else if (game.timeInfo.getHours() == 20) {
             game.mayorMove = true;
             game.mayorPath = mayorClosePath;
             game.mayorPathIndex = 0;

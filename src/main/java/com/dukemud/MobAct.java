@@ -105,9 +105,9 @@ public final class MobAct {
           && (ch.getPos() == Position.STANDING)
           && ((door = Direction.fromValue(randNumber(0, 18))) != null)
           && ch.canGo(door)
-          && !game.world[ch.exit(door).toRoom].isFlagged(RoomFlag.NOMOB, RoomFlag.DEATH)
+          && !game.world[ch.exit(door).getToRoom()].isFlagged(RoomFlag.NOMOB, RoomFlag.DEATH)
           && (!ch.isMobFlagged(MobFlag.STAY_ZONE)
-              || (game.world[ch.exit(door).toRoom].getZone()
+              || (game.world[ch.exit(door).getToRoom()].getZone()
                   == game.world[ch.getInRoom()].getZone()))) {
         ActMovement.performMove(ch, door, true);
       }
@@ -152,8 +152,8 @@ public final class MobAct {
             continue;
           }
 
-          for (names = ch.getMemory(); names != null && !found; names = names.next) {
-            if (names.id != vict.getIdnum()) {
+          for (names = ch.getMemory(); names != null && !found; names = names.getNext()) {
+            if (names.getId() != vict.getIdnum()) {
               continue;
             }
 
@@ -231,16 +231,16 @@ public final class MobAct {
       return;
     }
 
-    for (tmp = ch.getMemory(); tmp != null && !present; tmp = tmp.next) {
-      if (tmp.id == victim.getIdnum()) {
+    for (tmp = ch.getMemory(); tmp != null && !present; tmp = tmp.getNext()) {
+      if (tmp.getId() == victim.getIdnum()) {
         present = true;
       }
     }
 
     if (!present) {
       tmp = new MemoryRec();
-      tmp.next = ch.getMemory();
-      tmp.id = victim.getIdnum();
+      tmp.setNext(ch.getMemory());
+      tmp.setId(victim.getIdnum());
       ch.setMemory(tmp);
     }
   }
@@ -254,9 +254,9 @@ public final class MobAct {
       return;
     }
 
-    while (curr != null && curr.id != victim.getIdnum()) {
+    while (curr != null && curr.getId() != victim.getIdnum()) {
       prev = curr;
-      curr = curr.next;
+      curr = curr.getNext();
     }
 
     if (curr == null) {
@@ -264,9 +264,9 @@ public final class MobAct {
     } /* person wasn't there at all. */
 
     if (curr == ch.getMemory()) {
-      ch.setMemory(curr.next);
+      ch.setMemory(curr.getNext());
     } else {
-      prev.next = curr.next;
+      prev.setNext(curr.getNext());
     }
   }
 

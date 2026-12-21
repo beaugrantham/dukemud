@@ -130,7 +130,7 @@ public final class House {
   }
 
   public static int TOROOM(int room, Direction dir) {
-    return game.world[room].exit(dir) != null ? game.world[room].exit(dir).toRoom : NOWHERE;
+    return game.world[room].exit(dir) != null ? game.world[room].exit(dir).getToRoom() : NOWHERE;
   }
 
   /* local globals */

@@ -178,17 +178,18 @@ public final class Comm {
   public static void writeToQ(String txt, TxtQ queue, int aliased) {
     TxtBlock newt = new TxtBlock();
 
-    newt.text = txt.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
-    newt.aliased = aliased;
+    newt.setText(txt.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1));
+    newt.setAliased(aliased);
 
     /* queue empty? */
-    if (queue.head == null) {
-      newt.next = null;
-      queue.head = queue.tail = newt;
+    if (queue.getHead() == null) {
+      newt.setNext(null);
+      queue.setTail(newt);
+      queue.setHead(newt);
     } else {
-      queue.tail.next = newt;
-      queue.tail = newt;
-      newt.next = null;
+      queue.getTail().setNext(newt);
+      queue.setTail(newt);
+      newt.setNext(null);
     }
   }
 
@@ -198,15 +199,16 @@ public final class Comm {
    */
   public static boolean getFromQ(TxtQ queue, StringBuilder dest, IntRef aliased) {
     /* queue empty? */
-    if (queue.head == null) {
+    if (queue.getHead() == null) {
       return false;
     }
 
     dest.setLength(0);
-    dest.append(new String(queue.head.text, java.nio.charset.StandardCharsets.ISO_8859_1));
-    aliased.value = queue.head.aliased;
+    dest.append(
+        new String(queue.getHead().getText(), java.nio.charset.StandardCharsets.ISO_8859_1));
+    aliased.value = queue.getHead().getAliased();
 
-    queue.head = queue.head.next;
+    queue.setHead(queue.getHead().getNext());
 
     return true;
   }
@@ -214,8 +216,8 @@ public final class Comm {
   /* Empty the queues before closing connection */
   public static void flushQueues(DescriptorData d) {
     d.setLargeOutbuf(null);
-    while (d.getInput().head != null) {
-      d.getInput().head = d.getInput().head.next;
+    while (d.getInput().getHead() != null) {
+      d.getInput().setHead(d.getInput().getHead().getNext());
     }
   }
 

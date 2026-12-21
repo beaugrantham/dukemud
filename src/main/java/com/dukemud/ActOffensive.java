@@ -253,11 +253,11 @@ public final class ActOffensive {
         String buf = Printf.format("$n issues the order '%s'.", message);
         Comm.act(buf, false, ch, null, null, Comm.TO_ROOM);
 
-        for (k = ch.getFollowers(); k != null; k = k.next) {
-          if (ch.getInRoom() == k.follower.getInRoom()) {
-            if (k.follower.isAffectFlagged(AffectFlag.CHARM)) {
+        for (k = ch.getFollowers(); k != null; k = k.getNext()) {
+          if (ch.getInRoom() == k.getFollower().getInRoom()) {
+            if (k.getFollower().isAffectFlagged(AffectFlag.CHARM)) {
               found = true;
-              Interpreter.commandInterpreter(k.follower, message.toString());
+              Interpreter.commandInterpreter(k.getFollower(), message.toString());
             }
           }
         }
@@ -285,7 +285,8 @@ public final class ActOffensive {
       attempt =
           Direction.fromValue(
               Utils.randNumber(0, Structs.NUM_OF_DIRS - 1)); /* Select a random direction */
-      if (ch.canGo(attempt) && !game.world[ch.exit(attempt).toRoom].isFlagged(RoomFlag.DEATH)) {
+      if (ch.canGo(attempt)
+          && !game.world[ch.exit(attempt).getToRoom()].isFlagged(RoomFlag.DEATH)) {
         Comm.act("$n panics, and attempts to flee!", true, ch, null, null, Comm.TO_ROOM);
         wasFighting = ch.getFighting();
         if (ActMovement.doSimpleMove(ch, attempt, true)) {

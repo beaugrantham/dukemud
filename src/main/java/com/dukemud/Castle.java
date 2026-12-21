@@ -473,15 +473,15 @@ public final class Castle {
   public static final Special kingWelmar =
       (ch, me, cmd, argument) -> {
         if (!game.kingMove) {
-          if (game.timeInfo.hours == 8 && ch.getInRoom() == castleRealRoom(51)) {
+          if (game.timeInfo.getHours() == 8 && ch.getInRoom() == castleRealRoom(51)) {
             game.kingMove = true;
             game.kingPath = kingThronePath;
             game.kingPathIndex = 0;
-          } else if (game.timeInfo.hours == 21 && ch.getInRoom() == castleRealRoom(17)) {
+          } else if (game.timeInfo.getHours() == 21 && ch.getInRoom() == castleRealRoom(17)) {
             game.kingMove = true;
             game.kingPath = kingBedroomPath;
             game.kingPathIndex = 0;
-          } else if (game.timeInfo.hours == 12 && ch.getInRoom() == castleRealRoom(17)) {
+          } else if (game.timeInfo.getHours() == 12 && ch.getInRoom() == castleRealRoom(17)) {
             game.kingMove = true;
             game.kingPath = kingMonologPath;
             game.kingPathIndex = 0;

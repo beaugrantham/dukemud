@@ -56,7 +56,7 @@ public final class Graph {
   }
 
   private static int TOROOM(int x, Direction y) {
-    return game.world[x].exit(y).toRoom;
+    return game.world[x].exit(y).getToRoom();
   }
 
   private static boolean IS_CLOSED(int x, Direction y) {

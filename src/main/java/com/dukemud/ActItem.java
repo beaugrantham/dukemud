@@ -976,10 +976,10 @@ public final class ActItem {
       Comm.sendToChar(ch, "Oops, it tasted rather strange!\r\n");
       Comm.act("$n chokes and utters some strange sounds.", true, ch, null, null, Comm.TO_ROOM);
 
-      af.type = SPELL_POISON;
-      af.duration = amount * 3;
-      af.modifier = 0;
-      af.location = ApplyType.NONE;
+      af.setType(SPELL_POISON);
+      af.setDuration(amount * 3);
+      af.setModifier(0);
+      af.setLocation(ApplyType.NONE);
       af.flags(Flags.of(AffectFlag.POISON));
       affectJoin(ch, af, false, false, false, false);
     }
@@ -1050,10 +1050,10 @@ public final class ActItem {
       Comm.sendToChar(ch, "Oops, that tasted rather strange!\r\n");
       Comm.act("$n coughs and utters some strange sounds.", false, ch, null, null, Comm.TO_ROOM);
 
-      af.type = SPELL_POISON;
-      af.duration = amount * 2;
-      af.modifier = 0;
-      af.location = ApplyType.NONE;
+      af.setType(SPELL_POISON);
+      af.setDuration(amount * 2);
+      af.setModifier(0);
+      af.setLocation(ApplyType.NONE);
       af.flags(Flags.of(AffectFlag.POISON));
       affectJoin(ch, af, false, false, false, false);
     }

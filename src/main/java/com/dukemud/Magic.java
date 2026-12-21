@@ -124,16 +124,18 @@ public final class Magic {
 
     for (i = game.characterList; i != null; i = i.getNext()) {
       for (af = i.getAffected(); af != null; af = next) {
-        next = af.next;
-        if (af.duration >= 1) {
-          af.duration--;
-        } else if (af.duration == -1) /* No action */ {
-          af.duration = -1;
+        next = af.getNext();
+        if (af.getDuration() >= 1) {
+          af.setDuration(af.getDuration() - 1);
+        } else if (af.getDuration() == -1) /* No action */ {
+          af.setDuration(-1);
         } /* GODs only! unlimited */ else {
-          if ((af.type > 0) && (af.type <= Spells.MAX_SPELLS)) {
-            if (af.next == null || (af.next.type != af.type) || (af.next.duration > 0)) {
-              if (SpellParser.spellInfo[af.type].wearOffMsg != null) {
-                sendToChar(i, "%s\r\n", SpellParser.spellInfo[af.type].wearOffMsg);
+          if ((af.getType() > 0) && (af.getType() <= Spells.MAX_SPELLS)) {
+            if (af.getNext() == null
+                || (af.getNext().getType() != af.getType())
+                || (af.getNext().getDuration() > 0)) {
+              if (SpellParser.spellInfo[af.getType()].wearOffMsg != null) {
+                sendToChar(i, "%s\r\n", SpellParser.spellInfo[af.getType()].wearOffMsg);
               }
             }
           }
@@ -346,41 +348,41 @@ public final class Magic {
 
     for (i = 0; i < MAX_SPELL_AFFECTS; i++) {
       af[i] = new AffectedType();
-      af[i].type = spellnum;
+      af[i].setType(spellnum);
       af[i].flags(Flags.none());
-      af[i].modifier = 0;
-      af[i].location = ApplyType.NONE;
+      af[i].setModifier(0);
+      af[i].setLocation(ApplyType.NONE);
     }
 
     switch (spellnum) {
       case SPELL_CHILL_TOUCH:
-        af[0].location = ApplyType.STR;
+        af[0].setLocation(ApplyType.STR);
         if (magSavingthrow(victim, savetype, 0)) {
-          af[0].duration = 1;
+          af[0].setDuration(1);
         } else {
-          af[0].duration = 4;
+          af[0].setDuration(4);
         }
-        af[0].modifier = -1;
+        af[0].setModifier(-1);
         accumDuration = true;
         toVict = "You feel your strength wither!";
         break;
 
       case SPELL_ARMOR:
-        af[0].location = ApplyType.AC;
-        af[0].modifier = -20;
-        af[0].duration = 24;
+        af[0].setLocation(ApplyType.AC);
+        af[0].setModifier(-20);
+        af[0].setDuration(24);
         accumDuration = true;
         toVict = "You feel someone protecting you.";
         break;
 
       case SPELL_BLESS:
-        af[0].location = ApplyType.HITROLL;
-        af[0].modifier = 2;
-        af[0].duration = 6;
+        af[0].setLocation(ApplyType.HITROLL);
+        af[0].setModifier(2);
+        af[0].setDuration(6);
 
-        af[1].location = ApplyType.SAVING_SPELL;
-        af[1].modifier = -1;
-        af[1].duration = 6;
+        af[1].setLocation(ApplyType.SAVING_SPELL);
+        af[1].setModifier(-1);
+        af[1].setDuration(6);
 
         accumDuration = true;
         toVict = "You feel righteous.";
@@ -392,14 +394,14 @@ public final class Magic {
           return;
         }
 
-        af[0].location = ApplyType.HITROLL;
-        af[0].modifier = -4;
-        af[0].duration = 2;
+        af[0].setLocation(ApplyType.HITROLL);
+        af[0].setModifier(-4);
+        af[0].setDuration(2);
         af[0].flags(Flags.of(AffectFlag.BLIND));
 
-        af[1].location = ApplyType.AC;
-        af[1].modifier = 40;
-        af[1].duration = 2;
+        af[1].setLocation(ApplyType.AC);
+        af[1].setModifier(40);
+        af[1].setDuration(2);
         af[1].flags(Flags.of(AffectFlag.BLIND));
 
         toRoom = "$n seems to be blinded!";
@@ -412,14 +414,14 @@ public final class Magic {
           return;
         }
 
-        af[0].location = ApplyType.HITROLL;
-        af[0].duration = 1 + (ch.getLevel() / 2);
-        af[0].modifier = -1;
+        af[0].setLocation(ApplyType.HITROLL);
+        af[0].setDuration(1 + (ch.getLevel() / 2));
+        af[0].setModifier(-1);
         af[0].flags(Flags.of(AffectFlag.CURSE));
 
-        af[1].location = ApplyType.DAMROLL;
-        af[1].duration = 1 + (ch.getLevel() / 2);
-        af[1].modifier = -1;
+        af[1].setLocation(ApplyType.DAMROLL);
+        af[1].setDuration(1 + (ch.getLevel() / 2));
+        af[1].setModifier(-1);
         af[1].flags(Flags.of(AffectFlag.CURSE));
 
         accumDuration = true;
@@ -429,28 +431,28 @@ public final class Magic {
         break;
 
       case SPELL_DETECT_ALIGN:
-        af[0].duration = 12 + level;
+        af[0].setDuration(12 + level);
         af[0].flags(Flags.of(AffectFlag.DETECT_ALIGN));
         accumDuration = true;
         toVict = "Your eyes tingle.";
         break;
 
       case SPELL_DETECT_INVIS:
-        af[0].duration = 12 + level;
+        af[0].setDuration(12 + level);
         af[0].flags(Flags.of(AffectFlag.DETECT_INVIS));
         accumDuration = true;
         toVict = "Your eyes tingle.";
         break;
 
       case SPELL_DETECT_MAGIC:
-        af[0].duration = 12 + level;
+        af[0].setDuration(12 + level);
         af[0].flags(Flags.of(AffectFlag.DETECT_MAGIC));
         accumDuration = true;
         toVict = "Your eyes tingle.";
         break;
 
       case SPELL_INFRAVISION:
-        af[0].duration = 12 + level;
+        af[0].setDuration(12 + level);
         af[0].flags(Flags.of(AffectFlag.INFRAVISION));
         accumDuration = true;
         toVict = "Your eyes glow red.";
@@ -459,9 +461,9 @@ public final class Magic {
 
       case SPELL_INVISIBLE:
         /* C also defaults a null victim to ch here, but victim was checked at the top. */
-        af[0].duration = 12 + (ch.getLevel() / 4);
-        af[0].modifier = -40;
-        af[0].location = ApplyType.AC;
+        af[0].setDuration(12 + (ch.getLevel() / 4));
+        af[0].setModifier(-40);
+        af[0].setLocation(ApplyType.AC);
         af[0].flags(Flags.of(AffectFlag.INVISIBLE));
         accumDuration = true;
         toVict = "You vanish.";
@@ -474,23 +476,23 @@ public final class Magic {
           return;
         }
 
-        af[0].location = ApplyType.STR;
-        af[0].duration = ch.getLevel();
-        af[0].modifier = -2;
+        af[0].setLocation(ApplyType.STR);
+        af[0].setDuration(ch.getLevel());
+        af[0].setModifier(-2);
         af[0].flags(Flags.of(AffectFlag.POISON));
         toVict = "You feel very sick.";
         toRoom = "$n gets violently ill!";
         break;
 
       case SPELL_PROT_FROM_EVIL:
-        af[0].duration = 24;
+        af[0].setDuration(24);
         af[0].flags(Flags.of(AffectFlag.PROTECT_EVIL));
         accumDuration = true;
         toVict = "You feel invulnerable!";
         break;
 
       case SPELL_SANCTUARY:
-        af[0].duration = 4;
+        af[0].setDuration(4);
         af[0].flags(Flags.of(AffectFlag.SANCTUARY));
 
         accumDuration = true;
@@ -509,7 +511,7 @@ public final class Magic {
           return;
         }
 
-        af[0].duration = 4 + (ch.getLevel() / 4);
+        af[0].setDuration(4 + (ch.getLevel() / 4));
         af[0].flags(Flags.of(AffectFlag.SLEEP));
 
         if (victim.getPos().isAbove(Position.SLEEPING)) {
@@ -524,9 +526,9 @@ public final class Magic {
           return;
         }
 
-        af[0].location = ApplyType.STR;
-        af[0].duration = (ch.getLevel() / 2) + 4;
-        af[0].modifier = 1 + (level > 18 ? 1 : 0);
+        af[0].setLocation(ApplyType.STR);
+        af[0].setDuration((ch.getLevel() / 2) + 4);
+        af[0].setModifier(1 + (level > 18 ? 1 : 0));
         accumDuration = true;
         accumAffect = true;
         toVict = "You feel stronger!";
@@ -534,13 +536,13 @@ public final class Magic {
 
       case SPELL_SENSE_LIFE:
         toVict = "Your feel your awareness improve.";
-        af[0].duration = ch.getLevel();
+        af[0].setDuration(ch.getLevel());
         af[0].flags(Flags.of(AffectFlag.SENSE_LIFE));
         accumDuration = true;
         break;
 
       case SPELL_WATERWALK:
-        af[0].duration = 24;
+        af[0].setDuration(24);
         af[0].flags(Flags.of(AffectFlag.WATERWALK));
         accumDuration = true;
         toVict = "You feel webbing between your toes.";
@@ -573,7 +575,7 @@ public final class Magic {
     }
 
     for (i = 0; i < MAX_SPELL_AFFECTS; i++) {
-      if (!af[i].flags().isEmpty() || (af[i].location != ApplyType.NONE)) {
+      if (!af[i].flags().isEmpty() || (af[i].getLocation() != ApplyType.NONE)) {
         Handler.affectJoin(victim, af[i], accumDuration, false, accumAffect, false);
       }
     }
@@ -637,8 +639,8 @@ public final class Magic {
       k = ch;
     }
     for (f = k.getFollowers(); f != null; f = fNext) {
-      fNext = f.next;
-      tch = f.follower;
+      fNext = f.getNext();
+      tch = f.getFollower();
       if (tch.getInRoom() != ch.getInRoom()) {
         continue;
       }

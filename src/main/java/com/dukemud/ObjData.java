@@ -206,11 +206,11 @@ public class ObjData {
 
   /* container flags: kept in value[1] of a container (CONT_*) */
   public Flags<ContainerFlag> containerFlags() {
-    return Flags.fromBits(objFlags.value[1]);
+    return Flags.fromBits(objFlags.getValue(1));
   }
 
   public void containerFlags(Flags<ContainerFlag> f) {
-    objFlags.value[1] = (int) f.bits();
+    objFlags.setValue(1, (int) f.bits());
   }
 
   /** True if any of the flags is set. */
@@ -232,11 +232,11 @@ public class ObjData {
 
   /* extra flags: obj_flags.extra_flags (ITEM_GLOW ...) */
   public Flags<ObjExtraFlag> extraFlags() {
-    return Flags.fromBits(objFlags.extraFlags);
+    return Flags.fromBits(objFlags.getExtraFlags());
   }
 
   public void extraFlags(Flags<ObjExtraFlag> f) {
-    objFlags.extraFlags = (int) f.bits();
+    objFlags.setExtraFlags((int) f.bits());
   }
 
   /** True if any of the flags is set. */
@@ -258,11 +258,11 @@ public class ObjData {
 
   /* wear flags: obj_flags.wear_flags (ITEM_WEAR_TAKE ...) */
   public Flags<ObjWearFlag> wearFlags() {
-    return Flags.fromBits(objFlags.wearFlags);
+    return Flags.fromBits(objFlags.getWearFlags());
   }
 
   public void wearFlags(Flags<ObjWearFlag> f) {
-    objFlags.wearFlags = (int) f.bits();
+    objFlags.setWearFlags((int) f.bits());
   }
 
   /** True if the object can be worn in any of the given ways (C CAN_WEAR). */
@@ -284,11 +284,11 @@ public class ObjData {
 
   /* affect flags: obj_flags.bitvector (AFF_*), applied to the wearer */
   public Flags<AffectFlag> affectFlags() {
-    return Flags.fromBits(objFlags.bitvector);
+    return Flags.fromBits(objFlags.getBitvector());
   }
 
   public void affectFlags(Flags<AffectFlag> f) {
-    objFlags.bitvector = f.bits();
+    objFlags.setBitvector(f.bits());
   }
 
   public boolean isAffectFlagged(AffectFlag... f) {
@@ -299,72 +299,72 @@ public class ObjData {
 
   /** C: GET_OBJ_TYPE */
   public ItemType getType() {
-    return objFlags.typeFlag;
+    return objFlags.getTypeFlag();
   }
 
   /** C: GET_OBJ_TYPE (assigned) */
   public void setType(ItemType value) {
-    objFlags.typeFlag = value;
+    objFlags.setTypeFlag(value);
   }
 
   /** C: GET_OBJ_COST */
   public int getCost() {
-    return objFlags.cost;
+    return objFlags.getCost();
   }
 
   /** C: GET_OBJ_COST (assigned) */
   public void setCost(int value) {
-    objFlags.cost = value;
+    objFlags.setCost(value);
   }
 
   /** C: GET_OBJ_RENT */
   public int getRent() {
-    return objFlags.costPerDay;
+    return objFlags.getCostPerDay();
   }
 
   /** C: GET_OBJ_RENT (assigned) */
   public void setRent(int value) {
-    objFlags.costPerDay = value;
+    objFlags.setCostPerDay(value);
   }
 
   /** C: GET_OBJ_VAL */
   public int getVal(int i) {
-    return objFlags.value[i];
+    return objFlags.getValue(i);
   }
 
   /** C: GET_OBJ_VAL (assigned) */
   public void setVal(int i, int value) {
-    objFlags.value[i] = value;
+    objFlags.setValue(i, value);
   }
 
   /** The liquid of a drink container or fountain (C: GET_OBJ_VAL(obj, 2)) */
   public Liquid getLiquid() {
-    return Liquid.fromValue(objFlags.value[2]);
+    return Liquid.fromValue(objFlags.getValue(2));
   }
 
   /** C: GET_OBJ_VAL(obj, 2) (assigned) of a drink container or fountain */
   public void setLiquid(Liquid liquid) {
-    objFlags.value[2] = liquid.value();
+    objFlags.setValue(2, liquid.value());
   }
 
   /** C: GET_OBJ_WEIGHT */
   public int getWeight() {
-    return objFlags.weight;
+    return objFlags.getWeight();
   }
 
   /** C: GET_OBJ_WEIGHT (assigned) */
   public void setWeight(int value) {
-    objFlags.weight = value;
+    objFlags.setWeight(value);
   }
 
   /** C: GET_OBJ_TIMER */
   public int getTimer() {
-    return objFlags.timer;
+    return objFlags.getTimer();
   }
 
   /** C: GET_OBJ_TIMER (assigned) */
   public void setTimer(int value) {
-    objFlags.timer = value;
+    objFlags.setTimer(value);
   }
 
   /** C: GET_OBJ_RNUM */

@@ -242,7 +242,7 @@ public final class Limits {
       /* Neat and fast */
       gain = ch.getLevel();
     } else {
-      gain = graf(age(ch).year, 4, 8, 12, 16, 12, 10, 8);
+      gain = graf(age(ch).getYear(), 4, 8, 12, 16, 12, 10, 8);
 
       /* Position calculations    */
       switch (ch.getPos()) {
@@ -283,7 +283,7 @@ public final class Limits {
       /* Neat and fast */
       gain = ch.getLevel();
     } else {
-      gain = graf(age(ch).year, 8, 12, 20, 32, 16, 10, 4);
+      gain = graf(age(ch).getYear(), 8, 12, 20, 32, 16, 10, 4);
 
       /* Position calculations    */
       switch (ch.getPos()) {
@@ -324,7 +324,7 @@ public final class Limits {
       /* Neat and fast */
       gain = ch.getLevel();
     } else {
-      gain = graf(age(ch).year, 16, 20, 24, 20, 16, 12, 10);
+      gain = graf(age(ch).getYear(), 16, 20, 24, 20, 16, 12, 10);
 
       /* Position calculations    */
       switch (ch.getPos()) {

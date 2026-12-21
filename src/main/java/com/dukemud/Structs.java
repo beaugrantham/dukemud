@@ -275,30 +275,150 @@ public final class Structs {
 
   /* Extra description: used in objects, mobiles, and rooms */
   public static class ExtraDescrData {
-    public String keyword; /* Keyword in look/examine          */
-    public String description; /* What to see                      */
-    public ExtraDescrData next; /* Next in list                     */
+    private String keyword; /* Keyword in look/examine          */
+    private String description; /* What to see                      */
+    private ExtraDescrData next; /* Next in list                     */
+
+    public String getKeyword() {
+      return keyword;
+    }
+
+    public void setKeyword(String value) {
+      keyword = value;
+    }
+
+    public String getDescription() {
+      return description;
+    }
+
+    public void setDescription(String value) {
+      description = value;
+    }
+
+    public ExtraDescrData getNext() {
+      return next;
+    }
+
+    public void setNext(ExtraDescrData value) {
+      next = value;
+    }
   }
 
   /* object-related structures ******************************************/
 
   /* object flags; used in obj_data */
   public static class ObjFlagData {
-    public int[] value = new int[4]; /* Values of the item (see list)    */
-    public ItemType typeFlag = ItemType.UNDEFINED; /* Type of item     */
-    public int wearFlags; /* Where you can wear it     */
-    public int extraFlags; /* If it hums, glows, etc.     */
-    public int weight; /* Weigt what else                  */
-    public int cost; /* Value when sold (gp.)            */
-    public int costPerDay; /* Cost to keep pr. real day        */
-    public int timer; /* Timer for object                 */
-    public long bitvector; /* To set chars bits                */
+    private int[] value = new int[4]; /* Values of the item (see list)    */
+    private ItemType typeFlag = ItemType.UNDEFINED; /* Type of item     */
+    private int wearFlags; /* Where you can wear it     */
+    private int extraFlags; /* If it hums, glows, etc.     */
+    private int weight; /* Weigt what else                  */
+    private int cost; /* Value when sold (gp.)            */
+    private int costPerDay; /* Cost to keep pr. real day        */
+    private int timer; /* Timer for object                 */
+    private long bitvector; /* To set chars bits                */
+
+    public int[] getValue() {
+      return value;
+    }
+
+    public void setValue(int[] value) {
+      this.value = value;
+    }
+
+    public int getValue(int i) {
+      return value[i];
+    }
+
+    public void setValue(int i, int v) {
+      value[i] = v;
+    }
+
+    public ItemType getTypeFlag() {
+      return typeFlag;
+    }
+
+    public void setTypeFlag(ItemType value) {
+      typeFlag = value;
+    }
+
+    public int getWearFlags() {
+      return wearFlags;
+    }
+
+    public void setWearFlags(int value) {
+      wearFlags = value;
+    }
+
+    public int getExtraFlags() {
+      return extraFlags;
+    }
+
+    public void setExtraFlags(int value) {
+      extraFlags = value;
+    }
+
+    public int getWeight() {
+      return weight;
+    }
+
+    public void setWeight(int value) {
+      weight = value;
+    }
+
+    public int getCost() {
+      return cost;
+    }
+
+    public void setCost(int value) {
+      cost = value;
+    }
+
+    public int getCostPerDay() {
+      return costPerDay;
+    }
+
+    public void setCostPerDay(int value) {
+      costPerDay = value;
+    }
+
+    public int getTimer() {
+      return timer;
+    }
+
+    public void setTimer(int value) {
+      timer = value;
+    }
+
+    public long getBitvector() {
+      return bitvector;
+    }
+
+    public void setBitvector(long value) {
+      bitvector = value;
+    }
   }
 
   /* Used in obj_file_elem *DO*NOT*CHANGE* */
   public static class ObjAffectedType {
-    public ApplyType location = ApplyType.NONE; /* Which ability to change (APPLY_XXX) */
-    public int modifier; /* How much it changes by              */
+    private ApplyType location = ApplyType.NONE; /* Which ability to change (APPLY_XXX) */
+    private int modifier; /* How much it changes by              */
+
+    public ApplyType getLocation() {
+      return location;
+    }
+
+    public void setLocation(ApplyType value) {
+      location = value;
+    }
+
+    public int getModifier() {
+      return modifier;
+    }
+
+    public void setModifier(int value) {
+      modifier = value;
+    }
   }
 
   /* ====================== File Element for Objects ======================= */
@@ -332,8 +452,8 @@ public final class Structs {
       e.timer = b.getInt(o + 28);
       e.bitvector = b.getLong(o + 32);
       for (int i = 0; i < MAX_OBJ_AFFECT; i++) {
-        e.affected[i].location = ApplyType.fromValue(b.get(o + 40 + 2 * i));
-        e.affected[i].modifier = b.get(o + 41 + 2 * i);
+        e.affected[i].setLocation(ApplyType.fromValue(b.get(o + 40 + 2 * i)));
+        e.affected[i].setModifier(b.get(o + 41 + 2 * i));
       }
       return e;
     }
@@ -351,8 +471,8 @@ public final class Structs {
       b.putInt(o + 28, timer);
       b.putLong(o + 32, bitvector);
       for (int i = 0; i < MAX_OBJ_AFFECT; i++) {
-        b.put(o + 40 + 2 * i, (byte) affected[i].location.value());
-        b.put(o + 41 + 2 * i, (byte) affected[i].modifier);
+        b.put(o + 40 + 2 * i, (byte) affected[i].getLocation().value());
+        b.put(o + 41 + 2 * i, (byte) affected[i].getModifier());
       }
     }
   }
@@ -428,13 +548,13 @@ public final class Structs {
   /* room-related structures ************************************************/
 
   public static class RoomDirectionData {
-    public String generalDescription; /* When look DIR. */
+    private String generalDescription; /* When look DIR. */
 
-    public String keyword; /* for open/close */
+    private String keyword; /* for open/close */
 
-    public int exitInfo; /* Exit info (raw bitvector, see flags()) */
-    public int key; /* Key's number (-1 for no key) */
-    public int toRoom; /* Where direction leads (NOWHERE) */
+    private int exitInfo; /* Exit info (raw bitvector, see flags()) */
+    private int key; /* Key's number (-1 for no key) */
+    private int toRoom; /* Where direction leads (NOWHERE) */
 
     public Flags<ExitFlag> flags() {
       return Flags.fromBits(exitInfo);
@@ -460,6 +580,46 @@ public final class Structs {
     public void toggleFlag(ExitFlag f) {
       flags(flags().toggled(f));
     }
+
+    public String getGeneralDescription() {
+      return generalDescription;
+    }
+
+    public void setGeneralDescription(String value) {
+      generalDescription = value;
+    }
+
+    public String getKeyword() {
+      return keyword;
+    }
+
+    public void setKeyword(String value) {
+      keyword = value;
+    }
+
+    public int getExitInfo() {
+      return exitInfo;
+    }
+
+    public void setExitInfo(int value) {
+      exitInfo = value;
+    }
+
+    public int getKey() {
+      return key;
+    }
+
+    public void setKey(int value) {
+      key = value;
+    }
+
+    public int getToRoom() {
+      return toRoom;
+    }
+
+    public void setToRoom(int value) {
+      toRoom = value;
+    }
   }
 
   /* char-related structures ************************************************/
@@ -467,24 +627,96 @@ public final class Structs {
   /* memory structure for characters */
   public static class MemoryRec {
     /* struct memory_rec_struct / memory_rec */
-    public long id;
-    public MemoryRec next;
+    private long id;
+    private MemoryRec next;
+
+    public long getId() {
+      return id;
+    }
+
+    public void setId(long value) {
+      id = value;
+    }
+
+    public MemoryRec getNext() {
+      return next;
+    }
+
+    public void setNext(MemoryRec value) {
+      next = value;
+    }
   }
 
   /* This structure is purely intended to be an easy way to transfer */
   /* and return information about time (real or mudwise).            */
   public static class TimeInfoData {
-    public int hours;
-    public int day;
-    public int month;
-    public int year;
+    private int hours;
+    private int day;
+    private int month;
+    private int year;
+
+    public int getHours() {
+      return hours;
+    }
+
+    public void setHours(int value) {
+      hours = value;
+    }
+
+    public int getDay() {
+      return day;
+    }
+
+    public void setDay(int value) {
+      day = value;
+    }
+
+    public int getMonth() {
+      return month;
+    }
+
+    public void setMonth(int value) {
+      month = value;
+    }
+
+    public int getYear() {
+      return year;
+    }
+
+    public void setYear(int value) {
+      year = value;
+    }
   }
 
   /* These data contain information about a players time data */
   public static class TimeData {
-    public long birth; /* This represents the characters age                */
-    public long logon; /* Time of the last logon (used to calculate played) */
-    public int played; /* This is the total accumulated time played in secs */
+    private long birth; /* This represents the characters age                */
+    private long logon; /* Time of the last logon (used to calculate played) */
+    private int played; /* This is the total accumulated time played in secs */
+
+    public long getBirth() {
+      return birth;
+    }
+
+    public void setBirth(long value) {
+      birth = value;
+    }
+
+    public long getLogon() {
+      return logon;
+    }
+
+    public void setLogon(long value) {
+      logon = value;
+    }
+
+    public int getPlayed() {
+      return played;
+    }
+
+    public void setPlayed(int value) {
+      played = value;
+    }
   }
 
   /* An affect structure.  Used in char_file_u *DO*NOT*CHANGE* */
@@ -492,11 +724,11 @@ public final class Structs {
   public static class AffectedType {
     public static final int SIZE = 24;
 
-    public int type; /* The type of spell that caused this      */
-    public int duration; /* For how long its effects will last      */
-    public int modifier; /* This is added to apropriate ability     */
-    public ApplyType location = ApplyType.NONE; /* Tells which ability to change(APPLY_XXX)*/
-    public long bitvector; /* Tells which bits to set (AFF_XXX) */
+    private int type; /* The type of spell that caused this      */
+    private int duration; /* For how long its effects will last      */
+    private int modifier; /* This is added to apropriate ability     */
+    private ApplyType location = ApplyType.NONE; /* Tells which ability to change(APPLY_XXX)*/
+    private long bitvector; /* Tells which bits to set (AFF_XXX) */
 
     public Flags<AffectFlag> flags() {
       return Flags.fromBits(bitvector);
@@ -506,15 +738,15 @@ public final class Structs {
       bitvector = f.bits();
     }
 
-    public AffectedType next;
+    private AffectedType next;
 
     static AffectedType read(ByteBuffer b, int o) {
       AffectedType a = new AffectedType();
-      a.type = b.getShort(o);
-      a.duration = b.getShort(o + 2);
-      a.modifier = b.get(o + 4);
-      a.location = ApplyType.fromValue(b.get(o + 5));
-      a.bitvector = b.getLong(o + 8);
+      a.setType(b.getShort(o));
+      a.setDuration(b.getShort(o + 2));
+      a.setModifier(b.get(o + 4));
+      a.setLocation(ApplyType.fromValue(b.get(o + 5)));
+      a.setBitvector(b.getLong(o + 8));
       return a;
     }
 
@@ -525,12 +757,76 @@ public final class Structs {
       b.put(o + 5, (byte) location.value());
       b.putLong(o + 8, bitvector);
     }
+
+    public int getType() {
+      return type;
+    }
+
+    public void setType(int value) {
+      type = value;
+    }
+
+    public int getDuration() {
+      return duration;
+    }
+
+    public void setDuration(int value) {
+      duration = value;
+    }
+
+    public int getModifier() {
+      return modifier;
+    }
+
+    public void setModifier(int value) {
+      modifier = value;
+    }
+
+    public ApplyType getLocation() {
+      return location;
+    }
+
+    public void setLocation(ApplyType value) {
+      location = value;
+    }
+
+    public long getBitvector() {
+      return bitvector;
+    }
+
+    public void setBitvector(long value) {
+      bitvector = value;
+    }
+
+    public AffectedType getNext() {
+      return next;
+    }
+
+    public void setNext(AffectedType value) {
+      next = value;
+    }
   }
 
   /* Structure used for chars following other chars */
   public static class FollowType {
-    public CharData follower;
-    public FollowType next;
+    private CharData follower;
+    private FollowType next;
+
+    public CharData getFollower() {
+      return follower;
+    }
+
+    public void setFollower(CharData value) {
+      follower = value;
+    }
+
+    public FollowType getNext() {
+      return next;
+    }
+
+    public void setNext(FollowType value) {
+      next = value;
+    }
   }
 
   /* ==================== File Structure for Player ======================= */
@@ -630,14 +926,54 @@ public final class Structs {
   /* descriptor-related structures ******************************************/
 
   public static class TxtBlock {
-    public byte[] text;
-    public int aliased;
-    public TxtBlock next;
+    private byte[] text;
+    private int aliased;
+    private TxtBlock next;
+
+    public byte[] getText() {
+      return text;
+    }
+
+    public void setText(byte[] value) {
+      text = value;
+    }
+
+    public int getAliased() {
+      return aliased;
+    }
+
+    public void setAliased(int value) {
+      aliased = value;
+    }
+
+    public TxtBlock getNext() {
+      return next;
+    }
+
+    public void setNext(TxtBlock value) {
+      next = value;
+    }
   }
 
   public static class TxtQ {
-    public TxtBlock head;
-    public TxtBlock tail;
+    private TxtBlock head;
+    private TxtBlock tail;
+
+    public TxtBlock getHead() {
+      return head;
+    }
+
+    public void setHead(TxtBlock value) {
+      head = value;
+    }
+
+    public TxtBlock getTail() {
+      return tail;
+    }
+
+    public void setTail(TxtBlock value) {
+      tail = value;
+    }
   }
 
   /* other miscellaneous structures ***************************************/
@@ -743,10 +1079,42 @@ public final class Structs {
   }
 
   public static class WeatherData {
-    public int pressure; /* How is the pressure ( Mb ) */
-    public int change; /* How fast and what way does it change. */
-    public Sky sky = Sky.CLOUDLESS; /* How is the sky. */
-    public Sunlight sunlight = Sunlight.DARK; /* And how much sun. */
+    private int pressure; /* How is the pressure ( Mb ) */
+    private int change; /* How fast and what way does it change. */
+    private Sky sky = Sky.CLOUDLESS; /* How is the sky. */
+    private Sunlight sunlight = Sunlight.DARK; /* And how much sun. */
+
+    public int getPressure() {
+      return pressure;
+    }
+
+    public void setPressure(int value) {
+      pressure = value;
+    }
+
+    public int getChange() {
+      return change;
+    }
+
+    public void setChange(int value) {
+      change = value;
+    }
+
+    public Sky getSky() {
+      return sky;
+    }
+
+    public void setSky(Sky value) {
+      sky = value;
+    }
+
+    public Sunlight getSunlight() {
+      return sunlight;
+    }
+
+    public void setSunlight(Sunlight value) {
+      sunlight = value;
+    }
   }
 
   /*

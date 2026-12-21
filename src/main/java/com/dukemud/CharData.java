@@ -862,7 +862,7 @@ public class CharData {
 
   /** C: GET_AGE */
   public int getAge() {
-    return Utils.age(this).year;
+    return Utils.age(this).getYear();
   }
 
   /** C: GET_REAL_LEVEL (the original's level while switched) */
@@ -1057,7 +1057,7 @@ public class CharData {
   /** C: CAN_GO */
   public boolean canGo(Direction door) {
     return exit(door) != null
-        && (exit(door).toRoom != NOWHERE)
+        && (exit(door).getToRoom() != NOWHERE)
         && !exit(door).isFlagged(ExitFlag.CLOSED);
   }
 

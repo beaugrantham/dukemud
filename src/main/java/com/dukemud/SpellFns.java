@@ -265,16 +265,16 @@ public final class SpellFns {
 
       addFollower(victim, ch);
 
-      af.type = SPELL_CHARM;
-      af.duration = 24 * 2;
+      af.setType(SPELL_CHARM);
+      af.setDuration(24 * 2);
       if (ch.getCha() != 0) {
-        af.duration *= ch.getCha();
+        af.setDuration(af.getDuration() * ch.getCha());
       }
       if (victim.getInt() != 0) {
-        af.duration /= victim.getInt();
+        af.setDuration(af.getDuration() / victim.getInt());
       }
-      af.modifier = 0;
-      af.location = ApplyType.NONE;
+      af.setModifier(0);
+      af.setLocation(ApplyType.NONE);
       af.flags(Flags.of(AffectFlag.CHARM));
       Handler.affectToChar(victim, af);
 
@@ -379,15 +379,16 @@ public final class SpellFns {
       }
       found = false;
       for (i = 0; i < MAX_OBJ_AFFECT; i++) {
-        if ((obj.getAffected(i).location != ApplyType.NONE) && (obj.getAffected(i).modifier != 0)) {
+        if ((obj.getAffected(i).getLocation() != ApplyType.NONE)
+            && (obj.getAffected(i).getModifier() != 0)) {
           if (!found) {
             sendToChar(ch, "Can affect you as :\r\n");
             found = true;
           }
           sprinttype(
-              obj.getAffected(i).location.value(), ApplyType.NAMES, bitbuf, MAX_STRING_LENGTH);
+              obj.getAffected(i).getLocation().value(), ApplyType.NAMES, bitbuf, MAX_STRING_LENGTH);
           sendToChar(
-              ch, "   Affects: %s By %d\r\n", bitbuf.toString(), obj.getAffected(i).modifier);
+              ch, "   Affects: %s By %d\r\n", bitbuf.toString(), obj.getAffected(i).getModifier());
         }
       }
     } else if (victim != null) {
@@ -400,10 +401,10 @@ public final class SpellFns {
             ch,
             "%s is %d years, %d months, %d days and %d hours old.\r\n",
             victim.getName(),
-            a.year,
-            a.month,
-            a.day,
-            a.hours);
+            a.getYear(),
+            a.getMonth(),
+            a.getDay(),
+            a.getHours());
       }
       sendToChar(ch, "Height %d cm, Weight %d pounds\r\n", victim.getHeight(), victim.getWeight());
       sendToChar(
@@ -449,18 +450,18 @@ public final class SpellFns {
 
     /* Make sure no other affections. */
     for (i = 0; i < MAX_OBJ_AFFECT; i++) {
-      if (obj.getAffected(i).location != ApplyType.NONE) {
+      if (obj.getAffected(i).getLocation() != ApplyType.NONE) {
         return;
       }
     }
 
     obj.setExtraFlag(ObjExtraFlag.MAGIC);
 
-    obj.getAffected(0).location = ApplyType.HITROLL;
-    obj.getAffected(0).modifier = 1 + (level >= 18 ? 1 : 0);
+    obj.getAffected(0).setLocation(ApplyType.HITROLL);
+    obj.getAffected(0).setModifier(1 + (level >= 18 ? 1 : 0));
 
-    obj.getAffected(1).location = ApplyType.DAMROLL;
-    obj.getAffected(1).modifier = 1 + (level >= 20 ? 1 : 0);
+    obj.getAffected(1).setLocation(ApplyType.DAMROLL);
+    obj.getAffected(1).setModifier(1 + (level >= 20 ? 1 : 0));
 
     if (ch.isGood()) {
       obj.setExtraFlag(ObjExtraFlag.ANTI_EVIL);

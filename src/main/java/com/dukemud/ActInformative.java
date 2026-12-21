@@ -385,7 +385,7 @@ public final class ActInformative {
     Comm.sendToChar(ch, "%s[ Exits: ", CCCYN(ch, cNRM));
 
     for (Direction door : Direction.values()) {
-      if (ch.exit(door) == null || ch.exit(door).toRoom == NOWHERE) {
+      if (ch.exit(door) == null || ch.exit(door).getToRoom() == NOWHERE) {
         continue;
       }
       if (ch.exit(door).isFlagged(ExitFlag.CLOSED)) {
@@ -410,7 +410,7 @@ public final class ActInformative {
     Comm.sendToChar(ch, "Obvious exits:\r\n");
 
     for (Direction door : Direction.values()) {
-      if (ch.exit(door) == null || ch.exit(door).toRoom == NOWHERE) {
+      if (ch.exit(door) == null || ch.exit(door).getToRoom() == NOWHERE) {
         continue;
       }
       if (ch.exit(door).isFlagged(ExitFlag.CLOSED)) {
@@ -424,16 +424,16 @@ public final class ActInformative {
             ch,
             "%-5s - [%5d] %s\r\n",
             door.displayName(),
-            GET_ROOM_VNUM(ch.exit(door).toRoom),
-            game.world[ch.exit(door).toRoom].getName());
+            GET_ROOM_VNUM(ch.exit(door).getToRoom()),
+            game.world[ch.exit(door).getToRoom()].getName());
       } else {
         Comm.sendToChar(
             ch,
             "%-5s - %s\r\n",
             door.displayName(),
-            IS_DARK(ch.exit(door).toRoom) && !ch.canSeeInDark()
+            IS_DARK(ch.exit(door).getToRoom()) && !ch.canSeeInDark()
                 ? "Too dark to tell."
-                : game.world[ch.exit(door).toRoom].getName());
+                : game.world[ch.exit(door).getToRoom()].getName());
       }
     }
 
@@ -491,16 +491,16 @@ public final class ActInformative {
 
   public static void lookInDirection(CharData ch, Direction dir) {
     if (ch.exit(dir) != null) {
-      if (ch.exit(dir).generalDescription != null) {
-        Comm.sendToChar(ch, "%s", ch.exit(dir).generalDescription);
+      if (ch.exit(dir).getGeneralDescription() != null) {
+        Comm.sendToChar(ch, "%s", ch.exit(dir).getGeneralDescription());
       } else {
         Comm.sendToChar(ch, "You see nothing special.\r\n");
       }
 
-      if (ch.exit(dir).isFlagged(ExitFlag.CLOSED) && ch.exit(dir).keyword != null) {
-        Comm.sendToChar(ch, "The %s is closed.\r\n", fname(ch.exit(dir).keyword));
-      } else if (ch.exit(dir).isFlagged(ExitFlag.ISDOOR) && ch.exit(dir).keyword != null) {
-        Comm.sendToChar(ch, "The %s is open.\r\n", fname(ch.exit(dir).keyword));
+      if (ch.exit(dir).isFlagged(ExitFlag.CLOSED) && ch.exit(dir).getKeyword() != null) {
+        Comm.sendToChar(ch, "The %s is closed.\r\n", fname(ch.exit(dir).getKeyword()));
+      } else if (ch.exit(dir).isFlagged(ExitFlag.ISDOOR) && ch.exit(dir).getKeyword() != null) {
+        Comm.sendToChar(ch, "The %s is open.\r\n", fname(ch.exit(dir).getKeyword()));
       }
     } else {
       Comm.sendToChar(ch, "Nothing special there...\r\n");
@@ -566,9 +566,9 @@ public final class ActInformative {
   public static String findExdesc(String word, ExtraDescrData list) {
     ExtraDescrData i;
 
-    for (i = list; i != null; i = i.next) {
-      if (isname(word, i.keyword) != 0) {
-        return (i.description);
+    for (i = list; i != null; i = i.getNext()) {
+      if (isname(word, i.getKeyword()) != 0) {
+        return (i.getDescription());
       }
     }
 
@@ -808,7 +808,7 @@ public final class ActInformative {
 
     Comm.sendToChar(ch, "You are %d years old.\r\n", ch.getAge());
 
-    if (age(ch).month == 0 && age(ch).day == 0) {
+    if (age(ch).getMonth() == 0 && age(ch).getDay() == 0) {
       Comm.sendToChar(ch, "  It's your birthday today.\r\n");
     } else {
       Comm.sendToChar(ch, "\r\n");
@@ -841,14 +841,15 @@ public final class ActInformative {
     }
 
     playingTime =
-        realTimePassed((time(0) - ch.player.getTime().logon) + ch.player.getTime().played, 0);
+        realTimePassed(
+            (time(0) - ch.player.getTime().getLogon()) + ch.player.getTime().getPlayed(), 0);
     Comm.sendToChar(
         ch,
         "You have been playing for %d day%s and %d hour%s.\r\n",
-        playingTime.day,
-        playingTime.day == 1 ? "" : "s",
-        playingTime.hours,
-        playingTime.hours == 1 ? "" : "s");
+        playingTime.getDay(),
+        playingTime.getDay() == 1 ? "" : "s",
+        playingTime.getHours(),
+        playingTime.getHours() == 1 ? "" : "s");
 
     Comm.sendToChar(
         ch, "This ranks you as %s %s (level %d).\r\n", ch.getName(), ch.getTitle(), ch.getLevel());
@@ -944,16 +945,16 @@ public final class ActInformative {
     int day;
 
     /* day in [1..35] */
-    day = game.timeInfo.day + 1;
+    day = game.timeInfo.getDay() + 1;
 
     /* 35 days in a month, 7 days a week */
-    weekday = ((35 * game.timeInfo.month) + day) % 7;
+    weekday = ((35 * game.timeInfo.getMonth()) + day) % 7;
 
     Comm.sendToChar(
         ch,
         "It is %d o'clock %s, on %s.\r\n",
-        (game.timeInfo.hours % 12 == 0) ? 12 : (game.timeInfo.hours % 12),
-        game.timeInfo.hours >= 12 ? "pm" : "am",
+        (game.timeInfo.getHours() % 12 == 0) ? 12 : (game.timeInfo.getHours() % 12),
+        game.timeInfo.getHours() >= 12 ? "pm" : "am",
         weekdays[weekday]);
 
     /*
@@ -987,8 +988,8 @@ public final class ActInformative {
         "The %d%s Day of the %s, Year %d.\r\n",
         day,
         suf,
-        monthName[game.timeInfo.month],
-        game.timeInfo.year);
+        monthName[game.timeInfo.getMonth()],
+        game.timeInfo.getYear());
   }
 
   public static void doWeather(CharData ch, String argument, Command cmd, int subcmd) {
@@ -998,18 +999,18 @@ public final class ActInformative {
       Comm.sendToChar(
           ch,
           "The sky is %s and %s.\r\n",
-          skyLook[game.weatherInfo.sky.value()],
-          game.weatherInfo.change >= 0
+          skyLook[game.weatherInfo.getSky().value()],
+          game.weatherInfo.getChange() >= 0
               ? "you feel a warm wind from south"
               : "your foot tells you bad weather is due");
       if (ch.getLevel() >= LVL_GOD) {
         Comm.sendToChar(
             ch,
             "Pressure: %d (change: %d), Sky: %d (%s)\r\n",
-            game.weatherInfo.pressure,
-            game.weatherInfo.change,
-            game.weatherInfo.sky,
-            skyLook[game.weatherInfo.sky.value()]);
+            game.weatherInfo.getPressure(),
+            game.weatherInfo.getChange(),
+            game.weatherInfo.getSky(),
+            skyLook[game.weatherInfo.getSky().value()]);
       }
     } else {
       Comm.sendToChar(ch, "You have no feeling about the weather at all.\r\n");
