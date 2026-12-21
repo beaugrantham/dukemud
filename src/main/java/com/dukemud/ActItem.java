@@ -169,7 +169,7 @@ public final class ActItem {
       } else {
         if (objDotmode == FIND_INDIV) {
           /* put <obj> <container> */
-          if ((obj = getObjInListVis(ch, theobj.v, null, ch.carrying)) == null) {
+          if ((obj = getObjInListVis(ch, theobj.v, null, ch.getCarrying())) == null) {
             Comm.sendToChar(ch, "You aren't carrying %s %s.\r\n", AN(theobj.v), theobj.v);
           } else if (obj == cont && howmany == 1) {
             Comm.sendToChar(ch, "You attempt to fold it into itself, but fail.\r\n");
@@ -184,7 +184,7 @@ public final class ActItem {
             }
           }
         } else {
-          for (obj = ch.carrying; obj != null; obj = nextObj) {
+          for (obj = ch.getCarrying(); obj != null; obj = nextObj) {
             nextObj = obj.getNextContent();
             if (obj != cont
                 && ch.canSeeObj(obj)
@@ -414,7 +414,7 @@ public final class ActItem {
           Comm.sendToChar(ch, "Get from all of what?\r\n");
           return;
         }
-        for (cont = ch.carrying; cont != null; cont = cont.getNextContent()) {
+        for (cont = ch.getCarrying(); cont != null; cont = cont.getNextContent()) {
           if (ch.canSeeObj(cont)
               && (contDotmode == FIND_ALL || isname(arg2, cont.getName()) != 0)) {
             if (cont.getType() == ItemType.CONTAINER) {
@@ -603,7 +603,7 @@ public final class ActItem {
         Comm.sendToChar(ch, "Yeah, that makes sense.\r\n");
       } else if (arg.isEmpty()) {
         Comm.sendToChar(ch, "What do you want to %s %d of?\r\n", sname, multi);
-      } else if ((obj = getObjInListVis(ch, arg, null, ch.carrying)) == null) {
+      } else if ((obj = getObjInListVis(ch, arg, null, ch.getCarrying())) == null) {
         Comm.sendToChar(ch, "You don't seem to have any %ss.\r\n", arg);
       } else {
         do {
@@ -628,10 +628,10 @@ public final class ActItem {
         return;
       }
       if (dotmode == FIND_ALL) {
-        if (ch.carrying == null) {
+        if (ch.getCarrying() == null) {
           Comm.sendToChar(ch, "You don't seem to be carrying anything.\r\n");
         } else {
-          for (obj = ch.carrying; obj != null; obj = nextObj) {
+          for (obj = ch.getCarrying(); obj != null; obj = nextObj) {
             nextObj = obj.getNextContent();
             amount += performDrop(ch, obj, mode, sname, RDR);
           }
@@ -641,7 +641,7 @@ public final class ActItem {
           Comm.sendToChar(ch, "What do you want to %s all of?\r\n", sname);
           return;
         }
-        if ((obj = getObjInListVis(ch, arg, null, ch.carrying)) == null) {
+        if ((obj = getObjInListVis(ch, arg, null, ch.getCarrying())) == null) {
           Comm.sendToChar(ch, "You don't seem to have any %ss.\r\n", arg);
         }
 
@@ -651,7 +651,7 @@ public final class ActItem {
           obj = nextObj;
         }
       } else {
-        if ((obj = getObjInListVis(ch, arg, null, ch.carrying)) == null) {
+        if ((obj = getObjInListVis(ch, arg, null, ch.getCarrying())) == null) {
           Comm.sendToChar(ch, "You don't seem to have %s %s.\r\n", AN(arg), arg);
         } else {
           amount += performDrop(ch, obj, mode, sname, RDR);
@@ -760,7 +760,7 @@ public final class ActItem {
         Comm.sendToChar(ch, "What do you want to give %d of?\r\n", amount);
       } else if ((vict = giveFindVict(ch, argument)) == null) {
         return;
-      } else if ((obj = getObjInListVis(ch, arg, null, ch.carrying)) == null) {
+      } else if ((obj = getObjInListVis(ch, arg, null, ch.getCarrying())) == null) {
         Comm.sendToChar(ch, "You don't seem to have any %ss.\r\n", arg);
       } else {
         while (obj != null && amount-- != 0) {
@@ -780,7 +780,7 @@ public final class ActItem {
       dotmode = a.dots();
       arg = a.v;
       if (dotmode == FIND_INDIV) {
-        if ((obj = getObjInListVis(ch, arg, null, ch.carrying)) == null) {
+        if ((obj = getObjInListVis(ch, arg, null, ch.getCarrying())) == null) {
           Comm.sendToChar(ch, "You don't seem to have %s %s.\r\n", AN(arg), arg);
         } else {
           performGive(ch, vict, obj);
@@ -790,10 +790,10 @@ public final class ActItem {
           Comm.sendToChar(ch, "All of what?\r\n");
           return;
         }
-        if (ch.carrying == null) {
+        if (ch.getCarrying() == null) {
           Comm.sendToChar(ch, "You don't seem to be holding anything.\r\n");
         } else {
-          for (obj = ch.carrying; obj != null; obj = nextObj) {
+          for (obj = ch.getCarrying(); obj != null; obj = nextObj) {
             nextObj = obj.getNextContent();
             if (ch.canSeeObj(obj) && ((dotmode == FIND_ALL || isname(arg, obj.getName()) != 0))) {
               performGive(ch, vict, obj);
@@ -898,7 +898,7 @@ public final class ActItem {
       Comm.sendToChar(ch, "Drink from what?\r\n");
       return;
     }
-    if ((temp = getObjInListVis(ch, arg, null, ch.carrying)) == null) {
+    if ((temp = getObjInListVis(ch, arg, null, ch.getCarrying())) == null) {
       if ((temp = getObjInListVis(ch, arg, null, game.world[ch.getInRoom()].contents)) == null) {
         Comm.sendToChar(ch, "You can't find it!\r\n");
         return;
@@ -1009,7 +1009,7 @@ public final class ActItem {
       Comm.sendToChar(ch, "Eat what?\r\n");
       return;
     }
-    if ((food = getObjInListVis(ch, arg, null, ch.carrying)) == null) {
+    if ((food = getObjInListVis(ch, arg, null, ch.getCarrying())) == null) {
       Comm.sendToChar(ch, "You don't seem to have %s %s.\r\n", AN(arg), arg);
       return;
     }
@@ -1085,7 +1085,7 @@ public final class ActItem {
         Comm.sendToChar(ch, "From what do you want to pour?\r\n");
         return;
       }
-      if ((fromObj = getObjInListVis(ch, arg1, null, ch.carrying)) == null) {
+      if ((fromObj = getObjInListVis(ch, arg1, null, ch.getCarrying())) == null) {
         Comm.sendToChar(ch, "You can't find it!\r\n");
         return;
       }
@@ -1100,7 +1100,7 @@ public final class ActItem {
         Comm.sendToChar(ch, "What do you want to fill?  And what are you filling it from?\r\n");
         return;
       }
-      if ((toObj = getObjInListVis(ch, arg1, null, ch.carrying)) == null) {
+      if ((toObj = getObjInListVis(ch, arg1, null, ch.getCarrying())) == null) {
         Comm.sendToChar(ch, "You can't find it!\r\n");
         return;
       }
@@ -1146,7 +1146,7 @@ public final class ActItem {
 
         return;
       }
-      if ((toObj = getObjInListVis(ch, arg2, null, ch.carrying)) == null) {
+      if ((toObj = getObjInListVis(ch, arg2, null, ch.getCarrying())) == null) {
         Comm.sendToChar(ch, "You can't find it!\r\n");
         return;
       }
@@ -1391,7 +1391,7 @@ public final class ActItem {
       return;
     }
     if (dotmode == FIND_ALL) {
-      for (obj = ch.carrying; obj != null; obj = nextObj) {
+      for (obj = ch.getCarrying(); obj != null; obj = nextObj) {
         nextObj = obj.getNextContent();
         if (ch.canSeeObj(obj) && (where = findEqPos(ch, obj, null)) != null) {
           itemsWorn++;
@@ -1406,7 +1406,7 @@ public final class ActItem {
         Comm.sendToChar(ch, "Wear all of what?\r\n");
         return;
       }
-      if ((obj = getObjInListVis(ch, arg1, null, ch.carrying)) == null) {
+      if ((obj = getObjInListVis(ch, arg1, null, ch.getCarrying())) == null) {
         Comm.sendToChar(ch, "You don't seem to have any %ss.\r\n", arg1);
       } else {
         while (obj != null) {
@@ -1420,7 +1420,7 @@ public final class ActItem {
         }
       }
     } else {
-      if ((obj = getObjInListVis(ch, arg1, null, ch.carrying)) == null) {
+      if ((obj = getObjInListVis(ch, arg1, null, ch.getCarrying())) == null) {
         Comm.sendToChar(ch, "You don't seem to have %s %s.\r\n", AN(arg1), arg1);
       } else {
         if ((where = findEqPos(ch, obj, arg2)) != null) {
@@ -1441,7 +1441,7 @@ public final class ActItem {
 
     if (arg.isEmpty()) {
       Comm.sendToChar(ch, "Wield what?\r\n");
-    } else if ((obj = getObjInListVis(ch, arg, null, ch.carrying)) == null) {
+    } else if ((obj = getObjInListVis(ch, arg, null, ch.getCarrying())) == null) {
       Comm.sendToChar(ch, "You don't seem to have %s %s.\r\n", AN(arg), arg);
     } else {
       if (!obj.canWear(ObjWearFlag.WIELD)) {
@@ -1463,7 +1463,7 @@ public final class ActItem {
 
     if (arg.isEmpty()) {
       Comm.sendToChar(ch, "Hold what?\r\n");
-    } else if ((obj = getObjInListVis(ch, arg, null, ch.carrying)) == null) {
+    } else if ((obj = getObjInListVis(ch, arg, null, ch.getCarrying())) == null) {
       Comm.sendToChar(ch, "You don't seem to have %s %s.\r\n", AN(arg), arg);
     } else {
       if (obj.getType() == ItemType.LIGHT) {

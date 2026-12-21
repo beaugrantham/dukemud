@@ -699,9 +699,9 @@ public final class Shop {
     name = nameb.toString();
     do {
       if (at(name, 0) == '#' || isNumber(name)) {
-        obj = getHashObjVis(ch, name, keeper.carrying);
+        obj = getHashObjVis(ch, name, keeper.getCarrying());
       } else {
-        obj = getSlideObjVis(ch, name, keeper.carrying);
+        obj = getSlideObjVis(ch, name, keeper.getCarrying());
       }
       if (obj == null) {
         if (msg) {
@@ -871,7 +871,7 @@ public final class Shop {
       keeper.setGold(keeper.getGold() + goldamt);
     }
 
-    tempstr = sn(timesMessage(ch.carrying, null, bought), MAX_INPUT_LENGTH);
+    tempstr = sn(timesMessage(ch.getCarrying(), null, bought), MAX_INPUT_LENGTH);
 
     tempbuf = sn(Printf.format("$n buys %s.", tempstr), MAX_INPUT_LENGTH);
     act(tempbuf, false, ch, obj, null, TO_ROOM);
@@ -898,7 +898,7 @@ public final class Shop {
     ObjData obj;
     int result;
 
-    if ((obj = getObjInListVis(ch, name, null, ch.carrying)) == null) {
+    if ((obj = getObjInListVis(ch, name, null, ch.getCarrying())) == null) {
       if (msg) {
         String tbuf;
 
@@ -964,9 +964,9 @@ public final class Shop {
       return (game.objProto[temp]);
     }
     SHOP_SORT(shopNr, SHOP_SORT(shopNr) + 1);
-    loop = keeper.carrying;
+    loop = keeper.getCarrying();
     objToChar(obj, keeper);
-    keeper.carrying = loop;
+    keeper.setCarrying(loop);
     while (loop != null) {
       if (sameObj(obj, loop)) {
         obj.setNextContent(loop.getNextContent());
@@ -975,7 +975,7 @@ public final class Shop {
       }
       loop = loop.getNextContent();
     }
-    keeper.carrying = obj;
+    keeper.setCarrying(obj);
     return (obj);
   }
 
@@ -984,7 +984,7 @@ public final class Shop {
     ObjData temp;
 
     while (SHOP_SORT(shopNr) < keeper.getCarryItems()) {
-      temp = keeper.carrying;
+      temp = keeper.getCarrying();
       objFromChar(temp);
       temp.setNextContent(list);
       list = temp;
@@ -993,7 +993,8 @@ public final class Shop {
     while (list != null) {
       temp = list;
       list = list.getNextContent();
-      if (shopProducing(temp, shopNr) && getObjInListNum(temp.getRnum(), keeper.carrying) == null) {
+      if (shopProducing(temp, shopNr)
+          && getObjInListNum(temp.getRnum(), keeper.getCarrying()) == null) {
         objToChar(temp, keeper);
         SHOP_SORT(shopNr, SHOP_SORT(shopNr) + 1);
       } else {
@@ -1221,8 +1222,8 @@ public final class Shop {
         " ##   Available   Item                                               Cost\r\n"
             + "-------------------------------------------------------------------------\r\n");
     len = buf.length();
-    if (keeper.carrying != null) {
-      for (obj = keeper.carrying; obj != null; obj = obj.getNextContent()) {
+    if (keeper.getCarrying() != null) {
+      for (obj = keeper.getCarrying(); obj != null; obj = obj.getNextContent()) {
         if (ch.canSeeObj(obj) && obj.getCost() > 0) {
           if (lastObj == null) {
             lastObj = obj;
@@ -1259,7 +1260,7 @@ public final class Shop {
           strncat(buf, listObject(lastObj, cnt, lindex, shopNr, keeper, ch), SIZEOF_BUF - len - 1);
         }
       } /* strncat: OK */
-      Modify.pageString(ch.desc, buf.toString(), true);
+      Modify.pageString(ch.getDesc(), buf.toString(), true);
     }
   }
 
@@ -1768,7 +1769,7 @@ public final class Shop {
               .length(); /* snprintf returns the untruncated length */
     }
 
-    Modify.pageString(ch.desc, buf.toString(), true);
+    Modify.pageString(ch.getDesc(), buf.toString(), true);
   }
 
   public static void listDetailedShop(CharData ch, int shopNr) {

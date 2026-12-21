@@ -122,8 +122,8 @@ public final class Magic {
     AffectedType next;
     CharData i;
 
-    for (i = game.characterList; i != null; i = i.next) {
-      for (af = i.affected; af != null; af = next) {
+    for (i = game.characterList; i != null; i = i.getNext()) {
+      for (af = i.getAffected(); af != null; af = next) {
         next = af.next;
         if (af.duration >= 1) {
           af.duration--;
@@ -158,7 +158,7 @@ public final class Magic {
     ObjData obj1 = null;
     ObjData obj2 = null;
 
-    for (tobj = ch.carrying; tobj != null; tobj = tobj.getNextContent()) {
+    for (tobj = ch.getCarrying(); tobj != null; tobj = tobj.getNextContent()) {
       if ((item0 > 0) && (tobj.getVnum() == item0)) {
         obj0 = tobj;
         item0 = -1;
@@ -631,12 +631,12 @@ public final class Magic {
     if (!ch.isAffectFlagged(AffectFlag.GROUP)) {
       return;
     }
-    if (ch.master != null) {
-      k = ch.master;
+    if (ch.getMaster() != null) {
+      k = ch.getMaster();
     } else {
       k = ch;
     }
-    for (f = k.followers; f != null; f = fNext) {
+    for (f = k.getFollowers(); f != null; f = fNext) {
       fNext = f.next;
       tch = f.follower;
       if (tch.getInRoom() != ch.getInRoom()) {
@@ -667,7 +667,7 @@ public final class Magic {
     CharData tchNext;
 
     for (tch = game.world[ch.getInRoom()].people; tch != null; tch = tchNext) {
-      tchNext = tch.nextInRoom;
+      tchNext = tch.getNextInRoom();
       if (tch == ch) {
         continue;
       }
@@ -718,7 +718,7 @@ public final class Magic {
     }
 
     for (tch = game.world[ch.getInRoom()].people; tch != null; tch = nextTch) {
-      nextTch = tch.nextInRoom;
+      nextTch = tch.getNextInRoom();
 
       /*
        * The skips: 1: the caster

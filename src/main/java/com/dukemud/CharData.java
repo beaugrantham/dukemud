@@ -46,7 +46,7 @@ import com.dukemud.type.WearPosition;
 public class CharData {
   public int pfilepos; /* playerfile pos   */
   public int nr; /* Mob's rnum   */
-  public int inRoom; /* Location (real room number)   */
+  private int inRoom; /* Location (real room number)   */
   private int wasInRoom; /* location for linkdead people  */
   private int wait; /* wait for how many loops   */
 
@@ -58,18 +58,18 @@ public class CharData {
   public PlayerSpecialData playerSpecials; /* PC specials   */
   public MobSpecialData mobSpecials = new MobSpecialData(); /* NPC specials   */
 
-  public AffectedType affected; /* affected by what spells       */
+  private AffectedType affected; /* affected by what spells       */
   public ObjData[] equipment = new ObjData[NUM_WEARS]; /* Equipment array               */
 
-  public ObjData carrying; /* Head of list                  */
-  public DescriptorData desc; /* NULL for mobiles              */
+  private ObjData carrying; /* Head of list                  */
+  private DescriptorData desc; /* NULL for mobiles              */
 
-  public CharData nextInRoom; /* For room->people - list         */
-  public CharData next; /* For either monster or ppl-list  */
-  public CharData nextFighting; /* For fighting list               */
+  private CharData nextInRoom; /* For room->people - list         */
+  private CharData next; /* For either monster or ppl-list  */
+  private CharData nextFighting; /* For fighting list               */
 
-  public FollowType followers; /* List of chars followers       */
-  public CharData master; /* Who is char following?        */
+  private FollowType followers; /* List of chars followers       */
+  private CharData master; /* Who is char following?        */
 
   /* The one 64-bit "act" word holds the mob flags for an NPC and the player flags for a PC. */
   /** True if this character is a mob (C IS_NPC: the ISNPC bit of the act word). */
@@ -430,6 +430,78 @@ public class CharData {
   /** C: IS_NEUTRAL */
   public boolean isNeutral() {
     return !isGood() && !isEvil();
+  }
+
+  /** C: ch->next_in_room (room->people list) */
+  public CharData getNextInRoom() {
+    return nextInRoom;
+  }
+
+  public void setNextInRoom(CharData value) {
+    nextInRoom = value;
+  }
+
+  /** C: ch->next (global character list) */
+  public CharData getNext() {
+    return next;
+  }
+
+  public void setNext(CharData value) {
+    next = value;
+  }
+
+  /** C: ch->next_fighting (combat list) */
+  public CharData getNextFighting() {
+    return nextFighting;
+  }
+
+  public void setNextFighting(CharData value) {
+    nextFighting = value;
+  }
+
+  /** C: ch->carrying (head of the inventory list) */
+  public ObjData getCarrying() {
+    return carrying;
+  }
+
+  public void setCarrying(ObjData value) {
+    carrying = value;
+  }
+
+  /** C: ch->desc (null for mobiles) */
+  public DescriptorData getDesc() {
+    return desc;
+  }
+
+  public void setDesc(DescriptorData value) {
+    desc = value;
+  }
+
+  /** C: ch->master (who this character follows) */
+  public CharData getMaster() {
+    return master;
+  }
+
+  public void setMaster(CharData value) {
+    master = value;
+  }
+
+  /** C: ch->followers */
+  public FollowType getFollowers() {
+    return followers;
+  }
+
+  public void setFollowers(FollowType value) {
+    followers = value;
+  }
+
+  /** C: ch->affected (head of the affect list) */
+  public AffectedType getAffected() {
+    return affected;
+  }
+
+  public void setAffected(AffectedType value) {
+    affected = value;
   }
 
   /** C: IN_ROOM */

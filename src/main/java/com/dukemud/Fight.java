@@ -280,7 +280,7 @@ public final class Fight {
       return;
     }
 
-    ch.nextFighting = game.combatList;
+    ch.setNextFighting(game.combatList);
     game.combatList = ch;
 
     if (ch.isAffectFlagged(AffectFlag.SLEEP)) {
@@ -300,22 +300,22 @@ public final class Fight {
     CharData temp;
 
     if (ch == game.nextCombatList) {
-      game.nextCombatList = ch.nextFighting;
+      game.nextCombatList = ch.getNextFighting();
     }
 
     /* REMOVE_FROM_LIST(ch, combat_list, next_fighting) */
     if (ch == game.combatList) {
-      game.combatList = game.combatList.nextFighting;
+      game.combatList = game.combatList.getNextFighting();
     } else {
       temp = game.combatList;
-      while (temp != null && temp.nextFighting != ch) {
-        temp = temp.nextFighting;
+      while (temp != null && temp.getNextFighting() != ch) {
+        temp = temp.getNextFighting();
       }
       if (temp != null) {
-        temp.nextFighting = ch.nextFighting;
+        temp.setNextFighting(ch.getNextFighting());
       }
     }
-    ch.nextFighting = null;
+    ch.setNextFighting(null);
     ch.setFighting(null);
     ch.setPos(Position.STANDING);
     updatePos(ch);
@@ -354,7 +354,7 @@ public final class Fight {
     }
 
     /* transfer character's inventory to the corpse */
-    corpse.setContains(ch.carrying);
+    corpse.setContains(ch.getCarrying());
     for (o = corpse.getContains(); o != null; o = o.getNextContent()) {
       o.setInObj(corpse);
     }
@@ -376,13 +376,13 @@ public final class Fight {
        * bug. The duplication has been fixed (knock on wood) but the
        * test below shall live on, for a while. -gg 3/3/2002
        */
-      if (ch.isNpc() || ch.desc != null) {
+      if (ch.isNpc() || ch.getDesc() != null) {
         money = createMoney(ch.getGold());
         objToObj(money, corpse);
       }
       ch.setGold(0);
     }
-    ch.carrying = null;
+    ch.setCarrying(null);
     ch.setCarryItems(0);
     ch.setCarryWeight(0);
 
@@ -415,8 +415,8 @@ public final class Fight {
       stopFighting(ch);
     }
 
-    while (ch.affected != null) {
-      affectRemove(ch, ch.affected);
+    while (ch.getAffected() != null) {
+      affectRemove(ch, ch.getAffected());
     }
 
     deathCry(ch);
@@ -455,7 +455,7 @@ public final class Fight {
     CharData k;
     FollowType f;
 
-    if ((k = ch.master) == null) {
+    if ((k = ch.getMaster()) == null) {
       k = ch;
     }
 
@@ -465,7 +465,7 @@ public final class Fight {
       totMembers = 0;
     }
 
-    for (f = k.followers; f != null; f = f.next) {
+    for (f = k.getFollowers(); f != null; f = f.next) {
       if (f.follower.isAffectFlagged(AffectFlag.GROUP)
           && f.follower.getInRoom() == ch.getInRoom()) {
         totMembers++;
@@ -490,7 +490,7 @@ public final class Fight {
       performGroupGain(k, base, victim);
     }
 
-    for (f = k.followers; f != null; f = f.next) {
+    for (f = k.getFollowers(); f != null; f = f.next) {
       if (f.follower.isAffectFlagged(AffectFlag.GROUP)
           && f.follower.getInRoom() == ch.getInRoom()) {
         performGroupGain(f.follower, base, victim);
@@ -760,7 +760,7 @@ public final class Fight {
     }
 
     /* If you attack a pet, it hates your guts */
-    if (victim.master == ch) {
+    if (victim.getMaster() == ch) {
       stopFollower(victim);
     }
 
@@ -881,7 +881,7 @@ public final class Fight {
     }
 
     /* Help out poor linkless people who are attacked */
-    if (!victim.isNpc() && victim.desc == null && victim.getPos().isAbove(Position.STUNNED)) {
+    if (!victim.isNpc() && victim.getDesc() == null && victim.getPos().isAbove(Position.STUNNED)) {
       ActOffensive.doFlee(victim, null, null, 0);
       if (victim.getFighting() == null) {
         Comm.act("$n is rescued by divine forces.", false, victim, null, null, Comm.TO_ROOM);
@@ -898,7 +898,7 @@ public final class Fight {
 
     /* Uh oh.  Victim died. */
     if (victim.getPos() == Position.DEAD) {
-      if (ch != victim && (victim.isNpc() || victim.desc != null)) {
+      if (ch != victim && (victim.isNpc() || victim.getDesc() != null)) {
         if (ch.isAffectFlagged(AffectFlag.GROUP)) {
           groupGain(ch, victim);
         } else {
@@ -1058,7 +1058,7 @@ public final class Fight {
     CharData ch;
 
     for (ch = game.combatList; ch != null; ch = game.nextCombatList) {
-      game.nextCombatList = ch.nextFighting;
+      game.nextCombatList = ch.getNextFighting();
 
       if (ch.getFighting() == null || ch.getInRoom() != (ch.getFighting()).getInRoom()) {
         stopFighting(ch);

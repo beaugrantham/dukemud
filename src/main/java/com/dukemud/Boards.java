@@ -237,7 +237,7 @@ public final class Boards {
     }
 
     if (ch.getLevel() >= LVL_IMMORT) {
-      for (obj = ch.carrying; obj != null; obj = obj.getNextContent()) {
+      for (obj = ch.getCarrying(); obj != null; obj = obj.getNextContent()) {
         for (i = 0; i < NUM_OF_BOARDS; i++) {
           if (BOARD_RNUM(i) == obj.getRnum()) {
             return (i);
@@ -294,7 +294,7 @@ public final class Boards {
           initBoards();
           game.genBoardLoaded = true;
         }
-        if (ch.desc == null) {
+        if (ch.getDesc() == null) {
           return false;
         }
 
@@ -368,7 +368,7 @@ public final class Boards {
     act("$n starts to write a message.", true, ch, null, null, TO_ROOM);
 
     stringWrite(
-        ch.desc,
+        ch.getDesc(),
         msgStorage[NEW_MSG_INDEX(boardType).slotNum],
         MAX_MESSAGE_LENGTH,
         boardType + BOARD_MAGIC,
@@ -383,7 +383,7 @@ public final class Boards {
     StringBuilder tmp = new StringBuilder();
     StringBuilder buf = new StringBuilder();
 
-    if (ch.desc == null) {
+    if (ch.getDesc() == null) {
       return false;
     }
 
@@ -450,7 +450,7 @@ public final class Boards {
           len += nlen;
         }
       }
-      pageString(ch.desc, buf.toString(), true);
+      pageString(ch.getDesc(), buf.toString(), true);
     }
     return true;
   }
@@ -512,7 +512,7 @@ public final class Boards {
                 msg, MSG_HEADING(boardType, ind), msgStorage[MSG_SLOTNUM(boardType, ind)].get()),
             MAX_STRING_LENGTH);
 
-    pageString(ch.desc, buffer, true);
+    pageString(ch.getDesc(), buffer, true);
 
     return true;
   }

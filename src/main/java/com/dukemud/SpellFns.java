@@ -259,7 +259,7 @@ public final class SpellFns {
     } else if (Magic.magSavingthrow(victim, SAVING_PARA, 0)) {
       sendToChar(ch, "Your victim resists!\r\n");
     } else {
-      if (victim.master != null) {
+      if (victim.getMaster() != null) {
         stopFollower(victim);
       }
 

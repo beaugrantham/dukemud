@@ -268,7 +268,7 @@ public final class ActWizard {
       sendToChar(ch, "You are not godly enough to use that room!\r\n");
     } else if (game.world[location].isFlagged(RoomFlag.PRIVATE)
         && game.world[location].people != null
-        && game.world[location].people.nextInRoom != null) {
+        && game.world[location].people.getNextInRoom() != null) {
       sendToChar(ch, "There's a private conversation going on in that room.\r\n");
     } else if (game.world[location].isFlagged(RoomFlag.HOUSE)
         && !House.houseCanEnter(ch, GET_ROOM_VNUM(location))) {
@@ -488,7 +488,7 @@ public final class ActWizard {
 
     sendToChar(ch, "Chars present:%s", CCYEL(ch, cNRM));
     column = 14; /* ^^^ strlen ^^^ */
-    for (found = 0, k = rm.people; k != null; k = k.nextInRoom) {
+    for (found = 0, k = rm.people; k != null; k = k.getNextInRoom()) {
       if (!ch.canSee(k)) {
         continue;
       }
@@ -501,7 +501,7 @@ public final class ActWizard {
               k.getName(),
               !k.isNpc() ? "PC" : (!k.isMob() ? "NPC" : "MOB"));
       if (column >= 62) {
-        sendToChar(ch, "%s\r\n", k.nextInRoom != null ? "," : "");
+        sendToChar(ch, "%s\r\n", k.getNextInRoom() != null ? "," : "");
         found = 0;
         column = 0;
       }
@@ -904,8 +904,8 @@ public final class ActWizard {
           ch, ", Attack type: %s", Fight.attackHitText[k.mobSpecials.getAttackType()].singular);
     }
 
-    if (k.desc != null) {
-      sprinttype(k.desc.getState().value(), ConnectionState.NAMES, buf, MAX_STRING_LENGTH);
+    if (k.getDesc() != null) {
+      sprinttype(k.getDesc().getState().value(), ConnectionState.NAMES, buf, MAX_STRING_LENGTH);
       sendToChar(ch, ", Connected: %s", buf);
     }
 
@@ -933,7 +933,7 @@ public final class ActWizard {
           k.mobSpecials.getDamsizedice());
     }
 
-    for (i = 0, j = k.carrying; j != null; j = j.getNextContent(), i++) {}
+    for (i = 0, j = k.getCarrying(); j != null; j = j.getNextContent(), i++) {}
     sendToChar(
         ch,
         "Carried: weight: %d, items: %d; Items in: inventory: %d, ",
@@ -959,11 +959,13 @@ public final class ActWizard {
 
     column =
         sendToChar(
-            ch, "Master is: %s, Followers are:", k.master != null ? k.master.getName() : "<none>");
-    if (k.followers == null) {
+            ch,
+            "Master is: %s, Followers are:",
+            k.getMaster() != null ? k.getMaster().getName() : "<none>");
+    if (k.getFollowers() == null) {
       sendToChar(ch, " <none>\r\n");
     } else {
-      for (fol = k.followers; fol != null; fol = fol.next) {
+      for (fol = k.getFollowers(); fol != null; fol = fol.next) {
         column += sendToChar(ch, "%s %s", found++ != 0 ? "," : "", fol.follower.pers(ch));
         if (column >= 62) {
           sendToChar(ch, "%s\r\n", fol.next != null ? "," : "");
@@ -981,8 +983,8 @@ public final class ActWizard {
     sendToChar(ch, "AFF: %s%s%s\r\n", CCYEL(ch, cNRM), buf, CCNRM(ch, cNRM));
 
     /* Routine to show what spells a char is affected by */
-    if (k.affected != null) {
-      for (aff = k.affected; aff != null; aff = aff.next) {
+    if (k.getAffected() != null) {
+      for (aff = k.getAffected(); aff != null; aff = aff.next) {
         sendToChar(
             ch,
             "SPL: (%3dhr) %s%-21s%s ",
@@ -1081,7 +1083,7 @@ public final class ActWizard {
 
       if ((object = getObjInEquipVis(ch, name[0], number, ch.equipment)) != null) {
         doStatObject(ch, object);
-      } else if ((object = getObjInListVis(ch, name[0], number, ch.carrying)) != null) {
+      } else if ((object = getObjInListVis(ch, name[0], number, ch.getCarrying())) != null) {
         doStatObject(ch, object);
       } else if ((victim = getCharVis(ch, name[0], number, FIND_CHAR_ROOM)) != null) {
         doStatCharacter(ch, victim);
@@ -1133,12 +1135,12 @@ public final class ActWizard {
   }
 
   public static void stopSnooping(CharData ch) {
-    if (ch.desc.snooping == null) {
+    if (ch.getDesc().snooping == null) {
       sendToChar(ch, "You aren't snooping anyone.\r\n");
     } else {
       sendToChar(ch, "You stop snooping.\r\n");
-      ch.desc.snooping.snoopBy = null;
-      ch.desc.snooping = null;
+      ch.getDesc().snooping.snoopBy = null;
+      ch.getDesc().snooping = null;
     }
   }
 
@@ -1147,7 +1149,7 @@ public final class ActWizard {
     CharData victim;
     CharData tch;
 
-    if (ch.desc == null) {
+    if (ch.getDesc() == null) {
       return;
     }
 
@@ -1157,17 +1159,17 @@ public final class ActWizard {
       stopSnooping(ch);
     } else if ((victim = getCharVis(ch, arg.toString(), null, FIND_CHAR_WORLD)) == null) {
       sendToChar(ch, "No such person around.\r\n");
-    } else if (victim.desc == null) {
+    } else if (victim.getDesc() == null) {
       sendToChar(ch, "There's no link.. nothing to snoop.\r\n");
     } else if (victim == ch) {
       stopSnooping(ch);
-    } else if (victim.desc.snoopBy != null) {
+    } else if (victim.getDesc().snoopBy != null) {
       sendToChar(ch, "Busy already. \r\n");
-    } else if (victim.desc.snooping == ch.desc) {
+    } else if (victim.getDesc().snooping == ch.getDesc()) {
       sendToChar(ch, "Don't be stupid.\r\n");
     } else {
-      if (victim.desc.original != null) {
-        tch = victim.desc.original;
+      if (victim.getDesc().original != null) {
+        tch = victim.getDesc().original;
       } else {
         tch = victim;
       }
@@ -1178,12 +1180,12 @@ public final class ActWizard {
       }
       sendToChar(ch, "%s", OK);
 
-      if (ch.desc.snooping != null) {
-        ch.desc.snooping.snoopBy = null;
+      if (ch.getDesc().snooping != null) {
+        ch.getDesc().snooping.snoopBy = null;
       }
 
-      ch.desc.snooping = victim.desc;
-      victim.desc.snoopBy = ch.desc;
+      ch.getDesc().snooping = victim.getDesc();
+      victim.getDesc().snoopBy = ch.getDesc();
     }
   }
 
@@ -1193,7 +1195,7 @@ public final class ActWizard {
 
     oneArgument(argument, arg);
 
-    if (ch.desc.original != null) {
+    if (ch.getDesc().original != null) {
       sendToChar(ch, "You're already switched.\r\n");
     } else if (arg.length() == 0) {
       sendToChar(ch, "Switch with who?\r\n");
@@ -1201,7 +1203,7 @@ public final class ActWizard {
       sendToChar(ch, "No such character.\r\n");
     } else if (ch == victim) {
       sendToChar(ch, "Hee hee... we are jolly funny today, eh?\r\n");
-    } else if (victim.desc != null) {
+    } else if (victim.getDesc() != null) {
       sendToChar(ch, "You can't do that, the body is already in use!\r\n");
     } else if ((ch.getLevel() < LVL_IMPL) && !victim.isNpc()) {
       sendToChar(ch, "You aren't holy enough to use a mortal's body.\r\n");
@@ -1215,16 +1217,16 @@ public final class ActWizard {
     } else {
       sendToChar(ch, "%s", OK);
 
-      ch.desc.character = victim;
-      ch.desc.original = ch;
+      ch.getDesc().character = victim;
+      ch.getDesc().original = ch;
 
-      victim.desc = ch.desc;
-      ch.desc = null;
+      victim.setDesc(ch.getDesc());
+      ch.setDesc(null);
     }
   }
 
   public static void doReturn(CharData ch, String argument, Command cmd, int subcmd) {
-    if (ch.desc != null && ch.desc.original != null) {
+    if (ch.getDesc() != null && ch.getDesc().original != null) {
       sendToChar(ch, "You return to your original body.\r\n");
 
       /*
@@ -1236,18 +1238,18 @@ public final class ActWizard {
        * close_socket() will damage our character's pointer to our descriptor
        * (which is assigned below in this function). 12/17/99
        */
-      if (ch.desc.original.desc != null) {
-        ch.desc.original.desc.character = null;
-        ch.desc.original.desc.setState(ConnectionState.DISCONNECT);
+      if (ch.getDesc().original.getDesc() != null) {
+        ch.getDesc().original.getDesc().character = null;
+        ch.getDesc().original.getDesc().setState(ConnectionState.DISCONNECT);
       }
 
       /* Now our descriptor points to our original body. */
-      ch.desc.character = ch.desc.original;
-      ch.desc.original = null;
+      ch.getDesc().character = ch.getDesc().original;
+      ch.getDesc().original = null;
 
       /* And our body's pointer to descriptor now points to our descriptor. */
-      ch.desc.character.desc = ch.desc;
-      ch.desc = null;
+      ch.getDesc().character.setDesc(ch.getDesc());
+      ch.setDesc(null);
     }
   }
 
@@ -1370,10 +1372,10 @@ public final class ActWizard {
               "(GC) %s has purged %s.",
               ch.getName(),
               vict.getName());
-          if (vict.desc != null) {
-            vict.desc.setState(ConnectionState.CLOSE);
-            vict.desc.character = null;
-            vict.desc = null;
+          if (vict.getDesc() != null) {
+            vict.getDesc().setState(ConnectionState.CLOSE);
+            vict.getDesc().character = null;
+            vict.setDesc(null);
           }
         }
         extractChar(vict);
@@ -1395,14 +1397,14 @@ public final class ActWizard {
       act("$n gestures... You are surrounded by scorching flames!", false, ch, null, null, TO_ROOM);
       Comm.sendToRoom(ch.getInRoom(), "The world seems a little cleaner.\r\n");
 
-      for (vict = game.world[ch.getInRoom()].people; vict != null; vict = vict.nextInRoom) {
+      for (vict = game.world[ch.getInRoom()].people; vict != null; vict = vict.getNextInRoom()) {
         if (!vict.isNpc()) {
           continue;
         }
 
         /* Dump inventory. */
-        while (vict.carrying != null) {
-          extractObj(vict.carrying);
+        while (vict.getCarrying() != null) {
+          extractObj(vict.getCarrying());
         }
 
         /* Dump equipment. */
@@ -1598,17 +1600,19 @@ public final class ActWizard {
      *  not be snooping/snooped someone of a higher/lower level (and
      *  thus, not entitled to be snooping.
      */
-    if (ch == null || ch.desc == null) {
+    if (ch == null || ch.getDesc() == null) {
       return;
     }
-    if (ch.desc.snooping != null && (ch.desc.snooping.character.getLevel() >= ch.getLevel())) {
-      ch.desc.snooping.snoopBy = null;
-      ch.desc.snooping = null;
+    if (ch.getDesc().snooping != null
+        && (ch.getDesc().snooping.character.getLevel() >= ch.getLevel())) {
+      ch.getDesc().snooping.snoopBy = null;
+      ch.getDesc().snooping = null;
     }
 
-    if (ch.desc.snoopBy != null && (ch.getLevel() >= ch.desc.snoopBy.character.getLevel())) {
-      ch.desc.snoopBy.snooping = null;
-      ch.desc.snoopBy = null;
+    if (ch.getDesc().snoopBy != null
+        && (ch.getLevel() >= ch.getDesc().snoopBy.character.getLevel())) {
+      ch.getDesc().snoopBy.snooping = null;
+      ch.getDesc().snoopBy = null;
     }
   }
 
@@ -1626,7 +1630,7 @@ public final class ActWizard {
   public static void performImmortInvis(CharData ch, int level) {
     CharData tch;
 
-    for (tch = game.world[ch.getInRoom()].people; tch != null; tch = tch.nextInRoom) {
+    for (tch = game.world[ch.getInRoom()].people; tch != null; tch = tch.getNextInRoom()) {
       if (tch == ch) {
         continue;
       }
@@ -1916,7 +1920,7 @@ public final class ActWizard {
           toForce);
 
       for (vict = game.world[ch.getInRoom()].people; vict != null; vict = nextForce) {
-        nextForce = vict.nextInRoom;
+        nextForce = vict.getNextInRoom();
         if (!vict.isNpc() && vict.getLevel() >= ch.getLevel()) {
           continue;
         }
@@ -2047,7 +2051,7 @@ public final class ActWizard {
           && (d.character.getLevel() >= level)
           && (!d.character.isPrefFlagged(PrefFlag.NOWIZ))
           && (!d.character.isPlayerFlagged(PlayerFlag.WRITING, PlayerFlag.MAILING))
-          && (d != ch.desc || !(d.character.isPrefFlagged(PrefFlag.NOREPEAT)))) {
+          && (d != ch.getDesc() || !(d.character.isPrefFlagged(PrefFlag.NOREPEAT)))) {
         sendToChar(d.character, "%s", CCCYN(d.character, cNRM));
         if (d.character.canSee(ch)) {
           sendToChar(d.character, "%s", buf1);
@@ -2258,9 +2262,9 @@ public final class ActWizard {
               TO_ROOM);
           break;
         case SCMD_UNAFFECT:
-          if (vict.affected != null) {
-            while (vict.affected != null) {
-              affectRemove(vict, vict.affected);
+          if (vict.getAffected() != null) {
+            while (vict.getAffected() != null) {
+              affectRemove(vict, vict.getAffected());
             }
             sendToChar(
                 vict, "There is a brief flash of light!\r\nYou feel slightly different.\r\n");
@@ -2404,7 +2408,7 @@ public final class ActWizard {
             len += nlen;
           }
         }
-        Modify.pageString(ch.desc, buf.toString(), true);
+        Modify.pageString(ch.getDesc(), buf.toString(), true);
         break;
 
       /* show player */
@@ -2459,12 +2463,12 @@ public final class ActWizard {
         j = 0;
         k = 0;
         con = 0;
-        for (vict = game.characterList; vict != null; vict = vict.next) {
+        for (vict = game.characterList; vict != null; vict = vict.getNext()) {
           if (vict.isNpc()) {
             j++;
           } else if (ch.canSee(vict)) {
             i++;
-            if (vict.desc != null) {
+            if (vict.getDesc() != null) {
               con++;
             }
           }
@@ -2517,7 +2521,7 @@ public final class ActWizard {
             }
           }
         }
-        Modify.pageString(ch.desc, buf.toString(), true);
+        Modify.pageString(ch.getDesc(), buf.toString(), true);
         break;
 
       /* show death */
@@ -2539,7 +2543,7 @@ public final class ActWizard {
             len += nlen;
           }
         }
-        Modify.pageString(ch.desc, buf.toString(), true);
+        Modify.pageString(ch.getDesc(), buf.toString(), true);
         break;
 
       /* show godrooms */
@@ -2561,7 +2565,7 @@ public final class ActWizard {
             len += nlen;
           }
         }
-        Modify.pageString(ch.desc, buf.toString(), true);
+        Modify.pageString(ch.getDesc(), buf.toString(), true);
         break;
 
       /* show shops */

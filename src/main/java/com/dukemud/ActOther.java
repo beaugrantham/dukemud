@@ -63,7 +63,7 @@ public final class ActOther {
   private ActOther() {}
 
   public static void doQuit(CharData ch, String argument, Command cmd, int subcmd) {
-    if (ch.isNpc() || ch.desc == null) {
+    if (ch.isNpc() || ch.getDesc() == null) {
       return;
     }
 
@@ -105,7 +105,7 @@ public final class ActOther {
   }
 
   public static void doSave(CharData ch, String argument, Command cmd, int subcmd) {
-    if (ch.isNpc() || ch.desc == null) {
+    if (ch.isNpc() || ch.getDesc() == null) {
       return;
     }
 
@@ -242,7 +242,7 @@ public final class ActOther {
 
     if (strCmp(objName.toString(), "coins") != 0 && strCmp(objName.toString(), "gold") != 0) {
 
-      if ((obj = getObjInListVis(ch, objName.toString(), null, vict.carrying)) == null) {
+      if ((obj = getObjInListVis(ch, objName.toString(), null, vict.getCarrying())) == null) {
 
         for (eqPos = 0; eqPos < NUM_WEARS; eqPos++) {
           if (vict.getEq(eqPos) != null
@@ -399,7 +399,7 @@ public final class ActOther {
 
       Comm.sendToChar(ch, "Your group consists of:\r\n");
 
-      k = (ch.master != null ? ch.master : ch);
+      k = (ch.getMaster() != null ? ch.getMaster() : ch);
 
       if (k.isAffectFlagged(AffectFlag.GROUP)) {
         buf =
@@ -409,7 +409,7 @@ public final class ActOther {
         Comm.act(buf, false, ch, null, k, Comm.TO_CHAR);
       }
 
-      for (f = k.followers; f != null; f = f.next) {
+      for (f = k.getFollowers(); f != null; f = f.next) {
         if (!f.follower.isAffectFlagged(AffectFlag.GROUP)) {
           continue;
         }
@@ -440,7 +440,7 @@ public final class ActOther {
       return;
     }
 
-    if (ch.master != null) {
+    if (ch.getMaster() != null) {
       Comm.act(
           "You can not enroll group members without being head of a group.",
           false,
@@ -453,7 +453,7 @@ public final class ActOther {
 
     if (strCmp(buf.toString(), "all") == 0) {
       performGroup(ch, ch);
-      for (found = 0, f = ch.followers; f != null; f = f.next) {
+      for (found = 0, f = ch.getFollowers(); f != null; f = f.next) {
         found += performGroup(ch, f.follower);
       }
       if (found == 0) {
@@ -464,7 +464,7 @@ public final class ActOther {
 
     if ((vict = getCharVis(ch, buf.toString(), null, FIND_CHAR_ROOM)) == null) {
       Comm.sendToChar(ch, "%s", Config.NOPERSON);
-    } else if ((vict.master != ch) && (vict != ch)) {
+    } else if ((vict.getMaster() != ch) && (vict != ch)) {
       Comm.act("$N must follow you to enter your group.", false, ch, null, vict, Comm.TO_CHAR);
     } else {
       if (!vict.isAffectFlagged(AffectFlag.GROUP)) {
@@ -489,12 +489,12 @@ public final class ActOther {
     Interpreter.oneArgument(argument, buf);
 
     if (buf.length() == 0) {
-      if (ch.master != null || !(ch.isAffectFlagged(AffectFlag.GROUP))) {
+      if (ch.getMaster() != null || !(ch.isAffectFlagged(AffectFlag.GROUP))) {
         Comm.sendToChar(ch, "But you lead no group!\r\n");
         return;
       }
 
-      for (f = ch.followers; f != null; f = nextFol) {
+      for (f = ch.getFollowers(); f != null; f = nextFol) {
         nextFol = f.next;
         if (f.follower.isAffectFlagged(AffectFlag.GROUP)) {
           f.follower.removeAffectFlag(AffectFlag.GROUP);
@@ -513,7 +513,7 @@ public final class ActOther {
       Comm.sendToChar(ch, "There is no such person!\r\n");
       return;
     }
-    if (tch.master != ch) {
+    if (tch.getMaster() != ch) {
       Comm.sendToChar(ch, "That person is not following you!\r\n");
       return;
     }
@@ -554,9 +554,9 @@ public final class ActOther {
             ch.getMove(),
             ch.getMaxMove());
 
-    k = (ch.master != null ? ch.master : ch);
+    k = (ch.getMaster() != null ? ch.getMaster() : ch);
 
-    for (f = k.followers; f != null; f = f.next) {
+    for (f = k.getFollowers(); f != null; f = f.next) {
       if (f.follower.isAffectFlagged(AffectFlag.GROUP) && f.follower != ch) {
         Comm.act(buf, true, ch, null, f.follower, Comm.TO_VICT);
       }
@@ -595,7 +595,7 @@ public final class ActOther {
         Comm.sendToChar(ch, "You don't seem to have that much gold to split.\r\n");
         return;
       }
-      k = (ch.master != null ? ch.master : ch);
+      k = (ch.getMaster() != null ? ch.getMaster() : ch);
 
       if (k.isAffectFlagged(AffectFlag.GROUP) && (k.getInRoom() == ch.getInRoom())) {
         num = 1;
@@ -603,7 +603,7 @@ public final class ActOther {
         num = 0;
       }
 
-      for (f = k.followers; f != null; f = f.next) {
+      for (f = k.getFollowers(); f != null; f = f.next) {
         if (f.follower.isAffectFlagged(AffectFlag.GROUP)
             && (!f.follower.isNpc())
             && (f.follower.getInRoom() == ch.getInRoom())) {
@@ -636,7 +636,7 @@ public final class ActOther {
         Comm.sendToChar(k, "%s", buf);
       }
 
-      for (f = k.followers; f != null; f = f.next) {
+      for (f = k.getFollowers(); f != null; f = f.next) {
         if (f.follower.isAffectFlagged(AffectFlag.GROUP)
             && (!f.follower.isNpc())
             && (f.follower.getInRoom() == ch.getInRoom())
@@ -680,7 +680,7 @@ public final class ActOther {
       switch (subcmd) {
         case Interpreter.SCMD_RECITE:
         case Interpreter.SCMD_QUAFF:
-          if ((magItem = getObjInListVis(ch, arg.toString(), null, ch.carrying)) == null) {
+          if ((magItem = getObjInListVis(ch, arg.toString(), null, ch.getCarrying())) == null) {
             Comm.sendToChar(
                 ch, "You don't seem to have %s %s.\r\n", AN(arg.toString()), arg.toString());
             return;

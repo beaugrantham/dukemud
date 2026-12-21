@@ -83,8 +83,8 @@ public final class ActComm {
     if (argument.isEmpty()) {
       Comm.sendToChar(ch, "Yes, but WHAT do you want to group-say?\r\n");
     } else {
-      if (ch.master != null) {
-        k = ch.master;
+      if (ch.getMaster() != null) {
+        k = ch.getMaster();
       } else {
         k = ch;
       }
@@ -94,7 +94,7 @@ public final class ActComm {
       if (k.isAffectFlagged(AffectFlag.GROUP) && (k != ch)) {
         Comm.act(buf, false, ch, null, k, Comm.TO_VICT | Comm.TO_SLEEP);
       }
-      for (f = k.followers; f != null; f = f.next) {
+      for (f = k.getFollowers(); f != null; f = f.next) {
         if (f.follower.isAffectFlagged(AffectFlag.GROUP) && (f.follower != ch)) {
           Comm.act(buf, false, ch, null, f.follower, Comm.TO_VICT | Comm.TO_SLEEP);
         }
@@ -135,7 +135,7 @@ public final class ActComm {
       Comm.sendToChar(ch, "You can't tell other people while you have notell on.\r\n");
     } else if (game.world[ch.getInRoom()].isFlagged(RoomFlag.SOUNDPROOF)) {
       Comm.sendToChar(ch, "The walls seem to absorb your words.\r\n");
-    } else if (!vict.isNpc() && vict.desc == null) /* linkless */ {
+    } else if (!vict.isNpc() && vict.getDesc() == null) /* linkless */ {
       Comm.act("$E's linkless at the moment.", false, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
     } else if (vict.isPlayerFlagged(PlayerFlag.WRITING)) {
       Comm.act(
@@ -200,7 +200,7 @@ public final class ActComm {
        * work if someone logs out and back in again.
        */
       while (tch != null && (tch.isNpc() || tch.getIdnum() != ch.getLastTell())) {
-        tch = tch.next;
+        tch = tch.getNext();
       }
 
       if (tch == null) {
@@ -272,7 +272,7 @@ public final class ActComm {
 
     Interpreter.twoArguments(argument, papername, penname);
 
-    if (ch.desc == null) {
+    if (ch.getDesc() == null) {
       return;
     }
 
@@ -283,17 +283,17 @@ public final class ActComm {
     }
     if (penname.length() != 0) {
       /* there were two arguments */
-      if ((paper = getObjInListVis(ch, papername.toString(), null, ch.carrying)) == null) {
+      if ((paper = getObjInListVis(ch, papername.toString(), null, ch.getCarrying())) == null) {
         Comm.sendToChar(ch, "You have no %s.\r\n", papername.toString());
         return;
       }
-      if ((pen = getObjInListVis(ch, penname.toString(), null, ch.carrying)) == null) {
+      if ((pen = getObjInListVis(ch, penname.toString(), null, ch.getCarrying())) == null) {
         Comm.sendToChar(ch, "You have no %s.\r\n", penname.toString());
         return;
       }
     } else {
       /* there was one arg.. let's see what we can find */
-      if ((paper = getObjInListVis(ch, papername.toString(), null, ch.carrying)) == null) {
+      if ((paper = getObjInListVis(ch, papername.toString(), null, ch.getCarrying())) == null) {
         Comm.sendToChar(ch, "There is no %s in your inventory.\r\n", papername.toString());
         return;
       }
@@ -338,7 +338,7 @@ public final class ActComm {
       Comm.sendToChar(ch, "Write your note.  End with '@' on a new line.\r\n");
       Comm.act("$n begins to jot down a note.", true, ch, null, null, Comm.TO_ROOM);
       Modify.stringWrite(
-          ch.desc,
+          ch.getDesc(),
           StrRef.of(() -> p.getActionDescription(), v -> p.setActionDescription(v)),
           MAX_NOTE_LENGTH,
           0,
@@ -413,7 +413,7 @@ public final class ActComm {
     };
 
     /* to keep pets, etc from being ordered to shout */
-    if (ch.desc == null) {
+    if (ch.getDesc() == null) {
       return;
     }
 
@@ -477,7 +477,7 @@ public final class ActComm {
     /* now send all the strings out */
     for (i = game.descriptorList; i != null; i = i.next) {
       if (i.getState() == ConnectionState.PLAYING
-          && i != ch.desc
+          && i != ch.getDesc()
           && i.character != null
           && !(channels[subcmd] != null && i.character.isPrefFlagged(channels[subcmd]))
           && !i.character.isPlayerFlagged(PlayerFlag.WRITING)
@@ -537,7 +537,7 @@ public final class ActComm {
 
       for (i = game.descriptorList; i != null; i = i.next) {
         if (i.getState() == ConnectionState.PLAYING
-            && i != ch.desc
+            && i != ch.getDesc()
             && i.character.isPrefFlagged(PrefFlag.QUEST)) {
           Comm.act(buf, false, ch, null, i.character, Comm.TO_VICT | Comm.TO_SLEEP);
         }

@@ -311,7 +311,7 @@ public final class Olc {
           "Enter new string (max of %d characters); use '@' on a new line when done.\r\n",
           maxlen);
       string.set("");
-      Modify.stringWrite(game.olcCh.desc, string, maxlen, 0, null);
+      Modify.stringWrite(game.olcCh.getDesc(), string, maxlen, 0, null);
     } else {
       if (arg.length() > maxlen) {
         Comm.sendToChar(game.olcCh, "String too long (cannot be more than %d chars).\r\n", maxlen);

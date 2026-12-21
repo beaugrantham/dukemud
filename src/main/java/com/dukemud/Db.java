@@ -1520,7 +1520,7 @@ public final class Db {
     }
 
     mp.nr = i;
-    mp.desc = null;
+    mp.setDesc(null);
 
     game.topOfMobt = i++;
     game.parseMobileI = i;
@@ -1965,13 +1965,13 @@ public final class Db {
       ch.setEq(i, null);
     }
 
-    ch.followers = null;
-    ch.master = null;
+    ch.setFollowers(null);
+    ch.setMaster(null);
     ch.setInRoom(NOWHERE);
-    ch.carrying = null;
-    ch.next = null;
-    ch.nextFighting = null;
-    ch.nextInRoom = null;
+    ch.setCarrying(null);
+    ch.setNext(null);
+    ch.setNextFighting(null);
+    ch.setNextInRoom(null);
     ch.setFighting(null);
     ch.setPos(Position.STANDING);
     ch.setDefaultPos(Position.STANDING);
@@ -2456,7 +2456,7 @@ public final class Db {
   public static CharData createChar() {
     CharData ch = new CharData();
     clearChar(ch);
-    ch.next = game.characterList;
+    ch.setNext(game.characterList);
     game.characterList = ch;
 
     return ch;
@@ -2499,7 +2499,7 @@ public final class Db {
      * (player, points, abilities, specials) are copied by value.
      */
     copyChar(mob, game.mobProto[i]);
-    mob.next = game.characterList;
+    mob.setNext(game.characterList);
     game.characterList = mob;
 
     if (mob.getMaxHit() == 0) {
@@ -2836,12 +2836,12 @@ public final class Db {
   /* release memory allocated for a char struct (Java: only the side effects remain) */
   public static void freeChar(CharData ch) {
     /* player_specials, strings and the struct itself are garbage collected */
-    while (ch.affected != null) {
-      Handler.affectRemove(ch, ch.affected);
+    while (ch.getAffected() != null) {
+      Handler.affectRemove(ch, ch.getAffected());
     }
 
-    if (ch.desc != null) {
-      ch.desc.character = null;
+    if (ch.getDesc() != null) {
+      ch.getDesc().character = null;
     }
   }
 
@@ -2920,14 +2920,15 @@ public final class Db {
   public static void saveChar(CharData ch) {
     CharFileU st = new CharFileU();
 
-    if (ch.isNpc() || ch.desc == null || ch.getPfilepos() < 0) {
+    if (ch.isNpc() || ch.getDesc() == null || ch.getPfilepos() < 0) {
       return;
     }
 
     charToStore(ch, st);
 
     st.host =
-        strlcpyCopy(ch.desc.host, HOST_LENGTH + 1); /* strncpy(st.host, ..., HOST_LENGTH) + NUL */
+        strlcpyCopy(
+            ch.getDesc().host, HOST_LENGTH + 1); /* strncpy(st.host, ..., HOST_LENGTH) + NUL */
 
     byte[] raw = new byte[CharFileU.SIZE];
     st.write(java.nio.ByteBuffer.wrap(raw).order(java.nio.ByteOrder.LITTLE_ENDIAN), 0);
@@ -3053,7 +3054,7 @@ public final class Db {
       }
     }
 
-    for (af = ch.affected, i = 0; i < MAX_AFFECT; i++) {
+    for (af = ch.getAffected(), i = 0; i < MAX_AFFECT; i++) {
       if (af != null) {
         st.affected[i] = structCopy(af);
         st.affected[i].next = null;
@@ -3068,8 +3069,8 @@ public final class Db {
      * effects are doubled when the char logs back in.
      */
 
-    while (ch.affected != null) {
-      Handler.affectRemove(ch, ch.affected);
+    while (ch.getAffected() != null) {
+      Handler.affectRemove(ch, ch.getAffected());
     }
 
     if ((i >= MAX_AFFECT) && af != null && af.next != null) {
