@@ -42,6 +42,8 @@ import static com.dukemud.Utils.log;
 import static com.dukemud.Utils.mudlog;
 import static com.dukemud.Utils.strCmp;
 
+import com.dukemud.act.ActInformative;
+import com.dukemud.act.ActWizard;
 import com.dukemud.model.CharData;
 import com.dukemud.model.CharFileU;
 import com.dukemud.model.DescriptorData;

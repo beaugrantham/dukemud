@@ -35,6 +35,7 @@ import com.dukemud.Db.PlayerIndexElement;
 import com.dukemud.Db.ResetQType;
 import com.dukemud.Db.ZoneData;
 import com.dukemud.House.HouseControlRec;
+import com.dukemud.act.ActSocial;
 import com.dukemud.model.CharData;
 import com.dukemud.model.DescriptorData;
 import com.dukemud.model.IndexData;

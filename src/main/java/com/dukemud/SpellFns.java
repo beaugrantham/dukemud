@@ -40,6 +40,8 @@ import static com.dukemud.Utils.sprintbit;
 import static com.dukemud.Utils.sprinttype;
 import static com.dukemud.Utils.stopFollower;
 
+import com.dukemud.act.ActInformative;
+import com.dukemud.act.ActItem;
 import com.dukemud.model.AffectedType;
 import com.dukemud.model.CharData;
 import com.dukemud.model.ObjData;

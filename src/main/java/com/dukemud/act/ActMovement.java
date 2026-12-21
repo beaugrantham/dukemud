@@ -14,7 +14,7 @@
 // ************************************************************************ */
 //
 
-package com.dukemud;
+package com.dukemud.act;
 
 import static com.dukemud.Constants.dexAppSkill;
 import static com.dukemud.Constants.movementLoss;
@@ -48,6 +48,15 @@ import static com.dukemud.Utils.randNumber;
 import static com.dukemud.Utils.stopFollower;
 import static com.dukemud.Utils.strCmp;
 
+import com.dukemud.Comm;
+import com.dukemud.Command;
+import com.dukemud.CommandRegistry;
+import com.dukemud.Config;
+import com.dukemud.Fight;
+import com.dukemud.House;
+import com.dukemud.Interpreter;
+import com.dukemud.Printf;
+import com.dukemud.Spells;
 import com.dukemud.model.CharData;
 import com.dukemud.model.FollowType;
 import com.dukemud.model.ObjData;

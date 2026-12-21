@@ -14,7 +14,7 @@
 // ************************************************************************ */
 //
 
-package com.dukemud;
+package com.dukemud.act;
 
 import static com.dukemud.Constants.circlemudVersion;
 import static com.dukemud.Constants.fullness;
@@ -71,6 +71,17 @@ import static com.dukemud.Utils.strCmp;
 import static com.dukemud.Utils.strnCmp;
 import static com.dukemud.Utils.time;
 
+import com.dukemud.Comm;
+import com.dukemud.Command;
+import com.dukemud.CommandRegistry;
+import com.dukemud.Config;
+import com.dukemud.Fight;
+import com.dukemud.Interpreter;
+import com.dukemud.Modify;
+import com.dukemud.PlayerClass;
+import com.dukemud.Printf;
+import com.dukemud.Scanf;
+import com.dukemud.Spells;
 import com.dukemud.Structs.StrRef;
 import com.dukemud.model.CharData;
 import com.dukemud.model.DescriptorData;

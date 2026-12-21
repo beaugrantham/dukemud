@@ -14,7 +14,7 @@
 // ************************************************************************ */
 //
 
-package com.dukemud;
+package com.dukemud.act;
 
 import static com.dukemud.Game.game;
 import static com.dukemud.Handler.FIND_CHAR_ROOM;
@@ -30,6 +30,15 @@ import static com.dukemud.Structs.LVL_IMPL;
 import static com.dukemud.Structs.PULSE_VIOLENCE;
 import static com.dukemud.Utils.randNumber;
 
+import com.dukemud.Comm;
+import com.dukemud.Command;
+import com.dukemud.Config;
+import com.dukemud.Fight;
+import com.dukemud.Interpreter;
+import com.dukemud.Limits;
+import com.dukemud.Printf;
+import com.dukemud.Structs;
+import com.dukemud.Utils;
 import com.dukemud.model.CharData;
 import com.dukemud.model.FollowType;
 import com.dukemud.type.AffectFlag;

@@ -25,6 +25,8 @@ import static com.dukemud.Utils.numFollowersCharmed;
 import static com.dukemud.Utils.randNumber;
 import static com.dukemud.Utils.stopFollower;
 
+import com.dukemud.act.ActMovement;
+import com.dukemud.act.ActSocial;
 import com.dukemud.model.CharData;
 import com.dukemud.model.MemoryRec;
 import com.dukemud.model.ObjData;

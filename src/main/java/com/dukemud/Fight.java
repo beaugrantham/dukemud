@@ -60,6 +60,8 @@ import static com.dukemud.Utils.randNumber;
 import static com.dukemud.Utils.stopFollower;
 
 import com.dukemud.Spells.AttackHitType;
+import com.dukemud.act.ActOffensive;
+import com.dukemud.act.ActSocial;
 import com.dukemud.model.CharData;
 import com.dukemud.model.FollowType;
 import com.dukemud.model.MessageList;

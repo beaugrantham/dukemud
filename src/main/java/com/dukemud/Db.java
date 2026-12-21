@@ -85,6 +85,8 @@ import static com.dukemud.Utils.time;
 import static com.dukemud.Utils.touch;
 
 import com.dukemud.Structs.StrRef;
+import com.dukemud.act.ActInformative;
+import com.dukemud.act.ActSocial;
 import com.dukemud.model.AffectedType;
 import com.dukemud.model.CharAbilityData;
 import com.dukemud.model.CharData;

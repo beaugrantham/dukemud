@@ -26,6 +26,7 @@
 
 package com.dukemud;
 
+import com.dukemud.act.ActMovement;
 import com.dukemud.type.Position;
 
 /**

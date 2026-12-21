@@ -72,6 +72,9 @@ import static com.dukemud.Utils.strnCmp;
 
 import com.dukemud.Structs.Special;
 import com.dukemud.Structs.StrRef;
+import com.dukemud.act.ActComm;
+import com.dukemud.act.ActSocial;
+import com.dukemud.act.ActWizard;
 import com.dukemud.model.CharData;
 import com.dukemud.model.ObjData;
 import com.dukemud.type.AffectFlag;

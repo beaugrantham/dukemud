@@ -61,6 +61,7 @@ import static com.dukemud.Utils.strlcpyCopy;
 
 import com.dukemud.Structs.IntRef;
 import com.dukemud.Structs.StrRef;
+import com.dukemud.act.ActWizard;
 import com.dukemud.model.AffectedType;
 import com.dukemud.model.CharData;
 import com.dukemud.model.DescriptorData;

@@ -64,6 +64,10 @@ import static com.dukemud.Utils.randNumber;
 import static com.dukemud.Utils.strlcpyCopy;
 
 import com.dukemud.Structs.Special;
+import com.dukemud.act.ActComm;
+import com.dukemud.act.ActItem;
+import com.dukemud.act.ActMovement;
+import com.dukemud.act.ActSocial;
 import com.dukemud.model.CharData;
 import com.dukemud.model.ObjData;
 import com.dukemud.type.AffectFlag;
