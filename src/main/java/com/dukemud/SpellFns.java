@@ -137,7 +137,7 @@ public final class SpellFns {
       return;
     }
 
-    if (Config.pkAllowed == 0) {
+    if (!Config.pkAllowed) {
       if (victim.isMobFlagged(MobFlag.AGGRESSIVE)) {
         act(
             "As the words escape your lips and $N travels\r\n"
@@ -254,7 +254,7 @@ public final class SpellFns {
       sendToChar(ch, "You fail.\r\n");
     }
     /* player charming another player - no legal reason for this */
-    else if (Config.pkAllowed == 0 && !victim.isNpc()) {
+    else if (!Config.pkAllowed && !victim.isNpc()) {
       sendToChar(ch, "You fail - shouldn't be doing it anyway.\r\n");
     } else if (circleFollow(victim, ch)) {
       sendToChar(ch, "Sorry, following in circles can not be allowed.\r\n");

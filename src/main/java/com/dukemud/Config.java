@@ -26,15 +26,9 @@ import static com.dukemud.Structs.NOWHERE;
 public final class Config {
   private Config() {}
 
-  /* config.c: #define TRUE 1, YES 1, FALSE 0, NO 0 */
-  public static final int TRUE = 1;
-  public static final int YES = 1;
-  public static final int FALSE = 0;
-  public static final int NO = 0;
+  public static boolean pkAllowed = false;
 
-  public static int pkAllowed = NO;
-
-  public static int ptAllowed = NO;
+  public static boolean ptAllowed = false;
 
   public static int levelCanShout = 1;
 
@@ -56,9 +50,9 @@ public final class Config {
 
   public static int idleMaxLevel = LVL_GOD;
 
-  public static int dtsAreDumps = YES;
+  public static boolean dtsAreDumps = true;
 
-  public static int loadIntoInventory = NO;
+  public static boolean loadIntoInventory = false;
 
   public static final String OK = "Okay.\r\n";
 
@@ -66,17 +60,17 @@ public final class Config {
 
   public static final String NOEFFECT = "Nothing seems to happen.\r\n";
 
-  public static int trackThroughDoors = YES;
+  public static boolean trackThroughDoors = true;
 
   public static int immortLevelOk = 0;
 
-  public static int freeRent = YES;
+  public static boolean freeRent = true;
 
   public static int maxObjSave = 30;
 
   public static int minRentCost = 100;
 
-  public static int autoSave = YES;
+  public static boolean autoSave = true;
 
   public static int autosaveTime = 5;
 
@@ -110,9 +104,9 @@ public final class Config {
 
   public static int maxBadPws = 3;
 
-  public static int siteokEveryone = TRUE;
+  public static boolean siteokEveryone = true;
 
-  public static int nameserverIsSlow = NO;
+  public static boolean nameserverIsSlow = false;
 
   public static final String MENU =
       "\r\n"
@@ -136,7 +130,7 @@ public final class Config {
           + "gain experience, find weapons and equipment, and much more -- while\r\n"
           + "meeting people from around the world!\r\n";
 
-  public static int useAutowiz = YES;
+  public static boolean useAutowiz = true;
 
   public static int minWizlistLev = LVL_GOD;
 }

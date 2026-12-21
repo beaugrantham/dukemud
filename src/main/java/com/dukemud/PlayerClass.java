@@ -785,7 +785,7 @@ public final class PlayerClass {
     ch.setCond(Structs.FULL, 24);
     ch.setCond(Structs.DRUNK, 0);
 
-    if (Config.siteokEveryone != 0) {
+    if (Config.siteokEveryone) {
       ch.setPlayerFlag(PlayerFlag.SITEOK);
     }
   }

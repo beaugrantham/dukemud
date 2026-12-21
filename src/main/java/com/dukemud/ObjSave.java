@@ -1248,7 +1248,7 @@ public final class ObjSave {
       return (TRUE);
     }
 
-    if (Config.freeRent != 0) {
+    if (Config.freeRent) {
       Comm.act(
           "$n tells you, 'Rent is free here.  Just quit, and your objects will be saved!'",
           FALSE,

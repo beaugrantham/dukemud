@@ -24,7 +24,6 @@ import static com.dukemud.Structs.NUM_OF_DIRS;
 import static com.dukemud.Utils.BFS_ALREADY_THERE;
 import static com.dukemud.Utils.BFS_ERROR;
 import static com.dukemud.Utils.BFS_NO_PATH;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.randNumber;
 
 import com.dukemud.type.AffectFlag;
@@ -68,7 +67,7 @@ public final class Graph {
     if (game.world[x].exit(y) == null || TOROOM(x, y) == NOWHERE) {
       return 0;
     }
-    if (Config.trackThroughDoors == FALSE && IS_CLOSED(x, y)) {
+    if (!Config.trackThroughDoors && IS_CLOSED(x, y)) {
       return 0;
     }
     if (game.world[TOROOM(x, y)].isFlagged(RoomFlag.NOTRACK) || IS_MARKED(TOROOM(x, y))) {

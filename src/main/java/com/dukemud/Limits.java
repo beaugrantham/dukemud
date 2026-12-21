@@ -62,7 +62,7 @@ public final class Limits {
   }
 
   public static void runAutowiz() {
-    if (Config.useAutowiz != 0) {
+    if (Config.useAutowiz) {
       String buf =
           Printf.format(
               "nice ../bin/autowiz %d %s %d %s %d &",
@@ -384,7 +384,7 @@ public final class Limits {
           ch.desc.character = null;
           ch.desc = null;
         }
-        if (Config.freeRent != 0) {
+        if (Config.freeRent) {
           ObjSave.crashRentsave(ch, 0);
         } else {
           ObjSave.crashIdlesave(ch);
