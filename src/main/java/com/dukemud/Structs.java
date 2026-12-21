@@ -21,13 +21,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 
-/**
- * Port of CircleMUD 3.1 structs.h.
- *
- * <p>Constants are public static final ints with the original names. Most C structs are nested
- * static classes with the original field names; CharData, ObjData, RoomData and DescriptorData are
- * top-level classes in this package.
- */
+/** Port of CircleMUD 3.1 structs.h. */
 public final class Structs {
   private Structs() {}
 
@@ -79,10 +73,6 @@ public final class Structs {
 
   /* Character equipment positions: used as index for char_data.equipment[] */
   public static final int NUM_WEARS = 18; /* This must be the # of eq positions!! */
-
-  /* object-related defines ********************************************/
-
-  /* other miscellaneous defines *******************************************/
 
   /* Player conditions */
   public static final int DRUNK = 0;
@@ -167,12 +157,6 @@ public final class Structs {
    * prepared to do so, simply erase these lines but heed the above warning.
    */
 
-  /**********************************************************************
-   *
-   * /* ====================================================================== */
-  /* Java-only helpers (no C counterpart)                                    */
-  /* ====================================================================== */
-
   /*
    * IDXTYPE (room_vnum, obj_rnum, ...) is a signed short in the C code
    * (CIRCLE_UNSIGNED_INDEX == 0).  In memory the Java port uses int for all
@@ -254,30 +238,4 @@ public final class Structs {
   public static ByteBuffer newFileBuffer(int size) {
     return ByteBuffer.allocate(size).order(ByteOrder.LITTLE_ENDIAN);
   }
-
-  /**********************************************************************
-   * Structures                                                          *
-   **********************************************************************/
-
-  /*
-   * C typedefs -> Java:
-   *   sbyte/byte/ubyte/sh_int/ush_int/IDXTYPE and all the *_vnum, *_rnum
-   *   types -> int;   int -> int;   long/time_t/bitvector_t -> long;
-   *   bool -> boolean;   char * -> String
-   */
-
-  /* object-related structures ******************************************/
-
-  /* ======================================================================= */
-
-  /* room-related structures ************************************************/
-
-  /* char-related structures ************************************************/
-
-  /* ====================================================================== */
-
-  /* descriptor-related structures ******************************************/
-
-  /* other miscellaneous structures ***************************************/
-
 }
