@@ -45,7 +45,7 @@ public final class SpecAssign {
 
     if ((rnum = realMobile(mob)) != NOBODY) {
       game.mobIndex[rnum].func = fname;
-    } else if (game.miniMud == 0) {
+    } else if (!game.miniMud) {
       log("SYSERR: Attempt to assign spec to non-existant mob #%d", mob);
     }
   }
@@ -55,7 +55,7 @@ public final class SpecAssign {
 
     if ((rnum = realObject(obj)) != NOTHING) {
       game.objIndex[rnum].func = fname;
-    } else if (game.miniMud == 0) {
+    } else if (!game.miniMud) {
       log("SYSERR: Attempt to assign spec to non-existant obj #%d", obj);
     }
   }
@@ -65,7 +65,7 @@ public final class SpecAssign {
 
     if ((rnum = realRoom(room)) != NOWHERE) {
       game.world[rnum].setFunc(fname);
-    } else if (game.miniMud == 0) {
+    } else if (!game.miniMud) {
       log("SYSERR: Attempt to assign spec to non-existant room #%d", room);
     }
   }

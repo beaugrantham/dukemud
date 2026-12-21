@@ -104,7 +104,7 @@ public final class SpellFns {
     Handler.charFromRoom(victim);
     Handler.charToRoom(victim, game.rMortalStartRoom);
     act("$n appears in the middle of the room.", TRUE, victim, null, null, TO_ROOM);
-    ActInformative.lookAtRoom(victim, 0);
+    ActInformative.lookAtRoom(victim, false);
   }
 
   public static void spellTeleport(int level, CharData ch, CharData victim, ObjData obj) {
@@ -122,7 +122,7 @@ public final class SpellFns {
     Handler.charFromRoom(victim);
     Handler.charToRoom(victim, toRoom);
     act("$n slowly fades into existence.", FALSE, victim, null, null, TO_ROOM);
-    ActInformative.lookAtRoom(victim, 0);
+    ActInformative.lookAtRoom(victim, false);
   }
 
   static final String SUMMON_FAIL = "You failed.\r\n";
@@ -188,7 +188,7 @@ public final class SpellFns {
 
     act("$n arrives suddenly.", TRUE, victim, null, null, TO_ROOM);
     act("$n has summoned you!", FALSE, ch, null, victim, TO_VICT);
-    ActInformative.lookAtRoom(victim, 0);
+    ActInformative.lookAtRoom(victim, false);
   }
 
   public static void spellLocateObject(int level, CharData ch, CharData victim, ObjData obj) {

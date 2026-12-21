@@ -244,7 +244,7 @@ public final class Ban {
     StringBuilder site = new StringBuilder();
     Db.BanListElement banNode;
     Db.BanListElement temp;
-    int found = 0;
+    boolean found = false;
 
     oneArgument(argument, site);
     if (site.length() == 0) {
@@ -252,15 +252,15 @@ public final class Ban {
       return;
     }
     banNode = game.banList;
-    while (banNode != null && found == 0) {
+    while (banNode != null && !found) {
       if (strCmp(banNode.site, site.toString()) == 0) {
-        found = 1;
+        found = true;
       } else {
         banNode = banNode.next;
       }
     }
 
-    if (found == 0) {
+    if (!found) {
       Comm.sendToChar(ch, "That site is not currently banned.\r\n");
       return;
     }

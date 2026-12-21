@@ -496,7 +496,7 @@ public final class Interpreter {
         default:
           break;
       }
-    } else if (game.noSpecials != 0 || special(ch, cmd, line) == 0) {
+    } else if (game.noSpecials || special(ch, cmd, line) == 0) {
       cmd.handler().call(ch, line, cmd, cmd.subcmd());
     }
   }
@@ -1336,7 +1336,7 @@ public final class Interpreter {
                 PlayerClass.doStart(d.character);
                 Comm.sendToChar(d.character, "%s", Config.START_MESSG);
               }
-              ActInformative.lookAtRoom(d.character, 0);
+              ActInformative.lookAtRoom(d.character, false);
               if (Mail.hasMail(d.character.getIdnum()) != 0) {
                 Comm.sendToChar(d.character, "You have mail waiting.\r\n");
               }

@@ -444,7 +444,7 @@ public final class ActInformative {
     }
   }
 
-  public static void lookAtRoom(CharData ch, int ignoreBrief) {
+  public static void lookAtRoom(CharData ch, boolean ignoreBrief) {
     if (ch.desc == null) {
       return;
     }
@@ -473,7 +473,7 @@ public final class ActInformative {
     Comm.sendToChar(ch, "%s\r\n", CCNRM(ch, cNRM));
 
     if ((!ch.isNpc() && !ch.isPrefFlagged(PrefFlag.BRIEF))
-        || ignoreBrief != 0
+        || ignoreBrief
         || game.world[ch.getInRoom()].isFlagged(RoomFlag.DEATH)) {
       Comm.sendToChar(ch, "%s", game.world[ch.getInRoom()].getDescription());
     }
@@ -713,7 +713,7 @@ public final class ActInformative {
         return;
       }
       if (arg.length() == 0) /* "look" alone, without an argument at all */ {
-        lookAtRoom(ch, 1);
+        lookAtRoom(ch, true);
       } else if (Interpreter.isAbbrev(arg.toString(), "in") != 0) {
         lookInObj(ch, arg2.toString());
       }
@@ -1078,13 +1078,13 @@ public final class ActInformative {
     char mode;
     int low = 0;
     int high = LVL_IMPL;
-    int localwho = 0;
-    int questwho = 0;
+    boolean localwho = false;
+    boolean questwho = false;
     long showclass = 0;
-    int shortList = 0;
-    int outlaws = 0;
+    boolean shortList = false;
+    boolean outlaws = false;
     int numCanSee = 0;
-    int whoRoom = 0;
+    boolean whoRoom = false;
 
     argument = Interpreter.skipSpaces(argument);
     buf = argument;
@@ -1111,19 +1111,19 @@ public final class ActInformative {
         switch (mode) {
           case 'o':
           case 'k':
-            outlaws = 1;
+            outlaws = true;
             buf = buf1.toString();
             break;
           case 'z':
-            localwho = 1;
+            localwho = true;
             buf = buf1.toString();
             break;
           case 's':
-            shortList = 1;
+            shortList = true;
             buf = buf1.toString();
             break;
           case 'q':
-            questwho = 1;
+            questwho = true;
             buf = buf1.toString();
             break;
           case 'l':
@@ -1148,7 +1148,7 @@ public final class ActInformative {
               break;
             }
           case 'r':
-            whoRoom = 1;
+            whoRoom = true;
             buf = buf1.toString();
             break;
           case 'c':
@@ -1192,25 +1192,25 @@ public final class ActInformative {
       if (!ch.canSee(tch) || tch.getLevel() < low || tch.getLevel() > high) {
         continue;
       }
-      if (outlaws != 0
+      if (outlaws
           && !tch.isPlayerFlagged(PlayerFlag.KILLER)
           && !tch.isPlayerFlagged(PlayerFlag.THIEF)) {
         continue;
       }
-      if (questwho != 0 && !tch.isPrefFlagged(PrefFlag.QUEST)) {
+      if (questwho && !tch.isPrefFlagged(PrefFlag.QUEST)) {
         continue;
       }
-      if (localwho != 0
+      if (localwho
           && game.world[ch.getInRoom()].getZone() != game.world[tch.getInRoom()].getZone()) {
         continue;
       }
-      if (whoRoom != 0 && (tch.getInRoom() != ch.getInRoom())) {
+      if (whoRoom && (tch.getInRoom() != ch.getInRoom())) {
         continue;
       }
       if (showclass != 0 && (showclass & (1L << tch.getCharClass().value())) == 0) {
         continue;
       }
-      if (shortList != 0) {
+      if (shortList) {
         Comm.sendToChar(
             ch,
             "%s[%2d %s] %-12.12s%s%s",
@@ -1264,7 +1264,7 @@ public final class ActInformative {
         Comm.sendToChar(ch, "\r\n");
       } /* endif shortlist */
     } /* end of for */
-    if (shortList != 0 && (numCanSee % 4) != 0) {
+    if (shortList && (numCanSee % 4) != 0) {
       Comm.sendToChar(ch, "\r\n");
     }
     if (numCanSee == 0) {
@@ -1296,9 +1296,9 @@ public final class ActInformative {
     int high = LVL_IMPL;
     int numCanSee = 0;
     long showclass = 0;
-    int outlaws = 0;
-    int playing = 0;
-    int deadweight = 0;
+    boolean outlaws = false;
+    boolean playing = false;
+    boolean deadweight = false;
     String buf;
     StringBuilder arg = new StringBuilder();
     StringBuilder buf1 = new StringBuilder();
@@ -1315,21 +1315,21 @@ public final class ActInformative {
         switch (mode) {
           case 'o':
           case 'k':
-            outlaws = 1;
-            playing = 1;
+            outlaws = true;
+            playing = true;
             buf = buf1.toString();
             break;
           case 'p':
-            playing = 1;
+            playing = true;
             buf = buf1.toString();
             break;
           case 'd':
-            deadweight = 1;
+            deadweight = true;
             buf = buf1.toString();
             break;
           case 'l':
             {
-              playing = 1;
+              playing = true;
               Interpreter.halfChop(buf1.toString(), arg, nbuf);
               Scanf.Result r = Scanf.sscanf(arg.toString(), "%d-%d");
               if (r.count >= 1) {
@@ -1342,17 +1342,17 @@ public final class ActInformative {
               break;
             }
           case 'n':
-            playing = 1;
+            playing = true;
             Interpreter.halfChop(buf1.toString(), nameSearch, nbuf);
             buf = nbuf.toString();
             break;
           case 'h':
-            playing = 1;
+            playing = true;
             Interpreter.halfChop(buf1.toString(), hostSearch, nbuf);
             buf = nbuf.toString();
             break;
           case 'c':
-            playing = 1;
+            playing = true;
             Interpreter.halfChop(buf1.toString(), arg, nbuf);
             showclass = PlayerClass.findClassBitvector(arg.toString());
             buf = nbuf.toString();
@@ -1374,10 +1374,10 @@ public final class ActInformative {
             + "--- ------- ------------ -------------- --- -------- ------------------------\r\n");
 
     for (d = game.descriptorList; d != null; d = d.next) {
-      if (d.getState() != ConnectionState.PLAYING && playing != 0) {
+      if (d.getState() != ConnectionState.PLAYING && playing) {
         continue;
       }
-      if (d.getState() == ConnectionState.PLAYING && deadweight != 0) {
+      if (d.getState() == ConnectionState.PLAYING && deadweight) {
         continue;
       }
       if (d.getState() == ConnectionState.PLAYING) {
@@ -1396,7 +1396,7 @@ public final class ActInformative {
         if (!ch.canSee(tch) || tch.getLevel() < low || tch.getLevel() > high) {
           continue;
         }
-        if (outlaws != 0
+        if (outlaws
             && !tch.isPlayerFlagged(PlayerFlag.KILLER)
             && !tch.isPlayerFlagged(PlayerFlag.THIEF)) {
           continue;
@@ -1592,7 +1592,7 @@ public final class ActInformative {
     ObjData k;
     DescriptorData d;
     int num = 0;
-    int found = 0;
+    boolean found = false;
 
     if (arg.isEmpty()) {
       Comm.sendToChar(ch, "Players\r\n-------\r\n");
@@ -1622,7 +1622,7 @@ public final class ActInformative {
     } else {
       for (i = game.characterList; i != null; i = i.next) {
         if (ch.canSee(i) && i.getInRoom() != NOWHERE && isname(arg, i.getPcName()) != 0) {
-          found = 1;
+          found = true;
           Comm.sendToChar(
               ch,
               "M%3d. %-25s - [%5d] %s\r\n",
@@ -1634,11 +1634,11 @@ public final class ActInformative {
       }
       for (num = 0, k = game.objectList; k != null; k = k.next) {
         if (ch.canSeeObj(k) && isname(arg, k.getName()) != 0) {
-          found = 1;
+          found = true;
           printObjectLocation(++num, k, ch, TRUE);
         }
       }
-      if (found == 0) {
+      if (!found) {
         Comm.sendToChar(ch, "Couldn't find any such thing.\r\n");
       }
     }
@@ -1878,8 +1878,8 @@ public final class ActInformative {
 
   public static void doCommands(CharData ch, String argument, Command cmd, int subcmd) {
     int no;
-    int wizhelp = 0;
-    int socials = 0;
+    boolean wizhelp = false;
+    boolean socials = false;
     CharData vict;
     StringBuilder arg = new StringBuilder();
 
@@ -1899,16 +1899,16 @@ public final class ActInformative {
     }
 
     if (subcmd == Interpreter.SCMD_SOCIALS) {
-      socials = 1;
+      socials = true;
     } else if (subcmd == Interpreter.SCMD_WIZHELP) {
-      wizhelp = 1;
+      wizhelp = true;
     }
 
     Comm.sendToChar(
         ch,
         "The following %s%s are available to %s:\r\n",
-        wizhelp != 0 ? "privileged " : "",
-        socials != 0 ? "socials" : "commands",
+        wizhelp ? "privileged " : "",
+        socials ? "socials" : "commands",
         vict == ch ? "you" : vict.getName());
 
     /* the sorted list does not contain 'RESERVED' */
@@ -1918,12 +1918,12 @@ public final class ActInformative {
         continue;
       }
 
-      if ((c.minimumLevel() >= LVL_IMMORT) != (wizhelp != 0)) {
+      if ((c.minimumLevel() >= LVL_IMMORT) != (wizhelp)) {
         continue;
       }
 
-      if (wizhelp == 0
-          && (socials != 0)
+      if (!wizhelp
+          && (socials)
               != (c.handler() == ActSocial.ACMD_DO_ACTION
                   || c.handler() == ActSocial.ACMD_DO_INSULT)) {
         continue;

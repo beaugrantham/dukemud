@@ -200,7 +200,7 @@ public final class ActOther {
     int percent;
     int gold;
     int eqPos;
-    int pcsteal = 0;
+    boolean pcsteal = false;
     int ohoh = 0;
 
     if (ch.isNpc() || ch.getSkill(SKILL_STEAL) == 0) {
@@ -230,7 +230,7 @@ public final class ActOther {
     } /* ALWAYS SUCCESS, unless heavy object. */
 
     if (!Config.ptAllowed && !vict.isNpc()) {
-      pcsteal = 1;
+      pcsteal = true;
     }
 
     if (!vict.isAwake()) /* Easier to steal from sleeping people. */ {
@@ -238,7 +238,7 @@ public final class ActOther {
     }
 
     /* NO NO With Imp's and Shopkeepers, and if player thieving is not allowed */
-    if (vict.getLevel() >= LVL_IMMORT || pcsteal != 0 || vict.getMobSpec() == Shop.shopKeeper) {
+    if (vict.getLevel() >= LVL_IMMORT || pcsteal || vict.getMobSpec() == Shop.shopKeeper) {
       percent = 101;
     } /* Failure */
 

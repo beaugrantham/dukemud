@@ -1062,16 +1062,16 @@ public final class Comm {
           }
           break;
         case 'm':
-          game.miniMud = 1;
-          game.noRentCheck = 1;
+          game.miniMud = true;
+          game.noRentCheck = true;
           System.out.println("Running in minimized mode & with no rent check.");
           break;
         case 'c':
-          game.scheck = 1;
+          game.scheck = true;
           System.out.println("Syntax check mode enabled.");
           break;
         case 'q':
-          game.noRentCheck = 1;
+          game.noRentCheck = true;
           System.out.println("Quick boot mode -- rent check supressed.");
           break;
         case 'r':
@@ -1079,7 +1079,7 @@ public final class Comm {
           System.out.println("Restricting game -- no new players allowed.");
           break;
         case 's':
-          game.noSpecials = 1;
+          game.noSpecials = true;
           System.out.println("Suppressing assignment of special routines.");
           break;
         case 'h':
@@ -1132,7 +1132,7 @@ public final class Comm {
     CFile.cwd = dir;
     log("Using %s as data directory.", dir);
 
-    if (game.scheck != 0) {
+    if (game.scheck) {
       bootWorld();
     } else {
       log("Running game on port %d.", port);
@@ -1142,7 +1142,7 @@ public final class Comm {
     log("Clearing game world.");
     /* destroy_db(): garbage collected */
 
-    if (game.scheck == 0) {
+    if (!game.scheck) {
       log("Clearing other memory.");
       freePlayerIndex(); /* db.c */
       freeTextFiles(); /* db.c */
@@ -1580,7 +1580,7 @@ public final class Comm {
     }
 
     if ((pulse % (SECS_PER_MUD_HOUR * PASSES_PER_SEC)) == 0) {
-      Weather.weatherAndTime(1);
+      Weather.weatherAndTime(true);
       Magic.affectUpdate();
       Limits.pointUpdate();
       game.playerFl.fflush();

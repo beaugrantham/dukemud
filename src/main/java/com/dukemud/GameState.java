@@ -72,8 +72,8 @@ public final class GameState {
   public long topIdnum = 0; /* highest idnum in use  */
 
   public int noMail = 0; /* mail disabled?  */
-  public int miniMud = 0; /* mini-mud mode?  */
-  public int noRentCheck = 0; /* skip rent check on boot?  */
+  public boolean miniMud = false; /* mini-mud mode?  */
+  public boolean noRentCheck = false; /* skip rent check on boot?  */
   public long bootTime = 0; /* time of mud boot  */
   public int circleRestrict = 0; /* level of game restriction  */
   public int rMortalStartRoom; /* rnum of mortal start room  */
@@ -107,8 +107,8 @@ public final class GameState {
    * ---- state of the other files (comm.c, fight.c, handler.c, shop.c, mail.c, house.c, ban.c,
    * act.social.c, olc.c, utils.c) ----
    */
-  public int noSpecials = 0; /* Suppress ass. of special routines */
-  public int scheck = 0; /* for syntax checking mode */
+  public boolean noSpecials = false; /* Suppress ass. of special routines */
+  public boolean scheck = false; /* for syntax checking mode */
   public int bufLargecount = 0; /* # of large buffers which exist */
   public int bufOverflows = 0; /* # of overflows of output */
   public int bufSwitches = 0; /* # of switches from small to large buf */
@@ -137,7 +137,7 @@ public final class GameState {
 
   /* ---- the C "static" locals (of functions and files) that keep their value between calls ---- */
   public int listTop = -1;
-  public int genBoardLoaded = 0; /* static int loaded */
+  public boolean genBoardLoaded = false; /* static int loaded */
   public String kingPath;
   public int kingPathIndex;
   public boolean kingMove = false;
