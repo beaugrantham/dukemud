@@ -981,7 +981,7 @@ public class CharData {
 
   /** C: GET_MOB_SPEC */
   public Special getMobSpec() {
-    return isMob() ? game.mobIndex[nr].func : null;
+    return isMob() ? game.mobIndex[nr].getFunc() : null;
   }
 
   /** C: GET_MOB_RNUM */
@@ -991,7 +991,7 @@ public class CharData {
 
   /** C: GET_MOB_VNUM */
   public int getMobVnum() {
-    return isMob() ? game.mobIndex[getMobRnum()].vnum : NOBODY;
+    return isMob() ? game.mobIndex[getMobRnum()].getVnum() : NOBODY;
   }
 
   /** C: GET_DEFAULT_POS */

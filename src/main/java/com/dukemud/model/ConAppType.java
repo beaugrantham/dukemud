@@ -17,10 +17,8 @@
 package com.dukemud.model;
 
 public class ConAppType {
-  public int hitp;
-  public int shock;
-
-  public ConAppType() {}
+  public final int hitp;
+  public final int shock;
 
   public ConAppType(int hitp, int shock) {
     this.hitp = hitp;

@@ -962,7 +962,7 @@ public final class Handler {
     }
 
     if (obj.getRnum() != NOTHING) {
-      game.objIndex[obj.getRnum()].number--;
+      game.objIndex[obj.getRnum()].setNumber(game.objIndex[obj.getRnum()].getNumber() - 1);
     }
     freeObj(obj);
   }
@@ -1112,7 +1112,7 @@ public final class Handler {
 
     if (ch.isNpc()) {
       if (ch.getMobRnum() != NOTHING) /* prototyped */ {
-        game.mobIndex[ch.getMobRnum()].number--;
+        game.mobIndex[ch.getMobRnum()].setNumber(game.mobIndex[ch.getMobRnum()].getNumber() - 1);
       }
       MobAct.clearMemory(ch);
     } else {

@@ -17,11 +17,9 @@
 package com.dukemud.model;
 
 public class DexAppType {
-  public int reaction;
-  public int missAtt;
-  public int defensive;
-
-  public DexAppType() {}
+  public final int reaction;
+  public final int missAtt;
+  public final int defensive;
 
   public DexAppType(int reaction, int missAtt, int defensive) {
     this.reaction = reaction;

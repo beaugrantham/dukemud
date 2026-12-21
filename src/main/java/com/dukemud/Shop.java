@@ -1342,7 +1342,7 @@ public final class Shop {
   public static boolean okDamageShopkeeper(CharData ch, CharData victim) {
     int sindex;
 
-    if (!victim.isMob() || game.mobIndex[victim.getMobRnum()].func != shopKeeper) {
+    if (!victim.isMob() || game.mobIndex[victim.getMobRnum()].getFunc() != shopKeeper) {
       return (true);
     }
 
@@ -1669,12 +1669,12 @@ public final class Shop {
       }
 
       /* Having SHOP_FUNC() as 'shop_keeper' will cause infinite recursion. */
-      if (game.mobIndex[SHOP_KEEPER(cindex)].func != null
-          && game.mobIndex[SHOP_KEEPER(cindex)].func != shopKeeper) {
-        game.shopIndex[cindex].func = game.mobIndex[SHOP_KEEPER(cindex)].func;
+      if (game.mobIndex[SHOP_KEEPER(cindex)].getFunc() != null
+          && game.mobIndex[SHOP_KEEPER(cindex)].getFunc() != shopKeeper) {
+        game.shopIndex[cindex].func = game.mobIndex[SHOP_KEEPER(cindex)].getFunc();
       }
 
-      game.mobIndex[SHOP_KEEPER(cindex)].func = shopKeeper;
+      game.mobIndex[SHOP_KEEPER(cindex)].setFunc(shopKeeper);
     }
   }
 
@@ -1742,7 +1742,7 @@ public final class Shop {
       if (SHOP_KEEPER(shopNr) == NOBODY) {
         buf1 = "<NONE>";
       } else {
-        buf1 = Printf.format("%6d", game.mobIndex[SHOP_KEEPER(shopNr)].vnum);
+        buf1 = Printf.format("%6d", game.mobIndex[SHOP_KEEPER(shopNr)].getVnum());
       }
 
       String line =
@@ -1824,7 +1824,7 @@ public final class Shop {
           ch,
           "%s (#%d), Special Function: %s\r\n",
           (game.mobProto[SHOP_KEEPER(shopNr)]).getName(),
-          game.mobIndex[SHOP_KEEPER(shopNr)].vnum,
+          game.mobIndex[SHOP_KEEPER(shopNr)].getVnum(),
           YESNO(SHOP_FUNC(shopNr) != null));
 
       if ((k = getCharNum(SHOP_KEEPER(shopNr))) != null) {
@@ -1858,7 +1858,7 @@ public final class Shop {
           Printf.format(
               "%s (#%d)",
               game.objProto[SHOP_PRODUCT(shopNr, sindex)].getShortDescription(),
-              game.objIndex[SHOP_PRODUCT(shopNr, sindex)].vnum);
+              game.objIndex[SHOP_PRODUCT(shopNr, sindex)].getVnum());
       linelen = buf1.length();
       buf1 = sn(buf1, 128);
 

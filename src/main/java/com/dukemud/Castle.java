@@ -99,7 +99,7 @@ public final class Castle {
         log("SYSERR: assign_kings_castle(): can't find mob #%d.", vmv);
       }
     } else {
-      game.mobIndex[rmr].func = specproc;
+      game.mobIndex[rmr].setFunc(specproc);
     }
   }
 

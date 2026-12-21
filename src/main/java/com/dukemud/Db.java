@@ -1444,9 +1444,9 @@ public final class Db {
     int[] t = new int[10];
     CharData mp = game.mobProto[i];
 
-    game.mobIndex[i].vnum = nr;
-    game.mobIndex[i].number = 0;
-    game.mobIndex[i].func = null;
+    game.mobIndex[i].setVnum(nr);
+    game.mobIndex[i].setNumber(0);
+    game.mobIndex[i].setFunc(null);
 
     clearChar(mp);
 
@@ -1568,9 +1568,9 @@ public final class Db {
     ExtraDescrData newDescr;
     ObjData op = game.objProto[i];
 
-    game.objIndex[i].vnum = nr;
-    game.objIndex[i].number = 0;
-    game.objIndex[i].func = null;
+    game.objIndex[i].setVnum(nr);
+    game.objIndex[i].setNumber(0);
+    game.objIndex[i].setFunc(null);
 
     clearObject(op);
     op.setRnum(i);
@@ -2086,13 +2086,13 @@ public final class Db {
     for (; ; ) {
       mid = (bot + top) / 2;
 
-      if (game.mobIndex[mid].vnum == vnum) {
+      if (game.mobIndex[mid].getVnum() == vnum) {
         return mid;
       }
       if (bot >= top) {
         return NOBODY;
       }
-      if (game.mobIndex[mid].vnum > vnum) {
+      if (game.mobIndex[mid].getVnum() > vnum) {
         top = mid - 1;
       } else {
         bot = mid + 1;
@@ -2113,13 +2113,13 @@ public final class Db {
     for (; ; ) {
       mid = (bot + top) / 2;
 
-      if (game.objIndex[mid].vnum == vnum) {
+      if (game.objIndex[mid].getVnum() == vnum) {
         return mid;
       }
       if (bot >= top) {
         return NOTHING;
       }
-      if (game.objIndex[mid].vnum > vnum) {
+      if (game.objIndex[mid].getVnum() > vnum) {
         top = mid - 1;
       } else {
         bot = mid + 1;
@@ -2442,7 +2442,7 @@ public final class Db {
             ch,
             "%3d. [%5d] %s\r\n",
             ++found,
-            game.mobIndex[nr].vnum,
+            game.mobIndex[nr].getVnum(),
             game.mobProto[nr].getPlayer().getShortDescr());
       }
     }
@@ -2460,7 +2460,7 @@ public final class Db {
             ch,
             "%3d. [%5d] %s\r\n",
             ++found,
-            game.objIndex[nr].vnum,
+            game.objIndex[nr].getVnum(),
             game.objProto[nr].getShortDescription());
       }
     }
@@ -2532,7 +2532,7 @@ public final class Db {
     mob.getPlayer().getTime().setPlayed(0);
     mob.getPlayer().getTime().setLogon(time(0));
 
-    game.mobIndex[i].number++;
+    game.mobIndex[i].setNumber(game.mobIndex[i].getNumber() + 1);
 
     return mob;
   }
@@ -2597,7 +2597,7 @@ public final class Db {
     obj.setNext(game.objectList);
     game.objectList = obj;
 
-    game.objIndex[i].number++;
+    game.objIndex[i].setNumber(game.objIndex[i].getNumber() + 1);
 
     return obj;
   }
@@ -2700,7 +2700,7 @@ public final class Db {
           break;
 
         case 'M': /* read a mobile */
-          if (game.mobIndex[ZCMD.arg1].number < ZCMD.arg2) {
+          if (game.mobIndex[ZCMD.arg1].getNumber() < ZCMD.arg2) {
             mob = readMobile(ZCMD.arg1, REAL);
             Handler.charToRoom(mob, ZCMD.arg3);
             lastCmd = true;
@@ -2710,7 +2710,7 @@ public final class Db {
           break;
 
         case 'O': /* read an object */
-          if (game.objIndex[ZCMD.arg1].number < ZCMD.arg2) {
+          if (game.objIndex[ZCMD.arg1].getNumber() < ZCMD.arg2) {
             if (ZCMD.arg3 != NOWHERE) {
               obj = readObject(ZCMD.arg1, REAL);
               Handler.objToRoom(obj, ZCMD.arg3);
@@ -2726,7 +2726,7 @@ public final class Db {
           break;
 
         case 'P': /* object to object */
-          if (game.objIndex[ZCMD.arg1].number < ZCMD.arg2) {
+          if (game.objIndex[ZCMD.arg1].getNumber() < ZCMD.arg2) {
             obj = readObject(ZCMD.arg1, REAL);
             if ((objTo = Handler.getObjNum(ZCMD.arg3)) == null) {
               logZoneError(zone, cmdNo, "target obj not found, command disabled");
@@ -2748,7 +2748,7 @@ public final class Db {
             ZCMD.command = '*';
             break;
           }
-          if (game.objIndex[ZCMD.arg1].number < ZCMD.arg2) {
+          if (game.objIndex[ZCMD.arg1].getNumber() < ZCMD.arg2) {
             obj = readObject(ZCMD.arg1, REAL);
             Handler.objToChar(obj, mob);
             lastCmd = true;
@@ -2764,7 +2764,7 @@ public final class Db {
             ZCMD.command = '*';
             break;
           }
-          if (game.objIndex[ZCMD.arg1].number < ZCMD.arg2) {
+          if (game.objIndex[ZCMD.arg1].getNumber() < ZCMD.arg2) {
             if (ZCMD.arg3 < 0 || ZCMD.arg3 >= NUM_WEARS) {
               logZoneError(zone, cmdNo, "invalid equipment pos number");
               lastCmd = false;

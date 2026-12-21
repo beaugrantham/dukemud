@@ -941,7 +941,7 @@ public final class ActWizard {
       sendToChar(
           ch,
           "Mob Spec-Proc: %s, NPC Bare Hand Dam: %dd%d\r\n",
-          (game.mobIndex[k.getMobRnum()].func != null ? "Exists" : "None"),
+          (game.mobIndex[k.getMobRnum()].getFunc() != null ? "Exists" : "None"),
           k.getMobSpecials().getDamnodice(),
           k.getMobSpecials().getDamsizedice());
     }
