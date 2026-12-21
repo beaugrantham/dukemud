@@ -17,13 +17,11 @@
 package com.dukemud.model;
 
 public class DexSkillType {
-  public int pPocket;
-  public int pLocks;
-  public int traps;
-  public int sneak;
-  public int hide;
-
-  public DexSkillType() {}
+  public final int pPocket;
+  public final int pLocks;
+  public final int traps;
+  public final int sneak;
+  public final int hide;
 
   public DexSkillType(int pPocket, int pLocks, int traps, int sneak, int hide) {
     this.pPocket = pPocket;

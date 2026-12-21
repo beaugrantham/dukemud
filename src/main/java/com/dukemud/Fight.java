@@ -141,24 +141,24 @@ public final class Fight {
 
   public static void freeMessagesType(MsgType msg) {
     /* Garbage collected. */
-    msg.attackerMsg = null;
-    msg.victimMsg = null;
-    msg.roomMsg = null;
+    msg.setAttackerMsg(null);
+    msg.setVictimMsg(null);
+    msg.setRoomMsg(null);
   }
 
   public static void freeMessages() {
     int i;
 
     for (i = 0; i < MAX_MESSAGES; i++) {
-      while (game.fightMessages[i] != null && game.fightMessages[i].msg != null) {
-        MessageType former = game.fightMessages[i].msg;
+      while (game.fightMessages[i] != null && game.fightMessages[i].getMsg() != null) {
+        MessageType former = game.fightMessages[i].getMsg();
 
-        freeMessagesType(former.dieMsg);
-        freeMessagesType(former.missMsg);
-        freeMessagesType(former.hitMsg);
-        freeMessagesType(former.godMsg);
+        freeMessagesType(former.getDieMsg());
+        freeMessagesType(former.getMissMsg());
+        freeMessagesType(former.getHitMsg());
+        freeMessagesType(former.getGodMsg());
 
-        game.fightMessages[i].msg = game.fightMessages[i].msg.next;
+        game.fightMessages[i].setMsg(game.fightMessages[i].getMsg().getNext());
       }
     }
   }
@@ -179,9 +179,9 @@ public final class Fight {
 
     for (i = 0; i < MAX_MESSAGES; i++) {
       game.fightMessages[i] = new MessageList();
-      game.fightMessages[i].aType = 0;
-      game.fightMessages[i].numberOfAttacks = 0;
-      game.fightMessages[i].msg = null;
+      game.fightMessages[i].setAType(0);
+      game.fightMessages[i].setNumberOfAttacks(0);
+      game.fightMessages[i].setMsg(null);
     }
 
     /* fgets leaves chk unchanged at EOF; model that by keeping the previous value */
@@ -195,31 +195,31 @@ public final class Fight {
       type = Scanf.sscanf(chk, " %d\n").i(0);
       for (i = 0;
           (i < MAX_MESSAGES)
-              && (game.fightMessages[i].aType != type)
-              && (game.fightMessages[i].aType != 0);
+              && (game.fightMessages[i].getAType() != type)
+              && (game.fightMessages[i].getAType() != 0);
           i++) {}
       if (i >= MAX_MESSAGES) {
         log("SYSERR: Too many combat messages.  Increase MAX_MESSAGES and recompile.");
         exit(1);
       }
       messages = new MessageType();
-      game.fightMessages[i].numberOfAttacks++;
-      game.fightMessages[i].aType = type;
-      messages.next = game.fightMessages[i].msg;
-      game.fightMessages[i].msg = messages;
+      game.fightMessages[i].setNumberOfAttacks(game.fightMessages[i].getNumberOfAttacks() + 1);
+      game.fightMessages[i].setAType(type);
+      messages.setNext(game.fightMessages[i].getMsg());
+      game.fightMessages[i].setMsg(messages);
 
-      messages.dieMsg.attackerMsg = ActSocial.freadAction(fl, i);
-      messages.dieMsg.victimMsg = ActSocial.freadAction(fl, i);
-      messages.dieMsg.roomMsg = ActSocial.freadAction(fl, i);
-      messages.missMsg.attackerMsg = ActSocial.freadAction(fl, i);
-      messages.missMsg.victimMsg = ActSocial.freadAction(fl, i);
-      messages.missMsg.roomMsg = ActSocial.freadAction(fl, i);
-      messages.hitMsg.attackerMsg = ActSocial.freadAction(fl, i);
-      messages.hitMsg.victimMsg = ActSocial.freadAction(fl, i);
-      messages.hitMsg.roomMsg = ActSocial.freadAction(fl, i);
-      messages.godMsg.attackerMsg = ActSocial.freadAction(fl, i);
-      messages.godMsg.victimMsg = ActSocial.freadAction(fl, i);
-      messages.godMsg.roomMsg = ActSocial.freadAction(fl, i);
+      messages.getDieMsg().setAttackerMsg(ActSocial.freadAction(fl, i));
+      messages.getDieMsg().setVictimMsg(ActSocial.freadAction(fl, i));
+      messages.getDieMsg().setRoomMsg(ActSocial.freadAction(fl, i));
+      messages.getMissMsg().setAttackerMsg(ActSocial.freadAction(fl, i));
+      messages.getMissMsg().setVictimMsg(ActSocial.freadAction(fl, i));
+      messages.getMissMsg().setRoomMsg(ActSocial.freadAction(fl, i));
+      messages.getHitMsg().setAttackerMsg(ActSocial.freadAction(fl, i));
+      messages.getHitMsg().setVictimMsg(ActSocial.freadAction(fl, i));
+      messages.getHitMsg().setRoomMsg(ActSocial.freadAction(fl, i));
+      messages.getGodMsg().setAttackerMsg(ActSocial.freadAction(fl, i));
+      messages.getGodMsg().setVictimMsg(ActSocial.freadAction(fl, i));
+      messages.getGodMsg().setRoomMsg(ActSocial.freadAction(fl, i));
       chk = fgetsKeep(fl, chk);
       while (!fl.feof() && (chk.charAt(0) == '\n' || chk.charAt(0) == '*')) {
         chk = fgetsKeep(fl, chk);
@@ -649,59 +649,72 @@ public final class Fight {
     ObjData weap = ch.getEq(WearPosition.WIELD);
 
     for (i = 0; i < MAX_MESSAGES; i++) {
-      if (game.fightMessages[i] != null && game.fightMessages[i].aType == attacktype) {
-        nr = dice(1, game.fightMessages[i].numberOfAttacks);
-        for (j = 1, msg = game.fightMessages[i].msg; (j < nr) && msg != null; j++) {
-          msg = msg.next;
+      if (game.fightMessages[i] != null && game.fightMessages[i].getAType() == attacktype) {
+        nr = dice(1, game.fightMessages[i].getNumberOfAttacks());
+        for (j = 1, msg = game.fightMessages[i].getMsg(); (j < nr) && msg != null; j++) {
+          msg = msg.getNext();
         }
 
         if (!vict.isNpc() && (vict.getLevel() >= LVL_IMMORT)) {
-          Comm.act(msg.godMsg.attackerMsg, false, ch, weap, vict, Comm.TO_CHAR);
-          Comm.act(msg.godMsg.victimMsg, false, ch, weap, vict, Comm.TO_VICT);
-          Comm.act(msg.godMsg.roomMsg, false, ch, weap, vict, Comm.TO_NOTVICT);
+          Comm.act(msg.getGodMsg().getAttackerMsg(), false, ch, weap, vict, Comm.TO_CHAR);
+          Comm.act(msg.getGodMsg().getVictimMsg(), false, ch, weap, vict, Comm.TO_VICT);
+          Comm.act(msg.getGodMsg().getRoomMsg(), false, ch, weap, vict, Comm.TO_NOTVICT);
         } else if (dam != 0) {
           /*
            * Don't send redundant color codes for TYPE_SUFFERING & other types
            * of damage without attacker_msg.
            */
           if (vict.getPos() == Position.DEAD) {
-            if (msg.dieMsg.attackerMsg != null) {
+            if (msg.getDieMsg().getAttackerMsg() != null) {
               Comm.sendToChar(ch, "%s", CCYEL(ch, cCMP));
-              Comm.act(msg.dieMsg.attackerMsg, false, ch, weap, vict, Comm.TO_CHAR);
+              Comm.act(msg.getDieMsg().getAttackerMsg(), false, ch, weap, vict, Comm.TO_CHAR);
               Comm.sendToChar(ch, "%s", CCNRM(ch, cCMP));
             }
 
             Comm.sendToChar(vict, "%s", CCRED(vict, cCMP));
-            Comm.act(msg.dieMsg.victimMsg, false, ch, weap, vict, Comm.TO_VICT | Comm.TO_SLEEP);
+            Comm.act(
+                msg.getDieMsg().getVictimMsg(),
+                false,
+                ch,
+                weap,
+                vict,
+                Comm.TO_VICT | Comm.TO_SLEEP);
             Comm.sendToChar(vict, "%s", CCNRM(vict, cCMP));
 
-            Comm.act(msg.dieMsg.roomMsg, false, ch, weap, vict, Comm.TO_NOTVICT);
+            Comm.act(msg.getDieMsg().getRoomMsg(), false, ch, weap, vict, Comm.TO_NOTVICT);
           } else {
-            if (msg.hitMsg.attackerMsg != null) {
+            if (msg.getHitMsg().getAttackerMsg() != null) {
               Comm.sendToChar(ch, "%s", CCYEL(ch, cCMP));
-              Comm.act(msg.hitMsg.attackerMsg, false, ch, weap, vict, Comm.TO_CHAR);
+              Comm.act(msg.getHitMsg().getAttackerMsg(), false, ch, weap, vict, Comm.TO_CHAR);
               Comm.sendToChar(ch, "%s", CCNRM(ch, cCMP));
             }
 
             Comm.sendToChar(vict, "%s", CCRED(vict, cCMP));
-            Comm.act(msg.hitMsg.victimMsg, false, ch, weap, vict, Comm.TO_VICT | Comm.TO_SLEEP);
+            Comm.act(
+                msg.getHitMsg().getVictimMsg(),
+                false,
+                ch,
+                weap,
+                vict,
+                Comm.TO_VICT | Comm.TO_SLEEP);
             Comm.sendToChar(vict, "%s", CCNRM(vict, cCMP));
 
-            Comm.act(msg.hitMsg.roomMsg, false, ch, weap, vict, Comm.TO_NOTVICT);
+            Comm.act(msg.getHitMsg().getRoomMsg(), false, ch, weap, vict, Comm.TO_NOTVICT);
           }
         } else if (ch != vict) {
           /* Dam == 0 */
-          if (msg.missMsg.attackerMsg != null) {
+          if (msg.getMissMsg().getAttackerMsg() != null) {
             Comm.sendToChar(ch, "%s", CCYEL(ch, cCMP));
-            Comm.act(msg.missMsg.attackerMsg, false, ch, weap, vict, Comm.TO_CHAR);
+            Comm.act(msg.getMissMsg().getAttackerMsg(), false, ch, weap, vict, Comm.TO_CHAR);
             Comm.sendToChar(ch, "%s", CCNRM(ch, cCMP));
           }
 
           Comm.sendToChar(vict, "%s", CCRED(vict, cCMP));
-          Comm.act(msg.missMsg.victimMsg, false, ch, weap, vict, Comm.TO_VICT | Comm.TO_SLEEP);
+          Comm.act(
+              msg.getMissMsg().getVictimMsg(), false, ch, weap, vict, Comm.TO_VICT | Comm.TO_SLEEP);
           Comm.sendToChar(vict, "%s", CCNRM(vict, cCMP));
 
-          Comm.act(msg.missMsg.roomMsg, false, ch, weap, vict, Comm.TO_NOTVICT);
+          Comm.act(msg.getMissMsg().getRoomMsg(), false, ch, weap, vict, Comm.TO_NOTVICT);
         }
         return true;
       }

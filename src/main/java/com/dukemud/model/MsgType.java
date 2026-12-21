@@ -17,7 +17,31 @@
 package com.dukemud.model;
 
 public class MsgType {
-  public String attackerMsg; /* message to attacker */
-  public String victimMsg; /* message to victim   */
-  public String roomMsg; /* message to room     */
+  private String attackerMsg; /* message to attacker */
+  private String victimMsg; /* message to victim   */
+  private String roomMsg; /* message to room     */
+
+  public String getAttackerMsg() {
+    return attackerMsg;
+  }
+
+  public void setAttackerMsg(String value) {
+    this.attackerMsg = value;
+  }
+
+  public String getVictimMsg() {
+    return victimMsg;
+  }
+
+  public void setVictimMsg(String value) {
+    this.victimMsg = value;
+  }
+
+  public String getRoomMsg() {
+    return roomMsg;
+  }
+
+  public void setRoomMsg(String value) {
+    this.roomMsg = value;
+  }
 }

@@ -24,7 +24,31 @@ import com.dukemud.Structs.Special;
  * NOTE: Assumes sizeof(mob_vnum) >= sizeof(obj_vnum)
  */
 public class IndexData {
-  public int vnum; /* virtual number of this mob/obj */
-  public int number; /* number of existing units of this mob/obj */
-  public Special func;
+  private int vnum; /* virtual number of this mob/obj */
+  private int number; /* number of existing units of this mob/obj */
+  private Special func;
+
+  public int getVnum() {
+    return vnum;
+  }
+
+  public void setVnum(int value) {
+    this.vnum = value;
+  }
+
+  public int getNumber() {
+    return number;
+  }
+
+  public void setNumber(int value) {
+    this.number = value;
+  }
+
+  public Special getFunc() {
+    return func;
+  }
+
+  public void setFunc(Special value) {
+    this.func = value;
+  }
 }

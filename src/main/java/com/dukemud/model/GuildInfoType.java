@@ -17,11 +17,9 @@
 package com.dukemud.model;
 
 public class GuildInfoType {
-  public int pcClass;
-  public int guildRoom;
-  public int direction;
-
-  public GuildInfoType() {}
+  public final int pcClass;
+  public final int guildRoom;
+  public final int direction;
 
   public GuildInfoType(int pcClass, int guildRoom, int direction) {
     this.pcClass = pcClass;

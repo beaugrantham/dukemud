@@ -17,9 +17,49 @@
 package com.dukemud.model;
 
 public class MessageType {
-  public MsgType dieMsg = new MsgType(); /* messages when death */
-  public MsgType missMsg = new MsgType(); /* messages when miss */
-  public MsgType hitMsg = new MsgType(); /* messages when hit */
-  public MsgType godMsg = new MsgType(); /* messages when hit on god */
-  public MessageType next; /* to next messages of this kind. */
+  private MsgType dieMsg = new MsgType(); /* messages when death */
+  private MsgType missMsg = new MsgType(); /* messages when miss */
+  private MsgType hitMsg = new MsgType(); /* messages when hit */
+  private MsgType godMsg = new MsgType(); /* messages when hit on god */
+  private MessageType next; /* to next messages of this kind. */
+
+  public MsgType getDieMsg() {
+    return dieMsg;
+  }
+
+  public void setDieMsg(MsgType value) {
+    this.dieMsg = value;
+  }
+
+  public MsgType getMissMsg() {
+    return missMsg;
+  }
+
+  public void setMissMsg(MsgType value) {
+    this.missMsg = value;
+  }
+
+  public MsgType getHitMsg() {
+    return hitMsg;
+  }
+
+  public void setHitMsg(MsgType value) {
+    this.hitMsg = value;
+  }
+
+  public MsgType getGodMsg() {
+    return godMsg;
+  }
+
+  public void setGodMsg(MsgType value) {
+    this.godMsg = value;
+  }
+
+  public MessageType getNext() {
+    return next;
+  }
+
+  public void setNext(MessageType value) {
+    this.next = value;
+  }
 }

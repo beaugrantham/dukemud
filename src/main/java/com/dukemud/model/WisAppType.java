@@ -17,9 +17,7 @@
 package com.dukemud.model;
 
 public class WisAppType {
-  public int bonus; /* how many practices player gains per lev */
-
-  public WisAppType() {}
+  public final int bonus; /* how many practices player gains per lev */
 
   public WisAppType(int bonus) {
     this.bonus = bonus;

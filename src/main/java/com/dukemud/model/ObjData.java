@@ -386,12 +386,12 @@ public class ObjData {
 
   /** C: GET_OBJ_VNUM */
   public int getVnum() {
-    return hasValidRnum() ? game.objIndex[getRnum()].vnum : NOTHING;
+    return hasValidRnum() ? game.objIndex[getRnum()].getVnum() : NOTHING;
   }
 
   /** C: GET_OBJ_SPEC */
   public Special getSpec() {
-    return hasValidRnum() ? game.objIndex[getRnum()].func : null;
+    return hasValidRnum() ? game.objIndex[getRnum()].getFunc() : null;
   }
 
   /** C: IS_CORPSE */

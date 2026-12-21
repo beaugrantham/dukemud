@@ -44,7 +44,7 @@ public final class SpecAssign {
     int rnum;
 
     if ((rnum = realMobile(mob)) != NOBODY) {
-      game.mobIndex[rnum].func = fname;
+      game.mobIndex[rnum].setFunc(fname);
     } else if (!game.miniMud) {
       log("SYSERR: Attempt to assign spec to non-existant mob #%d", mob);
     }
@@ -54,7 +54,7 @@ public final class SpecAssign {
     int rnum;
 
     if ((rnum = realObject(obj)) != NOTHING) {
-      game.objIndex[rnum].func = fname;
+      game.objIndex[rnum].setFunc(fname);
     } else if (!game.miniMud) {
       log("SYSERR: Attempt to assign spec to non-existant obj #%d", obj);
     }

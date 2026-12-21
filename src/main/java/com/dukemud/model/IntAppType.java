@@ -17,9 +17,7 @@
 package com.dukemud.model;
 
 public class IntAppType {
-  public int learn; /* how many % a player learns a spell/skill */
-
-  public IntAppType() {}
+  public final int learn; /* how many % a player learns a spell/skill */
 
   public IntAppType(int learn) {
     this.learn = learn;

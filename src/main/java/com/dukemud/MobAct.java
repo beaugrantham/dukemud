@@ -63,14 +63,14 @@ public final class MobAct {
 
       /* Examine call for special procedure */
       if (ch.isMobFlagged(MobFlag.SPEC) && !game.noSpecials) {
-        if (game.mobIndex[ch.getMobRnum()].func == null) {
+        if (game.mobIndex[ch.getMobRnum()].getFunc() == null) {
           log(
               "SYSERR: %s (#%d): Attempting to call non-existing mob function.",
               ch.getName(), ch.getMobVnum());
           ch.removeMobFlag(MobFlag.SPEC);
         } else {
           String actbuf = "";
-          if (game.mobIndex[ch.getMobRnum()].func.call(ch, ch, null, actbuf)) {
+          if (game.mobIndex[ch.getMobRnum()].getFunc().call(ch, ch, null, actbuf)) {
             continue;
           } /* go to next char */
         }

@@ -17,7 +17,31 @@
 package com.dukemud.model;
 
 public class MessageList {
-  public int aType; /* Attack type */
-  public int numberOfAttacks; /* How many attack messages to chose from. */
-  public MessageType msg; /* List of messages. */
+  private int aType; /* Attack type */
+  private int numberOfAttacks; /* How many attack messages to chose from. */
+  private MessageType msg; /* List of messages. */
+
+  public int getAType() {
+    return aType;
+  }
+
+  public void setAType(int value) {
+    this.aType = value;
+  }
+
+  public int getNumberOfAttacks() {
+    return numberOfAttacks;
+  }
+
+  public void setNumberOfAttacks(int value) {
+    this.numberOfAttacks = value;
+  }
+
+  public MessageType getMsg() {
+    return msg;
+  }
+
+  public void setMsg(MessageType value) {
+    this.msg = value;
+  }
 }

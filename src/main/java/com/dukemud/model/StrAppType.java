@@ -17,12 +17,10 @@
 package com.dukemud.model;
 
 public class StrAppType {
-  public int tohit; /* To Hit (THAC0) Bonus/Penalty        */
-  public int todam; /* Damage Bonus/Penalty                */
-  public int carryW; /* Maximum weight that can be carrried */
-  public int wieldW; /* Maximum weight that can be wielded  */
-
-  public StrAppType() {}
+  public final int tohit; /* To Hit (THAC0) Bonus/Penalty        */
+  public final int todam; /* Damage Bonus/Penalty                */
+  public final int carryW; /* Maximum weight that can be carrried */
+  public final int wieldW; /* Maximum weight that can be wielded  */
 
   public StrAppType(int tohit, int todam, int carryW, int wieldW) {
     this.tohit = tohit;
