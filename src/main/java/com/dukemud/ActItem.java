@@ -134,7 +134,7 @@ public final class ActItem {
     ObjData[] tmpObj = new ObjData[1];
     int objDotmode;
     int contDotmode;
-    int found = 0;
+    boolean found = false;
     int howmany = 1;
     Arg theobj;
     Arg thecont;
@@ -191,11 +191,11 @@ public final class ActItem {
             if (obj != cont
                 && ch.canSeeObj(obj)
                 && (objDotmode == FIND_ALL || isname(theobj.v, obj.getName()) != 0)) {
-              found = 1;
+              found = true;
               performPut(ch, obj, cont);
             }
           }
-          if (found == 0) {
+          if (!found) {
             if (objDotmode == FIND_ALL) {
               Comm.sendToChar(ch, "You don't seem to have anything to put in it.\r\n");
             } else {
@@ -267,7 +267,7 @@ public final class ActItem {
     ObjData obj;
     ObjData nextObj;
     int objDotmode;
-    int found = 0;
+    boolean found = false;
 
     objDotmode = a.dots();
     String arg = a.v;
@@ -294,11 +294,11 @@ public final class ActItem {
       for (obj = cont.contains; obj != null; obj = nextObj) {
         nextObj = obj.nextContent;
         if (ch.canSeeObj(obj) && (objDotmode == FIND_ALL || isname(arg, obj.getName()) != 0)) {
-          found = 1;
+          found = true;
           performGetFromContainer(ch, obj, cont, mode);
         }
       }
-      if (found == 0) {
+      if (!found) {
         if (objDotmode == FIND_ALL) {
           Comm.act("$p seems to be empty.", FALSE, ch, cont, null, Comm.TO_CHAR);
         } else {
@@ -325,7 +325,7 @@ public final class ActItem {
     ObjData obj;
     ObjData nextObj;
     int dotmode;
-    int found = 0;
+    boolean found = false;
     Arg a = new Arg(argp);
 
     dotmode = a.dots();
@@ -350,11 +350,11 @@ public final class ActItem {
       for (obj = game.world[ch.getInRoom()].contents; obj != null; obj = nextObj) {
         nextObj = obj.nextContent;
         if (ch.canSeeObj(obj) && (dotmode == FIND_ALL || isname(arg, obj.getName()) != 0)) {
-          found = 1;
+          found = true;
           performGetFromRoom(ch, obj);
         }
       }
-      if (found == 0) {
+      if (!found) {
         if (dotmode == FIND_ALL) {
           Comm.sendToChar(ch, "There doesn't seem to be anything here.\r\n");
         } else {
@@ -373,7 +373,7 @@ public final class ActItem {
     String arg3;
 
     int contDotmode;
-    int found = 0;
+    boolean found = false;
     int mode;
     ObjData cont;
     CharData[] tmpChar = new CharData[1];
@@ -420,10 +420,10 @@ public final class ActItem {
           if (ch.canSeeObj(cont)
               && (contDotmode == FIND_ALL || isname(arg2, cont.getName()) != 0)) {
             if (cont.getType() == ItemType.CONTAINER) {
-              found = 1;
+              found = true;
               getFromContainer(ch, cont, a1, FIND_OBJ_INV, amount);
             } else if (contDotmode == FIND_ALLDOT) {
-              found = 1;
+              found = true;
               Comm.act("$p is not a container.", FALSE, ch, cont, null, Comm.TO_CHAR);
             }
           }
@@ -433,14 +433,14 @@ public final class ActItem {
               && (contDotmode == FIND_ALL || isname(arg2, cont.getName()) != 0)) {
             if (cont.getType() == ItemType.CONTAINER) {
               getFromContainer(ch, cont, a1, FIND_OBJ_ROOM, amount);
-              found = 1;
+              found = true;
             } else if (contDotmode == FIND_ALLDOT) {
               Comm.act("$p is not a container.", FALSE, ch, cont, null, Comm.TO_CHAR);
-              found = 1;
+              found = true;
             }
           }
         }
-        if (found == 0) {
+        if (!found) {
           if (contDotmode == FIND_ALL) {
             Comm.sendToChar(ch, "You can't seem to find any containers.\r\n");
           } else {
@@ -880,7 +880,7 @@ public final class ActItem {
     AffectedType af = new AffectedType();
     int amount;
     int weight;
-    int onGround = 0;
+    boolean onGround = false;
 
     Interpreter.oneArgument(argument, argsb);
     arg = argsb.toString();
@@ -898,14 +898,14 @@ public final class ActItem {
         Comm.sendToChar(ch, "You can't find it!\r\n");
         return;
       } else {
-        onGround = 1;
+        onGround = true;
       }
     }
     if ((temp.getType() != ItemType.DRINKCON) && (temp.getType() != ItemType.FOUNTAIN)) {
       Comm.sendToChar(ch, "You can't drink from that!\r\n");
       return;
     }
-    if (onGround != 0 && (temp.getType() == ItemType.DRINKCON)) {
+    if (onGround && (temp.getType() == ItemType.DRINKCON)) {
       Comm.sendToChar(ch, "You have to be holding that to drink from it.\r\n");
       return;
     }
@@ -1497,7 +1497,7 @@ public final class ActItem {
     StringBuilder argsb = new StringBuilder();
     int i;
     int dotmode;
-    int found;
+    boolean found;
 
     Interpreter.oneArgument(argument, argsb);
     String arg = argsb.toString();
@@ -1511,30 +1511,30 @@ public final class ActItem {
     arg = a.v;
 
     if (dotmode == FIND_ALL) {
-      found = 0;
+      found = false;
       for (i = 0; i < NUM_WEARS; i++) {
         if (ch.getEq(i) != null) {
           performRemove(ch, WearPosition.fromValue(i));
-          found = 1;
+          found = true;
         }
       }
-      if (found == 0) {
+      if (!found) {
         Comm.sendToChar(ch, "You're not using anything.\r\n");
       }
     } else if (dotmode == FIND_ALLDOT) {
       if (arg.isEmpty()) {
         Comm.sendToChar(ch, "Remove all of what?\r\n");
       } else {
-        found = 0;
+        found = false;
         for (i = 0; i < NUM_WEARS; i++) {
           if (ch.getEq(i) != null
               && ch.canSeeObj(ch.getEq(i))
               && isname(arg, ch.getEq(i).getName()) != 0) {
             performRemove(ch, WearPosition.fromValue(i));
-            found = 1;
+            found = true;
           }
         }
-        if (found == 0) {
+        if (!found) {
           Comm.sendToChar(ch, "You don't seem to be using any %ss.\r\n", arg);
         }
       }

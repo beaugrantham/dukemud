@@ -342,7 +342,7 @@ public final class ActWizard {
             MAX_STRING_LENGTH);
     act(buf, TRUE, ch, null, null, TO_ROOM);
 
-    ActInformative.lookAtRoom(ch, 0);
+    ActInformative.lookAtRoom(ch, false);
   }
 
   public static void doTrans(CharData ch, String argument, Command cmd, int subcmd) {
@@ -368,7 +368,7 @@ public final class ActWizard {
         charToRoom(victim, ch.getInRoom());
         act("$n arrives from a puff of smoke.", FALSE, victim, null, null, TO_ROOM);
         act("$n has transferred you!", FALSE, ch, null, victim, TO_VICT);
-        ActInformative.lookAtRoom(victim, 0);
+        ActInformative.lookAtRoom(victim, false);
       }
     } else {
       /* Trans All */
@@ -388,7 +388,7 @@ public final class ActWizard {
           charToRoom(victim, ch.getInRoom());
           act("$n arrives from a puff of smoke.", FALSE, victim, null, null, TO_ROOM);
           act("$n has transferred you!", FALSE, ch, null, victim, TO_VICT);
-          ActInformative.lookAtRoom(victim, 0);
+          ActInformative.lookAtRoom(victim, false);
         }
       }
       sendToChar(ch, "%s", OK);
@@ -420,7 +420,7 @@ public final class ActWizard {
       charToRoom(victim, target);
       act("$n arrives from a puff of smoke.", FALSE, victim, null, null, TO_ROOM);
       act("$n has teleported you!", FALSE, ch, null, victim, TO_VICT);
-      ActInformative.lookAtRoom(victim, 0);
+      ActInformative.lookAtRoom(victim, false);
     }
   }
 

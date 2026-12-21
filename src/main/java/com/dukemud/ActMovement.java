@@ -189,7 +189,7 @@ public final class ActMovement {
     }
 
     if (ch.desc != null) {
-      ActInformative.lookAtRoom(ch, 0);
+      ActInformative.lookAtRoom(ch, false);
     }
 
     if (game.world[ch.getInRoom()].isFlagged(RoomFlag.DEATH) && ch.getLevel() < LVL_IMMORT) {
@@ -735,7 +735,7 @@ public final class ActMovement {
   public static void doWake(CharData ch, String argument, Command cmd, int subcmd) {
     StringBuilder arg = new StringBuilder();
     CharData vict;
-    int self = 0;
+    boolean self = false;
 
     Interpreter.oneArgument(argument, arg);
     if (arg.length() > 0) {
@@ -744,7 +744,7 @@ public final class ActMovement {
       } else if ((vict = getCharVis(ch, arg.toString(), null, FIND_CHAR_ROOM)) == null) {
         Comm.sendToChar(ch, "%s", Config.NOPERSON);
       } else if (vict == ch) {
-        self = 1;
+        self = true;
       } else if (vict.isAwake()) {
         Comm.act("$E is already awake.", FALSE, ch, null, vict, Comm.TO_CHAR);
       } else if (vict.isAffectFlagged(AffectFlag.SLEEP)) {
@@ -756,7 +756,7 @@ public final class ActMovement {
         Comm.act("You are awakened by $n.", FALSE, vict, null, ch, Comm.TO_VICT | Comm.TO_SLEEP);
         vict.setPos(Position.SITTING);
       }
-      if (self == 0) {
+      if (!self) {
         return;
       }
     }

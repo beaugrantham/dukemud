@@ -254,7 +254,7 @@ public final class Boards {
   public static void initBoards() {
     int i;
     int j;
-    int fatalError = 0;
+    boolean fatalError = false;
 
     for (i = 0; i < INDEX_SIZE; i++) {
       msgStorage[i].set(null);
@@ -265,7 +265,7 @@ public final class Boards {
       BOARD_RNUM(i, realObject(BOARD_VNUM(i)));
       if (BOARD_RNUM(i) == NOTHING) {
         log("SYSERR: Fatal board error: board vnum %d does not exist!", BOARD_VNUM(i));
-        fatalError = 1;
+        fatalError = true;
       }
       numOfMsgs[i] = 0;
       for (j = 0; j < MAX_BOARD_MESSAGES; j++) {
@@ -281,7 +281,7 @@ public final class Boards {
     acmdLook = CommandRegistry.find("look");
     acmdExamine = CommandRegistry.find("examine");
 
-    if (fatalError != 0) {
+    if (fatalError) {
       System.exit(1);
     }
   }
@@ -292,9 +292,9 @@ public final class Boards {
         int boardType;
         ObjData board = (ObjData) me;
 
-        if (game.genBoardLoaded == 0) {
+        if (!game.genBoardLoaded) {
           initBoards();
-          game.genBoardLoaded = 1;
+          game.genBoardLoaded = true;
         }
         if (ch.desc == null) {
           return (0);

@@ -95,7 +95,7 @@ public final class Castle {
     }
 
     if (rmr == NOBODY) {
-      if (game.miniMud == 0) {
+      if (!game.miniMud) {
         log("SYSERR: assign_kings_castle(): can't find mob #%d.", vmv);
       }
     } else {

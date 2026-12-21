@@ -397,7 +397,7 @@ public final class Db {
     log("Renumbering zone table.");
     renumZoneTable();
 
-    if (game.noSpecials == 0) {
+    if (!game.noSpecials) {
       log("Loading shops.");
       indexBoot(DB_BOOT_SHP);
     }
@@ -451,7 +451,7 @@ public final class Db {
 
     log("Assigning function pointers:");
 
-    if (game.noSpecials == 0) {
+    if (!game.noSpecials) {
       log("   Mobiles.");
       SpecAssign.assignMobiles();
       log("   Shopkeepers.");
@@ -476,14 +476,14 @@ public final class Db {
     Ban.loadBanned();
     Ban.readInvalidList();
 
-    if (game.noRentCheck == 0) {
+    if (!game.noRentCheck) {
       log("Deleting timed-out crash and rent files:");
       ObjSave.updateObjFile();
       log("   Done.");
     }
 
     /* Moved here so the object limit code works. -gg 6/24/98 */
-    if (game.miniMud == 0) {
+    if (!game.miniMud) {
       log("Booting houses.");
       House.houseBoot();
     }
@@ -741,7 +741,7 @@ public final class Db {
         exit(1);
     }
 
-    if (game.miniMud != 0) {
+    if (game.miniMud) {
       indexFilename = MINDEX_FILE;
     } else {
       indexFilename = INDEX_FILE;
@@ -1102,13 +1102,13 @@ public final class Db {
       exit(1);
     }
     if ((game.rImmortStartRoom = realRoom(Config.immortStartRoom)) == NOWHERE) {
-      if (game.miniMud == 0) {
+      if (!game.miniMud) {
         log("SYSERR:  Warning: Immort start room does not exist.  Change in config.c.");
       }
       game.rImmortStartRoom = game.rMortalStartRoom;
     }
     if ((game.rFrozenStartRoom = realRoom(Config.frozenStartRoom)) == NOWHERE) {
-      if (game.miniMud == 0) {
+      if (!game.miniMud) {
         log("SYSERR:  Warning: Frozen start room does not exist.  Change in config.c.");
       }
       game.rFrozenStartRoom = game.rMortalStartRoom;
@@ -1193,7 +1193,7 @@ public final class Db {
             break;
         }
         if (a == NOWHERE || b == NOWHERE || c == NOWHERE) {
-          if (game.miniMud == 0) {
+          if (!game.miniMud) {
             buf =
                 Printf.format(
                     "Invalid vnum %d, cmd disabled",
@@ -1717,7 +1717,7 @@ public final class Db {
     int numOfCmds = 0;
     int lineNum = 0;
     int tmp;
-    int error;
+    boolean error;
     StringBuilder buf = new StringBuilder();
     String ptr;
     String zname;
@@ -1806,7 +1806,7 @@ public final class Db {
         ZCMD.command = 'S';
         break;
       }
-      error = 0;
+      error = false;
       tmp = 0;
       if (!strchrIn("MOEPD", ZCMD.command) || ZCMD.command == 0 && false) {
         /* a 3-arg command */
@@ -1821,7 +1821,7 @@ public final class Db {
           ZCMD.arg2 = r.i(2);
         }
         if (r.count != 3) {
-          error = 1;
+          error = true;
         }
       } else {
         r = Scanf.sscanf(ptr, " %d %d %d %d ");
@@ -1838,13 +1838,13 @@ public final class Db {
           ZCMD.arg3 = r.i(3);
         }
         if (r.count != 4) {
-          error = 1;
+          error = true;
         }
       }
 
       ZCMD.ifFlag = tmp != 0;
 
-      if (error != 0) {
+      if (error) {
         log("SYSERR: Format error in %s, line %d: '%s'", zname, lineNum, buf);
         exit(1);
       }
@@ -2258,7 +2258,7 @@ public final class Db {
           obj.getVnum(), obj.getShortDescription(), obj.getVal(val));
     }
 
-    if (game.scheck != 0) /* Spell names don't exist in syntax check mode. */ {
+    if (game.scheck) /* Spell names don't exist in syntax check mode. */ {
       return error ? 1 : 0;
     }
 
@@ -2315,7 +2315,7 @@ public final class Db {
   public static String freadString(CFile fl, String error) {
     StringBuilder buf = new StringBuilder();
     String tmp;
-    int done = 0;
+    boolean done = false;
     int length = 0;
     int templength;
 
@@ -2328,7 +2328,7 @@ public final class Db {
       int point = tmp.indexOf('~');
       if (point >= 0) {
         tmp = tmp.substring(0, point);
-        done = 1;
+        done = true;
       } else {
         tmp = tmp.substring(0, tmp.length() - 1) + "\r\n";
       }
@@ -2343,7 +2343,7 @@ public final class Db {
         buf.append(tmp);
         length += templength;
       }
-    } while (done == 0);
+    } while (!done);
 
     /* allocate space for the new string and copy it */
     return buf.length() != 0 ? buf.toString() : null;
@@ -2665,7 +2665,7 @@ public final class Db {
   /* execute the reset command table of a given zone */
   public static void resetZone(int zone) {
     int cmdNo;
-    int lastCmd = 0;
+    boolean lastCmd = false;
     CharData mob = null;
     ObjData obj;
     ObjData objTo;
@@ -2673,7 +2673,7 @@ public final class Db {
 
     for (cmdNo = 0; (ZCMD = game.zoneTable[zone].cmd[cmdNo]).command != 'S'; cmdNo++) {
 
-      if (ZCMD.ifFlag && lastCmd == 0) {
+      if (ZCMD.ifFlag && !lastCmd) {
         continue;
       }
 
@@ -2684,16 +2684,16 @@ public final class Db {
        */
       switch (ZCMD.command) {
         case '*': /* ignore command */
-          lastCmd = 0;
+          lastCmd = false;
           break;
 
         case 'M': /* read a mobile */
           if (game.mobIndex[ZCMD.arg1].number < ZCMD.arg2) {
             mob = readMobile(ZCMD.arg1, REAL);
             Handler.charToRoom(mob, ZCMD.arg3);
-            lastCmd = 1;
+            lastCmd = true;
           } else {
-            lastCmd = 0;
+            lastCmd = false;
           }
           break;
 
@@ -2702,14 +2702,14 @@ public final class Db {
             if (ZCMD.arg3 != NOWHERE) {
               obj = readObject(ZCMD.arg1, REAL);
               Handler.objToRoom(obj, ZCMD.arg3);
-              lastCmd = 1;
+              lastCmd = true;
             } else {
               obj = readObject(ZCMD.arg1, REAL);
               obj.inRoom = NOWHERE;
-              lastCmd = 1;
+              lastCmd = true;
             }
           } else {
-            lastCmd = 0;
+            lastCmd = false;
           }
           break;
 
@@ -2718,51 +2718,51 @@ public final class Db {
             obj = readObject(ZCMD.arg1, REAL);
             if ((objTo = Handler.getObjNum(ZCMD.arg3)) == null) {
               logZoneError(zone, cmdNo, "target obj not found, command disabled");
-              lastCmd = 0;
+              lastCmd = false;
               ZCMD.command = '*';
               break;
             }
             Handler.objToObj(obj, objTo);
-            lastCmd = 1;
+            lastCmd = true;
           } else {
-            lastCmd = 0;
+            lastCmd = false;
           }
           break;
 
         case 'G': /* obj_to_char */
           if (mob == null) {
             logZoneError(zone, cmdNo, "attempt to give obj to non-existant mob, command disabled");
-            lastCmd = 0;
+            lastCmd = false;
             ZCMD.command = '*';
             break;
           }
           if (game.objIndex[ZCMD.arg1].number < ZCMD.arg2) {
             obj = readObject(ZCMD.arg1, REAL);
             Handler.objToChar(obj, mob);
-            lastCmd = 1;
+            lastCmd = true;
           } else {
-            lastCmd = 0;
+            lastCmd = false;
           }
           break;
 
         case 'E': /* object to equipment list */
           if (mob == null) {
             logZoneError(zone, cmdNo, "trying to equip non-existant mob, command disabled");
-            lastCmd = 0;
+            lastCmd = false;
             ZCMD.command = '*';
             break;
           }
           if (game.objIndex[ZCMD.arg1].number < ZCMD.arg2) {
             if (ZCMD.arg3 < 0 || ZCMD.arg3 >= NUM_WEARS) {
               logZoneError(zone, cmdNo, "invalid equipment pos number");
-              lastCmd = 0;
+              lastCmd = false;
             } else {
               obj = readObject(ZCMD.arg1, REAL);
               Handler.equipChar(mob, obj, WearPosition.fromValue(ZCMD.arg3));
-              lastCmd = 1;
+              lastCmd = true;
             }
           } else {
-            lastCmd = 0;
+            lastCmd = false;
           }
           break;
 
@@ -2770,7 +2770,7 @@ public final class Db {
           if ((obj = Handler.getObjInListNum(ZCMD.arg2, game.world[ZCMD.arg1].contents)) != null) {
             Handler.extractObj(obj);
           }
-          lastCmd = 1;
+          lastCmd = true;
           break;
 
         case 'D': /* set state of door */
@@ -2778,7 +2778,7 @@ public final class Db {
               || ZCMD.arg2 >= NUM_OF_DIRS
               || (game.world[ZCMD.arg1].getDirOption(ZCMD.arg2) == null)) {
             logZoneError(zone, cmdNo, "door does not exist, command disabled");
-            lastCmd = 0;
+            lastCmd = false;
             ZCMD.command = '*';
           } else {
             RoomDirectionData dd = game.world[ZCMD.arg1].getDirOption(ZCMD.arg2);
@@ -2799,12 +2799,12 @@ public final class Db {
                 break;
             }
           }
-          lastCmd = 1;
+          lastCmd = true;
           break;
 
         default:
           logZoneError(zone, cmdNo, "unknown cmd in reset table; cmd disabled");
-          lastCmd = 0;
+          lastCmd = false;
           ZCMD.command = '*';
           break;
       }

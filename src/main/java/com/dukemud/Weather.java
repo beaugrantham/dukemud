@@ -29,19 +29,19 @@ public final class Weather {
 
   /* weather_info is defined in weather.c in C; here it is GameState.weatherInfo (db.c boots it) */
 
-  public static void weatherAndTime(int mode) {
+  public static void weatherAndTime(boolean mode) {
     anotherHour(mode);
-    if (mode != 0) {
+    if (mode) {
       weatherChange();
     }
   }
 
-  public static void anotherHour(int mode) {
+  public static void anotherHour(boolean mode) {
     TimeInfoData timeInfo = game.timeInfo;
 
     timeInfo.hours++;
 
-    if (mode != 0) {
+    if (mode) {
       switch (timeInfo.hours) {
         case 5:
           game.weatherInfo.sunlight = Sunlight.RISE;

@@ -61,7 +61,7 @@ public final class MobAct {
       }
 
       /* Examine call for special procedure */
-      if (ch.isMobFlagged(MobFlag.SPEC) && game.noSpecials == 0) {
+      if (ch.isMobFlagged(MobFlag.SPEC) && !game.noSpecials) {
         if (game.mobIndex[ch.getMobRnum()].func == null) {
           log(
               "SYSERR: %s (#%d): Attempting to call non-existing mob function.",

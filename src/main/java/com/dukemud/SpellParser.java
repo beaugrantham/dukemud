@@ -206,7 +206,7 @@ public final class SpellParser {
   }
 
   public static void spellLevel(int spell, CharClass charClass, int level) {
-    int bad = 0;
+    boolean bad = false;
     int chclass = charClass.value();
 
     if (spell < 0 || spell > TOP_SPELL_DEFINE) {
@@ -218,15 +218,15 @@ public final class SpellParser {
       log(
           "SYSERR: assigning '%s' to illegal class %d/%d.",
           skillName(spell), chclass, NUM_CLASSES - 1);
-      bad = 1;
+      bad = true;
     }
 
     if (level < 1 || level > LVL_IMPL) {
       log("SYSERR: assigning '%s' to illegal level %d/%d.", skillName(spell), level, LVL_IMPL);
-      bad = 1;
+      bad = true;
     }
 
-    if (bad == 0) {
+    if (!bad) {
       spellInfo[spell].minLevel[chclass] = level;
     }
   }
