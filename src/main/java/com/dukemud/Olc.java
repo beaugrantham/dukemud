@@ -25,11 +25,9 @@ import static com.dukemud.Interpreter.skipSpaces;
 import static com.dukemud.Structs.NOBODY;
 import static com.dukemud.Structs.NOTHING;
 import static com.dukemud.Structs.NOWHERE;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.GET_ROOM_VNUM;
 import static com.dukemud.Utils.REMOVE_BIT;
 import static com.dukemud.Utils.SET_BIT;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.isdigit;
 import static com.dukemud.Utils.sprintbit;
 
@@ -107,7 +105,7 @@ public final class Olc {
     StringBuilder rest = new StringBuilder();
     halfChop(argument, modeArg, rest);
     argument = rest.toString();
-    if ((olcMode = searchBlock(modeArg.toString(), olcModes, FALSE)) < 0) {
+    if ((olcMode = searchBlock(modeArg.toString(), olcModes, false)) < 0) {
       Comm.sendToChar(ch, "Invalid mode '%s'.\r\n%s", modeArg.toString(), OLC_USAGE);
       return;
     }
@@ -201,7 +199,7 @@ public final class Olc {
     StringBuilder rest = new StringBuilder();
     halfChop(arg, commandString, rest);
     arg = rest.toString();
-    if ((command = searchBlock(commandString.toString(), olcCommands, FALSE)) < 0) {
+    if ((command = searchBlock(commandString.toString(), olcCommands, false)) < 0) {
       Comm.sendToChar(game.olcCh, "Invalid OLC command '%s'.\r\n", commandString.toString());
       return;
     }
@@ -364,7 +362,7 @@ public final class Olc {
       }
 
       /* figure out which one we're dealing with */
-      if ((flagnum = searchBlock(thisName, names, TRUE)) < 0) {
+      if ((flagnum = searchBlock(thisName, names, true)) < 0) {
         Comm.sendToChar(game.olcCh, "Unknown flag: %s\r\n", thisName);
       } else {
         if (doremove) {

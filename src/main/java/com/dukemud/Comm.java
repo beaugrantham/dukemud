@@ -736,20 +736,20 @@ public final class Comm {
         mudlog(
             NRM,
             MAX(LVL_IMMORT, linkChallenged.getInvisLevel()),
-            TRUE,
+            true,
             "Closing link to: %s.",
             linkChallenged.getName());
       } else {
         mudlog(
             CMP,
             LVL_IMMORT,
-            TRUE,
+            true,
             "Losing player: %s.",
             d.character.getName() != null ? d.character.getName() : "<null>");
         freeChar(d.character);
       }
     } else {
-      mudlog(CMP, LVL_IMMORT, TRUE, "Losing descriptor without char.");
+      mudlog(CMP, LVL_IMMORT, true, "Losing descriptor without char.");
     }
 
     /* JE 2/22/95 -- part of my unending quest to make switch stable */
@@ -1541,13 +1541,13 @@ public final class Comm {
       /* Check for any signals we may have received. */
       if (game.rereadWizlist != 0) {
         game.rereadWizlist = FALSE;
-        mudlog(CMP, LVL_IMMORT, TRUE, "Signal received - rereading wizlists.");
+        mudlog(CMP, LVL_IMMORT, true, "Signal received - rereading wizlists.");
         rebootWizlists();
       }
       if (game.emergencyUnban != 0) {
         game.emergencyUnban = FALSE;
         mudlog(
-            BRF, LVL_IMMORT, TRUE, "Received SIGUSR2 - completely unrestricting game (emergent)");
+            BRF, LVL_IMMORT, true, "Received SIGUSR2 - completely unrestricting game (emergent)");
         game.banList = null;
         game.numInvalid = 0;
         game.circleRestrict = 0;
@@ -1675,7 +1675,7 @@ public final class Comm {
       } catch (java.io.IOException e) {
         /* CLOSE_SOCKET */
       }
-      mudlog(CMP, LVL_GOD, TRUE, "Connection attempt denied from [%s]", newd.host);
+      mudlog(CMP, LVL_GOD, true, "Connection attempt denied from [%s]", newd.host);
       return 0;
     }
 

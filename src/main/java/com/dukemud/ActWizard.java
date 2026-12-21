@@ -117,7 +117,6 @@ import static com.dukemud.Utils.MIN;
 import static com.dukemud.Utils.NRM;
 import static com.dukemud.Utils.ONOFF;
 import static com.dukemud.Utils.SECS_PER_MUD_YEAR;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.YESNO;
 import static com.dukemud.Utils.age;
 import static com.dukemud.Utils.asctime;
@@ -1365,7 +1364,7 @@ public final class ActWizard {
           mudlog(
               BRF,
               MAX(LVL_GOD, ch.getInvisLevel()),
-              TRUE,
+              true,
               "(GC) %s has purged %s.",
               ch.getName(),
               vict.getName());
@@ -1438,7 +1437,7 @@ public final class ActWizard {
                   + (ch.isPrefFlagged(PrefFlag.LOG2) ? 2 : 0)]);
       return;
     }
-    if (((tp = searchBlock(arg.toString(), logtypes, FALSE)) == -1)) {
+    if (((tp = searchBlock(arg.toString(), logtypes, false)) == -1)) {
       sendToChar(ch, "Usage: syslog { Off | Brief | Normal | Complete }\r\n");
       return;
     }
@@ -1896,7 +1895,7 @@ public final class ActWizard {
         mudlog(
             NRM,
             MAX(LVL_GOD, ch.getInvisLevel()),
-            TRUE,
+            true,
             "(GC) %s forced %s to %s",
             ch.getName(),
             vict.getName(),
@@ -1908,7 +1907,7 @@ public final class ActWizard {
       mudlog(
           NRM,
           MAX(LVL_GOD, ch.getInvisLevel()),
-          TRUE,
+          true,
           "(GC) %s forced room %d to %s",
           ch.getName(),
           GET_ROOM_VNUM(ch.getInRoom()),
@@ -1928,7 +1927,7 @@ public final class ActWizard {
       mudlog(
           NRM,
           MAX(LVL_GOD, ch.getInvisLevel()),
-          TRUE,
+          true,
           "(GC) %s forced all to %s",
           ch.getName(),
           toForce);
@@ -2080,7 +2079,7 @@ public final class ActWizard {
       mudlog(
           NRM,
           MAX(LVL_GRGOD, ch.getInvisLevel()),
-          TRUE,
+          true,
           "(GC) %s reset entire world.",
           ch.getName());
       return;
@@ -2101,7 +2100,7 @@ public final class ActWizard {
       mudlog(
           NRM,
           MAX(LVL_GRGOD, ch.getInvisLevel()),
-          TRUE,
+          true,
           "(GC) %s reset zone %d (%s)",
           ch.getName(),
           i,
@@ -2157,7 +2156,7 @@ public final class ActWizard {
           mudlog(
               BRF,
               MAX(LVL_GOD, ch.getInvisLevel()),
-              TRUE,
+              true,
               "(GC) %s pardoned by %s",
               vict.getName(),
               ch.getName());
@@ -2168,7 +2167,7 @@ public final class ActWizard {
           mudlog(
               NRM,
               MAX(LVL_GOD, ch.getInvisLevel()),
-              TRUE,
+              true,
               "(GC) Notitle %s for %s by %s.",
               ONOFF(result),
               vict.getName(),
@@ -2182,7 +2181,7 @@ public final class ActWizard {
           mudlog(
               BRF,
               MAX(LVL_GOD, ch.getInvisLevel()),
-              TRUE,
+              true,
               "(GC) Squelch %s for %s by %s.",
               ONOFF(result),
               vict.getName(),
@@ -2216,7 +2215,7 @@ public final class ActWizard {
           mudlog(
               BRF,
               MAX(LVL_GOD, ch.getInvisLevel()),
-              TRUE,
+              true,
               "(GC) %s frozen by %s.",
               vict.getName(),
               ch.getName());
@@ -2238,7 +2237,7 @@ public final class ActWizard {
           mudlog(
               BRF,
               MAX(LVL_GOD, ch.getInvisLevel()),
-              TRUE,
+              true,
               "(GC) %s un-frozen by %s.",
               vict.getName(),
               ch.getName());
@@ -2403,7 +2402,7 @@ public final class ActWizard {
             len += nlen;
           }
         }
-        Modify.pageString(ch.desc, buf.toString(), TRUE);
+        Modify.pageString(ch.desc, buf.toString(), true);
         break;
 
       /* show player */
@@ -2516,7 +2515,7 @@ public final class ActWizard {
             }
           }
         }
-        Modify.pageString(ch.desc, buf.toString(), TRUE);
+        Modify.pageString(ch.desc, buf.toString(), true);
         break;
 
       /* show death */
@@ -2538,7 +2537,7 @@ public final class ActWizard {
             len += nlen;
           }
         }
-        Modify.pageString(ch.desc, buf.toString(), TRUE);
+        Modify.pageString(ch.desc, buf.toString(), true);
         break;
 
       /* show godrooms */
@@ -2560,7 +2559,7 @@ public final class ActWizard {
             len += nlen;
           }
         }
-        Modify.pageString(ch.desc, buf.toString(), TRUE);
+        Modify.pageString(ch.desc, buf.toString(), true);
         break;
 
       /* show shops */
@@ -3073,7 +3072,7 @@ public final class ActWizard {
         }
         break;
       case 47:
-        if ((i = searchBlock(valArg, Sex.NAMES, FALSE)) < 0) {
+        if ((i = searchBlock(valArg, Sex.NAMES, false)) < 0) {
           sendToChar(ch, "Must be 'male', 'female', or 'neutral'.\r\n");
           return false;
         }

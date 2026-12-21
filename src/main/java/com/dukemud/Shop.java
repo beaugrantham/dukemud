@@ -382,7 +382,7 @@ public final class Shop {
     return (TRUE);
   }
 
-  public static int isOpen(CharData keeper, int shopNr, int msg) {
+  public static int isOpen(CharData keeper, int shopNr, boolean msg) {
     String buf = "";
 
     if (SHOP_OPEN1(shopNr) > game.timeInfo.hours) {
@@ -397,14 +397,14 @@ public final class Shop {
     if (buf.isEmpty()) {
       return (TRUE);
     }
-    if (msg != 0) {
+    if (msg) {
       ActComm.doSay(keeper, buf, cmdTell, 0);
     }
     return (FALSE);
   }
 
   public static int isOk(CharData keeper, CharData ch, int shopNr) {
-    if (isOpen(keeper, shopNr, TRUE) != 0) {
+    if (isOpen(keeper, shopNr, true) != 0) {
       return (isOkChar(keeper, ch, shopNr));
     } else {
       return (FALSE);
@@ -692,7 +692,7 @@ public final class Shop {
   }
 
   public static ObjData getPurchaseObj(
-      CharData ch, String arg, CharData keeper, int shopNr, int msg) {
+      CharData ch, String arg, CharData keeper, int shopNr, boolean msg) {
     StringBuilder nameb = new StringBuilder();
     String name;
     ObjData obj;
@@ -706,7 +706,7 @@ public final class Shop {
         obj = getSlideObjVis(ch, name, keeper.carrying);
       }
       if (obj == null) {
-        if (msg != 0) {
+        if (msg) {
           String buf;
 
           buf =
@@ -785,7 +785,7 @@ public final class Shop {
       ActComm.doTell(keeper, buf, cmdTell, 0);
       return;
     }
-    if ((obj = getPurchaseObj(ch, arg.get(), keeper, shopNr, TRUE)) == null) {
+    if ((obj = getPurchaseObj(ch, arg.get(), keeper, shopNr, true)) == null) {
       return;
     }
 
@@ -839,7 +839,7 @@ public final class Shop {
       }
 
       lastObj = obj;
-      obj = getPurchaseObj(ch, arg.get(), keeper, shopNr, FALSE);
+      obj = getPurchaseObj(ch, arg.get(), keeper, shopNr, false);
       if (sameObj(obj, lastObj) == 0) {
         break;
       }
@@ -895,13 +895,13 @@ public final class Shop {
   }
 
   public static ObjData getSellingObj(
-      CharData ch, String name, CharData keeper, int shopNr, int msg) {
+      CharData ch, String name, CharData keeper, int shopNr, boolean msg) {
     String buf;
     ObjData obj;
     int result;
 
     if ((obj = getObjInListVis(ch, name, null, ch.carrying)) == null) {
-      if (msg != 0) {
+      if (msg) {
         String tbuf;
 
         tbuf =
@@ -914,7 +914,7 @@ public final class Shop {
       return (obj);
     }
 
-    if (msg == 0) {
+    if (!msg) {
       return (null);
     }
 
@@ -1038,7 +1038,7 @@ public final class Shop {
     }
     oneArgument(arg.get(), nameb);
     name = nameb.toString();
-    if ((obj = getSellingObj(ch, name, keeper, shopNr, TRUE)) == null) {
+    if ((obj = getSellingObj(ch, name, keeper, shopNr, true)) == null) {
       return;
     }
 
@@ -1060,7 +1060,7 @@ public final class Shop {
       sold++;
       objFromChar(obj);
       slideObj(obj, keeper, shopNr); /* Seems we don't use return value. */
-      obj = getSellingObj(ch, name, keeper, shopNr, FALSE);
+      obj = getSellingObj(ch, name, keeper, shopNr, false);
     }
 
     if (sold < sellnum) {
@@ -1124,7 +1124,7 @@ public final class Shop {
       return;
     }
     oneArgument(arg, nameb);
-    if ((obj = getSellingObj(ch, nameb.toString(), keeper, shopNr, TRUE)) == null) {
+    if ((obj = getSellingObj(ch, nameb.toString(), keeper, shopNr, true)) == null) {
       return;
     }
 
@@ -1262,7 +1262,7 @@ public final class Shop {
           strncat(buf, listObject(lastObj, cnt, lindex, shopNr, keeper, ch), SIZEOF_BUF - len - 1);
         }
       } /* strncat: OK */
-      Modify.pageString(ch.desc, buf.toString(), TRUE);
+      Modify.pageString(ch.desc, buf.toString(), true);
     }
   }
 
@@ -1677,7 +1677,7 @@ public final class Shop {
     }
   }
 
-  public static String customerString(int shopNr, int detailed) {
+  public static String customerString(int shopNr, boolean detailed) {
     int sindex = 0;
     int flag = 1;
     int nlen;
@@ -1685,7 +1685,7 @@ public final class Shop {
     StringBuilder buf = new StringBuilder();
 
     while (tradeLetters[sindex].charAt(0) != '\n' && len + 1 < 256) {
-      if (detailed != 0) {
+      if (detailed) {
         if (!IS_SET(flag, SHOP_TRADE_WITH(shopNr))) {
           String piece = Printf.format(", %s", tradeLetters[sindex]);
           nlen = piece.length();
@@ -1754,7 +1754,7 @@ public final class Shop {
                   buf1,
                   (double) SHOP_SELLPROFIT(shopNr),
                   (double) SHOP_BUYPROFIT(shopNr),
-                  customerString(shopNr, FALSE)),
+                  customerString(shopNr, false)),
               MAX_STRING_LENGTH - len);
       buf.append(line);
       len +=
@@ -1766,11 +1766,11 @@ public final class Shop {
                   buf1,
                   (double) SHOP_SELLPROFIT(shopNr),
                   (double) SHOP_BUYPROFIT(shopNr),
-                  customerString(shopNr, FALSE))
+                  customerString(shopNr, false))
               .length(); /* snprintf returns the untruncated length */
     }
 
-    Modify.pageString(ch.desc, buf.toString(), TRUE);
+    Modify.pageString(ch.desc, buf.toString(), true);
   }
 
   public static void listDetailedShop(CharData ch, int shopNr) {
@@ -1841,7 +1841,7 @@ public final class Shop {
     sendToChar(
         ch,
         "Customers:  %s\r\n",
-        (ptrsave = customerString(shopNr, TRUE)) != null ? ptrsave : "None");
+        (ptrsave = customerString(shopNr, true)) != null ? ptrsave : "None");
 
     sendToChar(ch, "Produces:   ");
     column = 12; /* ^^^ strlen ^^^ */

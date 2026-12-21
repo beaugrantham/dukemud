@@ -177,7 +177,7 @@ public final class SpecProcs {
       buf2.setLength(bufsize - overflow.length() - 1);
     }
 
-    Modify.pageString(ch.desc, buf2.toString(), TRUE);
+    Modify.pageString(ch.desc, buf2.toString(), true);
   }
 
   /* ********************************************************************
@@ -300,7 +300,7 @@ public final class SpecProcs {
           case '2':
           case '3':
             ActMovement.performMove(
-                ch, Direction.fromValue(game.mayorPath.charAt(game.mayorPathIndex) - '0'), 1);
+                ch, Direction.fromValue(game.mayorPath.charAt(game.mayorPathIndex) - '0'), true);
             break;
 
           case 'W':

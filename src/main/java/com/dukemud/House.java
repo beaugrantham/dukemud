@@ -36,11 +36,9 @@ import static com.dukemud.Structs.MAX_STRING_LENGTH;
 import static com.dukemud.Structs.NOWHERE;
 import static com.dukemud.Structs.NUM_OF_DIRS;
 import static com.dukemud.Utils.CAP;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.GET_ROOM_VNUM;
 import static com.dukemud.Utils.MAX;
 import static com.dukemud.Utils.NRM;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.UPPER;
 import static com.dukemud.Utils.asctime;
 import static com.dukemud.Utils.log;
@@ -442,7 +440,7 @@ public final class House {
           CAP(ownName),
           lastPay);
 
-      houseListGuests(ch, i, TRUE);
+      houseListGuests(ch, i, true);
     }
   }
 
@@ -483,7 +481,7 @@ public final class House {
       sendToChar(ch, "%s", HCONTROL_FORMAT);
       return;
     }
-    if ((exitNum = searchBlock(arg1.toString(), Direction.NAMES, FALSE)) < 0) {
+    if ((exitNum = searchBlock(arg1.toString(), Direction.NAMES, false)) < 0) {
       sendToChar(ch, "'%s' is not a valid direction.\r\n", arg1);
       return;
     }
@@ -590,7 +588,7 @@ public final class House {
       mudlog(
           NRM,
           MAX(LVL_IMMORT, ch.getInvisLevel()),
-          TRUE,
+          true,
           "Payment for house %s collected by %s.",
           arg,
           ch.getName());
@@ -637,7 +635,7 @@ public final class House {
     } else if (ch.getIdnum() != game.houseControl[i].owner) {
       sendToChar(ch, "Only the primary owner can set guests.\r\n");
     } else if (arg.length() == 0) {
-      houseListGuests(ch, i, FALSE);
+      houseListGuests(ch, i, false);
     } else if ((id = getIdByName(arg.toString())) < 0) {
       sendToChar(ch, "No such player.\r\n");
     } else if (id == ch.getIdnum()) {
@@ -712,13 +710,13 @@ public final class House {
     return false;
   }
 
-  public static void houseListGuests(CharData ch, int i, int quiet) {
+  public static void houseListGuests(CharData ch, int i, boolean quiet) {
     int j;
     int numPrinted;
     String temp;
 
     if (game.houseControl[i].numOfGuests == 0) {
-      if (quiet == 0) {
+      if (!quiet) {
         sendToChar(ch, "  Guests: None\r\n");
       }
       return;

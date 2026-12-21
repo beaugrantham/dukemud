@@ -247,7 +247,7 @@ public final class Graph {
       ActComm.doSay(ch, buf, null, 0);
       ch.setHunting(null);
     } else {
-      ActMovement.performMove(ch, Direction.fromValue(dir), 1);
+      ActMovement.performMove(ch, Direction.fromValue(dir), true);
       if (ch.getInRoom() == (ch.getHunting()).getInRoom()) {
         Fight.hit(ch, ch.getHunting(), Spells.TYPE_UNDEFINED);
       }

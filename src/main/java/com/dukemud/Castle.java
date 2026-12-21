@@ -514,7 +514,7 @@ public final class Castle {
           case '3':
           case '4':
           case '5':
-            ActMovement.performMove(ch, Direction.fromValue(pc - '0'), 1);
+            ActMovement.performMove(ch, Direction.fromValue(pc - '0'), true);
             break;
 
           case 'A':
@@ -834,12 +834,12 @@ public final class Castle {
    *
    * This doesn't make sure he _can_ carry it...
    */
-  public static final Special James = (ch, me, cmd, argument) -> castleCleaner(ch, cmd, TRUE);
+  public static final Special James = (ch, me, cmd, argument) -> castleCleaner(ch, cmd, true);
 
   /*
    * Common code for James and the Cleaning Woman.
    */
-  public static int castleCleaner(CharData ch, Command cmd, int gripe) {
+  public static int castleCleaner(CharData ch, Command cmd, boolean gripe) {
     ObjData i;
 
     if (cmd != null || !ch.isAwake() || ch.getPos() == Position.FIGHTING) {
@@ -851,7 +851,7 @@ public final class Castle {
         continue;
       }
 
-      if (gripe != 0) {
+      if (gripe) {
         act(
             "$n says: 'My oh my!  I ought to fire that lazy cleaning woman!'",
             false,
@@ -873,7 +873,7 @@ public final class Castle {
    * Routine for the Cleaning Woman.
    * Picks up any trash she finds...
    */
-  public static final Special cleaning = (ch, me, cmd, argument) -> castleCleaner(ch, cmd, FALSE);
+  public static final Special cleaning = (ch, me, cmd, argument) -> castleCleaner(ch, cmd, false);
 
   /*
    * Routine: CastleGuard
