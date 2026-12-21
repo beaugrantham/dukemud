@@ -234,7 +234,7 @@ public final class ActInformative {
     if (i.player.getDescription() != null) {
       Comm.sendToChar(ch, "%s", i.player.getDescription());
     } else {
-      Comm.act("You see nothing special about $m.", FALSE, i, null, ch, Comm.TO_VICT);
+      Comm.act("You see nothing special about $m.", false, i, null, ch, Comm.TO_VICT);
     }
 
     diagCharToChar(i, ch);
@@ -248,7 +248,7 @@ public final class ActInformative {
 
     if (found) {
       Comm.sendToChar(ch, "\r\n"); /* act() does capitalization. */
-      Comm.act("$n is using:", FALSE, i, null, ch, Comm.TO_VICT);
+      Comm.act("$n is using:", false, i, null, ch, Comm.TO_VICT);
       for (j = 0; j < NUM_WEARS; j++) {
         if (i.getEq(j) != null && ch.canSeeObj(i.getEq(j))) {
           Comm.sendToChar(ch, "%s", WearPosition.fromValue(j).wornLabel());
@@ -258,7 +258,7 @@ public final class ActInformative {
     }
     if (ch != i && (ch.isThief() || ch.getLevel() >= LVL_IMMORT)) {
       found = false;
-      Comm.act("\r\nYou attempt to peek at $s inventory:", FALSE, i, null, ch, Comm.TO_VICT);
+      Comm.act("\r\nYou attempt to peek at $s inventory:", false, i, null, ch, Comm.TO_VICT);
       for (tmpObj = i.carrying; tmpObj != null; tmpObj = tmpObj.nextContent) {
         if (ch.canSeeObj(tmpObj) && (randNumber(0, 20) < ch.getLevel())) {
           showObjToChar(tmpObj, ch, SHOW_OBJ_SHORT);
@@ -300,10 +300,10 @@ public final class ActInformative {
       Comm.sendToChar(ch, "%s", i.player.getLongDescr());
 
       if (i.isAffectFlagged(AffectFlag.SANCTUARY)) {
-        Comm.act("...$e glows with a bright light!", FALSE, i, null, ch, Comm.TO_VICT);
+        Comm.act("...$e glows with a bright light!", false, i, null, ch, Comm.TO_VICT);
       }
       if (i.isAffectFlagged(AffectFlag.BLIND)) {
-        Comm.act("...$e is groping around blindly!", FALSE, i, null, ch, Comm.TO_VICT);
+        Comm.act("...$e is groping around blindly!", false, i, null, ch, Comm.TO_VICT);
       }
 
       return;
@@ -361,7 +361,7 @@ public final class ActInformative {
     Comm.sendToChar(ch, "\r\n");
 
     if (i.isAffectFlagged(AffectFlag.SANCTUARY)) {
-      Comm.act("...$e glows with a bright light!", FALSE, i, null, ch, Comm.TO_VICT);
+      Comm.act("...$e glows with a bright light!", false, i, null, ch, Comm.TO_VICT);
     }
   }
 
@@ -618,9 +618,9 @@ public final class ActInformative {
       lookAtChar(foundChar[0], ch);
       if (ch != foundChar[0]) {
         if (foundChar[0].canSee(ch)) {
-          Comm.act("$n looks at you.", TRUE, ch, null, foundChar[0], Comm.TO_VICT);
+          Comm.act("$n looks at you.", true, ch, null, foundChar[0], Comm.TO_VICT);
         }
-        Comm.act("$n looks at $N.", TRUE, ch, null, foundChar[0], Comm.TO_NOTVICT);
+        Comm.act("$n looks at $N.", true, ch, null, foundChar[0], Comm.TO_NOTVICT);
       }
       return;
     }

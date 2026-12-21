@@ -1078,7 +1078,7 @@ public final class SpellParser {
           Printf.format(
               "$n stares at you and utters the words, '%s'.",
               ch.getCharClass() == tch.getCharClass() ? skillName(spellnum) : buf.toString());
-      Comm.act(buf1, FALSE, ch, null, tch, Comm.TO_VICT);
+      Comm.act(buf1, false, ch, null, tch, Comm.TO_VICT);
     }
   }
 
@@ -1101,7 +1101,7 @@ public final class SpellParser {
 
     if (game.world[caster.getInRoom()].isFlagged(RoomFlag.NOMAGIC)) {
       Comm.sendToChar(caster, "Your magic fizzles out and dies.\r\n");
-      Comm.act("$n's magic fizzles out and dies.", FALSE, caster, null, null, Comm.TO_ROOM);
+      Comm.act("$n's magic fizzles out and dies.", false, caster, null, null, Comm.TO_ROOM);
       return 0;
     }
     if (game.world[caster.getInRoom()].isFlagged(RoomFlag.PEACEFUL)
@@ -1110,7 +1110,7 @@ public final class SpellParser {
           caster, "A flash of white light fills the room, dispelling your violent magic!\r\n");
       Comm.act(
           "White light from no particular source suddenly fills the room, then vanishes.",
-          FALSE,
+          false,
           caster,
           null,
           null,
@@ -1252,16 +1252,16 @@ public final class SpellParser {
 
     switch (obj.getType()) {
       case STAFF:
-        Comm.act("You tap $p three times on the ground.", FALSE, ch, obj, null, Comm.TO_CHAR);
+        Comm.act("You tap $p three times on the ground.", false, ch, obj, null, Comm.TO_CHAR);
         if (obj.getActionDescription() != null) {
-          Comm.act(obj.getActionDescription(), FALSE, ch, obj, null, Comm.TO_ROOM);
+          Comm.act(obj.getActionDescription(), false, ch, obj, null, Comm.TO_ROOM);
         } else {
-          Comm.act("$n taps $p three times on the ground.", FALSE, ch, obj, null, Comm.TO_ROOM);
+          Comm.act("$n taps $p three times on the ground.", false, ch, obj, null, Comm.TO_ROOM);
         }
 
         if (obj.getVal(2) <= 0) {
           Comm.sendToChar(ch, "It seems powerless.\r\n");
-          Comm.act("Nothing seems to happen.", FALSE, ch, obj, null, Comm.TO_ROOM);
+          Comm.act("Nothing seems to happen.", false, ch, obj, null, Comm.TO_ROOM);
         } else {
           obj.setVal(2, obj.getVal(2) - 1);
           ch.setWaitState(PULSE_VIOLENCE);
@@ -1296,35 +1296,35 @@ public final class SpellParser {
       case WAND:
         if (k == Handler.FIND_CHAR_ROOM) {
           if (tch[0] == ch) {
-            Comm.act("You point $p at yourself.", FALSE, ch, obj, null, Comm.TO_CHAR);
-            Comm.act("$n points $p at $mself.", FALSE, ch, obj, null, Comm.TO_ROOM);
+            Comm.act("You point $p at yourself.", false, ch, obj, null, Comm.TO_CHAR);
+            Comm.act("$n points $p at $mself.", false, ch, obj, null, Comm.TO_ROOM);
           } else {
-            Comm.act("You point $p at $N.", FALSE, ch, obj, tch[0], Comm.TO_CHAR);
+            Comm.act("You point $p at $N.", false, ch, obj, tch[0], Comm.TO_CHAR);
             if (obj.getActionDescription() != null) {
-              Comm.act(obj.getActionDescription(), FALSE, ch, obj, tch[0], Comm.TO_ROOM);
+              Comm.act(obj.getActionDescription(), false, ch, obj, tch[0], Comm.TO_ROOM);
             } else {
-              Comm.act("$n points $p at $N.", TRUE, ch, obj, tch[0], Comm.TO_ROOM);
+              Comm.act("$n points $p at $N.", true, ch, obj, tch[0], Comm.TO_ROOM);
             }
           }
         } else if (tobj[0] != null) {
-          Comm.act("You point $p at $P.", FALSE, ch, obj, tobj[0], Comm.TO_CHAR);
+          Comm.act("You point $p at $P.", false, ch, obj, tobj[0], Comm.TO_CHAR);
           if (obj.getActionDescription() != null) {
-            Comm.act(obj.getActionDescription(), FALSE, ch, obj, tobj[0], Comm.TO_ROOM);
+            Comm.act(obj.getActionDescription(), false, ch, obj, tobj[0], Comm.TO_ROOM);
           } else {
-            Comm.act("$n points $p at $P.", TRUE, ch, obj, tobj[0], Comm.TO_ROOM);
+            Comm.act("$n points $p at $P.", true, ch, obj, tobj[0], Comm.TO_ROOM);
           }
         } else if (IS_SET(spellInfo[obj.getVal(3)].routines, MAG_AREAS | MAG_MASSES)) {
           /* Wands with area spells don't need to be pointed. */
-          Comm.act("You point $p outward.", FALSE, ch, obj, null, Comm.TO_CHAR);
-          Comm.act("$n points $p outward.", TRUE, ch, obj, null, Comm.TO_ROOM);
+          Comm.act("You point $p outward.", false, ch, obj, null, Comm.TO_CHAR);
+          Comm.act("$n points $p outward.", true, ch, obj, null, Comm.TO_ROOM);
         } else {
-          Comm.act("At what should $p be pointed?", FALSE, ch, obj, null, Comm.TO_CHAR);
+          Comm.act("At what should $p be pointed?", false, ch, obj, null, Comm.TO_CHAR);
           return;
         }
 
         if (obj.getVal(2) <= 0) {
           Comm.sendToChar(ch, "It seems powerless.\r\n");
-          Comm.act("Nothing seems to happen.", FALSE, ch, obj, null, Comm.TO_ROOM);
+          Comm.act("Nothing seems to happen.", false, ch, obj, null, Comm.TO_ROOM);
           return;
         }
         obj.setVal(2, obj.getVal(2) - 1);
@@ -1339,18 +1339,18 @@ public final class SpellParser {
         if (arg.length() != 0) {
           if (k == 0) {
             Comm.act(
-                "There is nothing to here to affect with $p.", FALSE, ch, obj, null, Comm.TO_CHAR);
+                "There is nothing to here to affect with $p.", false, ch, obj, null, Comm.TO_CHAR);
             return;
           }
         } else {
           tch[0] = ch;
         }
 
-        Comm.act("You recite $p which dissolves.", TRUE, ch, obj, null, Comm.TO_CHAR);
+        Comm.act("You recite $p which dissolves.", true, ch, obj, null, Comm.TO_CHAR);
         if (obj.getActionDescription() != null) {
-          Comm.act(obj.getActionDescription(), FALSE, ch, obj, null, Comm.TO_ROOM);
+          Comm.act(obj.getActionDescription(), false, ch, obj, null, Comm.TO_ROOM);
         } else {
-          Comm.act("$n recites $p.", FALSE, ch, obj, null, Comm.TO_ROOM);
+          Comm.act("$n recites $p.", false, ch, obj, null, Comm.TO_ROOM);
         }
 
         ch.setWaitState(PULSE_VIOLENCE);
@@ -1366,11 +1366,11 @@ public final class SpellParser {
         break;
       case POTION:
         tch[0] = ch;
-        Comm.act("You quaff $p.", FALSE, ch, obj, null, Comm.TO_CHAR);
+        Comm.act("You quaff $p.", false, ch, obj, null, Comm.TO_CHAR);
         if (obj.getActionDescription() != null) {
-          Comm.act(obj.getActionDescription(), FALSE, ch, obj, null, Comm.TO_ROOM);
+          Comm.act(obj.getActionDescription(), false, ch, obj, null, Comm.TO_ROOM);
         } else {
-          Comm.act("$n quaffs $p.", TRUE, ch, obj, null, Comm.TO_ROOM);
+          Comm.act("$n quaffs $p.", true, ch, obj, null, Comm.TO_ROOM);
         }
 
         ch.setWaitState(PULSE_VIOLENCE);

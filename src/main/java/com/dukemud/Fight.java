@@ -48,7 +48,6 @@ import static com.dukemud.Structs.NOWHERE;
 import static com.dukemud.Structs.NUM_WEARS;
 import static com.dukemud.Structs.PULSE_VIOLENCE;
 import static com.dukemud.Utils.BRF;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.GET_ROOM_VNUM;
 import static com.dukemud.Utils.MAX;
 import static com.dukemud.Utils.MIN;
@@ -117,11 +116,11 @@ public final class Fight {
     ch.removeAffectFlag(AffectFlag.INVISIBLE, AffectFlag.HIDE);
 
     if (ch.getLevel() < LVL_IMMORT) {
-      Comm.act("$n slowly fades into existence.", FALSE, ch, null, null, Comm.TO_ROOM);
+      Comm.act("$n slowly fades into existence.", false, ch, null, null, Comm.TO_ROOM);
     } else {
       Comm.act(
           "You feel a strange presence as $n appears, seemingly from nowhere.",
-          FALSE,
+          false,
           ch,
           null,
           null,
@@ -401,7 +400,7 @@ public final class Fight {
   }
 
   public static void deathCry(CharData ch) {
-    Comm.act("Your blood freezes as you hear $n's death cry.", FALSE, ch, null, null, Comm.TO_ROOM);
+    Comm.act("Your blood freezes as you hear $n's death cry.", false, ch, null, null, Comm.TO_ROOM);
 
     for (Direction door : Direction.values()) {
       if (ch.canGo(door)) {
@@ -617,14 +616,14 @@ public final class Fight {
     buf =
         replaceString(
             damWeapons[msgnum][0], attackHitText[wType].singular, attackHitText[wType].plural);
-    Comm.act(buf, FALSE, ch, null, victim, Comm.TO_NOTVICT);
+    Comm.act(buf, false, ch, null, victim, Comm.TO_NOTVICT);
 
     /* damage message to damager */
     Comm.sendToChar(ch, "%s", CCYEL(ch, cCMP));
     buf =
         replaceString(
             damWeapons[msgnum][1], attackHitText[wType].singular, attackHitText[wType].plural);
-    Comm.act(buf, FALSE, ch, null, victim, Comm.TO_CHAR);
+    Comm.act(buf, false, ch, null, victim, Comm.TO_CHAR);
     Comm.sendToChar(ch, "%s", CCNRM(ch, cCMP));
 
     /* damage message to damagee */
@@ -632,7 +631,7 @@ public final class Fight {
     buf =
         replaceString(
             damWeapons[msgnum][2], attackHitText[wType].singular, attackHitText[wType].plural);
-    Comm.act(buf, FALSE, ch, null, victim, Comm.TO_VICT | Comm.TO_SLEEP);
+    Comm.act(buf, false, ch, null, victim, Comm.TO_VICT | Comm.TO_SLEEP);
     Comm.sendToChar(victim, "%s", CCNRM(victim, cCMP));
   }
 
@@ -656,9 +655,9 @@ public final class Fight {
         }
 
         if (!vict.isNpc() && (vict.getLevel() >= LVL_IMMORT)) {
-          Comm.act(msg.godMsg.attackerMsg, FALSE, ch, weap, vict, Comm.TO_CHAR);
-          Comm.act(msg.godMsg.victimMsg, FALSE, ch, weap, vict, Comm.TO_VICT);
-          Comm.act(msg.godMsg.roomMsg, FALSE, ch, weap, vict, Comm.TO_NOTVICT);
+          Comm.act(msg.godMsg.attackerMsg, false, ch, weap, vict, Comm.TO_CHAR);
+          Comm.act(msg.godMsg.victimMsg, false, ch, weap, vict, Comm.TO_VICT);
+          Comm.act(msg.godMsg.roomMsg, false, ch, weap, vict, Comm.TO_NOTVICT);
         } else if (dam != 0) {
           /*
            * Don't send redundant color codes for TYPE_SUFFERING & other types
@@ -667,41 +666,41 @@ public final class Fight {
           if (vict.getPos() == Position.DEAD) {
             if (msg.dieMsg.attackerMsg != null) {
               Comm.sendToChar(ch, "%s", CCYEL(ch, cCMP));
-              Comm.act(msg.dieMsg.attackerMsg, FALSE, ch, weap, vict, Comm.TO_CHAR);
+              Comm.act(msg.dieMsg.attackerMsg, false, ch, weap, vict, Comm.TO_CHAR);
               Comm.sendToChar(ch, "%s", CCNRM(ch, cCMP));
             }
 
             Comm.sendToChar(vict, "%s", CCRED(vict, cCMP));
-            Comm.act(msg.dieMsg.victimMsg, FALSE, ch, weap, vict, Comm.TO_VICT | Comm.TO_SLEEP);
+            Comm.act(msg.dieMsg.victimMsg, false, ch, weap, vict, Comm.TO_VICT | Comm.TO_SLEEP);
             Comm.sendToChar(vict, "%s", CCNRM(vict, cCMP));
 
-            Comm.act(msg.dieMsg.roomMsg, FALSE, ch, weap, vict, Comm.TO_NOTVICT);
+            Comm.act(msg.dieMsg.roomMsg, false, ch, weap, vict, Comm.TO_NOTVICT);
           } else {
             if (msg.hitMsg.attackerMsg != null) {
               Comm.sendToChar(ch, "%s", CCYEL(ch, cCMP));
-              Comm.act(msg.hitMsg.attackerMsg, FALSE, ch, weap, vict, Comm.TO_CHAR);
+              Comm.act(msg.hitMsg.attackerMsg, false, ch, weap, vict, Comm.TO_CHAR);
               Comm.sendToChar(ch, "%s", CCNRM(ch, cCMP));
             }
 
             Comm.sendToChar(vict, "%s", CCRED(vict, cCMP));
-            Comm.act(msg.hitMsg.victimMsg, FALSE, ch, weap, vict, Comm.TO_VICT | Comm.TO_SLEEP);
+            Comm.act(msg.hitMsg.victimMsg, false, ch, weap, vict, Comm.TO_VICT | Comm.TO_SLEEP);
             Comm.sendToChar(vict, "%s", CCNRM(vict, cCMP));
 
-            Comm.act(msg.hitMsg.roomMsg, FALSE, ch, weap, vict, Comm.TO_NOTVICT);
+            Comm.act(msg.hitMsg.roomMsg, false, ch, weap, vict, Comm.TO_NOTVICT);
           }
         } else if (ch != vict) {
           /* Dam == 0 */
           if (msg.missMsg.attackerMsg != null) {
             Comm.sendToChar(ch, "%s", CCYEL(ch, cCMP));
-            Comm.act(msg.missMsg.attackerMsg, FALSE, ch, weap, vict, Comm.TO_CHAR);
+            Comm.act(msg.missMsg.attackerMsg, false, ch, weap, vict, Comm.TO_CHAR);
             Comm.sendToChar(ch, "%s", CCNRM(ch, cCMP));
           }
 
           Comm.sendToChar(vict, "%s", CCRED(vict, cCMP));
-          Comm.act(msg.missMsg.victimMsg, FALSE, ch, weap, vict, Comm.TO_VICT | Comm.TO_SLEEP);
+          Comm.act(msg.missMsg.victimMsg, false, ch, weap, vict, Comm.TO_VICT | Comm.TO_SLEEP);
           Comm.sendToChar(vict, "%s", CCNRM(vict, cCMP));
 
-          Comm.act(msg.missMsg.roomMsg, FALSE, ch, weap, vict, Comm.TO_NOTVICT);
+          Comm.act(msg.missMsg.roomMsg, false, ch, weap, vict, Comm.TO_NOTVICT);
         }
         return true;
       }
@@ -823,7 +822,7 @@ public final class Fight {
       case MORTALLYW:
         Comm.act(
             "$n is mortally wounded, and will die soon, if not aided.",
-            TRUE,
+            true,
             victim,
             null,
             null,
@@ -833,7 +832,7 @@ public final class Fight {
       case INCAP:
         Comm.act(
             "$n is incapacitated and will slowly die, if not aided.",
-            TRUE,
+            true,
             victim,
             null,
             null,
@@ -843,7 +842,7 @@ public final class Fight {
       case STUNNED:
         Comm.act(
             "$n is stunned, but will probably regain consciousness again.",
-            TRUE,
+            true,
             victim,
             null,
             null,
@@ -852,7 +851,7 @@ public final class Fight {
             victim, "You're stunned, but will probably regain consciousness again.\r\n");
         break;
       case DEAD:
-        Comm.act("$n is dead!  R.I.P.", FALSE, victim, null, null, Comm.TO_ROOM);
+        Comm.act("$n is dead!  R.I.P.", false, victim, null, null, Comm.TO_ROOM);
         Comm.sendToChar(victim, "You are dead!  Sorry...\r\n");
         break;
 
@@ -886,7 +885,7 @@ public final class Fight {
     if (!victim.isNpc() && victim.desc == null && victim.getPos().isAbove(Position.STUNNED)) {
       ActOffensive.doFlee(victim, null, null, 0);
       if (victim.getFighting() == null) {
-        Comm.act("$n is rescued by divine forces.", FALSE, victim, null, null, Comm.TO_ROOM);
+        Comm.act("$n is rescued by divine forces.", false, victim, null, null, Comm.TO_ROOM);
         victim.setWasIn(victim.getInRoom());
         charFromRoom(victim);
         charToRoom(victim, 0);
@@ -1075,7 +1074,7 @@ public final class Fight {
         ch.setWaitState(0);
         if (ch.getPos().isBelow(Position.FIGHTING)) {
           ch.setPos(Position.FIGHTING);
-          Comm.act("$n scrambles to $s feet!", TRUE, ch, null, null, Comm.TO_ROOM);
+          Comm.act("$n scrambles to $s feet!", true, ch, null, null, Comm.TO_ROOM);
         }
       }
 

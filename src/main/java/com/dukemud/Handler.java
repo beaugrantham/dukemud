@@ -623,9 +623,9 @@ public final class Handler {
     }
     if (invalidAlign(ch, obj) != 0 || PlayerClass.invalidClass(ch, obj) != 0) {
       Comm.act(
-          "You are zapped by $p and instantly let go of it.", FALSE, ch, obj, null, Comm.TO_CHAR);
+          "You are zapped by $p and instantly let go of it.", false, ch, obj, null, Comm.TO_CHAR);
       Comm.act(
-          "$n is zapped by $p and instantly lets go of it.", FALSE, ch, obj, null, Comm.TO_ROOM);
+          "$n is zapped by $p and instantly lets go of it.", false, ch, obj, null, Comm.TO_ROOM);
       /* Changed to drop in inventory instead of the ground. */
       objToChar(obj, ch);
       return;
@@ -973,10 +973,10 @@ public final class Handler {
           (ch.getEq(WearPosition.LIGHT)).setVal(2, i);
           if (i == 1) {
             Comm.sendToChar(ch, "Your light begins to flicker and fade.\r\n");
-            Comm.act("$n's light begins to flicker and fade.", FALSE, ch, null, null, Comm.TO_ROOM);
+            Comm.act("$n's light begins to flicker and fade.", false, ch, null, null, Comm.TO_ROOM);
           } else if (i == 0) {
             Comm.sendToChar(ch, "Your light sputters out and dies.\r\n");
-            Comm.act("$n's light sputters out and dies.", FALSE, ch, null, null, Comm.TO_ROOM);
+            Comm.act("$n's light sputters out and dies.", false, ch, null, null, Comm.TO_ROOM);
             game.world[ch.getInRoom()].setLight(game.world[ch.getInRoom()].getLight() - 1);
           }
         }

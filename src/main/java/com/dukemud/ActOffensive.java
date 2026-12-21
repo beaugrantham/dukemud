@@ -28,7 +28,6 @@ import static com.dukemud.Spells.TYPE_PIERCE;
 import static com.dukemud.Spells.TYPE_UNDEFINED;
 import static com.dukemud.Structs.LVL_IMPL;
 import static com.dukemud.Structs.PULSE_VIOLENCE;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.randNumber;
 
 import com.dukemud.Structs.FollowType;
@@ -73,21 +72,21 @@ public final class ActOffensive {
       }
 
       if (opponent == null) {
-        Comm.act("But nobody is fighting $M!", FALSE, ch, null, helpee, Comm.TO_CHAR);
+        Comm.act("But nobody is fighting $M!", false, ch, null, helpee, Comm.TO_CHAR);
       } else if (!ch.canSee(opponent)) {
-        Comm.act("You can't see who is fighting $M!", FALSE, ch, null, helpee, Comm.TO_CHAR);
+        Comm.act("You can't see who is fighting $M!", false, ch, null, helpee, Comm.TO_CHAR);
       } else if (!Config.pkAllowed && !opponent.isNpc()) /* prevent accidental pkill */ {
         Comm.act(
             "Use 'murder' if you really want to attack $N.",
-            FALSE,
+            false,
             ch,
             null,
             opponent,
             Comm.TO_CHAR);
       } else {
         Comm.sendToChar(ch, "You join the fight!\r\n");
-        Comm.act("$N assists you!", 0, helpee, null, ch, Comm.TO_CHAR);
-        Comm.act("$n assists $N.", FALSE, ch, null, helpee, Comm.TO_NOTVICT);
+        Comm.act("$N assists you!", false, helpee, null, ch, Comm.TO_CHAR);
+        Comm.act("$n assists $N.", false, ch, null, helpee, Comm.TO_NOTVICT);
         Fight.hit(ch, opponent, TYPE_UNDEFINED);
       }
     }
@@ -105,11 +104,11 @@ public final class ActOffensive {
       Comm.sendToChar(ch, "They don't seem to be here.\r\n");
     } else if (vict == ch) {
       Comm.sendToChar(ch, "You hit yourself...OUCH!.\r\n");
-      Comm.act("$n hits $mself, and says OUCH!", FALSE, ch, null, vict, Comm.TO_ROOM);
+      Comm.act("$n hits $mself, and says OUCH!", false, ch, null, vict, Comm.TO_ROOM);
     } else if (ch.isAffectFlagged(AffectFlag.CHARM) && (ch.master == vict)) {
       Comm.act(
           "$N is just such a good friend, you simply can't hit $M.",
-          FALSE,
+          false,
           ch,
           null,
           vict,
@@ -155,9 +154,9 @@ public final class ActOffensive {
       } else if (ch == vict) {
         Comm.sendToChar(ch, "Your mother would be so sad.. :(\r\n");
       } else {
-        Comm.act("You chop $M to pieces!  Ah!  The blood!", FALSE, ch, null, vict, Comm.TO_CHAR);
-        Comm.act("$N chops you to pieces!", FALSE, vict, null, ch, Comm.TO_CHAR);
-        Comm.act("$n brutally slays $N!", FALSE, ch, null, vict, Comm.TO_NOTVICT);
+        Comm.act("You chop $M to pieces!  Ah!  The blood!", false, ch, null, vict, Comm.TO_CHAR);
+        Comm.act("$N chops you to pieces!", false, vict, null, ch, Comm.TO_CHAR);
+        Comm.act("$n brutally slays $N!", false, ch, null, vict, Comm.TO_NOTVICT);
         Fight.rawKill(vict);
       }
     }
@@ -198,9 +197,9 @@ public final class ActOffensive {
     }
 
     if (vict.isMobFlagged(MobFlag.AWARE) && vict.isAwake()) {
-      Comm.act("You notice $N lunging at you!", FALSE, vict, null, ch, Comm.TO_CHAR);
-      Comm.act("$e notices you lunging at $m!", FALSE, vict, null, ch, Comm.TO_VICT);
-      Comm.act("$n notices $N lunging at $m!", FALSE, vict, null, ch, Comm.TO_NOTVICT);
+      Comm.act("You notice $N lunging at you!", false, vict, null, ch, Comm.TO_CHAR);
+      Comm.act("$e notices you lunging at $m!", false, vict, null, ch, Comm.TO_VICT);
+      Comm.act("$n notices $N lunging at $m!", false, vict, null, ch, Comm.TO_NOTVICT);
       Fight.hit(vict, ch, TYPE_UNDEFINED);
       return;
     }
@@ -240,11 +239,11 @@ public final class ActOffensive {
       }
       if (vict != null) {
         String buf = Printf.format("$N orders you to '%s'", message);
-        Comm.act(buf, FALSE, vict, null, ch, Comm.TO_CHAR);
-        Comm.act("$n gives $N an order.", FALSE, ch, null, vict, Comm.TO_ROOM);
+        Comm.act(buf, false, vict, null, ch, Comm.TO_CHAR);
+        Comm.act("$n gives $N an order.", false, ch, null, vict, Comm.TO_ROOM);
 
         if ((vict.master != ch) || !vict.isAffectFlagged(AffectFlag.CHARM)) {
-          Comm.act("$n has an indifferent look.", FALSE, vict, null, null, Comm.TO_ROOM);
+          Comm.act("$n has an indifferent look.", false, vict, null, null, Comm.TO_ROOM);
         } else {
           Comm.sendToChar(ch, "%s", Config.OK);
           Interpreter.commandInterpreter(vict, message.toString());
@@ -252,7 +251,7 @@ public final class ActOffensive {
       } else {
         /* This is order "followers" */
         String buf = Printf.format("$n issues the order '%s'.", message);
-        Comm.act(buf, FALSE, ch, null, null, Comm.TO_ROOM);
+        Comm.act(buf, false, ch, null, null, Comm.TO_ROOM);
 
         for (k = ch.followers; k != null; k = k.next) {
           if (ch.getInRoom() == k.follower.getInRoom()) {
@@ -287,7 +286,7 @@ public final class ActOffensive {
           Direction.fromValue(
               Utils.randNumber(0, Structs.NUM_OF_DIRS - 1)); /* Select a random direction */
       if (ch.canGo(attempt) && !game.world[ch.exit(attempt).toRoom].isFlagged(RoomFlag.DEATH)) {
-        Comm.act("$n panics, and attempts to flee!", Utils.TRUE, ch, null, null, Comm.TO_ROOM);
+        Comm.act("$n panics, and attempts to flee!", true, ch, null, null, Comm.TO_ROOM);
         wasFighting = ch.getFighting();
         if (ActMovement.doSimpleMove(ch, attempt, Utils.TRUE)) {
           Comm.sendToChar(ch, "You flee head over heels.\r\n");
@@ -297,7 +296,7 @@ public final class ActOffensive {
             Limits.gainExp(ch, -loss);
           }
         } else {
-          Comm.act("$n tries to flee, but can't!", Utils.TRUE, ch, null, null, Comm.TO_ROOM);
+          Comm.act("$n tries to flee, but can't!", true, ch, null, null, Comm.TO_ROOM);
         }
         return;
       }
@@ -396,7 +395,7 @@ public final class ActOffensive {
         tmpCh = tmpCh.nextInRoom) {}
 
     if (tmpCh == null) {
-      Comm.act("But nobody is fighting $M!", FALSE, ch, null, vict, Comm.TO_CHAR);
+      Comm.act("But nobody is fighting $M!", false, ch, null, vict, Comm.TO_CHAR);
       return;
     }
     percent = randNumber(1, 101); /* 101% is a complete failure */
@@ -407,8 +406,8 @@ public final class ActOffensive {
       return;
     }
     Comm.sendToChar(ch, "Banzai!  To the rescue...\r\n");
-    Comm.act("You are rescued by $N, you are confused!", FALSE, vict, null, ch, Comm.TO_CHAR);
-    Comm.act("$n heroically rescues $N!", FALSE, ch, null, vict, Comm.TO_NOTVICT);
+    Comm.act("You are rescued by $N, you are confused!", false, vict, null, ch, Comm.TO_CHAR);
+    Comm.act("$n heroically rescues $N!", false, ch, null, vict, Comm.TO_NOTVICT);
 
     if (vict.getFighting() == tmpCh) {
       Fight.stopFighting(vict);

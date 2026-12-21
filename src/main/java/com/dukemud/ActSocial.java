@@ -29,7 +29,7 @@ public final class ActSocial {
 
   public static class SocialMessg {
     public int actNr;
-    public int hide;
+    public boolean hide;
     public Position minVictimPosition; /* Position of victim */
 
     /* No argument was supplied */
@@ -115,13 +115,13 @@ public final class ActSocial {
       if (vict.getPos().isBelow(action.minVictimPosition)) {
         Comm.act(
             "$N is not in a proper position for that.",
-            Utils.FALSE,
+            false,
             ch,
             null,
             vict,
             Comm.TO_CHAR | Comm.TO_SLEEP);
       } else {
-        Comm.act(action.charFound, 0, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
+        Comm.act(action.charFound, false, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
         Comm.act(action.othersFound, action.hide, ch, null, vict, Comm.TO_NOTVICT);
         Comm.act(action.victFound, action.hide, ch, null, vict, Comm.TO_VICT);
       }
@@ -147,26 +147,21 @@ public final class ActSocial {
                 if (victim.getSex() == Sex.MALE) {
                   Comm.act(
                       "$n accuses you of fighting like a woman!",
-                      Utils.FALSE,
+                      false,
                       ch,
                       null,
                       victim,
                       Comm.TO_VICT);
                 } else {
                   Comm.act(
-                      "$n says that women can't fight.",
-                      Utils.FALSE,
-                      ch,
-                      null,
-                      victim,
-                      Comm.TO_VICT);
+                      "$n says that women can't fight.", false, ch, null, victim, Comm.TO_VICT);
                 }
               } else {
                 /* Ch == Woman */
                 if (victim.getSex() == Sex.MALE) {
                   Comm.act(
                       "$n accuses you of having the smallest... (brain?)",
-                      Utils.FALSE,
+                      false,
                       ch,
                       null,
                       victim,
@@ -174,7 +169,7 @@ public final class ActSocial {
                 } else {
                   Comm.act(
                       "$n tells you that you'd lose a beauty contest against a troll.",
-                      Utils.FALSE,
+                      false,
                       ch,
                       null,
                       victim,
@@ -183,15 +178,14 @@ public final class ActSocial {
               }
               break;
             case 1:
-              Comm.act(
-                  "$n calls your mother a bitch!", Utils.FALSE, ch, null, victim, Comm.TO_VICT);
+              Comm.act("$n calls your mother a bitch!", false, ch, null, victim, Comm.TO_VICT);
               break;
             default:
-              Comm.act("$n tells you to get lost!", Utils.FALSE, ch, null, victim, Comm.TO_VICT);
+              Comm.act("$n tells you to get lost!", false, ch, null, victim, Comm.TO_VICT);
               break;
           } /* end switch */
 
-          Comm.act("$n insults $N.", Utils.TRUE, ch, null, victim, Comm.TO_NOTVICT);
+          Comm.act("$n insults $N.", true, ch, null, victim, Comm.TO_NOTVICT);
         } else {
           /* ch == victim */
           Comm.sendToChar(ch, "You feel insulted.\r\n");
@@ -277,7 +271,7 @@ public final class ActSocial {
       /* read the stuff */
       Command found = CommandRegistry.find(nextSoc);
       game.socMessList[currSoc].actNr = nr = found == null ? -1 : found.index();
-      game.socMessList[currSoc].hide = hide;
+      game.socMessList[currSoc].hide = hide != 0;
       game.socMessList[currSoc].minVictimPosition = Position.fromValue(minPos);
 
       game.socMessList[currSoc].charNoArg = freadAction(fl, nr);

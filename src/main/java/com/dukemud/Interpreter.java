@@ -917,7 +917,7 @@ public final class Interpreter {
     switch (mode) {
       case RECON:
         Comm.writeToOutput(d, "Reconnecting.\r\n");
-        Comm.act("$n has reconnected.", TRUE, d.character, null, null, Comm.TO_ROOM);
+        Comm.act("$n has reconnected.", true, d.character, null, null, Comm.TO_ROOM);
         mudlog(
             NRM,
             MAX(Structs.LVL_IMMORT, d.character.getInvisLevel()),
@@ -931,7 +931,7 @@ public final class Interpreter {
         Comm.act(
             "$n suddenly keels over in pain, surrounded by a white aura...\r\n"
                 + "$n's body has been taken over by a new spirit!",
-            TRUE,
+            true,
             d.character,
             null,
             null,
@@ -1329,7 +1329,7 @@ public final class Interpreter {
               }
               Db.saveChar(d.character);
 
-              Comm.act("$n has entered the game.", TRUE, d.character, null, null, Comm.TO_ROOM);
+              Comm.act("$n has entered the game.", true, d.character, null, null, Comm.TO_ROOM);
 
               d.setState(ConnectionState.PLAYING);
               if (d.character.getLevel() == 0) {

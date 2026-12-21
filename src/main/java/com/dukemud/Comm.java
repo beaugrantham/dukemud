@@ -731,7 +731,7 @@ public final class Comm {
         CharData linkChallenged = d.original != null ? d.original : d.character;
 
         /* We are guaranteed to have a person. */
-        act("$n has lost $s link.", TRUE, linkChallenged, null, null, TO_ROOM);
+        act("$n has lost $s link.", true, linkChallenged, null, null, TO_ROOM);
         saveChar(linkChallenged);
         mudlog(
             NRM,
@@ -958,7 +958,7 @@ public final class Comm {
   }
 
   public static void act(
-      String str, int hideInvisible, CharData ch, ObjData obj, Object victObj, int type) {
+      String str, boolean hideInvisible, CharData ch, ObjData obj, Object victObj, int type) {
     CharData to;
     int toSleeping;
 
@@ -1010,7 +1010,7 @@ public final class Comm {
       if (!SENDOK(to, toSleeping) || (to == ch)) {
         continue;
       }
-      if (hideInvisible != 0 && ch != null && !to.canSee(ch)) {
+      if (hideInvisible && ch != null && !to.canSee(ch)) {
         continue;
       }
       if (type != TO_ROOM && to == victObj) {
@@ -1462,7 +1462,7 @@ public final class Comm {
             }
             Handler.charToRoom(d.character, d.character.getWasIn());
             d.character.setWasIn(NOWHERE);
-            act("$n has returned.", TRUE, d.character, null, null, TO_ROOM);
+            act("$n has returned.", true, d.character, null, null, TO_ROOM);
           }
           d.character.setWaitState(1);
         }

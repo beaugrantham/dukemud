@@ -364,7 +364,7 @@ public final class Limits {
           Fight.stopFighting(ch.getFighting());
           Fight.stopFighting(ch);
         }
-        Comm.act("$n disappears into the void.", TRUE, ch, null, null, Comm.TO_ROOM);
+        Comm.act("$n disappears into the void.", true, ch, null, null, Comm.TO_ROOM);
         Comm.sendToChar(ch, "You have been idle, and are pulled into a void.\r\n");
         Db.saveChar(ch);
         ObjSave.crashCrashsave(ch);
@@ -455,18 +455,18 @@ public final class Limits {
         if (j.getTimer() == 0) {
 
           if (j.carriedBy != null) {
-            Comm.act("$p decays in your hands.", FALSE, j.carriedBy, j, null, Comm.TO_CHAR);
+            Comm.act("$p decays in your hands.", false, j.carriedBy, j, null, Comm.TO_CHAR);
           } else if ((j.inRoom != NOWHERE) && (game.world[j.inRoom].people != null)) {
             Comm.act(
                 "A quivering horde of maggots consumes $p.",
-                TRUE,
+                true,
                 game.world[j.inRoom].people,
                 j,
                 null,
                 Comm.TO_ROOM);
             Comm.act(
                 "A quivering horde of maggots consumes $p.",
-                TRUE,
+                true,
                 game.world[j.inRoom].people,
                 j,
                 null,

@@ -20,7 +20,6 @@ import static com.dukemud.Game.game;
 import static com.dukemud.Handler.objFromRoom;
 import static com.dukemud.Handler.objToChar;
 import static com.dukemud.Structs.MAX_NAME_LENGTH;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.log;
 import static com.dukemud.Utils.numFollowersCharmed;
 import static com.dukemud.Utils.randNumber;
@@ -94,7 +93,7 @@ public final class MobAct {
           if (bestObj != null) {
             objFromRoom(bestObj);
             objToChar(bestObj, ch);
-            Comm.act("$n gets $p.", FALSE, ch, bestObj, null, Comm.TO_ROOM);
+            Comm.act("$n gets $p.", false, ch, bestObj, null, Comm.TO_ROOM);
           }
         }
       }
@@ -164,7 +163,7 @@ public final class MobAct {
             found = true;
             Comm.act(
                 "'Hey!  You're the fiend that attacked me!!!', exclaims $n.",
-                FALSE,
+                false,
                 ch,
                 null,
                 null,
@@ -208,7 +207,7 @@ public final class MobAct {
             continue;
           }
 
-          Comm.act("$n jumps to the aid of $N!", FALSE, ch, null, vict, Comm.TO_ROOM);
+          Comm.act("$n jumps to the aid of $N!", false, ch, null, vict, Comm.TO_ROOM);
           Fight.hit(ch, vict.getFighting(), Spells.TYPE_UNDEFINED);
           found = true;
         }

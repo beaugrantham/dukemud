@@ -516,16 +516,16 @@ public final class Utils {
     }
 
     if (ch.isAffectFlagged(AffectFlag.CHARM)) {
-      Comm.act("You realize that $N is a jerk!", FALSE, ch, null, ch.master, Comm.TO_CHAR);
-      Comm.act("$n realizes that $N is a jerk!", FALSE, ch, null, ch.master, Comm.TO_NOTVICT);
-      Comm.act("$n hates your guts!", FALSE, ch, null, ch.master, Comm.TO_VICT);
+      Comm.act("You realize that $N is a jerk!", false, ch, null, ch.master, Comm.TO_CHAR);
+      Comm.act("$n realizes that $N is a jerk!", false, ch, null, ch.master, Comm.TO_NOTVICT);
+      Comm.act("$n hates your guts!", false, ch, null, ch.master, Comm.TO_VICT);
       if (Handler.affectedBySpell(ch, Spells.SPELL_CHARM)) {
         Handler.affectFromChar(ch, Spells.SPELL_CHARM);
       }
     } else {
-      Comm.act("You stop following $N.", FALSE, ch, null, ch.master, Comm.TO_CHAR);
-      Comm.act("$n stops following $N.", TRUE, ch, null, ch.master, Comm.TO_NOTVICT);
-      Comm.act("$n stops following you.", TRUE, ch, null, ch.master, Comm.TO_VICT);
+      Comm.act("You stop following $N.", false, ch, null, ch.master, Comm.TO_CHAR);
+      Comm.act("$n stops following $N.", true, ch, null, ch.master, Comm.TO_NOTVICT);
+      Comm.act("$n stops following you.", true, ch, null, ch.master, Comm.TO_VICT);
     }
 
     if (ch.master.followers.follower == ch) {
@@ -592,11 +592,11 @@ public final class Utils {
     k.next = leader.followers;
     leader.followers = k;
 
-    Comm.act("You now follow $N.", FALSE, ch, null, leader, Comm.TO_CHAR);
+    Comm.act("You now follow $N.", false, ch, null, leader, Comm.TO_CHAR);
     if (leader.canSee(ch)) {
-      Comm.act("$n starts following you.", TRUE, ch, null, leader, Comm.TO_VICT);
+      Comm.act("$n starts following you.", true, ch, null, leader, Comm.TO_VICT);
     }
-    Comm.act("$n starts to follow $N.", TRUE, ch, null, leader, Comm.TO_NOTVICT);
+    Comm.act("$n starts to follow $N.", true, ch, null, leader, Comm.TO_NOTVICT);
   }
 
   /*

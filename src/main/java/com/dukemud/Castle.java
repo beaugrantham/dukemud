@@ -319,7 +319,7 @@ public final class Castle {
 
     act(
         "$n roars: 'Protect the Kingdom of Great King Welmar!  BANZAIIII!!!'",
-        FALSE,
+        false,
         ch,
         null,
         null,
@@ -346,9 +346,9 @@ public final class Castle {
       return (FALSE);
     }
 
-    act("You bravely rescue $N.\r\n", FALSE, chHero, null, chVictim, TO_CHAR);
-    act("You are rescued by $N, your loyal friend!\r\n", FALSE, chVictim, null, chHero, TO_CHAR);
-    act("$n heroically rescues $N.", FALSE, chHero, null, chVictim, TO_NOTVICT);
+    act("You bravely rescue $N.\r\n", false, chHero, null, chVictim, TO_CHAR);
+    act("You are rescued by $N, your loyal friend!\r\n", false, chVictim, null, chHero, TO_CHAR);
+    act("$n heroically rescues $N.", false, chHero, null, chVictim, TO_NOTVICT);
 
     if (chBadGuy.getFighting() != null) {
       Fight.stopFighting(chBadGuy);
@@ -382,7 +382,7 @@ public final class Castle {
     }
 
     if (memberOfStaff(ch) == 0) {
-      act("The guard roars at $n and pushes $m back.", FALSE, ch, null, null, TO_ROOM);
+      act("The guard roars at $n and pushes $m back.", false, ch, null, null, TO_ROOM);
     }
 
     sendToChar(ch, "The guard roars: 'Entrance is Prohibited!', and pushes you back.\r\n");
@@ -428,20 +428,20 @@ public final class Castle {
       case 2:
       case 3:
         sendToChar(ch, "You raise your hand in a dramatical gesture.\r\n");
-        act("$n raises $s hand in a dramatical gesture.", 1, ch, null, null, TO_ROOM);
+        act("$n raises $s hand in a dramatical gesture.", true, ch, null, null, TO_ROOM);
         SpellParser.castSpell(ch, tch, null, SPELL_COLOR_SPRAY);
         break;
       case 4:
       case 5:
         sendToChar(ch, "You concentrate and mumble to yourself.\r\n");
-        act("$n concentrates, and mumbles to $mself.", 1, ch, null, null, TO_ROOM);
+        act("$n concentrates, and mumbles to $mself.", true, ch, null, null, TO_ROOM);
         SpellParser.castSpell(ch, tch, null, SPELL_HARM);
         break;
       case 6:
       case 7:
-        act("You look deeply into the eyes of $N.", 1, ch, null, tch, TO_CHAR);
-        act("$n looks deeply into the eyes of $N.", 1, ch, null, tch, TO_NOTVICT);
-        act("You see an ill-boding flame in the eye of $n.", 1, ch, null, tch, TO_VICT);
+        act("You look deeply into the eyes of $N.", true, ch, null, tch, TO_CHAR);
+        act("$n looks deeply into the eyes of $N.", true, ch, null, tch, TO_NOTVICT);
+        act("You see an ill-boding flame in the eye of $n.", true, ch, null, tch, TO_VICT);
         SpellParser.castSpell(ch, tch, null, SPELL_FIREBALL);
         break;
       default:
@@ -521,7 +521,7 @@ public final class Castle {
           case 'B':
           case 'C':
           case 'D':
-            act(kingMonolog[pc - 'A'], FALSE, ch, null, null, TO_ROOM);
+            act(kingMonolog[pc - 'A'], false, ch, null, null, TO_ROOM);
             break;
 
           case 'P':
@@ -529,14 +529,14 @@ public final class Castle {
 
           case 'W':
             ch.setPos(Position.STANDING);
-            act("$n awakens and stands up.", FALSE, ch, null, null, TO_ROOM);
+            act("$n awakens and stands up.", false, ch, null, null, TO_ROOM);
             break;
 
           case 'S':
             ch.setPos(Position.SLEEPING);
             act(
                 "$n lies down on $s beautiful bed and instantly falls asleep.",
-                FALSE,
+                false,
                 ch,
                 null,
                 null,
@@ -545,20 +545,20 @@ public final class Castle {
 
           case 'r':
             ch.setPos(Position.SITTING);
-            act("$n sits down on $s great throne.", FALSE, ch, null, null, TO_ROOM);
+            act("$n sits down on $s great throne.", false, ch, null, null, TO_ROOM);
             break;
 
           case 's':
             ch.setPos(Position.STANDING);
-            act("$n stands up.", FALSE, ch, null, null, TO_ROOM);
+            act("$n stands up.", false, ch, null, null, TO_ROOM);
             break;
 
           case 'G':
-            act("$n says 'Good morning, trusted friends.'", FALSE, ch, null, null, TO_ROOM);
+            act("$n says 'Good morning, trusted friends.'", false, ch, null, null, TO_ROOM);
             break;
 
           case 'g':
-            act("$n says 'Good morning, dear subjects.'", FALSE, ch, null, null, TO_ROOM);
+            act("$n says 'Good morning, dear subjects.'", false, ch, null, null, TO_ROOM);
             break;
 
           case 'o':
@@ -629,21 +629,21 @@ public final class Castle {
           case 0:
             act(
                 "$n hits $N on $s head with a powerful blow.",
-                FALSE,
+                false,
                 pupil1,
                 null,
                 pupil2,
                 TO_NOTVICT);
             act(
                 "You hit $N on $s head with a powerful blow.",
-                FALSE,
+                false,
                 pupil1,
                 null,
                 pupil2,
                 TO_CHAR);
             act(
                 "$n hits you on your head with a powerful blow.",
-                FALSE,
+                false,
                 pupil1,
                 null,
                 pupil2,
@@ -651,26 +651,26 @@ public final class Castle {
             break;
 
           case 1:
-            act("$n hits $N in $s chest with a thrust.", FALSE, pupil1, null, pupil2, TO_NOTVICT);
-            act("You manage to thrust $N in the chest.", FALSE, pupil1, null, pupil2, TO_CHAR);
-            act("$n manages to thrust you in your chest.", FALSE, pupil1, null, pupil2, TO_VICT);
+            act("$n hits $N in $s chest with a thrust.", false, pupil1, null, pupil2, TO_NOTVICT);
+            act("You manage to thrust $N in the chest.", false, pupil1, null, pupil2, TO_CHAR);
+            act("$n manages to thrust you in your chest.", false, pupil1, null, pupil2, TO_VICT);
             break;
 
           case 2:
             sendToChar(ch, "You command your pupils to bow.\r\n");
-            act("$n commands $s pupils to bow.", FALSE, ch, null, null, TO_ROOM);
-            act("$n bows before $N.", FALSE, pupil1, null, pupil2, TO_NOTVICT);
-            act("$N bows before $n.", FALSE, pupil1, null, pupil2, TO_NOTVICT);
+            act("$n commands $s pupils to bow.", false, ch, null, null, TO_ROOM);
+            act("$n bows before $N.", false, pupil1, null, pupil2, TO_NOTVICT);
+            act("$N bows before $n.", false, pupil1, null, pupil2, TO_NOTVICT);
             act(
                 "You bow before $N, who returns your gesture.",
-                FALSE,
+                false,
                 pupil1,
                 null,
                 pupil2,
                 TO_CHAR);
             act(
                 "You bow before $n, who returns your gesture.",
-                FALSE,
+                false,
                 pupil1,
                 null,
                 pupil2,
@@ -680,15 +680,15 @@ public final class Castle {
           case 3:
             act(
                 "$N yells at $n, as he fumbles and drops $s sword.",
-                FALSE,
+                false,
                 pupil1,
                 null,
                 ch,
                 TO_NOTVICT);
-            act("$n quickly picks up $s weapon.", FALSE, pupil1, null, null, TO_ROOM);
+            act("$n quickly picks up $s weapon.", false, pupil1, null, null, TO_ROOM);
             act(
                 "$N yells at you, as you fumble, losing your weapon.",
-                FALSE,
+                false,
                 pupil1,
                 null,
                 ch,
@@ -696,7 +696,7 @@ public final class Castle {
             sendToChar(pupil1, "You quickly pick up your weapon again.\r\n");
             act(
                 "You yell at $n, as he fumbles, losing $s weapon.",
-                FALSE,
+                false,
                 pupil1,
                 null,
                 ch,
@@ -706,21 +706,21 @@ public final class Castle {
           case 4:
             act(
                 "$N tricks $n, and slashes him across the back.",
-                FALSE,
+                false,
                 pupil1,
                 null,
                 pupil2,
                 TO_NOTVICT);
             act(
                 "$N tricks you, and slashes you across your back.",
-                FALSE,
+                false,
                 pupil1,
                 null,
                 pupil2,
                 TO_CHAR);
             act(
                 "You trick $n, and quickly slash him across $s back.",
-                FALSE,
+                false,
                 pupil1,
                 null,
                 pupil2,
@@ -730,21 +730,21 @@ public final class Castle {
           case 5:
             act(
                 "$n lunges a blow at $N but $N parries skillfully.",
-                FALSE,
+                false,
                 pupil1,
                 null,
                 pupil2,
                 TO_NOTVICT);
             act(
                 "You lunge a blow at $N but $E parries skillfully.",
-                FALSE,
+                false,
                 pupil1,
                 null,
                 pupil2,
                 TO_CHAR);
             act(
                 "$n lunges a blow at you, but you skillfully parry it.",
-                FALSE,
+                false,
                 pupil1,
                 null,
                 pupil2,
@@ -754,21 +754,21 @@ public final class Castle {
           case 6:
             act(
                 "$n clumsily tries to kick $N, but misses.",
-                FALSE,
+                false,
                 pupil1,
                 null,
                 pupil2,
                 TO_NOTVICT);
             act(
                 "You clumsily miss $N with your poor excuse for a kick.",
-                FALSE,
+                false,
                 pupil1,
                 null,
                 pupil2,
                 TO_CHAR);
             act(
                 "$n fails an unusually clumsy attempt at kicking you.",
-                FALSE,
+                false,
                 pupil1,
                 null,
                 pupil2,
@@ -777,7 +777,7 @@ public final class Castle {
 
           default:
             sendToChar(ch, "You show your pupils an advanced technique.\r\n");
-            act("$n shows $s pupils an advanced technique.", FALSE, ch, null, null, TO_ROOM);
+            act("$n shows $s pupils an advanced technique.", false, ch, null, null, TO_ROOM);
             break;
         }
 
@@ -854,12 +854,12 @@ public final class Castle {
       if (gripe != 0) {
         act(
             "$n says: 'My oh my!  I ought to fire that lazy cleaning woman!'",
-            FALSE,
+            false,
             ch,
             null,
             null,
             TO_ROOM);
-        act("$n picks up a piece of trash.", FALSE, ch, null, null, TO_ROOM);
+        act("$n picks up a piece of trash.", false, ch, null, null, TO_ROOM);
       }
       objFromRoom(i);
       objToChar(i, ch);
@@ -928,59 +928,59 @@ public final class Castle {
             case 0:
               act(
                   "$N comes sharply into attention as $n inspects $M.",
-                  FALSE,
+                  false,
                   ch,
                   null,
                   chGuard,
                   TO_NOTVICT);
               act(
                   "$N comes sharply into attention as you inspect $M.",
-                  FALSE,
+                  false,
                   ch,
                   null,
                   chGuard,
                   TO_CHAR);
               act(
                   "You go sharply into attention as $n inspects you.",
-                  FALSE,
+                  false,
                   ch,
                   null,
                   chGuard,
                   TO_VICT);
               break;
             case 1:
-              act("$N looks very small, as $n roars at $M.", FALSE, ch, null, chGuard, TO_NOTVICT);
-              act("$N looks very small as you roar at $M.", FALSE, ch, null, chGuard, TO_CHAR);
-              act("You feel very small as $N roars at you.", FALSE, ch, null, chGuard, TO_VICT);
+              act("$N looks very small, as $n roars at $M.", false, ch, null, chGuard, TO_NOTVICT);
+              act("$N looks very small as you roar at $M.", false, ch, null, chGuard, TO_CHAR);
+              act("You feel very small as $N roars at you.", false, ch, null, chGuard, TO_VICT);
               break;
             case 2:
-              act("$n gives $N some Royal directions.", FALSE, ch, null, chGuard, TO_NOTVICT);
-              act("You give $N some Royal directions.", FALSE, ch, null, chGuard, TO_CHAR);
-              act("$n gives you some Royal directions.", FALSE, ch, null, chGuard, TO_VICT);
+              act("$n gives $N some Royal directions.", false, ch, null, chGuard, TO_NOTVICT);
+              act("You give $N some Royal directions.", false, ch, null, chGuard, TO_CHAR);
+              act("$n gives you some Royal directions.", false, ch, null, chGuard, TO_VICT);
               break;
             case 3:
-              act("$n looks at you.", FALSE, ch, null, chGuard, TO_VICT);
-              act("$n looks at $N.", FALSE, ch, null, chGuard, TO_NOTVICT);
-              act("$n growls: 'Those boots need polishing!'", FALSE, ch, null, chGuard, TO_ROOM);
-              act("You growl at $N.", FALSE, ch, null, chGuard, TO_CHAR);
+              act("$n looks at you.", false, ch, null, chGuard, TO_VICT);
+              act("$n looks at $N.", false, ch, null, chGuard, TO_NOTVICT);
+              act("$n growls: 'Those boots need polishing!'", false, ch, null, chGuard, TO_ROOM);
+              act("You growl at $N.", false, ch, null, chGuard, TO_CHAR);
               break;
             case 4:
-              act("$n looks at you.", FALSE, ch, null, chGuard, TO_VICT);
-              act("$n looks at $N.", FALSE, ch, null, chGuard, TO_NOTVICT);
-              act("$n growls: 'Straighten that collar!'", FALSE, ch, null, chGuard, TO_ROOM);
-              act("You growl at $N.", FALSE, ch, null, chGuard, TO_CHAR);
+              act("$n looks at you.", false, ch, null, chGuard, TO_VICT);
+              act("$n looks at $N.", false, ch, null, chGuard, TO_NOTVICT);
+              act("$n growls: 'Straighten that collar!'", false, ch, null, chGuard, TO_ROOM);
+              act("You growl at $N.", false, ch, null, chGuard, TO_CHAR);
               break;
             default:
-              act("$n looks at you.", FALSE, ch, null, chGuard, TO_VICT);
-              act("$n looks at $N.", FALSE, ch, null, chGuard, TO_NOTVICT);
+              act("$n looks at you.", false, ch, null, chGuard, TO_VICT);
+              act("$n looks at $N.", false, ch, null, chGuard, TO_NOTVICT);
               act(
                   "$n growls: 'That chain mail looks rusty!  CLEAN IT !!!'",
-                  FALSE,
+                  false,
                   ch,
                   null,
                   chGuard,
                   TO_ROOM);
-              act("You growl at $N.", FALSE, ch, null, chGuard, TO_CHAR);
+              act("You growl at $N.", false, ch, null, chGuard, TO_CHAR);
               break;
           }
         }
@@ -1030,49 +1030,49 @@ public final class Castle {
           case 0:
             act(
                 "$n rolls the dice and cheers loudly at the result.",
-                FALSE,
+                false,
                 gambler1,
                 null,
                 gambler2,
                 TO_NOTVICT);
-            act("You roll the dice and cheer. GREAT!", FALSE, gambler1, null, gambler2, TO_CHAR);
-            act("$n cheers loudly as $e rolls the dice.", FALSE, gambler1, null, gambler2, TO_VICT);
+            act("You roll the dice and cheer. GREAT!", false, gambler1, null, gambler2, TO_CHAR);
+            act("$n cheers loudly as $e rolls the dice.", false, gambler1, null, gambler2, TO_VICT);
             break;
           case 1:
             act(
                 "$n curses the Goddess of Luck roundly as he sees $N's roll.",
-                FALSE,
+                false,
                 gambler1,
                 null,
                 gambler2,
                 TO_NOTVICT);
             act(
                 "You curse the Goddess of Luck as $N rolls.",
-                FALSE,
+                false,
                 gambler1,
                 null,
                 gambler2,
                 TO_CHAR);
-            act("$n swears angrily. You are in luck!", FALSE, gambler1, null, gambler2, TO_VICT);
+            act("$n swears angrily. You are in luck!", false, gambler1, null, gambler2, TO_VICT);
             break;
           case 2:
             act(
                 "$n sighs loudly and gives $N some gold.",
-                FALSE,
+                false,
                 gambler1,
                 null,
                 gambler2,
                 TO_NOTVICT);
             act(
                 "You sigh loudly at the pain of having to give $N some gold.",
-                FALSE,
+                false,
                 gambler1,
                 null,
                 gambler2,
                 TO_CHAR);
             act(
                 "$n sighs loudly as $e gives you your rightful win.",
-                FALSE,
+                false,
                 gambler1,
                 null,
                 gambler2,
@@ -1081,21 +1081,21 @@ public final class Castle {
           case 3:
             act(
                 "$n smiles remorsefully as $N's roll tops $s.",
-                FALSE,
+                false,
                 gambler1,
                 null,
                 gambler2,
                 TO_NOTVICT);
             act(
                 "You smile sadly as you see that $N beats you. Again.",
-                FALSE,
+                false,
                 gambler1,
                 null,
                 gambler2,
                 TO_CHAR);
             act(
                 "$n smiles remorsefully as your roll tops $s.",
-                FALSE,
+                false,
                 gambler1,
                 null,
                 gambler2,
@@ -1104,21 +1104,21 @@ public final class Castle {
           case 4:
             act(
                 "$n excitedly follows the dice with $s eyes.",
-                FALSE,
+                false,
                 gambler1,
                 null,
                 gambler2,
                 TO_NOTVICT);
             act(
                 "You excitedly follow the dice with your eyes.",
-                FALSE,
+                false,
                 gambler1,
                 null,
                 gambler2,
                 TO_CHAR);
             act(
                 "$n excitedly follows the dice with $s eyes.",
-                FALSE,
+                false,
                 gambler1,
                 null,
                 gambler2,
@@ -1127,21 +1127,21 @@ public final class Castle {
           default:
             act(
                 "$n says 'Well, my luck has to change soon', as he shakes the dice.",
-                FALSE,
+                false,
                 gambler1,
                 null,
                 gambler2,
                 TO_NOTVICT);
             act(
                 "You say 'Well, my luck has to change soon' and shake the dice.",
-                FALSE,
+                false,
                 gambler1,
                 null,
                 gambler2,
                 TO_CHAR);
             act(
                 "$n says 'Well, my luck has to change soon', as he shakes the dice.",
-                FALSE,
+                false,
                 gambler1,
                 null,
                 gambler2,

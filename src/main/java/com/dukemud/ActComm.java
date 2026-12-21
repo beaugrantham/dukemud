@@ -36,8 +36,6 @@ import static com.dukemud.Structs.LVL_IMMORT;
 import static com.dukemud.Structs.MAX_NOTE_LENGTH;
 import static com.dukemud.Structs.NOBODY;
 import static com.dukemud.Utils.AN;
-import static com.dukemud.Utils.FALSE;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.UPPER;
 
 import com.dukemud.Structs.FollowType;
@@ -61,7 +59,7 @@ public final class ActComm {
       Comm.sendToChar(ch, "Yes, but WHAT do you want to say?\r\n");
     } else {
       String buf = "$n says, '" + argument + "'";
-      Comm.act(buf, FALSE, ch, null, null, Comm.TO_ROOM);
+      Comm.act(buf, false, ch, null, null, Comm.TO_ROOM);
 
       if (!ch.isNpc() && ch.isPrefFlagged(PrefFlag.NOREPEAT)) {
         Comm.sendToChar(ch, "%s", Config.OK);
@@ -94,11 +92,11 @@ public final class ActComm {
       String buf = "$n tells the group, '" + argument + "'";
 
       if (k.isAffectFlagged(AffectFlag.GROUP) && (k != ch)) {
-        Comm.act(buf, FALSE, ch, null, k, Comm.TO_VICT | Comm.TO_SLEEP);
+        Comm.act(buf, false, ch, null, k, Comm.TO_VICT | Comm.TO_SLEEP);
       }
       for (f = k.followers; f != null; f = f.next) {
         if (f.follower.isAffectFlagged(AffectFlag.GROUP) && (f.follower != ch)) {
-          Comm.act(buf, FALSE, ch, null, f.follower, Comm.TO_VICT | Comm.TO_SLEEP);
+          Comm.act(buf, false, ch, null, f.follower, Comm.TO_VICT | Comm.TO_SLEEP);
         }
       }
 
@@ -113,7 +111,7 @@ public final class ActComm {
   public static void performTell(CharData ch, CharData vict, String arg) {
     Comm.sendToChar(vict, "%s", CCRED(vict, cNRM));
     String buf = "$n tells you, '" + arg + "'";
-    Comm.act(buf, FALSE, ch, null, vict, Comm.TO_VICT | Comm.TO_SLEEP);
+    Comm.act(buf, false, ch, null, vict, Comm.TO_VICT | Comm.TO_SLEEP);
     Comm.sendToChar(vict, "%s", CCNRM(vict, cNRM));
 
     if (!ch.isNpc() && ch.isPrefFlagged(PrefFlag.NOREPEAT)) {
@@ -121,7 +119,7 @@ public final class ActComm {
     } else {
       Comm.sendToChar(ch, "%s", CCRED(ch, cCMP));
       buf = "You tell $N, '" + arg + "'";
-      Comm.act(buf, FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
+      Comm.act(buf, false, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
       Comm.sendToChar(ch, "%s", CCNRM(ch, cCMP));
     }
 
@@ -138,18 +136,18 @@ public final class ActComm {
     } else if (game.world[ch.getInRoom()].isFlagged(RoomFlag.SOUNDPROOF)) {
       Comm.sendToChar(ch, "The walls seem to absorb your words.\r\n");
     } else if (!vict.isNpc() && vict.desc == null) /* linkless */ {
-      Comm.act("$E's linkless at the moment.", FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
+      Comm.act("$E's linkless at the moment.", false, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
     } else if (vict.isPlayerFlagged(PlayerFlag.WRITING)) {
       Comm.act(
           "$E's writing a message right now; try again later.",
-          FALSE,
+          false,
           ch,
           null,
           vict,
           Comm.TO_CHAR | Comm.TO_SLEEP);
     } else if ((!vict.isNpc() && vict.isPrefFlagged(PrefFlag.NOTELL))
         || game.world[vict.getInRoom()].isFlagged(RoomFlag.SOUNDPROOF)) {
-      Comm.act("$E can't hear you.", FALSE, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
+      Comm.act("$E can't hear you.", false, ch, null, vict, Comm.TO_CHAR | Comm.TO_SLEEP);
     } else {
       return true;
     }
@@ -251,14 +249,14 @@ public final class ActComm {
       Comm.sendToChar(ch, "You can't get your mouth close enough to your ear...\r\n");
     } else {
       String buf1 = "$n " + actionPlur + " you, '" + buf2 + "'";
-      Comm.act(buf1, FALSE, ch, null, vict, Comm.TO_VICT);
+      Comm.act(buf1, false, ch, null, vict, Comm.TO_VICT);
 
       if (ch.isPrefFlagged(PrefFlag.NOREPEAT)) {
         Comm.sendToChar(ch, "%s", Config.OK);
       } else {
         Comm.sendToChar(ch, "You %s %s, '%s'\r\n", actionSing, vict.getName(), buf2.toString());
       }
-      Comm.act(actionOthers, FALSE, ch, null, vict, Comm.TO_NOTVICT);
+      Comm.act(actionOthers, false, ch, null, vict, Comm.TO_NOTVICT);
     }
   }
 
@@ -329,16 +327,16 @@ public final class ActComm {
 
     /* ok.. now let's see what kind of stuff we've found */
     if (pen.getType() != ItemType.PEN) {
-      Comm.act("$p is no good for writing with.", FALSE, ch, pen, null, Comm.TO_CHAR);
+      Comm.act("$p is no good for writing with.", false, ch, pen, null, Comm.TO_CHAR);
     } else if (paper.getType() != ItemType.NOTE) {
-      Comm.act("You can't write on $p.", FALSE, ch, paper, null, Comm.TO_CHAR);
+      Comm.act("You can't write on $p.", false, ch, paper, null, Comm.TO_CHAR);
     } else if (paper.getActionDescription() != null) {
       Comm.sendToChar(ch, "There's something written on it already.\r\n");
     } else {
       /* we can write - hooray! */
       final ObjData p = paper;
       Comm.sendToChar(ch, "Write your note.  End with '@' on a new line.\r\n");
-      Comm.act("$n begins to jot down a note.", TRUE, ch, null, null, Comm.TO_ROOM);
+      Comm.act("$n begins to jot down a note.", true, ch, null, null, Comm.TO_ROOM);
       Modify.stringWrite(
           ch.desc,
           StrRef.of(() -> p.getActionDescription(), v -> p.setActionDescription(v)),
@@ -366,7 +364,7 @@ public final class ActComm {
         if (ch.getLevel() > LVL_GOD) {
           for (d = game.descriptorList; d != null; d = d.next) {
             if (d.getState() == ConnectionState.PLAYING && d.character != null) {
-              Comm.act(buf, FALSE, ch, null, d.character, Comm.TO_VICT);
+              Comm.act(buf, false, ch, null, d.character, Comm.TO_VICT);
             }
           }
         } else {
@@ -375,11 +373,11 @@ public final class ActComm {
         return;
       }
       if ((vict = getCharVis(ch, arg.toString(), null, FIND_CHAR_WORLD)) != null) {
-        Comm.act(buf, FALSE, ch, null, vict, Comm.TO_VICT);
+        Comm.act(buf, false, ch, null, vict, Comm.TO_VICT);
         if (ch.isPrefFlagged(PrefFlag.NOREPEAT)) {
           Comm.sendToChar(ch, "%s", Config.OK);
         } else {
-          Comm.act(buf, FALSE, ch, null, vict, Comm.TO_CHAR);
+          Comm.act(buf, false, ch, null, vict, Comm.TO_CHAR);
         }
       } else {
         Comm.sendToChar(ch, "There is no such person in the game!\r\n");
@@ -495,7 +493,7 @@ public final class ActComm {
         if (COLOR_LEV(i.character) >= cNRM) {
           Comm.sendToChar(i.character, "%s", colorOn);
         }
-        Comm.act(buf1, FALSE, ch, null, i.character, Comm.TO_VICT | Comm.TO_SLEEP);
+        Comm.act(buf1, false, ch, null, i.character, Comm.TO_VICT | Comm.TO_SLEEP);
         if (COLOR_LEV(i.character) >= cNRM) {
           Comm.sendToChar(i.character, "%s", KNRM);
         }
@@ -526,9 +524,9 @@ public final class ActComm {
         Comm.sendToChar(ch, "%s", Config.OK);
       } else if (subcmd == Interpreter.SCMD_QSAY) {
         buf = "You quest-say, '" + argument + "'";
-        Comm.act(buf, FALSE, ch, null, argument, Comm.TO_CHAR);
+        Comm.act(buf, false, ch, null, argument, Comm.TO_CHAR);
       } else {
-        Comm.act(argument, FALSE, ch, null, argument, Comm.TO_CHAR);
+        Comm.act(argument, false, ch, null, argument, Comm.TO_CHAR);
       }
 
       if (subcmd == Interpreter.SCMD_QSAY) {
@@ -541,7 +539,7 @@ public final class ActComm {
         if (i.getState() == ConnectionState.PLAYING
             && i != ch.desc
             && i.character.isPrefFlagged(PrefFlag.QUEST)) {
-          Comm.act(buf, 0, ch, null, i.character, Comm.TO_VICT | Comm.TO_SLEEP);
+          Comm.act(buf, false, ch, null, i.character, Comm.TO_VICT | Comm.TO_SLEEP);
         }
       }
     }

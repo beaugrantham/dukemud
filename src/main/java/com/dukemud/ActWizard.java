@@ -175,12 +175,12 @@ public final class ActWizard {
         buf = Utils.strlcpyCopy(argument, Structs.MAX_INPUT_LENGTH + 4);
       }
 
-      Comm.act(buf, Utils.FALSE, ch, null, null, Comm.TO_ROOM);
+      Comm.act(buf, false, ch, null, null, Comm.TO_ROOM);
 
       if (ch.isPrefFlagged(PrefFlag.NOREPEAT)) {
         Comm.sendToChar(ch, "%s", Config.OK);
       } else {
-        Comm.act(buf, Utils.FALSE, ch, null, null, Comm.TO_CHAR);
+        Comm.act(buf, false, ch, null, null, Comm.TO_CHAR);
       }
     }
   }
@@ -329,7 +329,7 @@ public final class ActWizard {
                 "$n %s",
                 ch.getPoofout() != null ? ch.getPoofout() : "disappears in a puff of smoke."),
             MAX_STRING_LENGTH);
-    act(buf, TRUE, ch, null, null, TO_ROOM);
+    act(buf, true, ch, null, null, TO_ROOM);
 
     charFromRoom(ch);
     charToRoom(ch, location);
@@ -340,7 +340,7 @@ public final class ActWizard {
                 "$n %s",
                 ch.getPoofin() != null ? ch.getPoofin() : "appears with an ear-splitting bang."),
             MAX_STRING_LENGTH);
-    act(buf, TRUE, ch, null, null, TO_ROOM);
+    act(buf, true, ch, null, null, TO_ROOM);
 
     ActInformative.lookAtRoom(ch, false);
   }
@@ -363,11 +363,11 @@ public final class ActWizard {
           sendToChar(ch, "Go transfer someone your own size.\r\n");
           return;
         }
-        act("$n disappears in a mushroom cloud.", FALSE, victim, null, null, TO_ROOM);
+        act("$n disappears in a mushroom cloud.", false, victim, null, null, TO_ROOM);
         charFromRoom(victim);
         charToRoom(victim, ch.getInRoom());
-        act("$n arrives from a puff of smoke.", FALSE, victim, null, null, TO_ROOM);
-        act("$n has transferred you!", FALSE, ch, null, victim, TO_VICT);
+        act("$n arrives from a puff of smoke.", false, victim, null, null, TO_ROOM);
+        act("$n has transferred you!", false, ch, null, victim, TO_VICT);
         ActInformative.lookAtRoom(victim, false);
       }
     } else {
@@ -383,11 +383,11 @@ public final class ActWizard {
           if (victim.getLevel() >= ch.getLevel()) {
             continue;
           }
-          act("$n disappears in a mushroom cloud.", FALSE, victim, null, null, TO_ROOM);
+          act("$n disappears in a mushroom cloud.", false, victim, null, null, TO_ROOM);
           charFromRoom(victim);
           charToRoom(victim, ch.getInRoom());
-          act("$n arrives from a puff of smoke.", FALSE, victim, null, null, TO_ROOM);
-          act("$n has transferred you!", FALSE, ch, null, victim, TO_VICT);
+          act("$n arrives from a puff of smoke.", false, victim, null, null, TO_ROOM);
+          act("$n has transferred you!", false, ch, null, victim, TO_VICT);
           ActInformative.lookAtRoom(victim, false);
         }
       }
@@ -415,11 +415,11 @@ public final class ActWizard {
       sendToChar(ch, "Where do you wish to send this person?\r\n");
     } else if ((target = findTargetRoom(ch, buf2.toString())) != NOWHERE) {
       sendToChar(ch, "%s", OK);
-      act("$n disappears in a puff of smoke.", FALSE, victim, null, null, TO_ROOM);
+      act("$n disappears in a puff of smoke.", false, victim, null, null, TO_ROOM);
       charFromRoom(victim);
       charToRoom(victim, target);
-      act("$n arrives from a puff of smoke.", FALSE, victim, null, null, TO_ROOM);
-      act("$n has teleported you!", FALSE, ch, null, victim, TO_VICT);
+      act("$n arrives from a puff of smoke.", false, victim, null, null, TO_ROOM);
+      act("$n has teleported you!", false, ch, null, victim, TO_VICT);
       ActInformative.lookAtRoom(victim, false);
     }
   }
@@ -1276,9 +1276,9 @@ public final class ActWizard {
       mob = readMobile(rNum, REAL);
       charToRoom(mob, ch.getInRoom());
 
-      act("$n makes a quaint, magical gesture with one hand.", TRUE, ch, null, null, TO_ROOM);
-      act("$n has created $N!", FALSE, ch, null, mob, TO_ROOM);
-      act("You create $N.", FALSE, ch, null, mob, TO_CHAR);
+      act("$n makes a quaint, magical gesture with one hand.", true, ch, null, null, TO_ROOM);
+      act("$n has created $N!", false, ch, null, mob, TO_ROOM);
+      act("You create $N.", false, ch, null, mob, TO_CHAR);
     } else if (isAbbrev(buf.toString(), "obj")) {
       ObjData obj;
       int rNum;
@@ -1293,9 +1293,9 @@ public final class ActWizard {
       } else {
         objToRoom(obj, ch.getInRoom());
       }
-      act("$n makes a strange magical gesture.", TRUE, ch, null, null, TO_ROOM);
-      act("$n has created $p!", FALSE, ch, obj, null, TO_ROOM);
-      act("You create $p.", FALSE, ch, obj, null, TO_CHAR);
+      act("$n makes a strange magical gesture.", true, ch, null, null, TO_ROOM);
+      act("$n has created $p!", false, ch, obj, null, TO_ROOM);
+      act("You create $p.", false, ch, obj, null, TO_CHAR);
     } else {
       sendToChar(ch, "That'll have to be either 'obj' or 'mob'.\r\n");
     }
@@ -1359,7 +1359,7 @@ public final class ActWizard {
           sendToChar(ch, "Fuuuuuuuuu!\r\n");
           return;
         }
-        act("$n disintegrates $N.", FALSE, ch, null, vict, TO_NOTVICT);
+        act("$n disintegrates $N.", false, ch, null, vict, TO_NOTVICT);
 
         if (!vict.isNpc()) {
           mudlog(
@@ -1379,7 +1379,7 @@ public final class ActWizard {
       } else if ((obj =
               getObjInListVis(ch, buf.toString(), null, game.world[ch.getInRoom()].contents))
           != null) {
-        act("$n destroys $p.", FALSE, ch, obj, null, TO_ROOM);
+        act("$n destroys $p.", false, ch, obj, null, TO_ROOM);
         extractObj(obj);
       } else {
         sendToChar(ch, "Nothing here by that name.\r\n");
@@ -1391,7 +1391,7 @@ public final class ActWizard {
       /* no argument. clean out the room */
       int i;
 
-      act("$n gestures... You are surrounded by scorching flames!", FALSE, ch, null, null, TO_ROOM);
+      act("$n gestures... You are surrounded by scorching flames!", false, ch, null, null, TO_ROOM);
       Comm.sendToRoom(ch.getInRoom(), "The world seems a little cleaner.\r\n");
 
       for (vict = game.world[ch.getInRoom()].people; vict != null; vict = vict.nextInRoom) {
@@ -1517,7 +1517,7 @@ public final class ActWizard {
               + "Suddenly a silent explosion of light\r\n"
               + "snaps you back to reality.\r\n\r\n"
               + "You feel slightly different.",
-          FALSE,
+          false,
           ch,
           null,
           victim,
@@ -1587,7 +1587,7 @@ public final class ActWizard {
       Fight.updatePos(vict);
       affectTotal(vict);
       sendToChar(ch, "%s", OK);
-      act("You have been fully healed by $N!", FALSE, vict, null, ch, TO_CHAR);
+      act("You have been fully healed by $N!", false, vict, null, ch, TO_CHAR);
     }
   }
 
@@ -1630,10 +1630,10 @@ public final class ActWizard {
         continue;
       }
       if (tch.getLevel() >= ch.getInvisLevel() && tch.getLevel() < level) {
-        act("You blink and suddenly realize that $n is gone.", FALSE, ch, null, tch, TO_VICT);
+        act("You blink and suddenly realize that $n is gone.", false, ch, null, tch, TO_VICT);
       }
       if (tch.getLevel() < ch.getInvisLevel() && tch.getLevel() >= level) {
-        act("You suddenly realize that $n is standing beside you.", FALSE, ch, null, tch, TO_VICT);
+        act("You suddenly realize that $n is standing beside you.", false, ch, null, tch, TO_VICT);
       }
     }
 
@@ -1892,7 +1892,7 @@ public final class ActWizard {
         sendToChar(ch, "No, no, no!\r\n");
       } else {
         sendToChar(ch, "%s", OK);
-        act(buf1, TRUE, ch, null, vict, TO_VICT);
+        act(buf1, true, ch, null, vict, TO_VICT);
         mudlog(
             NRM,
             MAX(LVL_GOD, ch.getInvisLevel()),
@@ -1919,7 +1919,7 @@ public final class ActWizard {
         if (!vict.isNpc() && vict.getLevel() >= ch.getLevel()) {
           continue;
         }
-        act(buf1, TRUE, ch, null, vict, TO_VICT);
+        act(buf1, true, ch, null, vict, TO_VICT);
         commandInterpreter(vict, toForce);
       }
     } else {
@@ -1941,7 +1941,7 @@ public final class ActWizard {
             || (!vict.isNpc() && vict.getLevel() >= ch.getLevel())) {
           continue;
         }
-        act(buf1, TRUE, ch, null, vict, TO_VICT);
+        act(buf1, true, ch, null, vict, TO_VICT);
         commandInterpreter(vict, toForce);
       }
     }
@@ -2208,7 +2208,7 @@ public final class ActWizard {
           sendToChar(ch, "Frozen.\r\n");
           act(
               "A sudden cold wind conjured from nowhere freezes $n!",
-              FALSE,
+              false,
               vict,
               null,
               null,
@@ -2250,7 +2250,7 @@ public final class ActWizard {
           sendToChar(ch, "Thawed.\r\n");
           act(
               "A sudden fireball conjured from nowhere thaws $n!",
-              FALSE,
+              false,
               vict,
               null,
               null,
