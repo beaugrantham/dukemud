@@ -228,7 +228,7 @@ public final class Boards {
     ObjData obj;
     int i;
 
-    for (obj = game.world[ch.getInRoom()].contents; obj != null; obj = obj.nextContent) {
+    for (obj = game.world[ch.getInRoom()].contents; obj != null; obj = obj.getNextContent()) {
       for (i = 0; i < NUM_OF_BOARDS; i++) {
         if (BOARD_RNUM(i) == obj.getRnum()) {
           return (i);
@@ -237,7 +237,7 @@ public final class Boards {
     }
 
     if (ch.getLevel() >= LVL_IMMORT) {
-      for (obj = ch.carrying; obj != null; obj = obj.nextContent) {
+      for (obj = ch.carrying; obj != null; obj = obj.getNextContent()) {
         for (i = 0; i < NUM_OF_BOARDS; i++) {
           if (BOARD_RNUM(i) == obj.getRnum()) {
             return (i);

@@ -331,7 +331,7 @@ public final class Fight {
     corpse = Db.createObj();
 
     corpse.setRnum(NOTHING);
-    corpse.inRoom = NOWHERE;
+    corpse.setInRoom(NOWHERE);
     corpse.setName("corpse");
 
     buf2 = Printf.format("The corpse of %s is lying here.", ch.getName());
@@ -354,9 +354,9 @@ public final class Fight {
     }
 
     /* transfer character's inventory to the corpse */
-    corpse.contains = ch.carrying;
-    for (o = corpse.contains; o != null; o = o.nextContent) {
-      o.inObj = corpse;
+    corpse.setContains(ch.carrying);
+    for (o = corpse.getContains(); o != null; o = o.getNextContent()) {
+      o.setInObj(corpse);
     }
     objectListNewOwner(corpse, null);
 

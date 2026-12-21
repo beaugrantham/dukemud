@@ -740,7 +740,7 @@ public final class Interpreter {
     }
 
     /* special in inventory? */
-    for (i = ch.carrying; i != null; i = i.nextContent) {
+    for (i = ch.carrying; i != null; i = i.getNextContent()) {
       if (i.getSpec() != null) {
         if (i.getSpec().call(ch, i, cmd, arg)) {
           return true;
@@ -758,7 +758,7 @@ public final class Interpreter {
     }
 
     /* special in object present? */
-    for (i = game.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
+    for (i = game.world[ch.getInRoom()].contents; i != null; i = i.getNextContent()) {
       if (i.getSpec() != null) {
         if (i.getSpec().call(ch, i, cmd, arg)) {
           return true;

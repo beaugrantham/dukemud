@@ -441,7 +441,7 @@ public final class Limits {
 
     /* objects */
     for (j = game.objectList; j != null; j = nextThing) {
-      nextThing = j.next; /* Next in object list */
+      nextThing = j.getNext(); /* Next in object list */
 
       /* If this is a corpse */
       if (j.isCorpse()) {
@@ -452,34 +452,34 @@ public final class Limits {
 
         if (j.getTimer() == 0) {
 
-          if (j.carriedBy != null) {
-            Comm.act("$p decays in your hands.", false, j.carriedBy, j, null, Comm.TO_CHAR);
-          } else if ((j.inRoom != NOWHERE) && (game.world[j.inRoom].people != null)) {
+          if (j.getCarriedBy() != null) {
+            Comm.act("$p decays in your hands.", false, j.getCarriedBy(), j, null, Comm.TO_CHAR);
+          } else if ((j.getInRoom() != NOWHERE) && (game.world[j.getInRoom()].people != null)) {
             Comm.act(
                 "A quivering horde of maggots consumes $p.",
                 true,
-                game.world[j.inRoom].people,
+                game.world[j.getInRoom()].people,
                 j,
                 null,
                 Comm.TO_ROOM);
             Comm.act(
                 "A quivering horde of maggots consumes $p.",
                 true,
-                game.world[j.inRoom].people,
+                game.world[j.getInRoom()].people,
                 j,
                 null,
                 Comm.TO_CHAR);
           }
-          for (jj = j.contains; jj != null; jj = nextThing2) {
-            nextThing2 = jj.nextContent; /* Next in inventory */
+          for (jj = j.getContains(); jj != null; jj = nextThing2) {
+            nextThing2 = jj.getNextContent(); /* Next in inventory */
             Handler.objFromObj(jj);
 
-            if (j.inObj != null) {
-              Handler.objToObj(jj, j.inObj);
-            } else if (j.carriedBy != null) {
-              Handler.objToRoom(jj, j.carriedBy.getInRoom());
-            } else if (j.inRoom != NOWHERE) {
-              Handler.objToRoom(jj, j.inRoom);
+            if (j.getInObj() != null) {
+              Handler.objToObj(jj, j.getInObj());
+            } else if (j.getCarriedBy() != null) {
+              Handler.objToRoom(jj, j.getCarriedBy().getInRoom());
+            } else if (j.getInRoom() != NOWHERE) {
+              Handler.objToRoom(jj, j.getInRoom());
             } else {
               coreDump();
             }

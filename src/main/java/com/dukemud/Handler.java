@@ -506,10 +506,10 @@ public final class Handler {
   /* give an object to a char   */
   public static void objToChar(ObjData object, CharData ch) {
     if (object != null && ch != null) {
-      object.nextContent = ch.carrying;
+      object.setNextContent(ch.carrying);
       ch.carrying = object;
-      object.carriedBy = ch;
-      object.inRoom = NOWHERE;
+      object.setCarriedBy(ch);
+      object.setInRoom(NOWHERE);
       ch.setCarryWeight(ch.getCarryWeight() + object.getWeight());
       ch.setCarryItems(ch.getCarryItems() + 1);
 
@@ -531,28 +531,30 @@ public final class Handler {
       return;
     }
     /* REMOVE_FROM_LIST(object, object->carried_by->carrying, next_content); */
-    CharData cb = object.carriedBy;
+    CharData cb = object.getCarriedBy();
     if (object == cb.carrying) {
-      cb.carrying = object.nextContent;
+      cb.carrying = object.getNextContent();
     } else {
       temp = cb.carrying;
-      while (temp != null && temp.nextContent != object) {
-        temp = temp.nextContent;
+      while (temp != null && temp.getNextContent() != object) {
+        temp = temp.getNextContent();
       }
       if (temp != null) {
-        temp.nextContent = object.nextContent;
+        temp.setNextContent(object.getNextContent());
       }
     }
 
     /* set flag for crash-save system, but not on mobs! */
-    if (!object.carriedBy.isNpc()) {
-      object.carriedBy.setPlayerFlag(PlayerFlag.CRASH);
+    if (!object.getCarriedBy().isNpc()) {
+      object.getCarriedBy().setPlayerFlag(PlayerFlag.CRASH);
     }
 
-    object.carriedBy.setCarryWeight(object.carriedBy.getCarryWeight() - object.getWeight());
-    object.carriedBy.setCarryItems(object.carriedBy.getCarryItems() - 1);
-    object.carriedBy = null;
-    object.nextContent = null;
+    object
+        .getCarriedBy()
+        .setCarryWeight(object.getCarriedBy().getCarryWeight() - object.getWeight());
+    object.getCarriedBy().setCarryItems(object.getCarriedBy().getCarryItems() - 1);
+    object.setCarriedBy(null);
+    object.setNextContent(null);
   }
 
   /* Return the effect of a piece of armor in position eq_pos */
@@ -611,11 +613,11 @@ public final class Handler {
       log("SYSERR: Char is already equipped: %s, %s", ch.getName(), obj.getShortDescription());
       return;
     }
-    if (obj.carriedBy != null) {
+    if (obj.getCarriedBy() != null) {
       log("SYSERR: EQUIP: Obj is carried_by when equip.");
       return;
     }
-    if (obj.inRoom != NOWHERE) {
+    if (obj.getInRoom() != NOWHERE) {
       log("SYSERR: EQUIP: Obj is in_room when equip.");
       return;
     }
@@ -630,7 +632,7 @@ public final class Handler {
     }
 
     ch.setEq(pos, obj);
-    obj.wornBy = ch;
+    obj.setWornBy(ch);
     obj.setWornOn(pos.value());
 
     if (obj.getType() == ItemType.ARMOR) {
@@ -665,7 +667,7 @@ public final class Handler {
     }
 
     obj = ch.getEq(pos);
-    obj.wornBy = null;
+    obj.setWornBy(null);
     obj.setWornOn(-1);
 
     if (obj.getType() == ItemType.ARMOR) {
@@ -726,7 +728,7 @@ public final class Handler {
   public static ObjData getObjInListNum(int num, ObjData list) {
     ObjData i;
 
-    for (i = list; i != null; i = i.nextContent) {
+    for (i = list; i != null; i = i.getNextContent()) {
       if (i.getRnum() == num) {
         return i;
       }
@@ -739,7 +741,7 @@ public final class Handler {
   public static ObjData getObjNum(int nr) {
     ObjData i;
 
-    for (i = game.objectList; i != null; i = i.next) {
+    for (i = game.objectList; i != null; i = i.getNext()) {
       if (i.getRnum() == nr) {
         return i;
       }
@@ -793,10 +795,10 @@ public final class Handler {
           "SYSERR: Illegal value(s) passed to obj_to_room. (Room #%d/%d, obj %p)",
           room, game.topOfWorld, object);
     } else {
-      object.nextContent = game.world[room].contents;
+      object.setNextContent(game.world[room].contents);
       game.world[room].contents = object;
-      object.inRoom = room;
-      object.carriedBy = null;
+      object.setInRoom(room);
+      object.setCarriedBy(null);
       if (game.world[room].isFlagged(RoomFlag.HOUSE)) {
         game.world[room].setFlag(RoomFlag.HOUSE_CRASH);
       }
@@ -807,32 +809,32 @@ public final class Handler {
   public static void objFromRoom(ObjData object) {
     ObjData temp;
 
-    if (object == null || object.inRoom == NOWHERE) {
+    if (object == null || object.getInRoom() == NOWHERE) {
       log(
           "SYSERR: NULL object (%p) or obj not in a room (%d) passed to obj_from_room",
-          object, object == null ? 0 : object.inRoom);
+          object, object == null ? 0 : object.getInRoom());
       return;
     }
 
     /* REMOVE_FROM_LIST(object, world[IN_ROOM(object)].contents, next_content); */
-    RoomData rm = game.world[object.inRoom];
+    RoomData rm = game.world[object.getInRoom()];
     if (object == rm.contents) {
-      rm.contents = object.nextContent;
+      rm.contents = object.getNextContent();
     } else {
       temp = rm.contents;
-      while (temp != null && temp.nextContent != object) {
-        temp = temp.nextContent;
+      while (temp != null && temp.getNextContent() != object) {
+        temp = temp.getNextContent();
       }
       if (temp != null) {
-        temp.nextContent = object.nextContent;
+        temp.setNextContent(object.getNextContent());
       }
     }
 
-    if (game.world[object.inRoom].isFlagged(RoomFlag.HOUSE)) {
-      game.world[object.inRoom].setFlag(RoomFlag.HOUSE_CRASH);
+    if (game.world[object.getInRoom()].isFlagged(RoomFlag.HOUSE)) {
+      game.world[object.getInRoom()].setFlag(RoomFlag.HOUSE_CRASH);
     }
-    object.inRoom = NOWHERE;
-    object.nextContent = null;
+    object.setInRoom(NOWHERE);
+    object.setNextContent(null);
   }
 
   /* put an object in an object (quaint)  */
@@ -846,18 +848,20 @@ public final class Handler {
       return;
     }
 
-    obj.nextContent = objTo.contains;
-    objTo.contains = obj;
-    obj.inObj = objTo;
+    obj.setNextContent(objTo.getContains());
+    objTo.setContains(obj);
+    obj.setInObj(objTo);
 
-    for (tmpObj = obj.inObj; tmpObj.inObj != null; tmpObj = tmpObj.inObj) {
+    for (tmpObj = obj.getInObj(); tmpObj.getInObj() != null; tmpObj = tmpObj.getInObj()) {
       tmpObj.setWeight(tmpObj.getWeight() + obj.getWeight());
     }
 
     /* top level object.  Subtract weight from inventory if necessary. */
     tmpObj.setWeight(tmpObj.getWeight() + obj.getWeight());
-    if (tmpObj.carriedBy != null) {
-      tmpObj.carriedBy.setCarryWeight(tmpObj.carriedBy.getCarryWeight() + obj.getWeight());
+    if (tmpObj.getCarriedBy() != null) {
+      tmpObj
+          .getCarriedBy()
+          .setCarryWeight(tmpObj.getCarriedBy().getCarryWeight() + obj.getWeight());
     }
   }
 
@@ -866,45 +870,45 @@ public final class Handler {
     ObjData temp;
     ObjData objFrom;
 
-    if (obj.inObj == null) {
+    if (obj.getInObj() == null) {
       log("SYSERR: (%s): trying to illegally extract obj from obj.", "handler.c");
       return;
     }
-    objFrom = obj.inObj;
+    objFrom = obj.getInObj();
     /* REMOVE_FROM_LIST(obj, obj_from->contains, next_content); */
-    if (obj == objFrom.contains) {
-      objFrom.contains = obj.nextContent;
+    if (obj == objFrom.getContains()) {
+      objFrom.setContains(obj.getNextContent());
     } else {
-      temp = objFrom.contains;
-      while (temp != null && temp.nextContent != obj) {
-        temp = temp.nextContent;
+      temp = objFrom.getContains();
+      while (temp != null && temp.getNextContent() != obj) {
+        temp = temp.getNextContent();
       }
       if (temp != null) {
-        temp.nextContent = obj.nextContent;
+        temp.setNextContent(obj.getNextContent());
       }
     }
 
     /* Subtract weight from containers container */
-    for (temp = obj.inObj; temp.inObj != null; temp = temp.inObj) {
+    for (temp = obj.getInObj(); temp.getInObj() != null; temp = temp.getInObj()) {
       temp.setWeight(temp.getWeight() - obj.getWeight());
     }
 
     /* Subtract weight from char that carries the object */
     temp.setWeight(temp.getWeight() - obj.getWeight());
-    if (temp.carriedBy != null) {
-      temp.carriedBy.setCarryWeight(temp.carriedBy.getCarryWeight() - obj.getWeight());
+    if (temp.getCarriedBy() != null) {
+      temp.getCarriedBy().setCarryWeight(temp.getCarriedBy().getCarryWeight() - obj.getWeight());
     }
 
-    obj.inObj = null;
-    obj.nextContent = null;
+    obj.setInObj(null);
+    obj.setNextContent(null);
   }
 
   /* Set all carried_by to point to new owner */
   public static void objectListNewOwner(ObjData list, CharData ch) {
     if (list != null) {
-      objectListNewOwner(list.contains, ch);
-      objectListNewOwner(list.nextContent, ch);
-      list.carriedBy = ch;
+      objectListNewOwner(list.getContains(), ch);
+      objectListNewOwner(list.getNextContent(), ch);
+      list.setCarriedBy(ch);
     }
   }
 
@@ -912,34 +916,34 @@ public final class Handler {
   public static void extractObj(ObjData obj) {
     ObjData temp;
 
-    if (obj.wornBy != null) {
-      if (unequipChar(obj.wornBy, WearPosition.fromValue(obj.getWornOn())) != obj) {
+    if (obj.getWornBy() != null) {
+      if (unequipChar(obj.getWornBy(), WearPosition.fromValue(obj.getWornOn())) != obj) {
         log("SYSERR: Inconsistent worn_by and worn_on pointers!!");
       }
     }
-    if (obj.inRoom != NOWHERE) {
+    if (obj.getInRoom() != NOWHERE) {
       objFromRoom(obj);
-    } else if (obj.carriedBy != null) {
+    } else if (obj.getCarriedBy() != null) {
       objFromChar(obj);
-    } else if (obj.inObj != null) {
+    } else if (obj.getInObj() != null) {
       objFromObj(obj);
     }
 
     /* Get rid of the contents of the object, as well. */
-    while (obj.contains != null) {
-      extractObj(obj.contains);
+    while (obj.getContains() != null) {
+      extractObj(obj.getContains());
     }
 
     /* REMOVE_FROM_LIST(obj, object_list, next); */
     if (obj == game.objectList) {
-      game.objectList = obj.next;
+      game.objectList = obj.getNext();
     } else {
       temp = game.objectList;
-      while (temp != null && temp.next != obj) {
-        temp = temp.next;
+      while (temp != null && temp.getNext() != obj) {
+        temp = temp.getNext();
       }
       if (temp != null) {
-        temp.next = obj.next;
+        temp.setNext(obj.getNext());
       }
     }
 
@@ -953,11 +957,11 @@ public final class Handler {
     if (obj.getTimer() > 0) {
       obj.setTimer(obj.getTimer() - use);
     }
-    if (obj.contains != null) {
-      updateObject(obj.contains, use);
+    if (obj.getContains() != null) {
+      updateObject(obj.getContains(), use);
     }
-    if (obj.nextContent != null) {
-      updateObject(obj.nextContent, use);
+    if (obj.getNextContent() != null) {
+      updateObject(obj.getNextContent(), use);
     }
   }
 
@@ -1309,7 +1313,7 @@ public final class Handler {
       return null;
     }
 
-    for (i = list; i != null && number.value != 0; i = i.nextContent) {
+    for (i = list; i != null && number.value != 0; i = i.getNextContent()) {
       if (isname(name, i.getName()) != 0) {
         if (ch.canSeeObj(i)) {
           if (--number.value == 0) {
@@ -1347,7 +1351,7 @@ public final class Handler {
     }
 
     /* ok.. no luck yet. scan the entire obj list   */
-    for (i = game.objectList; i != null && number.value != 0; i = i.next) {
+    for (i = game.objectList; i != null && number.value != 0; i = i.getNext()) {
       if (isname(name, i.getName()) != 0) {
         if (ch.canSeeObj(i)) {
           if (--number.value == 0) {

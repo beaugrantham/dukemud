@@ -637,7 +637,7 @@ public final class ObjSave {
           if (contRow[j] != null) {
             /* No container, back to inventory. */
             for (; contRow[j] != null; contRow[j] = obj2) {
-              obj2 = contRow[j].nextContent;
+              obj2 = contRow[j].getNextContent();
               objToChar(contRow[j], ch);
             }
             contRow[j] = null;
@@ -648,16 +648,16 @@ public final class ObjSave {
           if (obj.getType() == ItemType.CONTAINER) {
             /* Remove object, fill it, equip again. */
             obj = unequipChar(ch, WearPosition.fromValue(location - 1));
-            obj.contains = null; /* Should be NULL anyway, but just in case. */
+            obj.setContains(null); /* Should be NULL anyway, but just in case. */
             for (; contRow[0] != null; contRow[0] = obj2) {
-              obj2 = contRow[0].nextContent;
+              obj2 = contRow[0].getNextContent();
               objToObj(contRow[0], obj);
             }
             equipChar(ch, obj, WearPosition.fromValue(location - 1));
           } else {
             /* Object isn't container, empty the list. */
             for (; contRow[0] != null; contRow[0] = obj2) {
-              obj2 = contRow[0].nextContent;
+              obj2 = contRow[0].getNextContent();
               objToChar(contRow[0], ch);
             }
             contRow[0] = null;
@@ -669,7 +669,7 @@ public final class ObjSave {
           if (contRow[j] != null) {
             /* No container, back to inventory. */
             for (; contRow[j] != null; contRow[j] = obj2) {
-              obj2 = contRow[j].nextContent;
+              obj2 = contRow[j].getNextContent();
               objToChar(contRow[j], ch);
             }
             contRow[j] = null;
@@ -680,16 +680,16 @@ public final class ObjSave {
           if (obj.getType() == ItemType.CONTAINER) {
             /* Take the item, fill it, and give it back. */
             objFromChar(obj);
-            obj.contains = null;
+            obj.setContains(null);
             for (; contRow[j] != null; contRow[j] = obj2) {
-              obj2 = contRow[j].nextContent;
+              obj2 = contRow[j].getNextContent();
               objToObj(contRow[j], obj);
             }
             objToChar(obj, ch); /* Add to inventory first. */
           } else {
             /* Object isn't container, empty content list. */
             for (; contRow[j] != null; contRow[j] = obj2) {
-              obj2 = contRow[j].nextContent;
+              obj2 = contRow[j].getNextContent();
               objToChar(contRow[j], ch);
             }
             contRow[j] = null;
@@ -703,10 +703,10 @@ public final class ObjSave {
            */
           objFromChar(obj);
           if ((obj2 = contRow[-location - 1]) != null) {
-            while (obj2.nextContent != null) {
-              obj2 = obj2.nextContent;
+            while (obj2.getNextContent() != null) {
+              obj2 = obj2.getNextContent();
             }
-            obj2.nextContent = obj;
+            obj2.setNextContent(obj);
           } else {
             contRow[-location - 1] = obj;
           }
@@ -746,11 +746,11 @@ public final class ObjSave {
     boolean result;
 
     if (obj != null) {
-      crashSave(obj.nextContent, fp, location);
-      crashSave(obj.contains, fp, MIN(0, location) - 1);
+      crashSave(obj.getNextContent(), fp, location);
+      crashSave(obj.getContains(), fp, MIN(0, location) - 1);
       result = objToStore(obj, fp, location);
 
-      for (tmp = obj.inObj; tmp != null; tmp = tmp.inObj) {
+      for (tmp = obj.getInObj(); tmp != null; tmp = tmp.getInObj()) {
         tmp.setWeight(tmp.getWeight() - obj.getWeight());
       }
 
@@ -763,10 +763,10 @@ public final class ObjSave {
 
   public static void crashRestoreWeight(ObjData obj) {
     if (obj != null) {
-      crashRestoreWeight(obj.contains);
-      crashRestoreWeight(obj.nextContent);
-      if (obj.inObj != null) {
-        obj.inObj.setWeight(obj.inObj.getWeight() + obj.getWeight());
+      crashRestoreWeight(obj.getContains());
+      crashRestoreWeight(obj.getNextContent());
+      if (obj.getInObj() != null) {
+        obj.getInObj().setWeight(obj.getInObj().getWeight() + obj.getWeight());
       }
     }
   }
@@ -793,8 +793,8 @@ public final class ObjSave {
 
   public static void crashExtractObjs(ObjData obj) {
     if (obj != null) {
-      crashExtractObjs(obj.contains);
-      crashExtractObjs(obj.nextContent);
+      crashExtractObjs(obj.getContains());
+      crashExtractObjs(obj.getNextContent());
       extractObj(obj);
     }
   }
@@ -816,8 +816,8 @@ public final class ObjSave {
 
   public static void crashExtractNorents(ObjData obj) {
     if (obj != null) {
-      crashExtractNorents(obj.contains);
-      crashExtractNorents(obj.nextContent);
+      crashExtractNorents(obj.getContains());
+      crashExtractNorents(obj.getNextContent());
       if (crashIsUnrentable(obj)) {
         extractObj(obj);
       }
@@ -829,7 +829,7 @@ public final class ObjSave {
     ObjData max;
 
     max = obj;
-    for (tobj = obj; tobj != null; tobj = tobj.nextContent) {
+    for (tobj = obj; tobj != null; tobj = tobj.getNextContent()) {
       if (tobj.getRent() > max.getRent()) {
         max = tobj;
       }
@@ -840,8 +840,8 @@ public final class ObjSave {
   public static void crashCalculateRent(ObjData obj, IntRef cost) {
     if (obj != null) {
       cost.value += MAX(0, obj.getRent());
-      crashCalculateRent(obj.contains, cost);
-      crashCalculateRent(obj.nextContent, cost);
+      crashCalculateRent(obj.getContains(), cost);
+      crashCalculateRent(obj.getNextContent(), cost);
     }
   }
 
@@ -1106,8 +1106,8 @@ public final class ObjSave {
         buf = Printf.format("$n tells you, 'You cannot store %s.'", obj.shortDescFor(ch));
         Comm.act(buf, false, recep, null, ch, Comm.TO_VICT);
       }
-      hasNorents += crashReportUnrentables(ch, recep, obj.contains);
-      hasNorents += crashReportUnrentables(ch, recep, obj.nextContent);
+      hasNorents += crashReportUnrentables(ch, recep, obj.getContains());
+      hasNorents += crashReportUnrentables(ch, recep, obj.getNextContent());
     }
     return (hasNorents);
   }
@@ -1135,8 +1135,8 @@ public final class ObjSave {
           Comm.act(buf, false, recep, null, ch, Comm.TO_VICT);
         }
       }
-      crashReportRent(ch, recep, obj.contains, cost, nitems, display, factor);
-      crashReportRent(ch, recep, obj.nextContent, cost, nitems, display, factor);
+      crashReportRent(ch, recep, obj.getContains(), cost, nitems, display, factor);
+      crashReportRent(ch, recep, obj.getNextContent(), cost, nitems, display, factor);
     }
   }
 

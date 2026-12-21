@@ -93,7 +93,7 @@ public final class ActItem {
   public static void performPut(CharData ch, ObjData obj, ObjData cont) {
     if (cont.getWeight() + obj.getWeight() > cont.getVal(0)) {
       Comm.act("$p won't fit in $P.", false, ch, obj, cont, Comm.TO_CHAR);
-    } else if (obj.isExtraFlagged(ObjExtraFlag.NODROP) && cont.inRoom != NOWHERE) {
+    } else if (obj.isExtraFlagged(ObjExtraFlag.NODROP) && cont.getInRoom() != NOWHERE) {
       Comm.act("You can't get $p out of your hand.", false, ch, obj, null, Comm.TO_CHAR);
     } else {
       objFromChar(obj);
@@ -175,7 +175,7 @@ public final class ActItem {
             Comm.sendToChar(ch, "You attempt to fold it into itself, but fail.\r\n");
           } else {
             while (obj != null && howmany != 0) {
-              nextObj = obj.nextContent;
+              nextObj = obj.getNextContent();
               if (obj != cont) {
                 howmany--;
                 performPut(ch, obj, cont);
@@ -185,7 +185,7 @@ public final class ActItem {
           }
         } else {
           for (obj = ch.carrying; obj != null; obj = nextObj) {
-            nextObj = obj.nextContent;
+            nextObj = obj.getNextContent();
             if (obj != cont
                 && ch.canSeeObj(obj)
                 && (objDotmode == FIND_ALL || isname(theobj.v, obj.getName()) != 0)) {
@@ -273,13 +273,13 @@ public final class ActItem {
     if (cont.isContainerFlagged(ContainerFlag.CLOSED)) {
       Comm.act("$p is closed.", false, ch, cont, null, Comm.TO_CHAR);
     } else if (objDotmode == FIND_INDIV) {
-      if ((obj = getObjInListVis(ch, arg, null, cont.contains)) == null) {
+      if ((obj = getObjInListVis(ch, arg, null, cont.getContains())) == null) {
         String buf = "There doesn't seem to be " + AN(arg) + " " + arg + " in $p.";
         Comm.act(buf, false, ch, cont, null, Comm.TO_CHAR);
       } else {
         ObjData objNext;
         while (obj != null && howmany-- != 0) {
-          objNext = obj.nextContent;
+          objNext = obj.getNextContent();
           performGetFromContainer(ch, obj, cont, mode);
           obj = getObjInListVis(ch, arg, null, objNext);
         }
@@ -289,8 +289,8 @@ public final class ActItem {
         Comm.sendToChar(ch, "Get all of what?\r\n");
         return;
       }
-      for (obj = cont.contains; obj != null; obj = nextObj) {
-        nextObj = obj.nextContent;
+      for (obj = cont.getContains(); obj != null; obj = nextObj) {
+        nextObj = obj.getNextContent();
         if (ch.canSeeObj(obj) && (objDotmode == FIND_ALL || isname(arg, obj.getName()) != 0)) {
           found = true;
           performGetFromContainer(ch, obj, cont, mode);
@@ -335,7 +335,7 @@ public final class ActItem {
       } else {
         ObjData objNext;
         while (obj != null && howmany-- != 0) {
-          objNext = obj.nextContent;
+          objNext = obj.getNextContent();
           performGetFromRoom(ch, obj);
           obj = getObjInListVis(ch, arg, null, objNext);
         }
@@ -346,7 +346,7 @@ public final class ActItem {
         return;
       }
       for (obj = game.world[ch.getInRoom()].contents; obj != null; obj = nextObj) {
-        nextObj = obj.nextContent;
+        nextObj = obj.getNextContent();
         if (ch.canSeeObj(obj) && (dotmode == FIND_ALL || isname(arg, obj.getName()) != 0)) {
           found = true;
           performGetFromRoom(ch, obj);
@@ -414,7 +414,7 @@ public final class ActItem {
           Comm.sendToChar(ch, "Get from all of what?\r\n");
           return;
         }
-        for (cont = ch.carrying; cont != null; cont = cont.nextContent) {
+        for (cont = ch.carrying; cont != null; cont = cont.getNextContent()) {
           if (ch.canSeeObj(cont)
               && (contDotmode == FIND_ALL || isname(arg2, cont.getName()) != 0)) {
             if (cont.getType() == ItemType.CONTAINER) {
@@ -426,7 +426,9 @@ public final class ActItem {
             }
           }
         }
-        for (cont = game.world[ch.getInRoom()].contents; cont != null; cont = cont.nextContent) {
+        for (cont = game.world[ch.getInRoom()].contents;
+            cont != null;
+            cont = cont.getNextContent()) {
           if (ch.canSeeObj(cont)
               && (contDotmode == FIND_ALL || isname(arg2, cont.getName()) != 0)) {
             if (cont.getType() == ItemType.CONTAINER) {
@@ -605,7 +607,7 @@ public final class ActItem {
         Comm.sendToChar(ch, "You don't seem to have any %ss.\r\n", arg);
       } else {
         do {
-          nextObj = getObjInListVis(ch, arg, null, obj.nextContent);
+          nextObj = getObjInListVis(ch, arg, null, obj.getNextContent());
           amount += performDrop(ch, obj, mode, sname, RDR);
           obj = nextObj;
         } while (obj != null && --multi != 0);
@@ -630,7 +632,7 @@ public final class ActItem {
           Comm.sendToChar(ch, "You don't seem to be carrying anything.\r\n");
         } else {
           for (obj = ch.carrying; obj != null; obj = nextObj) {
-            nextObj = obj.nextContent;
+            nextObj = obj.getNextContent();
             amount += performDrop(ch, obj, mode, sname, RDR);
           }
         }
@@ -644,7 +646,7 @@ public final class ActItem {
         }
 
         while (obj != null) {
-          nextObj = getObjInListVis(ch, arg, null, obj.nextContent);
+          nextObj = getObjInListVis(ch, arg, null, obj.getNextContent());
           amount += performDrop(ch, obj, mode, sname, RDR);
           obj = nextObj;
         }
@@ -762,7 +764,7 @@ public final class ActItem {
         Comm.sendToChar(ch, "You don't seem to have any %ss.\r\n", arg);
       } else {
         while (obj != null && amount-- != 0) {
-          nextObj = getObjInListVis(ch, arg, null, obj.nextContent);
+          nextObj = getObjInListVis(ch, arg, null, obj.getNextContent());
           performGive(ch, vict, obj);
           obj = nextObj;
         }
@@ -792,7 +794,7 @@ public final class ActItem {
           Comm.sendToChar(ch, "You don't seem to be holding anything.\r\n");
         } else {
           for (obj = ch.carrying; obj != null; obj = nextObj) {
-            nextObj = obj.nextContent;
+            nextObj = obj.getNextContent();
             if (ch.canSeeObj(obj) && ((dotmode == FIND_ALL || isname(arg, obj.getName()) != 0))) {
               performGive(ch, vict, obj);
             }
@@ -806,13 +808,13 @@ public final class ActItem {
     ObjData tmpObj;
     CharData tmpCh;
 
-    if (obj.inRoom != NOWHERE) {
+    if (obj.getInRoom() != NOWHERE) {
       obj.setWeight(obj.getWeight() + weight);
-    } else if ((tmpCh = obj.carriedBy) != null) {
+    } else if ((tmpCh = obj.getCarriedBy()) != null) {
       objFromChar(obj);
       obj.setWeight(obj.getWeight() + weight);
       objToChar(obj, tmpCh);
-    } else if ((tmpObj = obj.inObj) != null) {
+    } else if ((tmpObj = obj.getInObj()) != null) {
       objFromObj(obj);
       obj.setWeight(obj.getWeight() + weight);
       objToObj(obj, tmpObj);
@@ -1390,7 +1392,7 @@ public final class ActItem {
     }
     if (dotmode == FIND_ALL) {
       for (obj = ch.carrying; obj != null; obj = nextObj) {
-        nextObj = obj.nextContent;
+        nextObj = obj.getNextContent();
         if (ch.canSeeObj(obj) && (where = findEqPos(ch, obj, null)) != null) {
           itemsWorn++;
           performWear(ch, obj, where);
@@ -1408,7 +1410,7 @@ public final class ActItem {
         Comm.sendToChar(ch, "You don't seem to have any %ss.\r\n", arg1);
       } else {
         while (obj != null) {
-          nextObj = getObjInListVis(ch, arg1, null, obj.nextContent);
+          nextObj = getObjInListVis(ch, arg1, null, obj.getNextContent());
           if ((where = findEqPos(ch, obj, null)) != null) {
             performWear(ch, obj, where);
           } else {

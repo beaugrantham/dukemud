@@ -649,7 +649,7 @@ public final class Shop {
       return (null);
     }
 
-    for (i = list, j = 1; i != null && (j <= number); i = i.nextContent) {
+    for (i = list, j = 1; i != null && (j <= number); i = i.getNextContent()) {
       if (isname(tmp.get(), i.getName()) != 0) {
         if (ch.canSeeObj(i) && !sameObj(lastMatch, i)) {
           if (j == number) {
@@ -676,7 +676,7 @@ public final class Shop {
       return (null);
     }
 
-    for (loop = list; loop != null; loop = loop.nextContent) {
+    for (loop = list; loop != null; loop = loop.getNextContent()) {
       if (ch.canSeeObj(loop) && loop.getCost() > 0) {
         if (!sameObj(lastObj, loop)) {
           if (--qindex == 0) {
@@ -969,11 +969,11 @@ public final class Shop {
     keeper.carrying = loop;
     while (loop != null) {
       if (sameObj(obj, loop)) {
-        obj.nextContent = loop.nextContent;
-        loop.nextContent = obj;
+        obj.setNextContent(loop.getNextContent());
+        loop.setNextContent(obj);
         return (obj);
       }
-      loop = loop.nextContent;
+      loop = loop.getNextContent();
     }
     keeper.carrying = obj;
     return (obj);
@@ -986,13 +986,13 @@ public final class Shop {
     while (SHOP_SORT(shopNr) < keeper.getCarryItems()) {
       temp = keeper.carrying;
       objFromChar(temp);
-      temp.nextContent = list;
+      temp.setNextContent(list);
       list = temp;
     }
 
     while (list != null) {
       temp = list;
-      list = list.nextContent;
+      list = list.getNextContent();
       if (shopProducing(temp, shopNr) && getObjInListNum(temp.getRnum(), keeper.carrying) == null) {
         objToChar(temp, keeper);
         SHOP_SORT(shopNr, SHOP_SORT(shopNr) + 1);
@@ -1222,7 +1222,7 @@ public final class Shop {
             + "-------------------------------------------------------------------------\r\n");
     len = buf.length();
     if (keeper.carrying != null) {
-      for (obj = keeper.carrying; obj != null; obj = obj.nextContent) {
+      for (obj = keeper.carrying; obj != null; obj = obj.getNextContent()) {
         if (ch.canSeeObj(obj) && obj.getCost() > 0) {
           if (lastObj == null) {
             lastObj = obj;

@@ -1051,7 +1051,8 @@ public final class SpellParser {
       } else {
         format = "$n stares at $N and utters the words, '%s'.";
       }
-    } else if (tobj != null && ((tobj.inRoom == ch.getInRoom()) || (tobj.carriedBy == ch))) {
+    } else if (tobj != null
+        && ((tobj.getInRoom() == ch.getInRoom()) || (tobj.getCarriedBy() == ch))) {
       format = "$n stares at $p and utters the words, '%s'.";
     } else {
       format = "$n utters the words, '%s'.";

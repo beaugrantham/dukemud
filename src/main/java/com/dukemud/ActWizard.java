@@ -238,12 +238,13 @@ public final class ActWizard {
           return (NOWHERE);
         }
       } else if ((targetObj = getObjVis(ch, mobobjstr[0], num)) != null) {
-        if (targetObj.inRoom != NOWHERE) {
-          location = targetObj.inRoom;
-        } else if (targetObj.carriedBy != null && targetObj.carriedBy.getInRoom() != NOWHERE) {
-          location = targetObj.carriedBy.getInRoom();
-        } else if (targetObj.wornBy != null && targetObj.wornBy.getInRoom() != NOWHERE) {
-          location = targetObj.wornBy.getInRoom();
+        if (targetObj.getInRoom() != NOWHERE) {
+          location = targetObj.getInRoom();
+        } else if (targetObj.getCarriedBy() != null
+            && targetObj.getCarriedBy().getInRoom() != NOWHERE) {
+          location = targetObj.getCarriedBy().getInRoom();
+        } else if (targetObj.getWornBy() != null && targetObj.getWornBy().getInRoom() != NOWHERE) {
+          location = targetObj.getWornBy().getInRoom();
         }
 
         if (location == NOWHERE) {
@@ -511,14 +512,14 @@ public final class ActWizard {
       sendToChar(ch, "Contents:%s", CCGRN(ch, cNRM));
       column = 9; /* ^^^ strlen ^^^ */
 
-      for (found = 0, j = rm.contents; j != null; j = j.nextContent) {
+      for (found = 0, j = rm.contents; j != null; j = j.getNextContent()) {
         if (!ch.canSeeObj(j)) {
           continue;
         }
 
         column += sendToChar(ch, "%s %s", found++ != 0 ? "," : "", j.getShortDescription());
         if (column >= 62) {
-          sendToChar(ch, "%s\r\n", j.nextContent != null ? "," : "");
+          sendToChar(ch, "%s\r\n", j.getNextContent() != null ? "," : "");
           found = 0;
           column = 0;
         }
@@ -616,16 +617,18 @@ public final class ActWizard {
     sendToChar(
         ch,
         "In room: %d (%s), ",
-        GET_ROOM_VNUM(j.inRoom),
-        j.inRoom == NOWHERE ? "Nowhere" : game.world[j.inRoom].getName());
+        GET_ROOM_VNUM(j.getInRoom()),
+        j.getInRoom() == NOWHERE ? "Nowhere" : game.world[j.getInRoom()].getName());
 
     /*
      * NOTE: In order to make it this far, we must already be able to see the
      *       character holding the object. Therefore, we do not need CAN_SEE().
      */
-    sendToChar(ch, "In object: %s, ", j.inObj != null ? j.inObj.getShortDescription() : "None");
-    sendToChar(ch, "Carried by: %s, ", j.carriedBy != null ? j.carriedBy.getName() : "Nobody");
-    sendToChar(ch, "Worn by: %s\r\n", j.wornBy != null ? j.wornBy.getName() : "Nobody");
+    sendToChar(
+        ch, "In object: %s, ", j.getInObj() != null ? j.getInObj().getShortDescription() : "None");
+    sendToChar(
+        ch, "Carried by: %s, ", j.getCarriedBy() != null ? j.getCarriedBy().getName() : "Nobody");
+    sendToChar(ch, "Worn by: %s\r\n", j.getWornBy() != null ? j.getWornBy().getName() : "Nobody");
 
     switch (j.getType()) {
       case LIGHT:
@@ -713,16 +716,16 @@ public final class ActWizard {
      * more or less useless and just takes up valuable screen space.
      */
 
-    if (j.contains != null) {
+    if (j.getContains() != null) {
       int column;
 
       sendToChar(ch, "\r\nContents:%s", CCGRN(ch, cNRM));
       column = 9; /* ^^^ strlen ^^^ */
 
-      for (found = 0, j2 = j.contains; j2 != null; j2 = j2.nextContent) {
+      for (found = 0, j2 = j.getContains(); j2 != null; j2 = j2.getNextContent()) {
         column += sendToChar(ch, "%s %s", found++ != 0 ? "," : "", j2.getShortDescription());
         if (column >= 62) {
-          sendToChar(ch, "%s\r\n", j2.nextContent != null ? "," : "");
+          sendToChar(ch, "%s\r\n", j2.getNextContent() != null ? "," : "");
           found = 0;
           column = 0;
         }
@@ -930,7 +933,7 @@ public final class ActWizard {
           k.mobSpecials.getDamsizedice());
     }
 
-    for (i = 0, j = k.carrying; j != null; j = j.nextContent, i++) {}
+    for (i = 0, j = k.carrying; j != null; j = j.getNextContent(), i++) {}
     sendToChar(
         ch,
         "Carried: weight: %d, items: %d; Items in: inventory: %d, ",
@@ -2466,7 +2469,7 @@ public final class ActWizard {
             }
           }
         }
-        for (obj = game.objectList; obj != null; obj = obj.next) {
+        for (obj = game.objectList; obj != null; obj = obj.getNext()) {
           k++;
         }
         sendToChar(

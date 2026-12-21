@@ -2027,7 +2027,7 @@ public final class Db {
     memset0(obj, new ObjData());
 
     obj.setRnum(NOTHING);
-    obj.inRoom = NOWHERE;
+    obj.setInRoom(NOWHERE);
     obj.setWornOn(NOWHERE);
   }
 
@@ -2548,7 +2548,7 @@ public final class Db {
   public static ObjData createObj() {
     ObjData obj = new ObjData();
     clearObject(obj);
-    obj.next = game.objectList;
+    obj.setNext(game.objectList);
     game.objectList = obj;
 
     return obj;
@@ -2578,7 +2578,7 @@ public final class Db {
       obj.getAffected(k).location = game.objProto[i].getAffected(k).location;
       obj.getAffected(k).modifier = game.objProto[i].getAffected(k).modifier;
     }
-    obj.next = game.objectList;
+    obj.setNext(game.objectList);
     game.objectList = obj;
 
     game.objIndex[i].number++;
@@ -2701,7 +2701,7 @@ public final class Db {
               lastCmd = true;
             } else {
               obj = readObject(ZCMD.arg1, REAL);
-              obj.inRoom = NOWHERE;
+              obj.setInRoom(NOWHERE);
               lastCmd = true;
             }
           } else {
