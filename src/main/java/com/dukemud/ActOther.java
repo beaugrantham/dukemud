@@ -77,7 +77,7 @@ public final class ActOther {
       Comm.sendToChar(ch, "You die before your time...\r\n");
       Fight.die(ch);
     } else {
-      Comm.act("$n has left the game.", TRUE, ch, null, null, Comm.TO_ROOM);
+      Comm.act("$n has left the game.", true, ch, null, null, Comm.TO_ROOM);
       mudlog(
           NRM,
           Math.max(LVL_IMMORT, ch.getInvisLevel()),
@@ -255,7 +255,7 @@ public final class ActOther {
           }
         }
         if (obj == null) {
-          Comm.act("$E hasn't got that item.", FALSE, ch, null, vict, Comm.TO_CHAR);
+          Comm.act("$E hasn't got that item.", false, ch, null, vict, Comm.TO_CHAR);
           return;
         } else {
           /* It is equipment */
@@ -263,8 +263,8 @@ public final class ActOther {
             Comm.sendToChar(ch, "Steal the equipment now?  Impossible!\r\n");
             return;
           } else {
-            Comm.act("You unequip $p and steal it.", FALSE, ch, obj, null, Comm.TO_CHAR);
-            Comm.act("$n steals $p from $N.", FALSE, ch, obj, vict, Comm.TO_NOTVICT);
+            Comm.act("You unequip $p and steal it.", false, ch, obj, null, Comm.TO_CHAR);
+            Comm.act("$n steals $p from $N.", false, ch, obj, vict, Comm.TO_NOTVICT);
             objToChar(unequipChar(vict, WearPosition.fromValue(eqPos)), ch);
           }
         }
@@ -276,8 +276,8 @@ public final class ActOther {
         if (percent > ch.getSkill(SKILL_STEAL)) {
           ohoh = TRUE;
           Comm.sendToChar(ch, "Oops..\r\n");
-          Comm.act("$n tried to steal something from you!", FALSE, ch, null, vict, Comm.TO_VICT);
-          Comm.act("$n tries to steal something from $N.", TRUE, ch, null, vict, Comm.TO_NOTVICT);
+          Comm.act("$n tried to steal something from you!", false, ch, null, vict, Comm.TO_VICT);
+          Comm.act("$n tries to steal something from $N.", true, ch, null, vict, Comm.TO_NOTVICT);
         } else {
           /* Steal the item */
           if (ch.getCarryItems() + 1 < ch.canCarryN()) {
@@ -298,12 +298,12 @@ public final class ActOther {
         Comm.sendToChar(ch, "Oops..\r\n");
         Comm.act(
             "You discover that $n has $s hands in your wallet.",
-            FALSE,
+            false,
             ch,
             null,
             vict,
             Comm.TO_VICT);
-        Comm.act("$n tries to steal gold from $N.", TRUE, ch, null, vict, Comm.TO_NOTVICT);
+        Comm.act("$n tries to steal gold from $N.", true, ch, null, vict, Comm.TO_NOTVICT);
       } else {
         /* Steal some gold coins */
         gold = (vict.getGold() * randNumber(1, 10)) / 100;
@@ -383,10 +383,10 @@ public final class ActOther {
 
     vict.setAffectFlag(AffectFlag.GROUP);
     if (ch != vict) {
-      Comm.act("$N is now a member of your group.", FALSE, ch, null, vict, Comm.TO_CHAR);
+      Comm.act("$N is now a member of your group.", false, ch, null, vict, Comm.TO_CHAR);
     }
-    Comm.act("You are now a member of $n's group.", FALSE, ch, null, vict, Comm.TO_VICT);
-    Comm.act("$N is now a member of $n's group.", FALSE, ch, null, vict, Comm.TO_NOTVICT);
+    Comm.act("You are now a member of $n's group.", false, ch, null, vict, Comm.TO_VICT);
+    Comm.act("$N is now a member of $n's group.", false, ch, null, vict, Comm.TO_NOTVICT);
     return (1);
   }
 
@@ -408,7 +408,7 @@ public final class ActOther {
             Printf.format(
                 "     [%3dH %3dM %3dV] [%2d %s] $N (Head of group)",
                 k.getHit(), k.getMana(), k.getMove(), k.getLevel(), k.classAbbr());
-        Comm.act(buf, FALSE, ch, null, k, Comm.TO_CHAR);
+        Comm.act(buf, false, ch, null, k, Comm.TO_CHAR);
       }
 
       for (f = k.followers; f != null; f = f.next) {
@@ -424,7 +424,7 @@ public final class ActOther {
                 f.follower.getMove(),
                 f.follower.getLevel(),
                 f.follower.classAbbr());
-        Comm.act(buf, FALSE, ch, null, f.follower, Comm.TO_CHAR);
+        Comm.act(buf, false, ch, null, f.follower, Comm.TO_CHAR);
       }
     }
   }
@@ -445,7 +445,7 @@ public final class ActOther {
     if (ch.master != null) {
       Comm.act(
           "You can not enroll group members without being head of a group.",
-          FALSE,
+          false,
           ch,
           null,
           null,
@@ -467,16 +467,16 @@ public final class ActOther {
     if ((vict = getCharVis(ch, buf.toString(), null, FIND_CHAR_ROOM)) == null) {
       Comm.sendToChar(ch, "%s", Config.NOPERSON);
     } else if ((vict.master != ch) && (vict != ch)) {
-      Comm.act("$N must follow you to enter your group.", FALSE, ch, null, vict, Comm.TO_CHAR);
+      Comm.act("$N must follow you to enter your group.", false, ch, null, vict, Comm.TO_CHAR);
     } else {
       if (!vict.isAffectFlagged(AffectFlag.GROUP)) {
         performGroup(ch, vict);
       } else {
         if (ch != vict) {
-          Comm.act("$N is no longer a member of your group.", FALSE, ch, null, vict, Comm.TO_CHAR);
+          Comm.act("$N is no longer a member of your group.", false, ch, null, vict, Comm.TO_CHAR);
         }
-        Comm.act("You have been kicked out of $n's group!", FALSE, ch, null, vict, Comm.TO_VICT);
-        Comm.act("$N has been kicked out of $n's group!", FALSE, ch, null, vict, Comm.TO_NOTVICT);
+        Comm.act("You have been kicked out of $n's group!", false, ch, null, vict, Comm.TO_VICT);
+        Comm.act("$N has been kicked out of $n's group!", false, ch, null, vict, Comm.TO_NOTVICT);
         vict.removeAffectFlag(AffectFlag.GROUP);
       }
     }
@@ -500,7 +500,7 @@ public final class ActOther {
         nextFol = f.next;
         if (f.follower.isAffectFlagged(AffectFlag.GROUP)) {
           f.follower.removeAffectFlag(AffectFlag.GROUP);
-          Comm.act("$N has disbanded the group.", TRUE, f.follower, null, ch, Comm.TO_CHAR);
+          Comm.act("$N has disbanded the group.", true, f.follower, null, ch, Comm.TO_CHAR);
           if (!f.follower.isAffectFlagged(AffectFlag.CHARM)) {
             stopFollower(f.follower);
           }
@@ -527,9 +527,9 @@ public final class ActOther {
 
     tch.removeAffectFlag(AffectFlag.GROUP);
 
-    Comm.act("$N is no longer a member of your group.", FALSE, ch, null, tch, Comm.TO_CHAR);
-    Comm.act("You have been kicked out of $n's group!", FALSE, ch, null, tch, Comm.TO_VICT);
-    Comm.act("$N has been kicked out of $n's group!", FALSE, ch, null, tch, Comm.TO_NOTVICT);
+    Comm.act("$N is no longer a member of your group.", false, ch, null, tch, Comm.TO_CHAR);
+    Comm.act("You have been kicked out of $n's group!", false, ch, null, tch, Comm.TO_VICT);
+    Comm.act("$N has been kicked out of $n's group!", false, ch, null, tch, Comm.TO_NOTVICT);
 
     if (!tch.isAffectFlagged(AffectFlag.CHARM)) {
       stopFollower(tch);
@@ -560,12 +560,12 @@ public final class ActOther {
 
     for (f = k.followers; f != null; f = f.next) {
       if (f.follower.isAffectFlagged(AffectFlag.GROUP) && f.follower != ch) {
-        Comm.act(buf, TRUE, ch, null, f.follower, Comm.TO_VICT);
+        Comm.act(buf, true, ch, null, f.follower, Comm.TO_VICT);
       }
     }
 
     if (k != ch) {
-      Comm.act(buf, TRUE, ch, null, k, Comm.TO_VICT);
+      Comm.act(buf, true, ch, null, k, Comm.TO_VICT);
     }
 
     Comm.sendToChar(ch, "You report to the group.\r\n");

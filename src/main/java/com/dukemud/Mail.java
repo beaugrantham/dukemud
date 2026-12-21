@@ -691,14 +691,14 @@ public final class Mail {
       msg =
           Printf.format(
               "$n tells you, 'Sorry, you have to be level %d to send mail!'", MIN_MAIL_LEVEL);
-      act(msg, FALSE, mailman, null, ch, TO_VICT);
+      act(msg, false, mailman, null, ch, TO_VICT);
       return;
     }
     oneArgument(arg, buf);
 
     if (buf.length() == 0) {
       /* you'll get no argument from me! */
-      act("$n tells you, 'You need to specify an addressee!'", FALSE, mailman, null, ch, TO_VICT);
+      act("$n tells you, 'You need to specify an addressee!'", false, mailman, null, ch, TO_VICT);
       return;
     }
     if (ch.getGold() < STAMP_PRICE) {
@@ -707,27 +707,27 @@ public final class Mail {
               "$n tells you, 'A stamp costs %d coin%s.'\r\n"
                   + "$n tells you, '...which I see you can't afford.'",
               STAMP_PRICE, plural(STAMP_PRICE));
-      act(msg, FALSE, mailman, null, ch, TO_VICT);
+      act(msg, false, mailman, null, ch, TO_VICT);
       return;
     }
     if ((recipient = getIdByName(buf.toString())) < 0 || mailRecipOk(buf.toString()) == 0) {
       act(
           "$n tells you, 'No one by that name is registered here!'",
-          FALSE,
+          false,
           mailman,
           null,
           ch,
           TO_VICT);
       return;
     }
-    act("$n starts to write some mail.", TRUE, ch, null, null, TO_ROOM);
+    act("$n starts to write some mail.", true, ch, null, null, TO_ROOM);
     msg =
         Printf.format(
             "$n tells you, 'I'll take %d coins for the stamp.'\r\n"
                 + "$n tells you, 'Write your message, use @ on a new line when done.'",
             STAMP_PRICE);
 
-    act(msg, FALSE, mailman, null, ch, TO_VICT);
+    act(msg, false, mailman, null, ch, TO_VICT);
     ch.setGold(ch.getGold() - STAMP_PRICE);
     ch.setPlayerFlag(PlayerFlag.MAILING); /* string_write() sets writing. */
 
@@ -743,11 +743,11 @@ public final class Mail {
 
   public static void postmasterCheckMail(CharData ch, CharData mailman, Command cmd, String arg) {
     if (hasMail(ch.getIdnum()) != 0) {
-      act("$n tells you, 'You have mail waiting.'", FALSE, mailman, null, ch, TO_VICT);
+      act("$n tells you, 'You have mail waiting.'", false, mailman, null, ch, TO_VICT);
     } else {
       act(
           "$n tells you, 'Sorry, you don't have any mail waiting.'",
-          FALSE,
+          false,
           mailman,
           null,
           ch,
@@ -761,7 +761,7 @@ public final class Mail {
 
     if (hasMail(ch.getIdnum()) == 0) {
       buf = "$n tells you, 'Sorry, you don't have any mail waiting.'";
-      act(buf, FALSE, mailman, null, ch, TO_VICT);
+      act(buf, false, mailman, null, ch, TO_VICT);
       return;
     }
     while (hasMail(ch.getIdnum()) != 0) {
@@ -784,8 +784,8 @@ public final class Mail {
 
       objToChar(obj, ch);
 
-      act("$n gives you a piece of mail.", FALSE, mailman, null, ch, TO_VICT);
-      act("$N gives $n a piece of mail.", FALSE, ch, null, mailman, TO_ROOM);
+      act("$n gives you a piece of mail.", false, mailman, null, ch, TO_VICT);
+      act("$N gives $n a piece of mail.", false, ch, null, mailman, TO_ROOM);
     }
   }
 }

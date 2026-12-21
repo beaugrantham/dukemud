@@ -49,7 +49,6 @@ import static com.dukemud.Structs.MAX_INPUT_LENGTH;
 import static com.dukemud.Structs.MAX_NAME_LENGTH;
 import static com.dukemud.Structs.MAX_STRING_LENGTH;
 import static com.dukemud.Structs.NOTHING;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.GET_ROOM_VNUM;
 import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.asctime;
@@ -367,7 +366,7 @@ public final class Boards {
     NEW_MSG_INDEX(boardType).level = ch.getLevel();
 
     sendToChar(ch, "Write your message.  Terminate with a @ on a new line.\r\n\r\n");
-    act("$n starts to write a message.", TRUE, ch, null, null, TO_ROOM);
+    act("$n starts to write a message.", true, ch, null, null, TO_ROOM);
 
     stringWrite(
         ch.desc,
@@ -399,7 +398,7 @@ public final class Boards {
       sendToChar(ch, "You try but fail to understand the holy words.\r\n");
       return (1);
     }
-    act("$n studies the board.", TRUE, ch, null, null, TO_ROOM);
+    act("$n studies the board.", true, ch, null, null, TO_ROOM);
 
     if (numOfMsgs[boardType] == 0) {
       sendToChar(
@@ -589,7 +588,7 @@ public final class Boards {
 
     sendToChar(ch, "Message removed.\r\n");
     buf = Printf.format("$n just removed message %d.", msg);
-    act(buf, FALSE, ch, null, null, TO_ROOM);
+    act(buf, false, ch, null, null, TO_ROOM);
     boardSaveBoard(boardType);
 
     return (1);

@@ -51,8 +51,6 @@ import static com.dukemud.Structs.NUM_WEARS;
 import static com.dukemud.Structs.PULSE_VIOLENCE;
 import static com.dukemud.Structs.THIRST;
 import static com.dukemud.Utils.AN;
-import static com.dukemud.Utils.FALSE;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.log;
 import static com.dukemud.Utils.randNumber;
 import static com.dukemud.Utils.strCmp;
@@ -94,22 +92,22 @@ public final class ActItem {
 
   public static void performPut(CharData ch, ObjData obj, ObjData cont) {
     if (cont.getWeight() + obj.getWeight() > cont.getVal(0)) {
-      Comm.act("$p won't fit in $P.", FALSE, ch, obj, cont, Comm.TO_CHAR);
+      Comm.act("$p won't fit in $P.", false, ch, obj, cont, Comm.TO_CHAR);
     } else if (obj.isExtraFlagged(ObjExtraFlag.NODROP) && cont.inRoom != NOWHERE) {
-      Comm.act("You can't get $p out of your hand.", FALSE, ch, obj, null, Comm.TO_CHAR);
+      Comm.act("You can't get $p out of your hand.", false, ch, obj, null, Comm.TO_CHAR);
     } else {
       objFromChar(obj);
       objToObj(obj, cont);
 
-      Comm.act("$n puts $p in $P.", TRUE, ch, obj, cont, Comm.TO_ROOM);
+      Comm.act("$n puts $p in $P.", true, ch, obj, cont, Comm.TO_ROOM);
 
       /* Yes, I realize this is strange until we have auto-equip on rent. -gg */
       if (obj.isExtraFlagged(ObjExtraFlag.NODROP) && !cont.isExtraFlagged(ObjExtraFlag.NODROP)) {
         cont.setExtraFlag(ObjExtraFlag.NODROP);
         Comm.act(
-            "You get a strange feeling as you put $p in $P.", FALSE, ch, obj, cont, Comm.TO_CHAR);
+            "You get a strange feeling as you put $p in $P.", false, ch, obj, cont, Comm.TO_CHAR);
       } else {
-        Comm.act("You put $p in $P.", FALSE, ch, obj, cont, Comm.TO_CHAR);
+        Comm.act("You put $p in $P.", false, ch, obj, cont, Comm.TO_CHAR);
       }
     }
   }
@@ -165,7 +163,7 @@ public final class ActItem {
       if (cont == null) {
         Comm.sendToChar(ch, "You don't see %s %s here.\r\n", AN(thecont.v), thecont.v);
       } else if (cont.getType() != ItemType.CONTAINER) {
-        Comm.act("$p is not a container.", FALSE, ch, cont, null, Comm.TO_CHAR);
+        Comm.act("$p is not a container.", false, ch, cont, null, Comm.TO_CHAR);
       } else if (cont.isContainerFlagged(ContainerFlag.CLOSED)) {
         Comm.sendToChar(ch, "You'd better open it first!\r\n");
       } else {
@@ -209,13 +207,13 @@ public final class ActItem {
 
   public static boolean canTakeObj(CharData ch, ObjData obj) {
     if (ch.getCarryItems() >= ch.canCarryN()) {
-      Comm.act("$p: you can't carry that many items.", FALSE, ch, obj, null, Comm.TO_CHAR);
+      Comm.act("$p: you can't carry that many items.", false, ch, obj, null, Comm.TO_CHAR);
       return false;
     } else if ((ch.getCarryWeight() + obj.getWeight()) > ch.canCarryW()) {
-      Comm.act("$p: you can't carry that much weight.", FALSE, ch, obj, null, Comm.TO_CHAR);
+      Comm.act("$p: you can't carry that much weight.", false, ch, obj, null, Comm.TO_CHAR);
       return false;
     } else if (!(obj.canWear(ObjWearFlag.TAKE))) {
-      Comm.act("$p: you can't take that!", FALSE, ch, obj, null, Comm.TO_CHAR);
+      Comm.act("$p: you can't take that!", false, ch, obj, null, Comm.TO_CHAR);
       return false;
     }
     return true;
@@ -242,12 +240,12 @@ public final class ActItem {
   public static void performGetFromContainer(CharData ch, ObjData obj, ObjData cont, int mode) {
     if (mode == FIND_OBJ_INV || canTakeObj(ch, obj)) {
       if (ch.getCarryItems() >= ch.canCarryN()) {
-        Comm.act("$p: you can't hold any more items.", FALSE, ch, obj, null, Comm.TO_CHAR);
+        Comm.act("$p: you can't hold any more items.", false, ch, obj, null, Comm.TO_CHAR);
       } else {
         objFromObj(obj);
         objToChar(obj, ch);
-        Comm.act("You get $p from $P.", FALSE, ch, obj, cont, Comm.TO_CHAR);
-        Comm.act("$n gets $p from $P.", TRUE, ch, obj, cont, Comm.TO_ROOM);
+        Comm.act("You get $p from $P.", false, ch, obj, cont, Comm.TO_CHAR);
+        Comm.act("$n gets $p from $P.", true, ch, obj, cont, Comm.TO_ROOM);
         getCheckMoney(ch, obj);
       }
     }
@@ -273,11 +271,11 @@ public final class ActItem {
     String arg = a.v;
 
     if (cont.isContainerFlagged(ContainerFlag.CLOSED)) {
-      Comm.act("$p is closed.", FALSE, ch, cont, null, Comm.TO_CHAR);
+      Comm.act("$p is closed.", false, ch, cont, null, Comm.TO_CHAR);
     } else if (objDotmode == FIND_INDIV) {
       if ((obj = getObjInListVis(ch, arg, null, cont.contains)) == null) {
         String buf = "There doesn't seem to be " + AN(arg) + " " + arg + " in $p.";
-        Comm.act(buf, FALSE, ch, cont, null, Comm.TO_CHAR);
+        Comm.act(buf, false, ch, cont, null, Comm.TO_CHAR);
       } else {
         ObjData objNext;
         while (obj != null && howmany-- != 0) {
@@ -300,10 +298,10 @@ public final class ActItem {
       }
       if (!found) {
         if (objDotmode == FIND_ALL) {
-          Comm.act("$p seems to be empty.", FALSE, ch, cont, null, Comm.TO_CHAR);
+          Comm.act("$p seems to be empty.", false, ch, cont, null, Comm.TO_CHAR);
         } else {
           String buf = "You can't seem to find any " + arg + "s in $p.";
-          Comm.act(buf, FALSE, ch, cont, null, Comm.TO_CHAR);
+          Comm.act(buf, false, ch, cont, null, Comm.TO_CHAR);
         }
       }
     }
@@ -313,8 +311,8 @@ public final class ActItem {
     if (canTakeObj(ch, obj)) {
       objFromRoom(obj);
       objToChar(obj, ch);
-      Comm.act("You get $p.", FALSE, ch, obj, null, Comm.TO_CHAR);
-      Comm.act("$n gets $p.", TRUE, ch, obj, null, Comm.TO_ROOM);
+      Comm.act("You get $p.", false, ch, obj, null, Comm.TO_CHAR);
+      Comm.act("$n gets $p.", true, ch, obj, null, Comm.TO_ROOM);
       getCheckMoney(ch, obj);
       return true;
     }
@@ -407,7 +405,7 @@ public final class ActItem {
         if (cont == null) {
           Comm.sendToChar(ch, "You don't have %s %s.\r\n", AN(arg2), arg2);
         } else if (cont.getType() != ItemType.CONTAINER) {
-          Comm.act("$p is not a container.", FALSE, ch, cont, null, Comm.TO_CHAR);
+          Comm.act("$p is not a container.", false, ch, cont, null, Comm.TO_CHAR);
         } else {
           getFromContainer(ch, cont, a1, mode, amount);
         }
@@ -424,7 +422,7 @@ public final class ActItem {
               getFromContainer(ch, cont, a1, FIND_OBJ_INV, amount);
             } else if (contDotmode == FIND_ALLDOT) {
               found = true;
-              Comm.act("$p is not a container.", FALSE, ch, cont, null, Comm.TO_CHAR);
+              Comm.act("$p is not a container.", false, ch, cont, null, Comm.TO_CHAR);
             }
           }
         }
@@ -435,7 +433,7 @@ public final class ActItem {
               getFromContainer(ch, cont, a1, FIND_OBJ_ROOM, amount);
               found = true;
             } else if (contDotmode == FIND_ALLDOT) {
-              Comm.act("$p is not a container.", FALSE, ch, cont, null, Comm.TO_CHAR);
+              Comm.act("$p is not a container.", false, ch, cont, null, Comm.TO_CHAR);
               found = true;
             }
           }
@@ -467,24 +465,29 @@ public final class ActItem {
               ch, "You throw some gold into the air where it disappears in a puff of smoke!\r\n");
           Comm.act(
               "$n throws some gold into the air where it disappears in a puff of smoke!",
-              FALSE,
+              false,
               ch,
               null,
               null,
               Comm.TO_ROOM);
           objToRoom(obj, RDR);
           Comm.act(
-              "$p suddenly appears in a puff of orange smoke!", 0, null, obj, null, Comm.TO_ROOM);
+              "$p suddenly appears in a puff of orange smoke!",
+              false,
+              null,
+              obj,
+              null,
+              Comm.TO_ROOM);
         } else {
           String buf = "$n drops " + moneyDesc(amount) + ".";
-          Comm.act(buf, TRUE, ch, null, null, Comm.TO_ROOM);
+          Comm.act(buf, true, ch, null, null, Comm.TO_ROOM);
 
           Comm.sendToChar(ch, "You drop some gold.\r\n");
           objToRoom(obj, ch.getInRoom());
         }
       } else {
         String buf = "$n drops " + moneyDesc(amount) + " which disappears in a puff of smoke!";
-        Comm.act(buf, FALSE, ch, null, null, Comm.TO_ROOM);
+        Comm.act(buf, false, ch, null, null, Comm.TO_ROOM);
 
         Comm.sendToChar(ch, "You drop some gold which disappears in a puff of smoke!\r\n");
       }
@@ -504,15 +507,15 @@ public final class ActItem {
 
     if (obj.isExtraFlagged(ObjExtraFlag.NODROP)) {
       buf = "You can't " + sname + " $p, it must be CURSED!";
-      Comm.act(buf, FALSE, ch, obj, null, Comm.TO_CHAR);
+      Comm.act(buf, false, ch, obj, null, Comm.TO_CHAR);
       return (0);
     }
 
     buf = "You " + sname + " $p." + VANISH(mode);
-    Comm.act(buf, FALSE, ch, obj, null, Comm.TO_CHAR);
+    Comm.act(buf, false, ch, obj, null, Comm.TO_CHAR);
 
     buf = "$n " + sname + "s $p." + VANISH(mode);
-    Comm.act(buf, TRUE, ch, obj, null, Comm.TO_ROOM);
+    Comm.act(buf, true, ch, obj, null, Comm.TO_ROOM);
 
     objFromChar(obj);
 
@@ -526,7 +529,7 @@ public final class ActItem {
         return (0);
       case Interpreter.SCMD_DONATE:
         objToRoom(obj, RDR);
-        Comm.act("$p suddenly appears in a puff a smoke!", FALSE, null, obj, null, Comm.TO_ROOM);
+        Comm.act("$p suddenly appears in a puff a smoke!", false, null, obj, null, Comm.TO_ROOM);
         return (0);
       case Interpreter.SCMD_JUNK:
         value = Math.max(1, Math.min(200, obj.getCost() / 16));
@@ -656,29 +659,29 @@ public final class ActItem {
 
     if (amount != 0 && (subcmd == Interpreter.SCMD_JUNK)) {
       Comm.sendToChar(ch, "You have been rewarded by the gods!\r\n");
-      Comm.act("$n has been rewarded by the gods!", TRUE, ch, null, null, Comm.TO_ROOM);
+      Comm.act("$n has been rewarded by the gods!", true, ch, null, null, Comm.TO_ROOM);
       ch.setGold(ch.getGold() + amount);
     }
   }
 
   public static void performGive(CharData ch, CharData vict, ObjData obj) {
     if (obj.isExtraFlagged(ObjExtraFlag.NODROP)) {
-      Comm.act("You can't let go of $p!!  Yeech!", FALSE, ch, obj, null, Comm.TO_CHAR);
+      Comm.act("You can't let go of $p!!  Yeech!", false, ch, obj, null, Comm.TO_CHAR);
       return;
     }
     if (vict.getCarryItems() >= vict.canCarryN()) {
-      Comm.act("$N seems to have $S hands full.", FALSE, ch, null, vict, Comm.TO_CHAR);
+      Comm.act("$N seems to have $S hands full.", false, ch, null, vict, Comm.TO_CHAR);
       return;
     }
     if (obj.getWeight() + vict.getCarryWeight() > vict.canCarryW()) {
-      Comm.act("$E can't carry that much weight.", FALSE, ch, null, vict, Comm.TO_CHAR);
+      Comm.act("$E can't carry that much weight.", false, ch, null, vict, Comm.TO_CHAR);
       return;
     }
     objFromChar(obj);
     objToChar(obj, vict);
-    Comm.act("You give $p to $N.", FALSE, ch, obj, vict, Comm.TO_CHAR);
-    Comm.act("$n gives you $p.", FALSE, ch, obj, vict, Comm.TO_VICT);
-    Comm.act("$n gives $p to $N.", TRUE, ch, obj, vict, Comm.TO_NOTVICT);
+    Comm.act("You give $p to $N.", false, ch, obj, vict, Comm.TO_CHAR);
+    Comm.act("$n gives you $p.", false, ch, obj, vict, Comm.TO_VICT);
+    Comm.act("$n gives $p to $N.", true, ch, obj, vict, Comm.TO_NOTVICT);
   }
 
   /* utility function for give */
@@ -713,10 +716,10 @@ public final class ActItem {
     Comm.sendToChar(ch, "%s", Config.OK);
 
     buf = "$n gives you " + amount + " gold coin" + (amount == 1 ? "" : "s") + ".";
-    Comm.act(buf, FALSE, ch, null, vict, Comm.TO_VICT);
+    Comm.act(buf, false, ch, null, vict, Comm.TO_VICT);
 
     buf = "$n gives " + moneyDesc(amount) + " to $N.";
-    Comm.act(buf, TRUE, ch, null, vict, Comm.TO_NOTVICT);
+    Comm.act(buf, true, ch, null, vict, Comm.TO_NOTVICT);
 
     if (ch.isNpc() || (ch.getLevel() < LVL_GOD)) {
       ch.setGold(ch.getGold() - amount);
@@ -912,7 +915,7 @@ public final class ActItem {
     if ((ch.getCond(DRUNK) > 10) && (ch.getCond(THIRST) > 0)) {
       /* The pig is drunk */
       Comm.sendToChar(ch, "You can't seem to get close enough to your mouth.\r\n");
-      Comm.act("$n tries to drink but misses $s mouth!", TRUE, ch, null, null, Comm.TO_ROOM);
+      Comm.act("$n tries to drink but misses $s mouth!", true, ch, null, null, Comm.TO_ROOM);
       return;
     }
     if ((ch.getCond(FULL) > 20) && (ch.getCond(THIRST) > 0)) {
@@ -925,7 +928,7 @@ public final class ActItem {
     }
     if (subcmd == Interpreter.SCMD_DRINK) {
       String buf = "$n drinks " + temp.getLiquid().displayName() + " from $p.";
-      Comm.act(buf, TRUE, ch, temp, null, Comm.TO_ROOM);
+      Comm.act(buf, true, ch, temp, null, Comm.TO_ROOM);
 
       Comm.sendToChar(ch, "You drink the %s.\r\n", temp.getLiquid().displayName());
 
@@ -936,7 +939,7 @@ public final class ActItem {
       }
 
     } else {
-      Comm.act("$n sips from $p.", TRUE, ch, temp, null, Comm.TO_ROOM);
+      Comm.act("$n sips from $p.", true, ch, temp, null, Comm.TO_ROOM);
       Comm.sendToChar(ch, "It tastes like %s.\r\n", temp.getLiquid().displayName());
       amount = 1;
     }
@@ -967,7 +970,7 @@ public final class ActItem {
     if (temp.getVal(3) != 0) {
       /* The crap was poisoned ! */
       Comm.sendToChar(ch, "Oops, it tasted rather strange!\r\n");
-      Comm.act("$n chokes and utters some strange sounds.", TRUE, ch, null, null, Comm.TO_ROOM);
+      Comm.act("$n chokes and utters some strange sounds.", true, ch, null, null, Comm.TO_ROOM);
 
       af.type = SPELL_POISON;
       af.duration = amount * 3;
@@ -1023,11 +1026,11 @@ public final class ActItem {
       return;
     }
     if (subcmd == Interpreter.SCMD_EAT) {
-      Comm.act("You eat $p.", FALSE, ch, food, null, Comm.TO_CHAR);
-      Comm.act("$n eats $p.", TRUE, ch, food, null, Comm.TO_ROOM);
+      Comm.act("You eat $p.", false, ch, food, null, Comm.TO_CHAR);
+      Comm.act("$n eats $p.", true, ch, food, null, Comm.TO_ROOM);
     } else {
-      Comm.act("You nibble a little bit of $p.", FALSE, ch, food, null, Comm.TO_CHAR);
-      Comm.act("$n tastes a little bit of $p.", TRUE, ch, food, null, Comm.TO_ROOM);
+      Comm.act("You nibble a little bit of $p.", false, ch, food, null, Comm.TO_CHAR);
+      Comm.act("$n tastes a little bit of $p.", true, ch, food, null, Comm.TO_ROOM);
     }
 
     amount = (subcmd == Interpreter.SCMD_EAT ? food.getVal(0) : 1);
@@ -1041,7 +1044,7 @@ public final class ActItem {
     if (food.getVal(3) != 0 && (ch.getLevel() < LVL_IMMORT)) {
       /* The crap was poisoned ! */
       Comm.sendToChar(ch, "Oops, that tasted rather strange!\r\n");
-      Comm.act("$n coughs and utters some strange sounds.", FALSE, ch, null, null, Comm.TO_ROOM);
+      Comm.act("$n coughs and utters some strange sounds.", false, ch, null, null, Comm.TO_ROOM);
 
       af.type = SPELL_POISON;
       af.duration = amount * 2;
@@ -1100,12 +1103,12 @@ public final class ActItem {
         return;
       }
       if (toObj.getType() != ItemType.DRINKCON) {
-        Comm.act("You can't fill $p!", FALSE, ch, toObj, null, Comm.TO_CHAR);
+        Comm.act("You can't fill $p!", false, ch, toObj, null, Comm.TO_CHAR);
         return;
       }
       if (arg2.isEmpty()) {
         /* no 2nd argument */
-        Comm.act("What do you want to fill $p from?", FALSE, ch, toObj, null, Comm.TO_CHAR);
+        Comm.act("What do you want to fill $p from?", false, ch, toObj, null, Comm.TO_CHAR);
         return;
       }
       if ((fromObj = getObjInListVis(ch, arg2, null, game.world[ch.getInRoom()].contents))
@@ -1114,12 +1117,12 @@ public final class ActItem {
         return;
       }
       if (fromObj.getType() != ItemType.FOUNTAIN) {
-        Comm.act("You can't fill something from $p.", FALSE, ch, fromObj, null, Comm.TO_CHAR);
+        Comm.act("You can't fill something from $p.", false, ch, fromObj, null, Comm.TO_CHAR);
         return;
       }
     }
     if (fromObj.getVal(1) == 0) {
-      Comm.act("The $p is empty.", FALSE, ch, fromObj, null, Comm.TO_CHAR);
+      Comm.act("The $p is empty.", false, ch, fromObj, null, Comm.TO_CHAR);
       return;
     }
     if (subcmd == Interpreter.SCMD_POUR) {
@@ -1129,8 +1132,8 @@ public final class ActItem {
         return;
       }
       if (strCmp(arg2, "out") == 0) {
-        Comm.act("$n empties $p.", TRUE, ch, fromObj, null, Comm.TO_ROOM);
-        Comm.act("You empty $p.", FALSE, ch, fromObj, null, Comm.TO_CHAR);
+        Comm.act("$n empties $p.", true, ch, fromObj, null, Comm.TO_ROOM);
+        Comm.act("You empty $p.", false, ch, fromObj, null, Comm.TO_CHAR);
 
         weightChangeObject(fromObj, -fromObj.getVal(1)); /* Empty */
 
@@ -1167,8 +1170,8 @@ public final class ActItem {
     }
 
     if (subcmd == Interpreter.SCMD_FILL) {
-      Comm.act("You gently fill $p from $P.", FALSE, ch, toObj, fromObj, Comm.TO_CHAR);
-      Comm.act("$n gently fills $p from $P.", TRUE, ch, toObj, fromObj, Comm.TO_ROOM);
+      Comm.act("You gently fill $p from $P.", false, ch, toObj, fromObj, Comm.TO_CHAR);
+      Comm.act("$n gently fills $p from $P.", true, ch, toObj, fromObj, Comm.TO_ROOM);
     }
     /* New alias */
     if (toObj.getVal(1) == 0) {
@@ -1223,8 +1226,8 @@ public final class ActItem {
       {"$n grabs $p.", "You grab $p."}
     };
 
-    Comm.act(wearMessages[where.value()][0], TRUE, ch, obj, null, Comm.TO_ROOM);
-    Comm.act(wearMessages[where.value()][1], FALSE, ch, obj, null, Comm.TO_CHAR);
+    Comm.act(wearMessages[where.value()][0], true, ch, obj, null, Comm.TO_ROOM);
+    Comm.act(wearMessages[where.value()][1], false, ch, obj, null, Comm.TO_CHAR);
   }
 
   public static void performWear(CharData ch, ObjData obj, WearPosition where) {
@@ -1265,7 +1268,7 @@ public final class ActItem {
 
     /* first, make sure that the wear position is valid. */
     if (!obj.canWear(wearBitvectors[where.value()])) {
-      Comm.act("You can't wear $p there.", FALSE, ch, obj, null, Comm.TO_CHAR);
+      Comm.act("You can't wear $p there.", false, ch, obj, null, Comm.TO_CHAR);
       return;
     }
     /* for neck, finger, and wrist, try pos 2 if pos 1 is already full */
@@ -1409,7 +1412,7 @@ public final class ActItem {
           if ((where = findEqPos(ch, obj, null)) != null) {
             performWear(ch, obj, where);
           } else {
-            Comm.act("You can't wear $p.", FALSE, ch, obj, null, Comm.TO_CHAR);
+            Comm.act("You can't wear $p.", false, ch, obj, null, Comm.TO_CHAR);
           }
           obj = nextObj;
         }
@@ -1421,7 +1424,7 @@ public final class ActItem {
         if ((where = findEqPos(ch, obj, arg2)) != null) {
           performWear(ch, obj, where);
         } else if (arg2.isEmpty()) {
-          Comm.act("You can't wear $p.", FALSE, ch, obj, null, Comm.TO_CHAR);
+          Comm.act("You can't wear $p.", false, ch, obj, null, Comm.TO_CHAR);
         }
       }
     }
@@ -1483,13 +1486,13 @@ public final class ActItem {
     if ((obj = ch.getEq(pos)) == null) {
       log("SYSERR: perform_remove: bad pos %d passed.", pos.value());
     } else if (obj.isExtraFlagged(ObjExtraFlag.NODROP)) {
-      Comm.act("You can't remove $p, it must be CURSED!", FALSE, ch, obj, null, Comm.TO_CHAR);
+      Comm.act("You can't remove $p, it must be CURSED!", false, ch, obj, null, Comm.TO_CHAR);
     } else if (ch.getCarryItems() >= ch.canCarryN()) {
-      Comm.act("$p: you can't carry that many items!", FALSE, ch, obj, null, Comm.TO_CHAR);
+      Comm.act("$p: you can't carry that many items!", false, ch, obj, null, Comm.TO_CHAR);
     } else {
       objToChar(unequipChar(ch, pos), ch);
-      Comm.act("You stop using $p.", FALSE, ch, obj, null, Comm.TO_CHAR);
-      Comm.act("$n stops using $p.", TRUE, ch, obj, null, Comm.TO_ROOM);
+      Comm.act("You stop using $p.", false, ch, obj, null, Comm.TO_CHAR);
+      Comm.act("$n stops using $p.", true, ch, obj, null, Comm.TO_ROOM);
     }
   }
 

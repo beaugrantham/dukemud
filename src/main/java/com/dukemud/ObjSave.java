@@ -1094,7 +1094,7 @@ public final class ObjSave {
             "$n tells you, 'You can rent for %ld day%s with the gold you have\r\n"
                 + "on hand and in the bank.'\r\n",
             rentDeadline, rentDeadline != 1 ? "s" : "");
-    Comm.act(buf, FALSE, recep, null, ch, Comm.TO_VICT);
+    Comm.act(buf, false, recep, null, ch, Comm.TO_VICT);
   }
 
   public static int crashReportUnrentables(CharData ch, CharData recep, ObjData obj) {
@@ -1106,7 +1106,7 @@ public final class ObjSave {
 
         hasNorents = 1;
         buf = Printf.format("$n tells you, 'You cannot store %s.'", obj.shortDescFor(ch));
-        Comm.act(buf, FALSE, recep, null, ch, Comm.TO_VICT);
+        Comm.act(buf, false, recep, null, ch, Comm.TO_VICT);
       }
       hasNorents += crashReportUnrentables(ch, recep, obj.contains);
       hasNorents += crashReportUnrentables(ch, recep, obj.nextContent);
@@ -1134,7 +1134,7 @@ public final class ObjSave {
               Printf.format(
                   "$n tells you, '%5d coins for %s..'",
                   obj.getRent() * factor, obj.shortDescFor(ch));
-          Comm.act(buf, FALSE, recep, null, ch, Comm.TO_VICT);
+          Comm.act(buf, false, recep, null, ch, Comm.TO_VICT);
         }
       }
       crashReportRent(ch, recep, obj.contains, cost, nitems, display, factor);
@@ -1168,7 +1168,7 @@ public final class ObjSave {
     if (numitems[0] == 0) {
       Comm.act(
           "$n tells you, 'But you are not carrying anything!  Just quit!'",
-          FALSE,
+          false,
           recep,
           null,
           ch,
@@ -1181,25 +1181,25 @@ public final class ObjSave {
       buf =
           Printf.format(
               "$n tells you, 'Sorry, but I cannot store more than %d items.'", Config.maxObjSave);
-      Comm.act(buf, FALSE, recep, null, ch, Comm.TO_VICT);
+      Comm.act(buf, false, recep, null, ch, Comm.TO_VICT);
       return (0);
     }
     if (display != 0) {
       String buf;
 
       buf = Printf.format("$n tells you, 'Plus, my %d coin fee..'", Config.minRentCost * factor);
-      Comm.act(buf, FALSE, recep, null, ch, Comm.TO_VICT);
+      Comm.act(buf, false, recep, null, ch, Comm.TO_VICT);
 
       buf =
           Printf.format(
               "$n tells you, 'For a total of %ld coins%s.'",
               totalcost[0], factor == RENT_FACTOR ? " per day" : "");
-      Comm.act(buf, FALSE, recep, null, ch, Comm.TO_VICT);
+      Comm.act(buf, false, recep, null, ch, Comm.TO_VICT);
 
       if (totalcost[0] > ch.getGold() + ch.getBankGold()) {
         Comm.act(
             "$n tells you, '...which I see you can't afford.'",
-            FALSE,
+            false,
             recep,
             null,
             ch,
@@ -1240,7 +1240,7 @@ public final class ObjSave {
     if (!recep.canSee(ch)) {
       Comm.act(
           "$n says, 'I don't deal with people I can't see!'",
-          FALSE,
+          false,
           recep,
           null,
           null,
@@ -1251,7 +1251,7 @@ public final class ObjSave {
     if (Config.freeRent) {
       Comm.act(
           "$n tells you, 'Rent is free here.  Just quit, and your objects will be saved!'",
-          FALSE,
+          false,
           recep,
           null,
           ch,
@@ -1270,12 +1270,12 @@ public final class ObjSave {
       } else if (mode == CRYO_FACTOR) {
         buf = Printf.format("$n tells you, 'It will cost you %d gold coins to be frozen.'", cost);
       }
-      Comm.act(buf, FALSE, recep, null, ch, Comm.TO_VICT);
+      Comm.act(buf, false, recep, null, ch, Comm.TO_VICT);
 
       if (cost > ch.getGold() + ch.getBankGold()) {
         Comm.act(
             "$n tells you, '...which I see you can't afford.'",
-            FALSE,
+            false,
             recep,
             null,
             ch,
@@ -1289,7 +1289,7 @@ public final class ObjSave {
       if (mode == RENT_FACTOR) {
         Comm.act(
             "$n stores your belongings and helps you into your private chamber.",
-            FALSE,
+            false,
             recep,
             null,
             ch,
@@ -1309,7 +1309,7 @@ public final class ObjSave {
             "$n stores your belongings and helps you into your private chamber.\r\n"
                 + "A white mist appears in the room, chilling you to the bone...\r\n"
                 + "You begin to lose consciousness...",
-            FALSE,
+            false,
             recep,
             null,
             ch,
@@ -1319,13 +1319,13 @@ public final class ObjSave {
         ch.setPlayerFlag(PlayerFlag.CRYO);
       }
 
-      Comm.act("$n helps $N into $S private chamber.", FALSE, ch, null, recep, Comm.TO_NOTVICT);
+      Comm.act("$n helps $N into $S private chamber.", false, ch, null, recep, Comm.TO_NOTVICT);
 
       ch.setLoadRoom(GET_ROOM_VNUM(ch.getInRoom()));
       extractChar(ch); /* It saves. */
     } else {
       crashOfferRent(ch, recep, TRUE, mode);
-      Comm.act("$N gives $n an offer.", FALSE, ch, null, recep, Comm.TO_ROOM);
+      Comm.act("$N gives $n an offer.", false, ch, null, recep, Comm.TO_ROOM);
     }
     return (TRUE);
   }

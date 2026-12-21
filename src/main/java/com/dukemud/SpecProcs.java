@@ -238,7 +238,7 @@ public final class SpecProcs {
         for (k = game.world[ch.getInRoom()].contents;
             k != null;
             k = game.world[ch.getInRoom()].contents) {
-          act("$p vanishes in a puff of smoke!", FALSE, null, k, null, TO_ROOM);
+          act("$p vanishes in a puff of smoke!", false, null, k, null, TO_ROOM);
           extractObj(k);
         }
 
@@ -251,14 +251,14 @@ public final class SpecProcs {
         for (k = game.world[ch.getInRoom()].contents;
             k != null;
             k = game.world[ch.getInRoom()].contents) {
-          act("$p vanishes in a puff of smoke!", FALSE, null, k, null, TO_ROOM);
+          act("$p vanishes in a puff of smoke!", false, null, k, null, TO_ROOM);
           value += MAX(1, MIN(50, k.getCost() / 10));
           extractObj(k);
         }
 
         if (value != 0) {
           sendToChar(ch, "You are awarded for outstanding performance.\r\n");
-          act("$n has been awarded for being a good citizen.", TRUE, ch, null, null, TO_ROOM);
+          act("$n has been awarded for being a good citizen.", true, ch, null, null, TO_ROOM);
 
           if (ch.getLevel() < 3) {
             Limits.gainExp(ch, value);
@@ -305,23 +305,23 @@ public final class SpecProcs {
 
           case 'W':
             ch.setPos(Position.STANDING);
-            act("$n awakens and groans loudly.", FALSE, ch, null, null, TO_ROOM);
+            act("$n awakens and groans loudly.", false, ch, null, null, TO_ROOM);
             break;
 
           case 'S':
             ch.setPos(Position.SLEEPING);
-            act("$n lies down and instantly falls asleep.", FALSE, ch, null, null, TO_ROOM);
+            act("$n lies down and instantly falls asleep.", false, ch, null, null, TO_ROOM);
             break;
 
           case 'a':
-            act("$n says 'Hello Honey!'", FALSE, ch, null, null, TO_ROOM);
-            act("$n smirks.", FALSE, ch, null, null, TO_ROOM);
+            act("$n says 'Hello Honey!'", false, ch, null, null, TO_ROOM);
+            act("$n smirks.", false, ch, null, null, TO_ROOM);
             break;
 
           case 'b':
             act(
                 "$n says 'What a view!  I must get something done about that dump!'",
-                FALSE,
+                false,
                 ch,
                 null,
                 null,
@@ -331,7 +331,7 @@ public final class SpecProcs {
           case 'c':
             act(
                 "$n says 'Vandals!  Youngsters nowadays have no respect for anything!'",
-                FALSE,
+                false,
                 ch,
                 null,
                 null,
@@ -339,15 +339,15 @@ public final class SpecProcs {
             break;
 
           case 'd':
-            act("$n says 'Good day, citizens!'", FALSE, ch, null, null, TO_ROOM);
+            act("$n says 'Good day, citizens!'", false, ch, null, null, TO_ROOM);
             break;
 
           case 'e':
-            act("$n says 'I hereby declare the bazaar open!'", FALSE, ch, null, null, TO_ROOM);
+            act("$n says 'I hereby declare the bazaar open!'", false, ch, null, null, TO_ROOM);
             break;
 
           case 'E':
-            act("$n says 'I hereby declare Midgaard closed!'", FALSE, ch, null, null, TO_ROOM);
+            act("$n says 'I hereby declare Midgaard closed!'", false, ch, null, null, TO_ROOM);
             break;
 
           case 'O':
@@ -389,8 +389,8 @@ public final class SpecProcs {
     }
 
     if (victim.isAwake() && (randNumber(0, ch.getLevel()) == 0)) {
-      act("You discover that $n has $s hands in your wallet.", FALSE, ch, null, victim, TO_VICT);
-      act("$n tries to steal gold from $N.", TRUE, ch, null, victim, TO_NOTVICT);
+      act("You discover that $n has $s hands in your wallet.", false, ch, null, victim, TO_VICT);
+      act("$n tries to steal gold from $N.", true, ch, null, victim, TO_NOTVICT);
     } else {
       /* Steal some gold coins */
       gold = (victim.getGold() * randNumber(1, 10)) / 100;
@@ -414,8 +414,8 @@ public final class SpecProcs {
           return (FALSE);
         }
 
-        act("$n bites $N!", 1, ch, null, ch.getFighting(), TO_NOTVICT);
-        act("$n bites you!", 1, ch, null, ch.getFighting(), TO_VICT);
+        act("$n bites $N!", true, ch, null, ch.getFighting(), TO_NOTVICT);
+        act("$n bites you!", true, ch, null, ch.getFighting(), TO_VICT);
         SpellParser.callMagic(ch, ch.getFighting(), null, SPELL_POISON, ch.getLevel(), CAST_SPELL);
         return (TRUE);
       };
@@ -549,7 +549,7 @@ public final class SpecProcs {
           }
 
           sendToChar(ch, "%s", buf);
-          act(buf2, FALSE, ch, null, null, TO_ROOM);
+          act(buf2, false, ch, null, null, TO_ROOM);
           return (TRUE);
         }
 
@@ -595,7 +595,7 @@ public final class SpecProcs {
             continue;
           }
 
-          act("$n savagely devours a corpse.", FALSE, ch, null, null, TO_ROOM);
+          act("$n savagely devours a corpse.", false, ch, null, null, TO_ROOM);
           for (temp = i.contains; temp != null; temp = nextObj) {
             nextObj = temp.nextContent;
             objFromObj(temp);
@@ -623,7 +623,7 @@ public final class SpecProcs {
           if (i.getType() != ItemType.DRINKCON && i.getCost() >= 15) {
             continue;
           }
-          act("$n picks up some trash.", FALSE, ch, null, null, TO_ROOM);
+          act("$n picks up some trash.", false, ch, null, null, TO_ROOM);
           objFromRoom(i);
           objToChar(i, ch);
           return (TRUE);
@@ -656,7 +656,7 @@ public final class SpecProcs {
           if (!tch.isNpc() && tch.isPlayerFlagged(PlayerFlag.KILLER)) {
             act(
                 "$n screams 'HEY!!!  You're one of those PLAYER KILLERS!!!!!!'",
-                FALSE,
+                false,
                 ch,
                 null,
                 null,
@@ -668,7 +668,7 @@ public final class SpecProcs {
           if (!tch.isNpc() && tch.isPlayerFlagged(PlayerFlag.THIEF)) {
             act(
                 "$n screams 'HEY!!!  You're one of those PLAYER THIEVES!!!!!!'",
-                FALSE,
+                false,
                 ch,
                 null,
                 null,
@@ -693,7 +693,7 @@ public final class SpecProcs {
         if (evil != null && (evil.getFighting()).getAlignment() >= 0) {
           act(
               "$n screams 'PROTECT THE INNOCENT!  BANZAI!  CHARGE!  ARARARAGGGHH!'",
-              FALSE,
+              false,
               ch,
               null,
               null,
@@ -781,7 +781,7 @@ public final class SpecProcs {
           pet.setCarryItems(100);
 
           sendToChar(ch, "May you enjoy your pet.\r\n");
-          act("$n buys $N as a pet.", FALSE, ch, null, pet, TO_ROOM);
+          act("$n buys $N as a pet.", false, ch, null, pet, TO_ROOM);
 
           return (TRUE);
         }
@@ -817,7 +817,7 @@ public final class SpecProcs {
           ch.setGold(ch.getGold() - amount);
           ch.setBankGold(ch.getBankGold() + amount);
           sendToChar(ch, "You deposit %d coins.\r\n", amount);
-          act("$n makes a bank transaction.", TRUE, ch, null, null, TO_ROOM);
+          act("$n makes a bank transaction.", true, ch, null, null, TO_ROOM);
           return (TRUE);
         } else if (Command.is(cmd, "withdraw")) {
           if ((amount = Db.atoi(argument)) <= 0) {
@@ -831,7 +831,7 @@ public final class SpecProcs {
           ch.setGold(ch.getGold() + amount);
           ch.setBankGold(ch.getBankGold() - amount);
           sendToChar(ch, "You withdraw %d coins.\r\n", amount);
-          act("$n makes a bank transaction.", TRUE, ch, null, null, TO_ROOM);
+          act("$n makes a bank transaction.", true, ch, null, null, TO_ROOM);
           return (TRUE);
         } else {
           return (FALSE);

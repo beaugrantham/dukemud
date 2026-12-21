@@ -203,7 +203,7 @@ public final class Magic {
     }
     if (verbose != 0) {
       sendToChar(ch, "A puff of smoke rises from your pack.\r\n");
-      act("A puff of smoke rises from $n's pack.", TRUE, ch, null, null, TO_ROOM);
+      act("A puff of smoke rises from $n's pack.", true, ch, null, null, TO_ROOM);
     }
     return TRUE;
   }
@@ -275,7 +275,7 @@ public final class Magic {
           victim = ch;
           dam = ch.getHit() - 1;
         } else if (victim.isGood()) {
-          act("The gods protect $N.", FALSE, ch, null, victim, TO_CHAR);
+          act("The gods protect $N.", false, ch, null, victim, TO_CHAR);
           return 0;
         }
         break;
@@ -285,7 +285,7 @@ public final class Magic {
           victim = ch;
           dam = ch.getHit() - 1;
         } else if (victim.isEvil()) {
-          act("The gods protect $N.", FALSE, ch, null, victim, TO_CHAR);
+          act("The gods protect $N.", false, ch, null, victim, TO_CHAR);
           return 0;
         }
         break;
@@ -516,7 +516,7 @@ public final class Magic {
 
         if (victim.getPos().isAbove(Position.SLEEPING)) {
           sendToChar(victim, "You feel very sleepy...  Zzzz......\r\n");
-          act("$n goes to sleep.", TRUE, victim, null, null, TO_ROOM);
+          act("$n goes to sleep.", true, victim, null, null, TO_ROOM);
           victim.setPos(Position.SLEEPING);
         }
         break;
@@ -581,10 +581,10 @@ public final class Magic {
     }
 
     if (toVict != null) {
-      act(toVict, FALSE, victim, null, ch, TO_CHAR);
+      act(toVict, false, victim, null, ch, TO_CHAR);
     }
     if (toRoom != null) {
-      act(toRoom, TRUE, victim, null, ch, TO_ROOM);
+      act(toRoom, true, victim, null, ch, TO_ROOM);
     }
   }
 
@@ -713,10 +713,10 @@ public final class Magic {
     }
 
     if (toChar != null) {
-      act(toChar, FALSE, ch, null, null, TO_CHAR);
+      act(toChar, false, ch, null, null, TO_CHAR);
     }
     if (toRoom != null) {
-      act(toRoom, FALSE, ch, null, null, TO_ROOM);
+      act(toRoom, false, ch, null, null, TO_ROOM);
     }
 
     for (tch = game.world[ch.getInRoom()].people; tch != null; tch = nextTch) {
@@ -834,7 +834,7 @@ public final class Magic {
 
       case SPELL_ANIMATE_DEAD:
         if (obj == null || !obj.isCorpse()) {
-          act(magSummonFailMsgs[7], FALSE, ch, null, null, TO_CHAR);
+          act(magSummonFailMsgs[7], false, ch, null, null, TO_CHAR);
           return;
         }
         handleCorpse = true;
@@ -870,7 +870,7 @@ public final class Magic {
         mob.setPcName(ch.getName());
         mob.player.setShortDescr(ch.getName());
       }
-      act(magSummonMsgs[msg], FALSE, ch, null, mob, TO_ROOM);
+      act(magSummonMsgs[msg], false, ch, null, mob, TO_ROOM);
       addFollower(mob, ch);
     }
     if (handleCorpse) {
@@ -959,10 +959,10 @@ public final class Magic {
 
     Handler.affectFromChar(victim, spell);
     if (toVict != null) {
-      act(toVict, FALSE, victim, null, ch, TO_CHAR);
+      act(toVict, false, victim, null, ch, TO_CHAR);
     }
     if (toRoom != null) {
-      act(toRoom, TRUE, victim, null, ch, TO_ROOM);
+      act(toRoom, true, victim, null, ch, TO_ROOM);
     }
   }
 
@@ -1029,12 +1029,12 @@ public final class Magic {
     if (toChar == null) {
       sendToChar(ch, "%s", Config.NOEFFECT);
     } else {
-      act(toChar, TRUE, ch, obj, null, TO_CHAR);
+      act(toChar, true, ch, obj, null, TO_CHAR);
     }
 
     /* C also has a to_room message here, but no spell ever sets one. */
     if (toChar != null) {
-      act(toChar, TRUE, ch, obj, null, TO_ROOM);
+      act(toChar, true, ch, obj, null, TO_ROOM);
     }
   }
 
@@ -1062,7 +1062,7 @@ public final class Magic {
       return;
     }
     Handler.objToChar(tobj, ch);
-    act("$n creates $p.", FALSE, ch, tobj, null, TO_ROOM);
-    act("You create $p.", FALSE, ch, tobj, null, TO_CHAR);
+    act("$n creates $p.", false, ch, tobj, null, TO_ROOM);
+    act("You create $p.", false, ch, tobj, null, TO_CHAR);
   }
 }

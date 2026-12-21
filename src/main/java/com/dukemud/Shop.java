@@ -876,7 +876,7 @@ public final class Shop {
     tempstr = sn(timesMessage(ch.carrying, null, bought), MAX_INPUT_LENGTH);
 
     tempbuf = sn(Printf.format("$n buys %s.", tempstr), MAX_INPUT_LENGTH);
-    act(tempbuf, FALSE, ch, obj, null, TO_ROOM);
+    act(tempbuf, false, ch, obj, null, TO_ROOM);
 
     tempbuf =
         sn(
@@ -1089,7 +1089,7 @@ public final class Shop {
 
     tempstr = sn(timesMessage(null, name, sold), MAX_INPUT_LENGTH);
     tempbuf = sn(Printf.format("$n sells %s.", tempstr), MAX_INPUT_LENGTH);
-    act(tempbuf, FALSE, ch, obj, null, TO_ROOM);
+    act(tempbuf, false, ch, obj, null, TO_ROOM);
 
     tempbuf =
         sn(
@@ -1317,7 +1317,7 @@ public final class Shop {
           String argm;
 
           argm = sn(Printf.format("$N shouts '%s'", MSG_NO_STEAL_HERE), MAX_INPUT_LENGTH);
-          act(argm, FALSE, ch, null, keeper, TO_CHAR);
+          act(argm, false, ch, null, keeper, TO_CHAR);
 
           ActSocial.doAction(keeper, ch.getName(), cmdSlap, 0);
           return (TRUE);

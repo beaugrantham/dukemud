@@ -30,7 +30,6 @@ import static com.dukemud.Structs.MAX_OBJ_AFFECT;
 import static com.dukemud.Structs.MAX_STRING_LENGTH;
 import static com.dukemud.Structs.NOWHERE;
 import static com.dukemud.Utils.BRF;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.UPPER;
 import static com.dukemud.Utils.addFollower;
@@ -89,7 +88,7 @@ public final class SpellFns {
           obj.setVal(1, obj.getVal(1) + water);
           ActItem.nameToDrinkcon(obj, Liquid.WATER);
           ActItem.weightChangeObject(obj, water);
-          act("$p is filled.", FALSE, ch, obj, null, TO_CHAR);
+          act("$p is filled.", false, ch, obj, null, TO_CHAR);
         }
       }
     }
@@ -100,10 +99,10 @@ public final class SpellFns {
       return;
     }
 
-    act("$n disappears.", TRUE, victim, null, null, TO_ROOM);
+    act("$n disappears.", true, victim, null, null, TO_ROOM);
     Handler.charFromRoom(victim);
     Handler.charToRoom(victim, game.rMortalStartRoom);
-    act("$n appears in the middle of the room.", TRUE, victim, null, null, TO_ROOM);
+    act("$n appears in the middle of the room.", true, victim, null, null, TO_ROOM);
     ActInformative.lookAtRoom(victim, false);
   }
 
@@ -118,10 +117,10 @@ public final class SpellFns {
       toRoom = randNumber(0, game.topOfWorld);
     } while (game.world[toRoom].isFlagged(RoomFlag.PRIVATE, RoomFlag.DEATH, RoomFlag.GODROOM));
 
-    act("$n slowly fades out of existence and is gone.", FALSE, victim, null, null, TO_ROOM);
+    act("$n slowly fades out of existence and is gone.", false, victim, null, null, TO_ROOM);
     Handler.charFromRoom(victim);
     Handler.charToRoom(victim, toRoom);
-    act("$n slowly fades into existence.", FALSE, victim, null, null, TO_ROOM);
+    act("$n slowly fades into existence.", false, victim, null, null, TO_ROOM);
     ActInformative.lookAtRoom(victim, false);
   }
 
@@ -143,7 +142,7 @@ public final class SpellFns {
             "As the words escape your lips and $N travels\r\n"
                 + "through time and space towards you, you realize that $E is\r\n"
                 + "aggressive and might harm you, so you wisely send $M back.",
-            FALSE,
+            false,
             ch,
             null,
             victim,
@@ -181,13 +180,13 @@ public final class SpellFns {
       return;
     }
 
-    act("$n disappears suddenly.", TRUE, victim, null, null, TO_ROOM);
+    act("$n disappears suddenly.", true, victim, null, null, TO_ROOM);
 
     Handler.charFromRoom(victim);
     Handler.charToRoom(victim, ch.getInRoom());
 
-    act("$n arrives suddenly.", TRUE, victim, null, null, TO_ROOM);
-    act("$n has summoned you!", FALSE, ch, null, victim, TO_VICT);
+    act("$n arrives suddenly.", true, victim, null, null, TO_ROOM);
+    act("$n has summoned you!", false, ch, null, victim, TO_VICT);
     ActInformative.lookAtRoom(victim, false);
   }
 
@@ -280,7 +279,7 @@ public final class SpellFns {
       af.flags(Flags.of(AffectFlag.CHARM));
       Handler.affectToChar(victim, af);
 
-      act("Isn't $n just such a nice fellow?", FALSE, ch, null, victim, TO_VICT);
+      act("Isn't $n just such a nice fellow?", false, ch, null, victim, TO_VICT);
       if (victim.isNpc()) {
         victim.removeMobFlag(MobFlag.SPEC);
       }
@@ -466,12 +465,12 @@ public final class SpellFns {
 
     if (ch.isGood()) {
       obj.setExtraFlag(ObjExtraFlag.ANTI_EVIL);
-      act("$p glows blue.", FALSE, ch, obj, null, TO_CHAR);
+      act("$p glows blue.", false, ch, obj, null, TO_CHAR);
     } else if (ch.isEvil()) {
       obj.setExtraFlag(ObjExtraFlag.ANTI_GOOD);
-      act("$p glows red.", FALSE, ch, obj, null, TO_CHAR);
+      act("$p glows red.", false, ch, obj, null, TO_CHAR);
     } else {
-      act("$p glows yellow.", FALSE, ch, obj, null, TO_CHAR);
+      act("$p glows yellow.", false, ch, obj, null, TO_CHAR);
     }
   }
 
@@ -485,9 +484,9 @@ public final class SpellFns {
         }
       } else {
         if (victim.isAffectFlagged(AffectFlag.POISON)) {
-          act("You sense that $E is poisoned.", FALSE, ch, null, victim, TO_CHAR);
+          act("You sense that $E is poisoned.", false, ch, null, victim, TO_CHAR);
         } else {
-          act("You sense that $E is healthy.", FALSE, ch, null, victim, TO_CHAR);
+          act("You sense that $E is healthy.", false, ch, null, victim, TO_CHAR);
         }
       }
     }
@@ -498,9 +497,9 @@ public final class SpellFns {
         case FOUNTAIN:
         case FOOD:
           if (obj.getVal(3) != 0) {
-            act("You sense that $p has been contaminated.", FALSE, ch, obj, null, TO_CHAR);
+            act("You sense that $p has been contaminated.", false, ch, obj, null, TO_CHAR);
           } else {
-            act("You sense that $p is safe for consumption.", FALSE, ch, obj, null, TO_CHAR);
+            act("You sense that $p is safe for consumption.", false, ch, obj, null, TO_CHAR);
           }
           break;
         default:

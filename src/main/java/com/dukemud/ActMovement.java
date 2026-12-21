@@ -40,7 +40,6 @@ import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.GET_ROOM_VNUM;
 import static com.dukemud.Utils.IS_SET;
 import static com.dukemud.Utils.SECT;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.UPPER;
 import static com.dukemud.Utils.addFollower;
 import static com.dukemud.Utils.circleFollow;
@@ -122,7 +121,7 @@ public final class ActMovement {
         && ch.master != null
         && ch.getInRoom() == ch.master.getInRoom()) {
       Comm.sendToChar(ch, "The thought of leaving your master makes you weep.\r\n");
-      Comm.act("$n bursts into tears.", FALSE, ch, null, null, Comm.TO_ROOM);
+      Comm.act("$n bursts into tears.", false, ch, null, null, Comm.TO_ROOM);
       return false;
     }
 
@@ -178,14 +177,14 @@ public final class ActMovement {
 
     if (!ch.isAffectFlagged(AffectFlag.SNEAK)) {
       String buf2 = Printf.format("$n leaves %s.", dir.displayName());
-      Comm.act(buf2, TRUE, ch, null, null, Comm.TO_ROOM);
+      Comm.act(buf2, true, ch, null, null, Comm.TO_ROOM);
     }
     wasIn = ch.getInRoom();
     charFromRoom(ch);
     charToRoom(ch, game.world[wasIn].exit(dir).toRoom);
 
     if (!ch.isAffectFlagged(AffectFlag.SNEAK)) {
-      Comm.act("$n has arrived.", TRUE, ch, null, null, Comm.TO_ROOM);
+      Comm.act("$n has arrived.", true, ch, null, null, Comm.TO_ROOM);
     }
 
     if (ch.desc != null) {
@@ -230,7 +229,7 @@ public final class ActMovement {
         next = k.next;
         if ((k.follower.getInRoom() == wasIn)
             && (k.follower.getPos().isAtLeast(Position.STANDING))) {
-          Comm.act("You follow $N.\r\n", FALSE, k.follower, null, ch, Comm.TO_CHAR);
+          Comm.act("You follow $N.\r\n", false, k.follower, null, ch, Comm.TO_CHAR);
           performMove(k.follower, dir, 1);
         }
       }
@@ -443,7 +442,7 @@ public final class ActMovement {
                 obj != null ? "" : "the ",
                 obj != null ? "$p" : ch.exit(door).keyword != null ? "$F" : "door");
     if (obj == null || obj.inRoom != NOWHERE) {
-      Comm.act(buf, FALSE, ch, obj, obj != null ? null : ch.exit(door).keyword, Comm.TO_ROOM);
+      Comm.act(buf, false, ch, obj, obj != null ? null : ch.exit(door).keyword, Comm.TO_ROOM);
     }
 
     /* Notify the other room */
@@ -540,7 +539,7 @@ public final class ActMovement {
     if ((o != null) || (door != null)) {
       keynum = DOOR_KEY(ch, o, door);
       if (!(DOOR_IS_OPENABLE(ch, o, door))) {
-        Comm.act("You can't $F that!", FALSE, ch, null, cmdDoor[subcmd], Comm.TO_CHAR);
+        Comm.act("You can't $F that!", false, ch, null, cmdDoor[subcmd], Comm.TO_CHAR);
       } else if (!DOOR_IS_OPEN(ch, o, door) && IS_SET(flagsDoor[subcmd], NEED_OPEN)) {
         Comm.sendToChar(ch, "But it's already closed!\r\n");
       } else if (!DOOR_IS_CLOSED(ch, o, door) && IS_SET(flagsDoor[subcmd], NEED_CLOSED)) {
@@ -621,13 +620,13 @@ public final class ActMovement {
         break;
       case SITTING:
         Comm.sendToChar(ch, "You stand up.\r\n");
-        Comm.act("$n clambers to $s feet.", TRUE, ch, null, null, Comm.TO_ROOM);
+        Comm.act("$n clambers to $s feet.", true, ch, null, null, Comm.TO_ROOM);
         /* Will be sitting after a successful bash and may still be fighting. */
         ch.setPos(ch.getFighting() != null ? Position.FIGHTING : Position.STANDING);
         break;
       case RESTING:
         Comm.sendToChar(ch, "You stop resting, and stand up.\r\n");
-        Comm.act("$n stops resting, and clambers on $s feet.", TRUE, ch, null, null, Comm.TO_ROOM);
+        Comm.act("$n stops resting, and clambers on $s feet.", true, ch, null, null, Comm.TO_ROOM);
         ch.setPos(Position.STANDING);
         break;
       case SLEEPING:
@@ -640,7 +639,7 @@ public final class ActMovement {
         Comm.sendToChar(ch, "You stop floating around, and put your feet on the ground.\r\n");
         Comm.act(
             "$n stops floating around, and puts $s feet on the ground.",
-            TRUE,
+            true,
             ch,
             null,
             null,
@@ -654,7 +653,7 @@ public final class ActMovement {
     switch (ch.getPos()) {
       case STANDING:
         Comm.sendToChar(ch, "You sit down.\r\n");
-        Comm.act("$n sits down.", FALSE, ch, null, null, Comm.TO_ROOM);
+        Comm.act("$n sits down.", false, ch, null, null, Comm.TO_ROOM);
         ch.setPos(Position.SITTING);
         break;
       case SITTING:
@@ -662,7 +661,7 @@ public final class ActMovement {
         break;
       case RESTING:
         Comm.sendToChar(ch, "You stop resting, and sit up.\r\n");
-        Comm.act("$n stops resting.", TRUE, ch, null, null, Comm.TO_ROOM);
+        Comm.act("$n stops resting.", true, ch, null, null, Comm.TO_ROOM);
         ch.setPos(Position.SITTING);
         break;
       case SLEEPING:
@@ -673,7 +672,7 @@ public final class ActMovement {
         break;
       default:
         Comm.sendToChar(ch, "You stop floating around, and sit down.\r\n");
-        Comm.act("$n stops floating around, and sits down.", TRUE, ch, null, null, Comm.TO_ROOM);
+        Comm.act("$n stops floating around, and sits down.", true, ch, null, null, Comm.TO_ROOM);
         ch.setPos(Position.SITTING);
         break;
     }
@@ -683,12 +682,12 @@ public final class ActMovement {
     switch (ch.getPos()) {
       case STANDING:
         Comm.sendToChar(ch, "You sit down and rest your tired bones.\r\n");
-        Comm.act("$n sits down and rests.", TRUE, ch, null, null, Comm.TO_ROOM);
+        Comm.act("$n sits down and rests.", true, ch, null, null, Comm.TO_ROOM);
         ch.setPos(Position.RESTING);
         break;
       case SITTING:
         Comm.sendToChar(ch, "You rest your tired bones.\r\n");
-        Comm.act("$n rests.", TRUE, ch, null, null, Comm.TO_ROOM);
+        Comm.act("$n rests.", true, ch, null, null, Comm.TO_ROOM);
         ch.setPos(Position.RESTING);
         break;
       case RESTING:
@@ -702,7 +701,7 @@ public final class ActMovement {
         break;
       default:
         Comm.sendToChar(ch, "You stop floating around, and stop to rest your tired bones.\r\n");
-        Comm.act("$n stops floating around, and rests.", FALSE, ch, null, null, Comm.TO_ROOM);
+        Comm.act("$n stops floating around, and rests.", false, ch, null, null, Comm.TO_ROOM);
         ch.setPos(Position.SITTING);
         break;
     }
@@ -714,7 +713,7 @@ public final class ActMovement {
       case SITTING:
       case RESTING:
         Comm.sendToChar(ch, "You go to sleep.\r\n");
-        Comm.act("$n lies down and falls asleep.", TRUE, ch, null, null, Comm.TO_ROOM);
+        Comm.act("$n lies down and falls asleep.", true, ch, null, null, Comm.TO_ROOM);
         ch.setPos(Position.SLEEPING);
         break;
       case SLEEPING:
@@ -726,7 +725,7 @@ public final class ActMovement {
       default:
         Comm.sendToChar(ch, "You stop floating around, and lie down to sleep.\r\n");
         Comm.act(
-            "$n stops floating around, and lie down to sleep.", TRUE, ch, null, null, Comm.TO_ROOM);
+            "$n stops floating around, and lie down to sleep.", true, ch, null, null, Comm.TO_ROOM);
         ch.setPos(Position.SLEEPING);
         break;
     }
@@ -746,14 +745,14 @@ public final class ActMovement {
       } else if (vict == ch) {
         self = true;
       } else if (vict.isAwake()) {
-        Comm.act("$E is already awake.", FALSE, ch, null, vict, Comm.TO_CHAR);
+        Comm.act("$E is already awake.", false, ch, null, vict, Comm.TO_CHAR);
       } else if (vict.isAffectFlagged(AffectFlag.SLEEP)) {
-        Comm.act("You can't wake $M up!", FALSE, ch, null, vict, Comm.TO_CHAR);
+        Comm.act("You can't wake $M up!", false, ch, null, vict, Comm.TO_CHAR);
       } else if (vict.getPos().isBelow(Position.SLEEPING)) {
-        Comm.act("$E's in pretty bad shape!", FALSE, ch, null, vict, Comm.TO_CHAR);
+        Comm.act("$E's in pretty bad shape!", false, ch, null, vict, Comm.TO_CHAR);
       } else {
-        Comm.act("You wake $M up.", FALSE, ch, null, vict, Comm.TO_CHAR);
-        Comm.act("You are awakened by $n.", FALSE, vict, null, ch, Comm.TO_VICT | Comm.TO_SLEEP);
+        Comm.act("You wake $M up.", false, ch, null, vict, Comm.TO_CHAR);
+        Comm.act("You are awakened by $n.", false, vict, null, ch, Comm.TO_VICT | Comm.TO_SLEEP);
         vict.setPos(Position.SITTING);
       }
       if (!self) {
@@ -766,7 +765,7 @@ public final class ActMovement {
       Comm.sendToChar(ch, "You are already awake...\r\n");
     } else {
       Comm.sendToChar(ch, "You awaken, and sit up.\r\n");
-      Comm.act("$n awakens.", TRUE, ch, null, null, Comm.TO_ROOM);
+      Comm.act("$n awakens.", true, ch, null, null, Comm.TO_ROOM);
       ch.setPos(Position.SITTING);
     }
   }
@@ -788,11 +787,11 @@ public final class ActMovement {
     }
 
     if (ch.master == leader) {
-      Comm.act("You are already following $M.", FALSE, ch, null, leader, Comm.TO_CHAR);
+      Comm.act("You are already following $M.", false, ch, null, leader, Comm.TO_CHAR);
       return;
     }
     if (ch.isAffectFlagged(AffectFlag.CHARM) && (ch.master != null)) {
-      Comm.act("But you only feel like following $N!", FALSE, ch, null, ch.master, Comm.TO_CHAR);
+      Comm.act("But you only feel like following $N!", false, ch, null, ch.master, Comm.TO_CHAR);
     } else {
       /* Not Charmed follow person */
       if (leader == ch) {
