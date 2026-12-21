@@ -487,7 +487,7 @@ public final class Utils {
   }
 
   public static TimeInfoData age(CharData ch) {
-    TimeInfoData playerAge = mudTimePassed(time(0), ch.player.getTime().getBirth());
+    TimeInfoData playerAge = mudTimePassed(time(0), ch.getPlayer().getTime().getBirth());
 
     playerAge.setYear(playerAge.getYear() + 17); /* All players start at 17 */
 
@@ -872,11 +872,11 @@ public final class Utils {
    * inside this method (0 = this method).
    */
   public static PlayerSpecialData checkPlayerSpecial(CharData ch, String var, int callerDepth) {
-    if (ch.playerSpecials == game.dummyMob) {
+    if (ch.getPlayerSpecials() == game.dummyMob) {
       StackTraceElement e = new Throwable().getStackTrace()[callerDepth];
       log("SYSERR: Mob using '" + var + "' at " + e.getFileName() + ":" + e.getLineNumber() + ".");
     }
-    return ch.playerSpecials;
+    return ch.getPlayerSpecials();
   }
 
   /* SPELL_ROUTINES(spl) -- (spell_info[spl].routines) is added with spell_parser.c */

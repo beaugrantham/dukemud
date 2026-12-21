@@ -692,48 +692,48 @@ public final class PlayerClass {
       }
     }
 
-    ch.realAbils.setStrAdd(0);
+    ch.getRealAbils().setStrAdd(0);
 
     switch (ch.getCharClass()) {
       case MAGIC_USER:
-        ch.realAbils.setIntel(table[0]);
-        ch.realAbils.setWis(table[1]);
-        ch.realAbils.setDex(table[2]);
-        ch.realAbils.setStr(table[3]);
-        ch.realAbils.setCon(table[4]);
-        ch.realAbils.setCha(table[5]);
+        ch.getRealAbils().setIntel(table[0]);
+        ch.getRealAbils().setWis(table[1]);
+        ch.getRealAbils().setDex(table[2]);
+        ch.getRealAbils().setStr(table[3]);
+        ch.getRealAbils().setCon(table[4]);
+        ch.getRealAbils().setCha(table[5]);
         break;
       case CLERIC:
-        ch.realAbils.setWis(table[0]);
-        ch.realAbils.setIntel(table[1]);
-        ch.realAbils.setStr(table[2]);
-        ch.realAbils.setDex(table[3]);
-        ch.realAbils.setCon(table[4]);
-        ch.realAbils.setCha(table[5]);
+        ch.getRealAbils().setWis(table[0]);
+        ch.getRealAbils().setIntel(table[1]);
+        ch.getRealAbils().setStr(table[2]);
+        ch.getRealAbils().setDex(table[3]);
+        ch.getRealAbils().setCon(table[4]);
+        ch.getRealAbils().setCha(table[5]);
         break;
       case THIEF:
-        ch.realAbils.setDex(table[0]);
-        ch.realAbils.setStr(table[1]);
-        ch.realAbils.setCon(table[2]);
-        ch.realAbils.setIntel(table[3]);
-        ch.realAbils.setWis(table[4]);
-        ch.realAbils.setCha(table[5]);
+        ch.getRealAbils().setDex(table[0]);
+        ch.getRealAbils().setStr(table[1]);
+        ch.getRealAbils().setCon(table[2]);
+        ch.getRealAbils().setIntel(table[3]);
+        ch.getRealAbils().setWis(table[4]);
+        ch.getRealAbils().setCha(table[5]);
         break;
       case WARRIOR:
-        ch.realAbils.setStr(table[0]);
-        ch.realAbils.setDex(table[1]);
-        ch.realAbils.setCon(table[2]);
-        ch.realAbils.setWis(table[3]);
-        ch.realAbils.setIntel(table[4]);
-        ch.realAbils.setCha(table[5]);
-        if (ch.realAbils.getStr() == 18) {
-          ch.realAbils.setStrAdd(Utils.randNumber(0, 100));
+        ch.getRealAbils().setStr(table[0]);
+        ch.getRealAbils().setDex(table[1]);
+        ch.getRealAbils().setCon(table[2]);
+        ch.getRealAbils().setWis(table[3]);
+        ch.getRealAbils().setIntel(table[4]);
+        ch.getRealAbils().setCha(table[5]);
+        if (ch.getRealAbils().getStr() == 18) {
+          ch.getRealAbils().setStrAdd(Utils.randNumber(0, 100));
         }
         break;
       default:
         break;
     }
-    ch.affAbils = Db.copyAbils(ch.realAbils); /* C struct copy */
+    ch.setAffAbils(Db.copyAbils(ch.getRealAbils())); /* C struct copy */
   }
 
   /* Some initializations for characters, including initial skills */

@@ -773,9 +773,9 @@ public final class SpecProcs {
             nb =
                 Printf.format(
                     "%sA small sign on a chain around the neck says 'My name is %s'\r\n",
-                    pet.player.getDescription(), petName);
+                    pet.getPlayer().getDescription(), petName);
             /* free(pet->player.description); don't free the prototype! */
-            pet.player.setDescription(strlcpyCopy(nb, MAX_STRING_LENGTH));
+            pet.getPlayer().setDescription(strlcpyCopy(nb, MAX_STRING_LENGTH));
           }
           charToRoom(pet, ch.getInRoom());
           addFollower(pet, ch);

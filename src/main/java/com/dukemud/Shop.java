@@ -1284,7 +1284,7 @@ public final class Shop {
         int shopNr;
 
         for (shopNr = 0; shopNr <= game.topShop; shopNr++) {
-          if (SHOP_KEEPER(shopNr) == keeper.nr) {
+          if (SHOP_KEEPER(shopNr) == keeper.getMobRnum()) {
             break;
           }
         }

@@ -196,9 +196,9 @@ public final class Handler {
         break;
 
       case AGE:
-        ch.player
+        ch.getPlayer()
             .getTime()
-            .setBirth(ch.player.getTime().getBirth() - ((long) mod * SECS_PER_MUD_YEAR));
+            .setBirth(ch.getPlayer().getTime().getBirth() - ((long) mod * SECS_PER_MUD_YEAR));
         break;
 
       case CHAR_WEIGHT:
@@ -289,7 +289,7 @@ public final class Handler {
       affectModify(ch, af.getLocation(), af.getModifier(), af.flags(), false);
     }
 
-    ch.affAbils = Db.copyAbils(ch.realAbils);
+    ch.setAffAbils(Db.copyAbils(ch.getRealAbils()));
 
     for (i = 0; i < NUM_WEARS; i++) {
       if (ch.getEq(i) != null) {

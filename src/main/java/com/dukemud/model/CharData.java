@@ -44,22 +44,22 @@ import com.dukemud.type.WearPosition;
 
 /* ================== Structure for player/non-player ===================== */
 public class CharData {
-  public int pfilepos; /* playerfile pos   */
-  public int nr; /* Mob's rnum   */
+  private int pfilepos; /* playerfile pos   */
+  private int nr; /* Mob's rnum   */
   private int inRoom; /* Location (real room number)   */
   private int wasInRoom; /* location for linkdead people  */
   private int wait; /* wait for how many loops   */
 
-  public CharPlayerData player = new CharPlayerData(); /* Normal data                   */
-  public CharAbilityData realAbils = new CharAbilityData(); /* Abilities without modifiers   */
-  public CharAbilityData affAbils = new CharAbilityData(); /* Abils with spells/stones/etc  */
-  public CharPointData points = new CharPointData(); /* Points                        */
-  public CharSpecialData charSpecials = new CharSpecialData(); /* PC/NPC specials   */
-  public PlayerSpecialData playerSpecials; /* PC specials   */
-  public MobSpecialData mobSpecials = new MobSpecialData(); /* NPC specials   */
+  private CharPlayerData player = new CharPlayerData(); /* Normal data                   */
+  private CharAbilityData realAbils = new CharAbilityData(); /* Abilities without modifiers   */
+  private CharAbilityData affAbils = new CharAbilityData(); /* Abils with spells/stones/etc  */
+  private CharPointData points = new CharPointData(); /* Points                        */
+  private CharSpecialData charSpecials = new CharSpecialData(); /* PC/NPC specials   */
+  private PlayerSpecialData playerSpecials; /* PC specials   */
+  private MobSpecialData mobSpecials = new MobSpecialData(); /* NPC specials   */
 
   private AffectedType affected; /* affected by what spells       */
-  public ObjData[] equipment = new ObjData[NUM_WEARS]; /* Equipment array               */
+  private ObjData[] equipment = new ObjData[NUM_WEARS]; /* Equipment array               */
 
   private ObjData carrying; /* Head of list                  */
   private DescriptorData desc; /* NULL for mobiles              */
@@ -562,6 +562,83 @@ public class CharData {
   /** C: GET_PASSWD (assigned) */
   public void setPasswd(String value) {
     player.setPasswd(value);
+  }
+
+  /** C: ch->player (name, description, class, sex ...) */
+  public CharPlayerData getPlayer() {
+    return player;
+  }
+
+  public void setPlayer(CharPlayerData value) {
+    this.player = value;
+  }
+
+  /** C: ch->real_abils (abilities without modifiers) */
+  public CharAbilityData getRealAbils() {
+    return realAbils;
+  }
+
+  public void setRealAbils(CharAbilityData value) {
+    this.realAbils = value;
+  }
+
+  /** C: ch->aff_abils (abilities with spells and items) */
+  public CharAbilityData getAffAbils() {
+    return affAbils;
+  }
+
+  public void setAffAbils(CharAbilityData value) {
+    this.affAbils = value;
+  }
+
+  /** C: ch->points (hit, mana, move, gold, exp ...) */
+  public CharPointData getPoints() {
+    return points;
+  }
+
+  public void setPoints(CharPointData value) {
+    this.points = value;
+  }
+
+  /** C: ch->char_specials (PC and NPC specials) */
+  public CharSpecialData getCharSpecials() {
+    return charSpecials;
+  }
+
+  public void setCharSpecials(CharSpecialData value) {
+    this.charSpecials = value;
+  }
+
+  /** C: ch->player_specials (PC only) */
+  public PlayerSpecialData getPlayerSpecials() {
+    return playerSpecials;
+  }
+
+  public void setPlayerSpecials(PlayerSpecialData value) {
+    this.playerSpecials = value;
+  }
+
+  /** C: ch->mob_specials (NPC only) */
+  public MobSpecialData getMobSpecials() {
+    return mobSpecials;
+  }
+
+  public void setMobSpecials(MobSpecialData value) {
+    this.mobSpecials = value;
+  }
+
+  /** C: ch->equipment, the whole NUM_WEARS array (most callers use getEquipment(slot)). */
+  public ObjData[] getEquipment() {
+    return equipment;
+  }
+
+  public void setEquipment(ObjData[] value) {
+    this.equipment = value;
+  }
+
+  /** C: ch->nr (set when a mobile is created). */
+  public void setMobRnum(int value) {
+    nr = value;
   }
 
   /** C: GET_PFILEPOS */
