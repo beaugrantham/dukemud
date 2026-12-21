@@ -36,7 +36,6 @@ import static com.dukemud.Structs.NOTHING;
 import static com.dukemud.Structs.NOWHERE;
 import static com.dukemud.Structs.NUM_WEARS;
 import static com.dukemud.Utils.AN;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.GET_ROOM_VNUM;
 import static com.dukemud.Utils.IS_SET;
 import static com.dukemud.Utils.SECT;
@@ -103,7 +102,7 @@ public final class ActMovement {
    *   1 : If succes.
    *   0 : If fail
    */
-  public static boolean doSimpleMove(CharData ch, Direction dir, int needSpecialsCheck) {
+  public static boolean doSimpleMove(CharData ch, Direction dir, boolean needSpecialsCheck) {
     int wasIn;
     int needMovement;
 
@@ -111,8 +110,7 @@ public final class ActMovement {
      * Check for special routines (North is 1 in command list, but 0 here) Note
      * -- only check if following; this avoids 'double spec-proc' bug
      */
-    if (needSpecialsCheck != 0
-        && Interpreter.special(ch, CommandRegistry.get(dir.value() + 1), "")) {
+    if (needSpecialsCheck && Interpreter.special(ch, CommandRegistry.get(dir.value() + 1), "")) {
       return false;
     }
 
@@ -141,7 +139,7 @@ public final class ActMovement {
             / 2;
 
     if (ch.getMove() < needMovement && !ch.isNpc()) {
-      if (needSpecialsCheck != 0 && ch.master != null) {
+      if (needSpecialsCheck && ch.master != null) {
         Comm.sendToChar(ch, "You are too exhausted to follow.\r\n");
       } else {
         Comm.sendToChar(ch, "You are too exhausted.\r\n");
@@ -200,7 +198,7 @@ public final class ActMovement {
     return true;
   }
 
-  public static boolean performMove(CharData ch, Direction dir, int needSpecialsCheck) {
+  public static boolean performMove(CharData ch, Direction dir, boolean needSpecialsCheck) {
     int wasIn;
     FollowType k;
     FollowType next;
@@ -230,7 +228,7 @@ public final class ActMovement {
         if ((k.follower.getInRoom() == wasIn)
             && (k.follower.getPos().isAtLeast(Position.STANDING))) {
           Comm.act("You follow $N.\r\n", false, k.follower, null, ch, Comm.TO_CHAR);
-          performMove(k.follower, dir, 1);
+          performMove(k.follower, dir, true);
         }
       }
       return true;
@@ -246,7 +244,7 @@ public final class ActMovement {
      * It cannot be done in perform_move because perform_move is called
      * by other functions which do not require the remapping.
      */
-    performMove(ch, Direction.fromValue(subcmd - 1), 0);
+    performMove(ch, Direction.fromValue(subcmd - 1), false);
   }
 
   public static Direction findDoor(CharData ch, String type, String dir, String cmdname) {
@@ -254,7 +252,7 @@ public final class ActMovement {
 
     if (!dir.isEmpty()) {
       /* a direction was specified */
-      if ((door = Direction.fromValue(Interpreter.searchBlock(dir, Direction.NAMES, FALSE)))
+      if ((door = Direction.fromValue(Interpreter.searchBlock(dir, Direction.NAMES, false)))
           == null) {
         /* Partial Match */
         Comm.sendToChar(ch, "That's not a direction.\r\n");
@@ -568,7 +566,7 @@ public final class ActMovement {
         if (ch.exit(door) != null) {
           if (ch.exit(door).keyword != null) {
             if (strCmp(ch.exit(door).keyword, buf.toString()) == 0) {
-              performMove(ch, door, 1);
+              performMove(ch, door, true);
               return;
             }
           }
@@ -584,7 +582,7 @@ public final class ActMovement {
           if (ch.exit(door).toRoom != NOWHERE) {
             if (!ch.exit(door).isFlagged(ExitFlag.CLOSED)
                 && game.world[ch.exit(door).toRoom].isFlagged(RoomFlag.INDOORS)) {
-              performMove(ch, door, 1);
+              performMove(ch, door, true);
               return;
             }
           }
@@ -603,7 +601,7 @@ public final class ActMovement {
           if (ch.exit(door).toRoom != NOWHERE) {
             if (!ch.exit(door).isFlagged(ExitFlag.CLOSED)
                 && !game.world[ch.exit(door).toRoom].isFlagged(RoomFlag.INDOORS)) {
-              performMove(ch, door, 1);
+              performMove(ch, door, true);
               return;
             }
           }

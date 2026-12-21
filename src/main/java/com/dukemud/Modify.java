@@ -35,7 +35,7 @@ public final class Modify {
       Utils.mudlog(
           Utils.BRF,
           Structs.LVL_IMMORT,
-          Utils.TRUE,
+          true,
           "SYSERR: string_write: I don't understand special data.");
     }
 
@@ -216,7 +216,7 @@ public final class Modify {
     Utils.mudlog(
         Utils.BRF,
         Structs.LVL_IMMORT,
-        Utils.TRUE,
+        true,
         "%s changed %s's %s to %d.",
         ch.getName(),
         vict.getName(),
@@ -319,7 +319,7 @@ public final class Modify {
   }
 
   /* The call that gets the paging ball rolling... */
-  public static void pageString(DescriptorData d, String str, int keepInternal) {
+  public static void pageString(DescriptorData d, String str, boolean keepInternal) {
     String actbuf = "";
 
     if (d == null) {
@@ -333,7 +333,7 @@ public final class Modify {
     d.showstrCount = countPages(str);
     d.showstrVector = new String[d.showstrCount];
 
-    if (keepInternal != 0) {
+    if (keepInternal) {
       d.showstrHead = str; /* strdup(): Java strings are immutable */
       paginateString(d.showstrHead, d);
     } else {

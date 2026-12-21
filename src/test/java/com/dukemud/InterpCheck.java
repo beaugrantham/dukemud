@@ -69,7 +69,9 @@ public class InterpCheck {
     String[] list = {"north", "east", "south", "west", "up", "down", "\n"};
     String[] t = {"north", "NORTH", "no", "n", "e", "", "!north", "dow", "downx", "w", "zzz"};
     for (String s : t) {
-      p("search_block %s exact=%d inexact=%d", s, searchBlock(s, list, 1), searchBlock(s, list, 0));
+      p(
+          "search_block %s exact=%d inexact=%d",
+          s, searchBlock(s, list, true), searchBlock(s, list, false));
     }
     String[] d = {"no dollars", "a$$b", "$$$", "$$$$", "x$y$$z", "", "$", "end$$"};
     for (String s : d) {

@@ -27,10 +27,8 @@ import static com.dukemud.Structs.NOWHERE;
 import static com.dukemud.Structs.THIRST;
 import static com.dukemud.Utils.BRF;
 import static com.dukemud.Utils.CMP;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.MAX;
 import static com.dukemud.Utils.MIN;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.age;
 import static com.dukemud.Utils.coreDump;
 import static com.dukemud.Utils.mudlog;
@@ -72,7 +70,7 @@ public final class Limits {
               Db.IMMLIST_FILE,
               (int) ProcessHandle.current().pid());
 
-      mudlog(CMP, LVL_IMMORT, FALSE, "Initiating autowiz.");
+      mudlog(CMP, LVL_IMMORT, false, "Initiating autowiz.");
       try {
         new ProcessBuilder("sh", "-c", buf)
             .directory(CFile.cwd != null ? new java.io.File(CFile.cwd) : null)
@@ -113,7 +111,7 @@ public final class Limits {
         mudlog(
             BRF,
             MAX(LVL_IMMORT, ch.getInvisLevel()),
-            TRUE,
+            true,
             "%s advanced %d level%s to level %d.",
             ch.getName(),
             numLevels,
@@ -160,7 +158,7 @@ public final class Limits {
         mudlog(
             BRF,
             MAX(LVL_IMMORT, ch.getInvisLevel()),
-            TRUE,
+            true,
             "%s advanced %d level%s to level %d.",
             ch.getName(),
             numLevels,
@@ -389,7 +387,7 @@ public final class Limits {
         } else {
           ObjSave.crashIdlesave(ch);
         }
-        mudlog(CMP, LVL_GOD, TRUE, "%s force-rented and extracted (idle).", ch.getName());
+        mudlog(CMP, LVL_GOD, true, "%s force-rented and extracted (idle).", ch.getName());
         Handler.extractChar(ch);
       }
     }

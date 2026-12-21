@@ -58,7 +58,6 @@ import static com.dukemud.Structs.PASSES_PER_SEC;
 import static com.dukemud.Structs.PULSE_ZONE;
 import static com.dukemud.Utils.CAP;
 import static com.dukemud.Utils.CMP;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.GET_ROOM_VNUM;
 import static com.dukemud.Utils.LOWER;
 import static com.dukemud.Utils.MAX;
@@ -66,7 +65,6 @@ import static com.dukemud.Utils.MIN;
 import static com.dukemud.Utils.NRM;
 import static com.dukemud.Utils.READ_SIZE;
 import static com.dukemud.Utils.SECS_PER_REAL_HOUR;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.UPPER;
 import static com.dukemud.Utils.dice;
 import static com.dukemud.Utils.exit;
@@ -2143,11 +2141,11 @@ public final class Db {
 
   public static void logZoneError(int zone, int cmdNo, String message) {
     ResetCom ZCMD = game.zoneTable[zone].cmd[cmdNo];
-    mudlog(NRM, LVL_GOD, TRUE, "SYSERR: zone file: %s", message);
+    mudlog(NRM, LVL_GOD, true, "SYSERR: zone file: %s", message);
     mudlog(
         NRM,
         LVL_GOD,
-        TRUE,
+        true,
         "SYSERR: ...offending cmd: '%c' cmd in zone #%d, line %d",
         ZCMD.command,
         game.zoneTable[zone].number,
@@ -2190,7 +2188,7 @@ public final class Db {
                   space >= 0 ? obj.getName().substring(space + 1) : obj.getName(),
                   MAX_INPUT_LENGTH);
 
-          if (searchBlock(onealias, Liquid.KEYWORDS, TRUE) < 0 && (error = true)) {
+          if (searchBlock(onealias, Liquid.KEYWORDS, true) < 0 && (error = true)) {
             log(
                 "SYSERR: Object #%d (%s) doesn't have drink type as last alias. (%s)",
                 obj.getVnum(), obj.getShortDescription(), obj.getName());
@@ -2641,7 +2639,7 @@ public final class Db {
       if (game.zoneTable[updateU.zoneToReset].resetMode == 2 || isEmpty(updateU.zoneToReset)) {
         resetZone(updateU.zoneToReset);
         mudlog(
-            CMP, LVL_GOD, FALSE, "Auto zone reset: %s", game.zoneTable[updateU.zoneToReset].name);
+            CMP, LVL_GOD, false, "Auto zone reset: %s", game.zoneTable[updateU.zoneToReset].name);
         /* dequeue */
         if (updateU == game.resetQ.head) {
           game.resetQ.head = game.resetQ.head.next;

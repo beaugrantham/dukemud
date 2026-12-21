@@ -25,7 +25,6 @@ import static com.dukemud.Structs.MAX_NAME_LENGTH;
 import static com.dukemud.Utils.LOWER;
 import static com.dukemud.Utils.MAX;
 import static com.dukemud.Utils.NRM;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.asctime;
 import static com.dukemud.Utils.getLine;
 import static com.dukemud.Utils.log;
@@ -231,7 +230,7 @@ public final class Ban {
     mudlog(
         NRM,
         MAX(LVL_GOD, ch.getInvisLevel()),
-        TRUE,
+        true,
         "%s has banned %s for %s players.",
         ch.getName(),
         ssite,
@@ -280,7 +279,7 @@ public final class Ban {
     mudlog(
         NRM,
         MAX(LVL_GOD, ch.getInvisLevel()),
-        TRUE,
+        true,
         "%s removed the %s-player ban on %s.",
         ch.getName(),
         banTypes[banNode.type],

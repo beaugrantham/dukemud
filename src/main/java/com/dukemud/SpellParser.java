@@ -121,9 +121,7 @@ import static com.dukemud.Structs.LVL_IMPL;
 import static com.dukemud.Structs.NUM_CLASSES;
 import static com.dukemud.Structs.NUM_WEARS;
 import static com.dukemud.Structs.PULSE_VIOLENCE;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.IS_SET;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.log;
 import static com.dukemud.Utils.randNumber;
 import static com.dukemud.Utils.strlcpyCopy;
@@ -155,7 +153,7 @@ public final class SpellParser {
     public int manaChange;
     public int[] minLevel = new int[NUM_CLASSES];
     public int routines;
-    public int violent;
+    public boolean violent;
     public int targets;
     public String name;
     public String wearOffMsg;
@@ -239,7 +237,7 @@ public final class SpellParser {
       int manaChange,
       Position minpos,
       int targets,
-      int violent,
+      boolean violent,
       int routines,
       String wearoff) {
     int i;
@@ -269,14 +267,14 @@ public final class SpellParser {
     spellInfo[spl].manaChange = 0;
     spellInfo[spl].minPosition = Position.DEAD;
     spellInfo[spl].targets = 0;
-    spellInfo[spl].violent = 0;
+    spellInfo[spl].violent = false;
     spellInfo[spl].routines = 0;
     spellInfo[spl].name = unusedSpellname;
   }
 
-  /* #define skillo(skill, name) spello(skill, name, 0, 0, 0, 0, 0, 0, 0, NULL); */
+  /* #define skillo(skill, name) spello(skill, name, 0, 0, 0, 0, 0, false, 0, NULL); */
   private static void skillo(int skill, String name) {
-    spello(skill, name, 0, 0, 0, Position.DEAD, 0, 0, 0, null);
+    spello(skill, name, 0, 0, 0, Position.DEAD, 0, false, 0, null);
   }
 
   /* Assign the spells on boot up */
@@ -297,7 +295,7 @@ public final class SpellParser {
         3,
         Position.STANDING,
         TAR_OBJ_ROOM,
-        FALSE,
+        false,
         MAG_SUMMONS,
         null);
 
@@ -309,7 +307,7 @@ public final class SpellParser {
         3,
         Position.FIGHTING,
         TAR_CHAR_ROOM,
-        FALSE,
+        false,
         MAG_AFFECTS,
         "You feel less protected.");
 
@@ -321,7 +319,7 @@ public final class SpellParser {
         3,
         Position.STANDING,
         TAR_CHAR_ROOM | TAR_OBJ_INV,
-        FALSE,
+        false,
         MAG_AFFECTS | MAG_ALTER_OBJS,
         "You feel less righteous.");
 
@@ -333,7 +331,7 @@ public final class SpellParser {
         1,
         Position.STANDING,
         TAR_CHAR_ROOM | TAR_NOT_SELF,
-        FALSE,
+        false,
         MAG_AFFECTS,
         "You feel a cloak of blindness dissolve.");
 
@@ -345,7 +343,7 @@ public final class SpellParser {
         3,
         Position.FIGHTING,
         TAR_CHAR_ROOM | TAR_FIGHT_VICT,
-        TRUE,
+        true,
         MAG_DAMAGE,
         null);
 
@@ -357,7 +355,7 @@ public final class SpellParser {
         3,
         Position.FIGHTING,
         TAR_CHAR_ROOM | TAR_FIGHT_VICT,
-        TRUE,
+        true,
         MAG_DAMAGE,
         null);
 
@@ -369,7 +367,7 @@ public final class SpellParser {
         2,
         Position.FIGHTING,
         TAR_CHAR_ROOM | TAR_NOT_SELF,
-        TRUE,
+        true,
         MAG_MANUAL,
         "You feel more self-confident.");
 
@@ -381,7 +379,7 @@ public final class SpellParser {
         3,
         Position.FIGHTING,
         TAR_CHAR_ROOM | TAR_FIGHT_VICT,
-        TRUE,
+        true,
         MAG_DAMAGE | MAG_AFFECTS,
         "You feel your strength return.");
 
@@ -393,7 +391,7 @@ public final class SpellParser {
         5,
         Position.STANDING,
         TAR_SELF_ONLY,
-        FALSE,
+        false,
         MAG_SUMMONS,
         null);
 
@@ -405,7 +403,7 @@ public final class SpellParser {
         3,
         Position.FIGHTING,
         TAR_CHAR_ROOM | TAR_FIGHT_VICT,
-        TRUE,
+        true,
         MAG_DAMAGE,
         null);
 
@@ -417,7 +415,7 @@ public final class SpellParser {
         5,
         Position.STANDING,
         TAR_IGNORE,
-        FALSE,
+        false,
         MAG_MANUAL,
         null);
 
@@ -429,7 +427,7 @@ public final class SpellParser {
         4,
         Position.STANDING,
         TAR_IGNORE,
-        FALSE,
+        false,
         MAG_CREATIONS,
         null);
 
@@ -441,7 +439,7 @@ public final class SpellParser {
         4,
         Position.STANDING,
         TAR_OBJ_INV | TAR_OBJ_EQUIP,
-        FALSE,
+        false,
         MAG_MANUAL,
         null);
 
@@ -453,7 +451,7 @@ public final class SpellParser {
         2,
         Position.STANDING,
         TAR_CHAR_ROOM,
-        FALSE,
+        false,
         MAG_UNAFFECTS,
         null);
 
@@ -465,7 +463,7 @@ public final class SpellParser {
         2,
         Position.FIGHTING,
         TAR_CHAR_ROOM,
-        FALSE,
+        false,
         MAG_POINTS,
         null);
 
@@ -477,7 +475,7 @@ public final class SpellParser {
         2,
         Position.FIGHTING,
         TAR_CHAR_ROOM,
-        FALSE,
+        false,
         MAG_POINTS,
         null);
 
@@ -489,7 +487,7 @@ public final class SpellParser {
         2,
         Position.STANDING,
         TAR_CHAR_ROOM | TAR_OBJ_INV,
-        TRUE,
+        true,
         MAG_AFFECTS | MAG_ALTER_OBJS,
         "You feel more optimistic.");
 
@@ -501,7 +499,7 @@ public final class SpellParser {
         2,
         Position.STANDING,
         TAR_CHAR_ROOM | TAR_SELF_ONLY,
-        FALSE,
+        false,
         MAG_AFFECTS,
         "You feel less aware.");
 
@@ -513,7 +511,7 @@ public final class SpellParser {
         2,
         Position.STANDING,
         TAR_CHAR_ROOM | TAR_SELF_ONLY,
-        FALSE,
+        false,
         MAG_AFFECTS,
         "Your eyes stop tingling.");
 
@@ -525,7 +523,7 @@ public final class SpellParser {
         2,
         Position.STANDING,
         TAR_CHAR_ROOM | TAR_SELF_ONLY,
-        FALSE,
+        false,
         MAG_AFFECTS,
         "The detect magic wears off.");
 
@@ -537,7 +535,7 @@ public final class SpellParser {
         1,
         Position.STANDING,
         TAR_CHAR_ROOM | TAR_OBJ_INV | TAR_OBJ_ROOM,
-        FALSE,
+        false,
         MAG_MANUAL,
         "The detect poison wears off.");
 
@@ -549,7 +547,7 @@ public final class SpellParser {
         3,
         Position.FIGHTING,
         TAR_CHAR_ROOM | TAR_FIGHT_VICT,
-        TRUE,
+        true,
         MAG_DAMAGE,
         null);
 
@@ -561,7 +559,7 @@ public final class SpellParser {
         3,
         Position.FIGHTING,
         TAR_CHAR_ROOM | TAR_FIGHT_VICT,
-        TRUE,
+        true,
         MAG_DAMAGE,
         null);
 
@@ -573,7 +571,7 @@ public final class SpellParser {
         3,
         Position.FIGHTING,
         TAR_IGNORE,
-        TRUE,
+        true,
         MAG_AREAS,
         null);
 
@@ -585,7 +583,7 @@ public final class SpellParser {
         10,
         Position.STANDING,
         TAR_OBJ_INV,
-        FALSE,
+        false,
         MAG_MANUAL,
         null);
 
@@ -597,7 +595,7 @@ public final class SpellParser {
         1,
         Position.FIGHTING,
         TAR_CHAR_ROOM | TAR_FIGHT_VICT,
-        TRUE,
+        true,
         MAG_DAMAGE | MAG_MANUAL,
         null);
 
@@ -609,7 +607,7 @@ public final class SpellParser {
         2,
         Position.STANDING,
         TAR_IGNORE,
-        FALSE,
+        false,
         MAG_GROUPS,
         null);
 
@@ -621,7 +619,7 @@ public final class SpellParser {
         2,
         Position.FIGHTING,
         TAR_CHAR_ROOM | TAR_FIGHT_VICT,
-        TRUE,
+        true,
         MAG_DAMAGE,
         null);
 
@@ -633,7 +631,7 @@ public final class SpellParser {
         5,
         Position.STANDING,
         TAR_IGNORE,
-        FALSE,
+        false,
         MAG_GROUPS,
         null);
 
@@ -645,7 +643,7 @@ public final class SpellParser {
         3,
         Position.FIGHTING,
         TAR_CHAR_ROOM | TAR_FIGHT_VICT,
-        TRUE,
+        true,
         MAG_DAMAGE,
         null);
 
@@ -657,7 +655,7 @@ public final class SpellParser {
         3,
         Position.FIGHTING,
         TAR_CHAR_ROOM,
-        FALSE,
+        false,
         MAG_POINTS | MAG_UNAFFECTS,
         null);
 
@@ -669,7 +667,7 @@ public final class SpellParser {
         1,
         Position.STANDING,
         TAR_CHAR_ROOM | TAR_SELF_ONLY,
-        FALSE,
+        false,
         MAG_AFFECTS,
         "Your night vision seems to fade.");
 
@@ -681,7 +679,7 @@ public final class SpellParser {
         1,
         Position.STANDING,
         TAR_CHAR_ROOM | TAR_OBJ_INV | TAR_OBJ_ROOM,
-        FALSE,
+        false,
         MAG_AFFECTS | MAG_ALTER_OBJS,
         "You feel yourself exposed.");
 
@@ -693,7 +691,7 @@ public final class SpellParser {
         1,
         Position.FIGHTING,
         TAR_CHAR_ROOM | TAR_FIGHT_VICT,
-        TRUE,
+        true,
         MAG_DAMAGE,
         null);
 
@@ -705,7 +703,7 @@ public final class SpellParser {
         1,
         Position.STANDING,
         TAR_OBJ_WORLD,
-        FALSE,
+        false,
         MAG_MANUAL,
         null);
 
@@ -717,7 +715,7 @@ public final class SpellParser {
         3,
         Position.FIGHTING,
         TAR_CHAR_ROOM | TAR_FIGHT_VICT,
-        TRUE,
+        true,
         MAG_DAMAGE,
         null);
 
@@ -729,7 +727,7 @@ public final class SpellParser {
         3,
         Position.STANDING,
         TAR_CHAR_ROOM | TAR_NOT_SELF | TAR_OBJ_INV,
-        TRUE,
+        true,
         MAG_AFFECTS | MAG_ALTER_OBJS,
         "You feel less sick.");
 
@@ -741,7 +739,7 @@ public final class SpellParser {
         3,
         Position.STANDING,
         TAR_CHAR_ROOM | TAR_SELF_ONLY,
-        FALSE,
+        false,
         MAG_AFFECTS,
         "You feel less protected.");
 
@@ -753,7 +751,7 @@ public final class SpellParser {
         5,
         Position.STANDING,
         TAR_CHAR_ROOM | TAR_OBJ_INV | TAR_OBJ_EQUIP,
-        FALSE,
+        false,
         MAG_UNAFFECTS | MAG_ALTER_OBJS,
         null);
 
@@ -765,7 +763,7 @@ public final class SpellParser {
         4,
         Position.STANDING,
         TAR_CHAR_ROOM | TAR_OBJ_INV | TAR_OBJ_ROOM,
-        FALSE,
+        false,
         MAG_UNAFFECTS | MAG_ALTER_OBJS,
         null);
 
@@ -777,7 +775,7 @@ public final class SpellParser {
         5,
         Position.STANDING,
         TAR_CHAR_ROOM,
-        FALSE,
+        false,
         MAG_AFFECTS,
         "The white aura around your body fades.");
 
@@ -789,7 +787,7 @@ public final class SpellParser {
         2,
         Position.STANDING,
         TAR_CHAR_ROOM | TAR_SELF_ONLY,
-        FALSE,
+        false,
         MAG_AFFECTS,
         "You feel less aware of your surroundings.");
 
@@ -801,7 +799,7 @@ public final class SpellParser {
         3,
         Position.FIGHTING,
         TAR_CHAR_ROOM | TAR_FIGHT_VICT,
-        TRUE,
+        true,
         MAG_DAMAGE,
         null);
 
@@ -813,7 +811,7 @@ public final class SpellParser {
         5,
         Position.STANDING,
         TAR_CHAR_ROOM,
-        TRUE,
+        true,
         MAG_AFFECTS,
         "You feel less tired.");
 
@@ -825,7 +823,7 @@ public final class SpellParser {
         1,
         Position.STANDING,
         TAR_CHAR_ROOM,
-        FALSE,
+        false,
         MAG_AFFECTS,
         "You feel weaker.");
 
@@ -837,7 +835,7 @@ public final class SpellParser {
         3,
         Position.STANDING,
         TAR_CHAR_WORLD | TAR_NOT_SELF,
-        FALSE,
+        false,
         MAG_MANUAL,
         null);
 
@@ -849,7 +847,7 @@ public final class SpellParser {
         3,
         Position.STANDING,
         TAR_CHAR_ROOM,
-        FALSE,
+        false,
         MAG_MANUAL,
         null);
 
@@ -861,7 +859,7 @@ public final class SpellParser {
         2,
         Position.STANDING,
         TAR_CHAR_ROOM,
-        FALSE,
+        false,
         MAG_AFFECTS,
         "Your feet seem less buoyant.");
 
@@ -873,7 +871,7 @@ public final class SpellParser {
         2,
         Position.FIGHTING,
         TAR_CHAR_ROOM,
-        FALSE,
+        false,
         MAG_MANUAL,
         null);
 
@@ -887,7 +885,7 @@ public final class SpellParser {
         0,
         Position.DEAD,
         TAR_CHAR_ROOM | TAR_OBJ_INV | TAR_OBJ_ROOM,
-        FALSE,
+        false,
         MAG_MANUAL,
         null);
 
@@ -896,14 +894,14 @@ public final class SpellParser {
      * Values for the 'breath' spells are filled in assuming a dragon's breath.
      */
 
-    spello(SPELL_FIRE_BREATH, "fire breath", 0, 0, 0, Position.SITTING, TAR_IGNORE, TRUE, 0, null);
+    spello(SPELL_FIRE_BREATH, "fire breath", 0, 0, 0, Position.SITTING, TAR_IGNORE, true, 0, null);
 
-    spello(SPELL_GAS_BREATH, "gas breath", 0, 0, 0, Position.SITTING, TAR_IGNORE, TRUE, 0, null);
+    spello(SPELL_GAS_BREATH, "gas breath", 0, 0, 0, Position.SITTING, TAR_IGNORE, true, 0, null);
 
     spello(
-        SPELL_FROST_BREATH, "frost breath", 0, 0, 0, Position.SITTING, TAR_IGNORE, TRUE, 0, null);
+        SPELL_FROST_BREATH, "frost breath", 0, 0, 0, Position.SITTING, TAR_IGNORE, true, 0, null);
 
-    spello(SPELL_ACID_BREATH, "acid breath", 0, 0, 0, Position.SITTING, TAR_IGNORE, TRUE, 0, null);
+    spello(SPELL_ACID_BREATH, "acid breath", 0, 0, 0, Position.SITTING, TAR_IGNORE, true, 0, null);
 
     spello(
         SPELL_LIGHTNING_BREATH,
@@ -913,7 +911,7 @@ public final class SpellParser {
         0,
         Position.SITTING,
         TAR_IGNORE,
-        TRUE,
+        true,
         0,
         null);
 
@@ -1105,7 +1103,7 @@ public final class SpellParser {
       return 0;
     }
     if (game.world[caster.getInRoom()].isFlagged(RoomFlag.PEACEFUL)
-        && (SINFO.violent != 0 || IS_SET(SINFO.routines, MAG_DAMAGE))) {
+        && (SINFO.violent || IS_SET(SINFO.routines, MAG_DAMAGE))) {
       Comm.sendToChar(
           caster, "A flash of white light fills the room, dispelling your violent magic!\r\n");
       Comm.act(
@@ -1581,7 +1579,7 @@ public final class SpellParser {
         }
       }
       /* if no target specified, and the spell isn't violent, default to self */
-      if (!target && IS_SET(SINFO.targets, TAR_CHAR_ROOM) && SINFO.violent == 0) {
+      if (!target && IS_SET(SINFO.targets, TAR_CHAR_ROOM) && !SINFO.violent) {
         tch = ch;
         target = true;
       }
@@ -1596,7 +1594,7 @@ public final class SpellParser {
       }
     }
 
-    if (target && (tch == ch) && SINFO.violent != 0) {
+    if (target && (tch == ch) && SINFO.violent) {
       Comm.sendToChar(
           ch, "You shouldn't cast that on yourself -- could be bad for your health!\r\n");
       return;
@@ -1620,7 +1618,7 @@ public final class SpellParser {
       if (mana > 0) {
         ch.setMana(Math.max(0, Math.min(ch.getMaxMana(), ch.getMana() - (mana / 2))));
       }
-      if (SINFO.violent != 0 && tch != null && tch.isNpc()) {
+      if (SINFO.violent && tch != null && tch.isNpc()) {
         Fight.hit(tch, ch, TYPE_UNDEFINED);
       }
     } else {

@@ -772,7 +772,7 @@ public final class PlayerClass {
     Utils.mudlog(
         Utils.BRF,
         Math.max(Structs.LVL_IMMORT, ch.getInvisLevel()),
-        Utils.TRUE,
+        true,
         "%s advanced to level %d",
         ch.getName(),
         ch.getLevel());

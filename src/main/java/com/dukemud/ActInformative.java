@@ -52,14 +52,12 @@ import static com.dukemud.Structs.NOWHERE;
 import static com.dukemud.Structs.NUM_WEARS;
 import static com.dukemud.Structs.THIRST;
 import static com.dukemud.Utils.AN;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.GET_ROOM_VNUM;
 import static com.dukemud.Utils.IS_DARK;
 import static com.dukemud.Utils.LOWER;
 import static com.dukemud.Utils.ONOFF;
 import static com.dukemud.Utils.SECS_PER_MUD_HOUR;
 import static com.dukemud.Utils.SECS_PER_REAL_MIN;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.UPPER;
 import static com.dukemud.Utils.YESNO;
 import static com.dukemud.Utils.age;
@@ -127,7 +125,7 @@ public final class ActInformative {
                   > MAX_NOTE_LENGTH + 63) /* snprintf(notebuf, sizeof(notebuf)) */ {
                 notebuf = notebuf.substring(0, MAX_NOTE_LENGTH + 63);
               }
-              Modify.pageString(ch.desc, notebuf, TRUE);
+              Modify.pageString(ch.desc, notebuf, true);
             } else {
               Comm.sendToChar(ch, "It's blank.\r\n");
             }
@@ -174,7 +172,7 @@ public final class ActInformative {
     }
   }
 
-  public static void listObjToChar(ObjData list, CharData ch, int mode, int show) {
+  public static void listObjToChar(ObjData list, CharData ch, int mode, boolean show) {
     ObjData i;
     boolean found = false;
 
@@ -184,7 +182,7 @@ public final class ActInformative {
         found = true;
       }
     }
-    if (!found && show != 0) {
+    if (!found && show) {
       Comm.sendToChar(ch, " Nothing.\r\n");
     }
   }
@@ -485,7 +483,7 @@ public final class ActInformative {
 
     /* now list characters & objects */
     Comm.sendToChar(ch, "%s", CCGRN(ch, cNRM));
-    listObjToChar(game.world[ch.getInRoom()].contents, ch, SHOW_OBJ_LONG, FALSE);
+    listObjToChar(game.world[ch.getInRoom()].contents, ch, SHOW_OBJ_LONG, false);
     Comm.sendToChar(ch, "%s", CCYEL(ch, cNRM));
     listCharToChar(game.world[ch.getInRoom()].people, ch);
     Comm.sendToChar(ch, "%s", CCNRM(ch, cNRM));
@@ -545,7 +543,7 @@ public final class ActInformative {
               break;
           }
 
-          listObjToChar(obj[0].contains, ch, SHOW_OBJ_SHORT, TRUE);
+          listObjToChar(obj[0].contains, ch, SHOW_OBJ_SHORT, true);
         }
       } else {
         /* item must be a fountain or drink container */
@@ -637,7 +635,7 @@ public final class ActInformative {
     /* Does the argument match an extra desc in the room? */
     if ((desc = findExdesc(arg, game.world[ch.getInRoom()].getExDescription())) != null
         && ++i == fnum) {
-      Modify.pageString(ch.desc, desc, FALSE);
+      Modify.pageString(ch.desc, desc, false);
       return;
     }
 
@@ -718,7 +716,7 @@ public final class ActInformative {
         lookInObj(ch, arg2.toString());
       }
       /* did the char type 'look <direction>?' */
-      else if ((lookDir = Direction.fromValue(Interpreter.searchBlock(arg, Direction.NAMES, FALSE)))
+      else if ((lookDir = Direction.fromValue(Interpreter.searchBlock(arg, Direction.NAMES, false)))
           != null) {
         lookInDirection(ch, lookDir);
       } else if (Interpreter.isAbbrev(arg.toString(), "at")) {
@@ -773,7 +771,7 @@ public final class ActInformative {
 
   public static void doInventory(CharData ch, String argument, Command cmd, int subcmd) {
     Comm.sendToChar(ch, "You are carrying:\r\n");
-    listObjToChar(ch.carrying, ch, SHOW_OBJ_SHORT, TRUE);
+    listObjToChar(ch.carrying, ch, SHOW_OBJ_SHORT, true);
   }
 
   public static void doEquipment(CharData ch, String argument, Command cmd, int subcmd) {
@@ -1030,7 +1028,7 @@ public final class ActInformative {
     argument = Interpreter.skipSpaces(argument);
 
     if (argument.isEmpty()) {
-      Modify.pageString(ch.desc, game.help, 0);
+      Modify.pageString(ch.desc, game.help, false);
       return;
     }
     if (game.helpTable == null) {
@@ -1054,7 +1052,7 @@ public final class ActInformative {
             && ((chk = strnCmp(argument, game.helpTable[mid - 1].keyword, minlen)) == 0)) {
           mid--;
         }
-        Modify.pageString(ch.desc, game.helpTable[mid].entry, 0);
+        Modify.pageString(ch.desc, game.helpTable[mid].entry, false);
         return;
       } else {
         if (chk > 0) {
@@ -1477,31 +1475,31 @@ public final class ActInformative {
   public static void doGenPs(CharData ch, String argument, Command cmd, int subcmd) {
     switch (subcmd) {
       case Interpreter.SCMD_CREDITS:
-        Modify.pageString(ch.desc, game.credits, 0);
+        Modify.pageString(ch.desc, game.credits, false);
         break;
       case Interpreter.SCMD_NEWS:
-        Modify.pageString(ch.desc, game.news, 0);
+        Modify.pageString(ch.desc, game.news, false);
         break;
       case Interpreter.SCMD_INFO:
-        Modify.pageString(ch.desc, game.info, 0);
+        Modify.pageString(ch.desc, game.info, false);
         break;
       case Interpreter.SCMD_WIZLIST:
-        Modify.pageString(ch.desc, game.wizlist, 0);
+        Modify.pageString(ch.desc, game.wizlist, false);
         break;
       case Interpreter.SCMD_IMMLIST:
-        Modify.pageString(ch.desc, game.immlist, 0);
+        Modify.pageString(ch.desc, game.immlist, false);
         break;
       case Interpreter.SCMD_HANDBOOK:
-        Modify.pageString(ch.desc, game.handbook, 0);
+        Modify.pageString(ch.desc, game.handbook, false);
         break;
       case Interpreter.SCMD_POLICIES:
-        Modify.pageString(ch.desc, game.policies, 0);
+        Modify.pageString(ch.desc, game.policies, false);
         break;
       case Interpreter.SCMD_MOTD:
-        Modify.pageString(ch.desc, game.motd, 0);
+        Modify.pageString(ch.desc, game.motd, false);
         break;
       case Interpreter.SCMD_IMOTD:
-        Modify.pageString(ch.desc, game.imotd, 0);
+        Modify.pageString(ch.desc, game.imotd, false);
         break;
       case Interpreter.SCMD_CLEAR:
         Comm.sendToChar(ch, "\033[H\033[J");
@@ -1559,7 +1557,7 @@ public final class ActInformative {
     }
   }
 
-  public static void printObjectLocation(int num, ObjData obj, CharData ch, int recur) {
+  public static void printObjectLocation(int num, ObjData obj, CharData ch, boolean recur) {
     if (num > 0) {
       Comm.sendToChar(ch, "O%3d. %-25s - ", num, obj.getShortDescription());
     } else {
@@ -1575,11 +1573,8 @@ public final class ActInformative {
       Comm.sendToChar(ch, "worn by %s\r\n", obj.wornBy.pers(ch));
     } else if (obj.inObj != null) {
       Comm.sendToChar(
-          ch,
-          "inside %s%s\r\n",
-          obj.inObj.getShortDescription(),
-          (recur != 0 ? ", which is" : " "));
-      if (recur != 0) {
+          ch, "inside %s%s\r\n", obj.inObj.getShortDescription(), (recur ? ", which is" : " "));
+      if (recur) {
         printObjectLocation(0, obj.inObj, ch, recur);
       }
     } else {
@@ -1635,7 +1630,7 @@ public final class ActInformative {
       for (num = 0, k = game.objectList; k != null; k = k.next) {
         if (ch.canSeeObj(k) && isname(arg, k.getName()) != 0) {
           found = true;
-          printObjectLocation(++num, k, ch, TRUE);
+          printObjectLocation(++num, k, ch, true);
         }
       }
       if (!found) {
@@ -1702,7 +1697,7 @@ public final class ActInformative {
               "[%2d] %8d          : Immortality\r\n",
               LVL_IMMORT, PlayerClass.levelExp(ch.getCharClass(), LVL_IMMORT)));
     }
-    Modify.pageString(ch.desc, buf.toString(), TRUE);
+    Modify.pageString(ch.desc, buf.toString(), true);
   }
 
   public static void doConsider(CharData ch, String argument, Command cmd, int subcmd) {
@@ -1788,7 +1783,7 @@ public final class ActInformative {
       Comm.sendToChar(ch, "Your current color level is %s.\r\n", ctypes[COLOR_LEV(ch)]);
       return;
     }
-    if (((tp = Interpreter.searchBlock(arg, ctypes, FALSE)) == -1)) {
+    if (((tp = Interpreter.searchBlock(arg, ctypes, false)) == -1)) {
       Comm.sendToChar(ch, "Usage: color { Off | Sparse | Normal | Complete }\r\n");
       return;
     }

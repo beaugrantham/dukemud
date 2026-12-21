@@ -1352,7 +1352,7 @@ public final class ActItem {
       if (obj.canWear(ObjWearFlag.WRIST)) {
         where = WearPosition.WRIST_R;
       }
-    } else if ((keywordIndex = Interpreter.searchBlock(arg, keywords, Utils.FALSE)) < 0) {
+    } else if ((keywordIndex = Interpreter.searchBlock(arg, keywords, false)) < 0) {
       Comm.sendToChar(ch, "'%s'?  What part of your body is THAT?\r\n", arg);
     } else {
       where = WearPosition.fromValue(keywordIndex);

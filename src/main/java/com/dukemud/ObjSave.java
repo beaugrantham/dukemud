@@ -268,7 +268,7 @@ public final class ObjSave {
           mudlog(
               BRF,
               LVL_IMMORT,
-              TRUE,
+              true,
               "SYSERR: autoeq: '%s' already equipped in position %d.",
               ch.getName(),
               location);
@@ -516,7 +516,7 @@ public final class ObjSave {
       mudlog(
           NRM,
           MAX(LVL_IMMORT, ch.getInvisLevel()),
-          TRUE,
+          true,
           "%s entering game with no equipment.",
           ch.getName());
       return (1);
@@ -542,7 +542,7 @@ public final class ObjSave {
         mudlog(
             BRF,
             MAX(LVL_IMMORT, ch.getInvisLevel()),
-            TRUE,
+            true,
             "%s entering game, rented equipment lost (no $).",
             ch.getName());
         crashCrashsave(ch);
@@ -558,7 +558,7 @@ public final class ObjSave {
         mudlog(
             NRM,
             MAX(LVL_IMMORT, ch.getInvisLevel()),
-            TRUE,
+            true,
             "%s un-renting and entering game.",
             ch.getName());
         break;
@@ -566,7 +566,7 @@ public final class ObjSave {
         mudlog(
             NRM,
             MAX(LVL_IMMORT, ch.getInvisLevel()),
-            TRUE,
+            true,
             "%s retrieving crash-saved items and entering game.",
             ch.getName());
         break;
@@ -574,7 +574,7 @@ public final class ObjSave {
         mudlog(
             NRM,
             MAX(LVL_IMMORT, ch.getInvisLevel()),
-            TRUE,
+            true,
             "%s un-cryo'ing and entering game.",
             ch.getName());
         break;
@@ -583,7 +583,7 @@ public final class ObjSave {
         mudlog(
             NRM,
             MAX(LVL_IMMORT, ch.getInvisLevel()),
-            TRUE,
+            true,
             "%s retrieving force-saved items and entering game.",
             ch.getName());
         break;
@@ -591,7 +591,7 @@ public final class ObjSave {
         mudlog(
             BRF,
             MAX(LVL_IMMORT, ch.getInvisLevel()),
-            TRUE,
+            true,
             "SYSERR: %s entering game with undefined rent code %d.",
             ch.getName(),
             rent.rentcode);
@@ -720,7 +720,7 @@ public final class ObjSave {
     mudlog(
         NRM,
         MAX(ch.getInvisLevel(), LVL_GOD),
-        TRUE,
+        true,
         "%s (level %d) has %d object%s (max %d).",
         ch.getName(),
         ch.getLevel(),
@@ -1121,13 +1121,13 @@ public final class ObjSave {
       ObjData obj,
       long[] cost,
       long[] nitems,
-      int display,
+      boolean display,
       int factor) {
     if (obj != null) {
       if (!crashIsUnrentable(obj)) {
         nitems[0]++;
         cost[0] += MAX(0, (obj.getRent() * factor));
-        if (display != 0) {
+        if (display) {
           String buf;
 
           buf =
@@ -1142,7 +1142,7 @@ public final class ObjSave {
     }
   }
 
-  public static int crashOfferRent(CharData ch, CharData recep, int display, int factor) {
+  public static int crashOfferRent(CharData ch, CharData recep, boolean display, int factor) {
     int i;
     long[] totalcost = {0};
     long[] numitems = {0};
@@ -1184,7 +1184,7 @@ public final class ObjSave {
       Comm.act(buf, false, recep, null, ch, Comm.TO_VICT);
       return (0);
     }
-    if (display != 0) {
+    if (display) {
       String buf;
 
       buf = Printf.format("$n tells you, 'Plus, my %d coin fee..'", Config.minRentCost * factor);
@@ -1262,7 +1262,7 @@ public final class ObjSave {
     if (Command.is(cmd, "rent")) {
       String buf = "";
 
-      if ((cost = crashOfferRent(ch, recep, FALSE, mode)) == 0) {
+      if ((cost = crashOfferRent(ch, recep, false, mode)) == 0) {
         return (TRUE);
       }
       if (mode == RENT_FACTOR) {
@@ -1298,7 +1298,7 @@ public final class ObjSave {
         mudlog(
             NRM,
             MAX(LVL_IMMORT, ch.getInvisLevel()),
-            TRUE,
+            true,
             "%s has rented (%d/day, %d tot.)",
             ch.getName(),
             cost,
@@ -1315,7 +1315,7 @@ public final class ObjSave {
             ch,
             Comm.TO_VICT);
         crashCryosave(ch, cost);
-        mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), TRUE, "%s has cryo-rented.", ch.getName());
+        mudlog(NRM, MAX(LVL_IMMORT, ch.getInvisLevel()), true, "%s has cryo-rented.", ch.getName());
         ch.setPlayerFlag(PlayerFlag.CRYO);
       }
 
@@ -1324,7 +1324,7 @@ public final class ObjSave {
       ch.setLoadRoom(GET_ROOM_VNUM(ch.getInRoom()));
       extractChar(ch); /* It saves. */
     } else {
-      crashOfferRent(ch, recep, TRUE, mode);
+      crashOfferRent(ch, recep, true, mode);
       Comm.act("$N gives $n an offer.", false, ch, null, recep, Comm.TO_ROOM);
     }
     return (TRUE);

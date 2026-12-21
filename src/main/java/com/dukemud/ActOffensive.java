@@ -288,7 +288,7 @@ public final class ActOffensive {
       if (ch.canGo(attempt) && !game.world[ch.exit(attempt).toRoom].isFlagged(RoomFlag.DEATH)) {
         Comm.act("$n panics, and attempts to flee!", true, ch, null, null, Comm.TO_ROOM);
         wasFighting = ch.getFighting();
-        if (ActMovement.doSimpleMove(ch, attempt, Utils.TRUE)) {
+        if (ActMovement.doSimpleMove(ch, attempt, true)) {
           Comm.sendToChar(ch, "You flee head over heels.\r\n");
           if (wasFighting != null && !ch.isNpc()) {
             loss = wasFighting.getMaxHit() - wasFighting.getHit();

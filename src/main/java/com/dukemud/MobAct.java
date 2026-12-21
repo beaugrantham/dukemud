@@ -107,7 +107,7 @@ public final class MobAct {
           && (!ch.isMobFlagged(MobFlag.STAY_ZONE)
               || (game.world[ch.exit(door).toRoom].getZone()
                   == game.world[ch.getInRoom()].getZone()))) {
-        ActMovement.performMove(ch, door, 1);
+        ActMovement.performMove(ch, door, true);
       }
 
       /* Aggressive Mobs */

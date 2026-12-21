@@ -50,7 +50,6 @@ import static com.dukemud.Structs.MAX_NAME_LENGTH;
 import static com.dukemud.Structs.MAX_STRING_LENGTH;
 import static com.dukemud.Structs.NOTHING;
 import static com.dukemud.Utils.GET_ROOM_VNUM;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.asctime;
 import static com.dukemud.Utils.log;
 import static com.dukemud.Utils.strlcpyCopy;
@@ -451,7 +450,7 @@ public final class Boards {
           len += nlen;
         }
       }
-      pageString(ch.desc, buf.toString(), TRUE);
+      pageString(ch.desc, buf.toString(), true);
     }
     return (1);
   }
@@ -513,7 +512,7 @@ public final class Boards {
                 msg, MSG_HEADING(boardType, ind), msgStorage[MSG_SLOTNUM(boardType, ind)].get()),
             MAX_STRING_LENGTH);
 
-    pageString(ch.desc, buffer, TRUE);
+    pageString(ch.desc, buffer, true);
 
     return (1);
   }

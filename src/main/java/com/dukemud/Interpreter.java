@@ -34,7 +34,6 @@ import static com.dukemud.Utils.GET_ROOM_SPEC;
 import static com.dukemud.Utils.LOWER;
 import static com.dukemud.Utils.MAX;
 import static com.dukemud.Utils.NRM;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.UPPER;
 import static com.dukemud.Utils.isalpha;
 import static com.dukemud.Utils.isdigit;
@@ -110,7 +109,7 @@ public final class Interpreter {
    * Java strings are immutable, so callers that rely on that must lower() it
    * themselves (use the StringBuilder overload to get the C behaviour).
    */
-  public static int searchBlock(String arg, String[] list, int exact) {
+  public static int searchBlock(String arg, String[] list, boolean exact) {
     int i;
     int l;
 
@@ -131,7 +130,7 @@ public final class Interpreter {
     }
     String a = lc.toString();
 
-    if (exact != 0) {
+    if (exact) {
       for (i = 0; at(list[i], 0) != '\n'; i++) {
         if (a.equals(list[i])) {
           return i;
@@ -152,7 +151,7 @@ public final class Interpreter {
   }
 
   /** search_block() that lower-cases the caller's buffer in place, as the C version does. */
-  public static int searchBlock(StringBuilder arg, String[] list, int exact) {
+  public static int searchBlock(StringBuilder arg, String[] list, boolean exact) {
     int r = searchBlock(arg.toString(), list, exact);
     for (int k = 0; k < arg.length(); k++) {
       arg.setCharAt(k, LOWER(arg.charAt(k)));
@@ -216,11 +215,11 @@ public final class Interpreter {
   }
 
   public static int fillWord(String argument) {
-    return searchBlock(argument, fill, TRUE) >= 0 ? 1 : 0;
+    return searchBlock(argument, fill, true) >= 0 ? 1 : 0;
   }
 
   public static int reservedWord(String argument) {
-    return searchBlock(argument, reserved, TRUE) >= 0 ? 1 : 0;
+    return searchBlock(argument, reserved, true) >= 0 ? 1 : 0;
   }
 
   /*
@@ -921,7 +920,7 @@ public final class Interpreter {
         mudlog(
             NRM,
             MAX(Structs.LVL_IMMORT, d.character.getInvisLevel()),
-            TRUE,
+            true,
             "%s [%s] has reconnected.",
             d.character.getName(),
             d.host);
@@ -939,7 +938,7 @@ public final class Interpreter {
         mudlog(
             NRM,
             MAX(Structs.LVL_IMMORT, d.character.getInvisLevel()),
-            TRUE,
+            true,
             "%s has re-logged in ... disconnecting old socket.",
             d.character.getName());
         break;
@@ -948,7 +947,7 @@ public final class Interpreter {
         mudlog(
             NRM,
             MAX(Structs.LVL_IMMORT, d.character.getInvisLevel()),
-            TRUE,
+            true,
             "%s [%s] has reconnected.",
             d.character.getName(),
             d.host);
@@ -1045,7 +1044,7 @@ public final class Interpreter {
             mudlog(
                 NRM,
                 Structs.LVL_GOD,
-                TRUE,
+                true,
                 "Request for new char %s denied from [%s] (siteban)",
                 d.character.getPcName(),
                 d.host);
@@ -1058,7 +1057,7 @@ public final class Interpreter {
             mudlog(
                 NRM,
                 Structs.LVL_GOD,
-                TRUE,
+                true,
                 "Request for new char %s denied from [%s] (wizlock)",
                 d.character.getPcName(),
                 d.host);
@@ -1102,7 +1101,7 @@ public final class Interpreter {
                   d.character.getPasswd(),
                   Structs.MAX_PWD_LENGTH)
               != 0) {
-            mudlog(BRF, Structs.LVL_GOD, TRUE, "Bad PW: %s [%s]", d.character.getName(), d.host);
+            mudlog(BRF, Structs.LVL_GOD, true, "Bad PW: %s [%s]", d.character.getName(), d.host);
             d.character.setBadPws(d.character.getBadPws() + 1);
             Db.saveChar(d.character);
             if (++d.badPws >= Config.maxBadPws) {
@@ -1128,7 +1127,7 @@ public final class Interpreter {
             mudlog(
                 NRM,
                 Structs.LVL_GOD,
-                TRUE,
+                true,
                 "Connection attempt for %s denied from %s",
                 d.character.getName(),
                 d.host);
@@ -1140,7 +1139,7 @@ public final class Interpreter {
             mudlog(
                 NRM,
                 Structs.LVL_GOD,
-                TRUE,
+                true,
                 "Request for login denied for %s [%s] (wizlock)",
                 d.character.getName(),
                 d.host);
@@ -1160,7 +1159,7 @@ public final class Interpreter {
           mudlog(
               BRF,
               MAX(Structs.LVL_IMMORT, d.character.getInvisLevel()),
-              TRUE,
+              true,
               "%s [%s] has connected.",
               d.character.getName(),
               d.host);
@@ -1269,7 +1268,7 @@ public final class Interpreter {
         Comm.writeToOutput(d, "%s\r\n*** PRESS RETURN: ", game.motd);
         d.setState(ConnectionState.RMOTD);
 
-        mudlog(NRM, Structs.LVL_IMMORT, TRUE, "%s [%s] new player.", d.character.getName(), d.host);
+        mudlog(NRM, Structs.LVL_IMMORT, true, "%s [%s] new player.", d.character.getName(), d.host);
         break;
 
       case RMOTD: /* read CR after printing motd   */
@@ -1369,7 +1368,7 @@ public final class Interpreter {
               break;
 
             case '3':
-              Modify.pageString(d, game.background, 0);
+              Modify.pageString(d, game.background, false);
               d.setState(ConnectionState.RMOTD);
               break;
 
@@ -1447,7 +1446,7 @@ public final class Interpreter {
           mudlog(
               NRM,
               Structs.LVL_GOD,
-              TRUE,
+              true,
               "%s (lev %d) has self-deleted.",
               d.character.getName(),
               d.character.getLevel());

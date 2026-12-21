@@ -262,7 +262,7 @@ public final class Utils {
     mudlog(
         BRF,
         LVL_IMMORT,
-        TRUE,
+        true,
         "%s hit death trap #%d (%s)",
         ch.getName(),
         GET_ROOM_VNUM(ch.getInRoom()),
@@ -286,7 +286,7 @@ public final class Utils {
    * mudlog -- log mud messages to a file & to online imm's syslogs
    * based on syslog by Fen Jul 3, 1992
    */
-  public static void mudlog(int type, int level, int file, String str, Object... args) {
+  public static void mudlog(int type, int level, boolean file, String str, Object... args) {
     String buf;
     DescriptorData i;
 
@@ -294,7 +294,7 @@ public final class Utils {
       return;
     } /* eh, oh well. */
 
-    if (file != 0) {
+    if (file) {
       basicMudVlog(str, args);
     }
 

@@ -30,7 +30,6 @@ import static com.dukemud.Structs.MAX_OBJ_AFFECT;
 import static com.dukemud.Structs.MAX_STRING_LENGTH;
 import static com.dukemud.Structs.NOWHERE;
 import static com.dukemud.Utils.BRF;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.UPPER;
 import static com.dukemud.Utils.addFollower;
 import static com.dukemud.Utils.age;
@@ -165,7 +164,7 @@ public final class SpellFns {
         mudlog(
             BRF,
             LVL_IMMORT,
-            TRUE,
+            true,
             "%s failed summoning %s to %s.",
             ch.getName(),
             victim.getName(),

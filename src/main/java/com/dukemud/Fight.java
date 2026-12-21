@@ -51,7 +51,6 @@ import static com.dukemud.Utils.BRF;
 import static com.dukemud.Utils.GET_ROOM_VNUM;
 import static com.dukemud.Utils.MAX;
 import static com.dukemud.Utils.MIN;
-import static com.dukemud.Utils.TRUE;
 import static com.dukemud.Utils.coreDump;
 import static com.dukemud.Utils.dice;
 import static com.dukemud.Utils.exit;
@@ -263,7 +262,7 @@ public final class Fight {
     mudlog(
         BRF,
         LVL_IMMORT,
-        TRUE,
+        true,
         "PC Killer bit set on %s for initiating attack on %s at %s.",
         ch.getName(),
         vict.getName(),
@@ -911,7 +910,7 @@ public final class Fight {
         mudlog(
             BRF,
             LVL_IMMORT,
-            TRUE,
+            true,
             "%s killed by %s at %s",
             victim.getName(),
             ch.getName(),

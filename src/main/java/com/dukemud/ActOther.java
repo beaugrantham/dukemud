@@ -36,7 +36,6 @@ import static com.dukemud.Structs.MAX_TITLE_LENGTH;
 import static com.dukemud.Structs.NUM_WEARS;
 import static com.dukemud.Utils.AN;
 import static com.dukemud.Utils.CMP;
-import static com.dukemud.Utils.FALSE;
 import static com.dukemud.Utils.GET_ROOM_VNUM;
 import static com.dukemud.Utils.LOWER;
 import static com.dukemud.Utils.NRM;
@@ -81,7 +80,7 @@ public final class ActOther {
       mudlog(
           NRM,
           Math.max(LVL_IMMORT, ch.getInvisLevel()),
-          TRUE,
+          true,
           "%s has quit the game.",
           ch.getName());
       Comm.sendToChar(ch, "Goodbye, friend.. Come back soon!\r\n");
@@ -866,7 +865,7 @@ public final class ActOther {
       Comm.sendToChar(ch, "That must be a mistake...\r\n");
       return;
     }
-    mudlog(CMP, LVL_IMMORT, FALSE, "%s %s: %s", ch.getName(), cmd.name(), argument);
+    mudlog(CMP, LVL_IMMORT, false, "%s %s: %s", ch.getName(), cmd.name(), argument);
 
     if ((size = CFile.fileSize(filename)) < 0) {
       System.err.println("SYSERR: Can't stat() file: No such file or directory");
