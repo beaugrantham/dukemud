@@ -92,7 +92,7 @@ public final class ActOther {
        *  situation.
        */
 
-      if (Config.freeRent != 0) {
+      if (Config.freeRent) {
         ObjSave.crashRentsave(ch, 0);
       }
 
@@ -120,7 +120,7 @@ public final class ActOther {
        * that guest immortals aren't trustworthy. If you've disabled guest
        * immortal advances from mortality, you may want < instead of <=.
        */
-      if (Config.autoSave != 0 && ch.getLevel() <= LVL_IMMORT) {
+      if (Config.autoSave && ch.getLevel() <= LVL_IMMORT) {
         Comm.sendToChar(ch, "Saving aliases.\r\n");
         Alias.writeAliases(ch);
         return;
@@ -229,7 +229,7 @@ public final class ActOther {
       percent = -1;
     } /* ALWAYS SUCCESS, unless heavy object. */
 
-    if (Config.ptAllowed == 0 && !vict.isNpc()) {
+    if (!Config.ptAllowed && !vict.isNpc()) {
       pcsteal = 1;
     }
 
@@ -980,15 +980,15 @@ public final class ActOther {
         result = PRF_TOG_CHK(ch, PrefFlag.HOLYLIGHT);
         break;
       case Interpreter.SCMD_SLOWNS:
-        Config.nameserverIsSlow = (Config.nameserverIsSlow == 0) ? 1 : 0;
-        result = Config.nameserverIsSlow;
+        Config.nameserverIsSlow = !Config.nameserverIsSlow;
+        result = Config.nameserverIsSlow ? 1 : 0;
         break;
       case Interpreter.SCMD_AUTOEXIT:
         result = PRF_TOG_CHK(ch, PrefFlag.AUTOEXIT);
         break;
       case Interpreter.SCMD_TRACK:
-        Config.trackThroughDoors = (Config.trackThroughDoors == 0) ? 1 : 0;
-        result = Config.trackThroughDoors;
+        Config.trackThroughDoors = !Config.trackThroughDoors;
+        result = Config.trackThroughDoors ? 1 : 0;
         break;
       default:
         log("SYSERR: Unknown subcmd %d in do_gen_toggle.", subcmd);

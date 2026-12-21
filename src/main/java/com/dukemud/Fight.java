@@ -292,7 +292,7 @@ public final class Fight {
     ch.setFighting(vict);
     ch.setPos(Position.FIGHTING);
 
-    if (Config.pkAllowed == 0) {
+    if (!Config.pkAllowed) {
       checkKiller(ch, vict);
     }
   }
@@ -777,7 +777,7 @@ public final class Fight {
     }
 
     /* Check for PK if this is not a PK MUD */
-    if (Config.pkAllowed == 0) {
+    if (!Config.pkAllowed) {
       checkKiller(ch, victim);
       if (ch.isPlayerFlagged(PlayerFlag.KILLER) && (ch != victim)) {
         dam = 0;

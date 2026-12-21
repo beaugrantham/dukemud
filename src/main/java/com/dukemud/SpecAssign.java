@@ -290,7 +290,7 @@ public final class SpecAssign {
     ASSIGNROOM(3030, SpecProcs.dump);
     ASSIGNROOM(3031, SpecProcs.petShops);
 
-    if (Config.dtsAreDumps != 0) {
+    if (Config.dtsAreDumps) {
       for (i = 0; i <= game.topOfWorld; i++) {
         if (game.world[i].isFlagged(RoomFlag.DEATH)) {
           game.world[i].setFunc(SpecProcs.dump);

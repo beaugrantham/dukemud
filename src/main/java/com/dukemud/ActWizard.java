@@ -1288,7 +1288,7 @@ public final class ActWizard {
         return;
       }
       obj = readObject(rNum, REAL);
-      if (loadIntoInventory != 0) {
+      if (loadIntoInventory) {
         objToChar(obj, ch);
       } else {
         objToRoom(obj, ch.getInRoom());

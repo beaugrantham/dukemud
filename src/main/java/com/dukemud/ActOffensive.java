@@ -76,7 +76,7 @@ public final class ActOffensive {
         Comm.act("But nobody is fighting $M!", FALSE, ch, null, helpee, Comm.TO_CHAR);
       } else if (!ch.canSee(opponent)) {
         Comm.act("You can't see who is fighting $M!", FALSE, ch, null, helpee, Comm.TO_CHAR);
-      } else if (Config.pkAllowed == 0 && !opponent.isNpc()) /* prevent accidental pkill */ {
+      } else if (!Config.pkAllowed && !opponent.isNpc()) /* prevent accidental pkill */ {
         Comm.act(
             "Use 'murder' if you really want to attack $N.",
             FALSE,
@@ -115,7 +115,7 @@ public final class ActOffensive {
           vict,
           Comm.TO_CHAR);
     } else {
-      if (Config.pkAllowed == 0) {
+      if (!Config.pkAllowed) {
         if (!vict.isNpc() && !ch.isNpc()) {
           if (subcmd != Interpreter.SCMD_MURDER) {
             Comm.sendToChar(ch, "Use 'murder' to hit another player.\r\n");

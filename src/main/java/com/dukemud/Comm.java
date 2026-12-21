@@ -1586,7 +1586,7 @@ public final class Comm {
       game.playerFl.fflush();
     }
 
-    if (Config.autoSave != 0 && (pulse % PULSE_AUTOSAVE) == 0) {
+    if (Config.autoSave && (pulse % PULSE_AUTOSAVE) == 0) {
       /* 1 minute */
       if (++game.minsSinceCrashsave >= Config.autosaveTime) {
         game.minsSinceCrashsave = 0;
@@ -1661,7 +1661,7 @@ public final class Comm {
     /* find the sitename */
     java.net.InetAddress peer = ((java.net.InetSocketAddress) safeRemote(desc)).getAddress();
     String host;
-    if (Config.nameserverIsSlow != 0) {
+    if (Config.nameserverIsSlow) {
       host = peer.getHostAddress();
     } else {
       host = peer.getHostName();

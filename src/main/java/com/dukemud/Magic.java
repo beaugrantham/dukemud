@@ -501,7 +501,7 @@ public final class Magic {
         break;
 
       case SPELL_SLEEP:
-        if (Config.pkAllowed == 0 && !ch.isNpc() && !victim.isNpc()) {
+        if (!Config.pkAllowed && !ch.isNpc() && !victim.isNpc()) {
           return;
         }
         if (victim.isMobFlagged(MobFlag.NOSLEEP)) {
@@ -735,7 +735,7 @@ public final class Magic {
       if (!tch.isNpc() && tch.getLevel() >= LVL_IMMORT) {
         continue;
       }
-      if (Config.pkAllowed == 0 && !ch.isNpc() && !tch.isNpc()) {
+      if (!Config.pkAllowed && !ch.isNpc() && !tch.isNpc()) {
         continue;
       }
       if (!ch.isNpc() && tch.isNpc() && tch.isAffectFlagged(AffectFlag.CHARM)) {
