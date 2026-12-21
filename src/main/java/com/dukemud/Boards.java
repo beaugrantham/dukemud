@@ -567,7 +567,7 @@ public final class Boards {
       return true;
     }
     for (d = game.descriptorList; d != null; d = d.getNext()) {
-      if (d.getState() == ConnectionState.PLAYING && d.str == msgStorage[slotNum]) {
+      if (d.getState() == ConnectionState.PLAYING && d.getStr() == msgStorage[slotNum]) {
         sendToChar(ch, "At least wait until the author is finished before removing it!\r\n");
         return true;
       }

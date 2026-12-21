@@ -2351,7 +2351,7 @@ public final class Db {
     DescriptorData inUse;
 
     for (inUse = game.descriptorList; inUse != null; inUse = inUse.getNext()) {
-      if (inUse.showstrVector != null && inUse.showstrVector[0] == buf.get()) {
+      if (inUse.getShowstrVector() != null && inUse.getShowstrVector()[0] == buf.get()) {
         return -1;
       }
     }
@@ -2362,14 +2362,15 @@ public final class Db {
     }
 
     for (inUse = game.descriptorList; inUse != null; inUse = inUse.getNext()) {
-      if (inUse.showstrCount == 0 || inUse.showstrVector[0] != buf.get()) {
+      if (inUse.getShowstrCount() == 0 || inUse.getShowstrVector()[0] != buf.get()) {
         continue;
       }
 
       /* Let's be nice and leave them at the page they were on. */
-      temppage = inUse.showstrPage;
-      Modify.paginateString((inUse.showstrHead = inUse.showstrVector[0]), inUse);
-      inUse.showstrPage = temppage;
+      temppage = inUse.getShowstrPage();
+      inUse.setShowstrHead(inUse.getShowstrVector()[0]);
+      Modify.paginateString(inUse.getShowstrHead(), inUse);
+      inUse.setShowstrPage(temppage);
     }
 
     buf.set(temp.toString());
@@ -2929,7 +2930,7 @@ public final class Db {
 
     st.host =
         strlcpyCopy(
-            ch.getDesc().host, HOST_LENGTH + 1); /* strncpy(st.host, ..., HOST_LENGTH) + NUL */
+            ch.getDesc().getHost(), HOST_LENGTH + 1); /* strncpy(st.host, ..., HOST_LENGTH) + NUL */
 
     byte[] raw = new byte[CharFileU.SIZE];
     st.write(java.nio.ByteBuffer.wrap(raw).order(java.nio.ByteOrder.LITTLE_ENDIAN), 0);

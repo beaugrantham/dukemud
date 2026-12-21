@@ -132,13 +132,13 @@ public final class Comm {
 
     /* Note, prompt is truncated at MAX_PROMPT_LENGTH chars (structs.h) */
 
-    if (d.str != null) {
+    if (d.getStr() != null) {
       prompt.append("] ");
-    } else if (d.showstrCount != 0) {
+    } else if (d.getShowstrCount() != 0) {
       prompt.append(
           Printf.format(
               "\r\n[ Return to continue, (q)uit, (r)efresh, (b)ack, or page number (%d/%d) ]",
-              d.showstrPage, d.showstrCount));
+              d.getShowstrPage(), d.getShowstrCount()));
     } else if (d.getState() == ConnectionState.PLAYING && !d.getCharacter().isNpc()) {
       if (d.getCharacter().getInvisLevel() != 0 && prompt.length() < MAX_PROMPT_LENGTH) {
         prompt.append(Printf.format("i%d ", d.getCharacter().getInvisLevel()));
@@ -213,9 +213,9 @@ public final class Comm {
 
   /* Empty the queues before closing connection */
   public static void flushQueues(DescriptorData d) {
-    d.largeOutbuf = null;
-    while (d.input.head != null) {
-      d.input.head = d.input.head.next;
+    d.setLargeOutbuf(null);
+    while (d.getInput().head != null) {
+      d.getInput().head = d.getInput().head.next;
     }
   }
 
@@ -231,7 +231,7 @@ public final class Comm {
     int size;
 
     /* if we're in the overflow state already, ignore this new output */
-    if (t.bufspace == 0) {
+    if (t.getBufspace() == 0) {
       return 0;
     }
 
@@ -248,8 +248,8 @@ public final class Comm {
      * the new text to make it fit.  (This will switch to the overflow
      * state automatically because t->bufspace will end up 0.)
      */
-    if (size + t.bufptr + 1 > LARGE_BUFSIZE) {
-      size = LARGE_BUFSIZE - t.bufptr - 1;
+    if (size + t.getBufptr() + 1 > LARGE_BUFSIZE) {
+      size = LARGE_BUFSIZE - t.getBufptr() - 1;
       txt = txt.substring(0, size);
       game.bufOverflows++;
     }
@@ -258,28 +258,28 @@ public final class Comm {
      * If we have enough space, just write to buffer and that's it! If the
      * text just barely fits, then it's switched to a large buffer instead.
      */
-    if (t.bufspace > size) {
-      t.output.append(txt);
-      t.bufspace -= size;
-      t.bufptr += size;
-      return t.bufspace;
+    if (t.getBufspace() > size) {
+      t.getOutput().append(txt);
+      t.setBufspace(t.getBufspace() - size);
+      t.setBufptr(t.getBufptr() + size);
+      return t.getBufspace();
     }
 
     game.bufSwitches++;
 
     /* Java: no buffer pool; a TxtBlock just marks "large buffer in use" */
-    t.largeOutbuf = new TxtBlock();
+    t.setLargeOutbuf(new TxtBlock());
     game.bufLargecount++;
 
-    t.output.append(txt);
+    t.getOutput().append(txt);
 
     /* set the pointer for the next write */
-    t.bufptr = t.output.length();
+    t.setBufptr(t.getOutput().length());
 
     /* calculate how much space is left in the buffer */
-    t.bufspace = LARGE_BUFSIZE - 1 - t.bufptr;
+    t.setBufspace(LARGE_BUFSIZE - 1 - t.getBufptr());
 
-    return t.bufspace;
+    return t.getBufspace();
   }
 
   /*
@@ -296,10 +296,10 @@ public final class Comm {
     int result;
 
     /* the 'real' output */
-    StringBuilder osbb = new StringBuilder(t.output);
+    StringBuilder osbb = new StringBuilder(t.getOutput());
 
     /* if we're in the overflow state, notify the user */
-    if (t.bufspace == 0) {
+    if (t.getBufspace() == 0) {
       osbb.append("**OVERFLOW**\r\n");
     }
 
@@ -320,8 +320,8 @@ public final class Comm {
      * now, send the output.  If this is an 'interruption', use the prepended
      * CRLF, otherwise send the straight output sans CRLF.
      */
-    if (t.hasPrompt) {
-      t.hasPrompt = false;
+    if (t.getHasPrompt()) {
+      t.setHasPrompt(false);
       result = writeToDescriptor(t, i);
       if (result >= 2) {
         result -= 2;
@@ -341,26 +341,26 @@ public final class Comm {
     /* Handle snooping: prepend "% " and send to snooper. */
     if (t.getSnoopBy() != null) {
       StringBuilder padded = new StringBuilder();
-      for (int k = t.output.length(); k < result; k++) {
+      for (int k = t.getOutput().length(); k < result; k++) {
         padded.append(' ');
       }
-      padded.append(t.output);
+      padded.append(t.getOutput());
       writeToOutput(t.getSnoopBy(), "%% %s%%%%", padded.toString());
     }
 
     /* The common case: all saved output was handed off to the kernel buffer. */
-    if (result >= t.bufptr) {
+    if (result >= t.getBufptr()) {
       /*
        * if we were using a large buffer, put the large buffer on the buffer pool
        * and switch back to the small one
        */
-      if (t.largeOutbuf != null) {
-        t.largeOutbuf = null;
+      if (t.getLargeOutbuf() != null) {
+        t.setLargeOutbuf(null);
       }
       /* reset total bufspace back to that of a small buffer */
-      t.bufspace = SMALL_BUFSIZE - 1;
-      t.bufptr = 0;
-      t.output.setLength(0);
+      t.setBufspace(SMALL_BUFSIZE - 1);
+      t.setBufptr(0);
+      t.getOutput().setLength(0);
 
       /*
        * If the overflow message or prompt were partially written, try to save
@@ -370,17 +370,17 @@ public final class Comm {
       if (result < osb.length()) {
         int savetextlen = osb.length() - result;
 
-        t.output.append(osb, result, osb.length());
-        t.bufptr -= savetextlen;
-        t.bufspace += savetextlen;
+        t.getOutput().append(osb, result, osb.length());
+        t.setBufptr(t.getBufptr() - savetextlen);
+        t.setBufspace(t.getBufspace() + savetextlen);
       }
 
     } else {
       /* Not all data in buffer sent.  result < output buffersize. */
 
-      t.output.delete(0, result);
-      t.bufptr -= result;
-      t.bufspace += result;
+      t.getOutput().delete(0, result);
+      t.setBufptr(t.getBufptr() - result);
+      t.setBufspace(t.getBufspace() + result);
     }
 
     return result;
@@ -399,7 +399,7 @@ public final class Comm {
     int result;
 
     try {
-      result = t.channel.write(java.nio.ByteBuffer.wrap(txt, off, length));
+      result = t.getChannel().write(java.nio.ByteBuffer.wrap(txt, off, length));
     } catch (java.io.IOException e) {
       return -1;
     }
@@ -452,14 +452,15 @@ public final class Comm {
     java.nio.ByteBuffer bb = java.nio.ByteBuffer.allocate(spaceLeft);
 
     try {
-      ret = t.channel.read(bb);
+      ret = t.getChannel().read(bb);
     } catch (java.io.IOException e) {
       return -1; /* ECONNRESET and everything else: cut them off */
     }
 
     /* Read was successful. */
     if (ret > 0) {
-      t.inbuf.append(new String(bb.array(), 0, ret, java.nio.charset.StandardCharsets.ISO_8859_1));
+      t.getInbuf()
+          .append(new String(bb.array(), 0, ret, java.nio.charset.StandardCharsets.ISO_8859_1));
       return ret;
     }
 
@@ -492,7 +493,7 @@ public final class Comm {
     StringBuilder tmp = new StringBuilder();
 
     /* first, find the point where we left off reading data */
-    bufLength = t.inbuf.length();
+    bufLength = t.getInbuf().length();
     readPoint = bufLength;
     spaceLeft = MAX_RAW_INPUT_LENGTH - bufLength - 1;
 
@@ -514,9 +515,9 @@ public final class Comm {
 
       /* search for a newline in the data we just read (stops at a NUL, like C) */
       for (ptr = readPoint;
-          ptr < t.inbuf.length() && t.inbuf.charAt(ptr) != 0 && nlPos < 0;
+          ptr < t.getInbuf().length() && t.getInbuf().charAt(ptr) != 0 && nlPos < 0;
           ptr++) {
-        if (ISNEWL(t.inbuf.charAt(ptr))) {
+        if (ISNEWL(t.getInbuf().charAt(ptr))) {
           nlPos = ptr;
         }
       }
@@ -530,7 +531,7 @@ public final class Comm {
      * can copy the formatted data to a new array for further processing.
      */
 
-    String in = t.inbuf.toString();
+    String in = t.getInbuf().toString();
     readPoint = 0;
 
     while (nlPos >= 0) {
@@ -578,18 +579,18 @@ public final class Comm {
       if (tmp.length() > 0 && tmp.charAt(0) == '!' && tmp.length() == 1) {
         /* Redo last command. */
         tmp.setLength(0);
-        tmp.append(t.lastInput);
+        tmp.append(t.getLastInput());
       } else if (tmp.length() > 1 && tmp.charAt(0) == '!') {
         String commandln = tmp.substring(1);
-        int startingPos = t.historyPos;
-        int cnt = (t.historyPos == 0 ? HISTORY_SIZE - 1 : t.historyPos - 1);
+        int startingPos = t.getHistoryPos();
+        int cnt = (t.getHistoryPos() == 0 ? HISTORY_SIZE - 1 : t.getHistoryPos() - 1);
 
         commandln = Interpreter.skipSpaces(commandln);
         for (; cnt != startingPos; cnt--) {
-          if (t.history[cnt] != null && Interpreter.isAbbrev(commandln, t.history[cnt])) {
+          if (t.getHistory()[cnt] != null && Interpreter.isAbbrev(commandln, t.getHistory()[cnt])) {
             tmp.setLength(0);
-            tmp.append(t.history[cnt]);
-            t.lastInput = tmp.toString();
+            tmp.append(t.getHistory()[cnt]);
+            t.setLastInput(tmp.toString());
             writeToOutput(t, "%s\r\n", tmp.toString());
             break;
           }
@@ -598,19 +599,20 @@ public final class Comm {
           }
         }
       } else if (tmp.length() > 0 && tmp.charAt(0) == '^') {
-        if ((failedSubst = performSubst(t, t.lastInput, tmp)) == 0) {
-          t.lastInput = tmp.toString();
+        if ((failedSubst = performSubst(t, t.getLastInput(), tmp)) == 0) {
+          t.setLastInput(tmp.toString());
         }
       } else {
-        t.lastInput = tmp.toString();
-        t.history[t.historyPos] = tmp.toString(); /* Save the new. */
-        if (++t.historyPos >= HISTORY_SIZE) /* Wrap to top. */ {
-          t.historyPos = 0;
+        t.setLastInput(tmp.toString());
+        t.getHistory()[t.getHistoryPos()] = tmp.toString(); /* Save the new. */
+        t.setHistoryPos(t.getHistoryPos() + 1);
+        if (t.getHistoryPos() >= HISTORY_SIZE) /* Wrap to top. */ {
+          t.setHistoryPos(0);
         }
       }
 
       if (failedSubst == 0) {
-        writeToQ(tmp.toString(), t.input, 0);
+        writeToQ(tmp.toString(), t.getInput(), 0);
       }
 
       /* find the end of this line */
@@ -629,8 +631,8 @@ public final class Comm {
     }
 
     /* now move the rest of the buffer up to the beginning for the next pass */
-    t.inbuf.setLength(0);
-    t.inbuf.append(in, readPoint, in.length());
+    t.getInbuf().setLength(0);
+    t.getInbuf().append(in, readPoint, in.length());
 
     return 1;
   }
@@ -705,8 +707,8 @@ public final class Comm {
       }
     }
     try {
-      if (d.channel != null) {
-        d.channel.close();
+      if (d.getChannel() != null) {
+        d.getChannel().close();
       }
     } catch (java.io.IOException e) {
       /* CLOSE_SOCKET ignores errors */
@@ -767,8 +769,8 @@ public final class Comm {
       if (d.getState() != ConnectionState.PASSWORD && d.getState() != ConnectionState.GET_NAME) {
         continue;
       }
-      if (d.idleTics == 0) {
-        d.idleTics++;
+      if (d.getIdleTics() == 0) {
+        d.setIdleTics(d.getIdleTics() + 1);
         continue;
       } else {
         echoOn(d);
@@ -1450,7 +1452,7 @@ public final class Comm {
           }
         }
 
-        if (!getFromQ(d.input, comm, aliased)) {
+        if (!getFromQ(d.getInput(), comm, aliased)) {
           continue;
         }
 
@@ -1467,21 +1469,21 @@ public final class Comm {
           }
           d.getCharacter().setWaitState(1);
         }
-        d.hasPrompt = false;
+        d.setHasPrompt(false);
 
-        if (d.str != null) /* Writing boards, mail, etc. */ {
+        if (d.getStr() != null) /* Writing boards, mail, etc. */ {
           Modify.stringAdd(d, comm.toString());
-        } else if (d.showstrCount != 0) /* Reading something w/ pager */ {
+        } else if (d.getShowstrCount() != 0) /* Reading something w/ pager */ {
           Modify.showString(d, comm.toString());
         } else if (d.getState() != ConnectionState.PLAYING) /* In menus, etc. */ {
           Interpreter.nanny(d, comm.toString());
         } else {
           /* else: we're playing normally. */
           if (aliased.value != 0) /* To prevent recursive aliases. */ {
-            d.hasPrompt = true;
+            d.setHasPrompt(true);
           } /* To get newline before next cmd output. */ else if (Interpreter.performAlias(
               d, comm)) /* Run it through aliasing system */ {
-            getFromQ(d.input, comm, aliased);
+            getFromQ(d.getInput(), comm, aliased);
           }
           Interpreter.commandInterpreter(
               d.getCharacter(), comm.toString()); /* Send it to interpreter */
@@ -1491,21 +1493,21 @@ public final class Comm {
       /* Send queued output out to the operating system (ultimately to user). */
       for (d = game.descriptorList; d != null; d = nextD) {
         nextD = d.getNext();
-        if (d.output.length() != 0) {
+        if (d.getOutput().length() != 0) {
           /* Output for this player is ready. */
 
           processOutput(d);
-          if (d.bufptr == 0) /* All output sent. */ {
-            d.hasPrompt = true;
+          if (d.getBufptr() == 0) /* All output sent. */ {
+            d.setHasPrompt(true);
           }
         }
       }
 
       /* Print prompts for other descriptors who had no other output */
       for (d = game.descriptorList; d != null; d = d.getNext()) {
-        if (!d.hasPrompt && d.bufptr == 0) {
+        if (!d.getHasPrompt() && d.getBufptr() == 0) {
           writeToDescriptor(d, makePrompt(d));
-          d.hasPrompt = true;
+          d.setHasPrompt(true);
         }
       }
 
@@ -1648,7 +1650,7 @@ public final class Comm {
     }
 
     newd = new DescriptorData();
-    newd.channel = desc;
+    newd.setChannel(desc);
 
     if (socketsConnected >= game.maxPlayers) {
       writeToDescriptor(newd, "Sorry, CircleMUD is full right now... please try again later!\r\n");
@@ -1668,7 +1670,7 @@ public final class Comm {
     } else {
       host = peer.getHostName();
     } /* gethostbyaddr(); falls back to the numeric address */
-    newd.host = strlcpyCopy(host, HOST_LENGTH + 1);
+    newd.setHost(strlcpyCopy(host, HOST_LENGTH + 1));
 
     /* determine if the site is banned */
     if (Ban.isbanned(newd) == BAN_ALL) {
@@ -1677,18 +1679,18 @@ public final class Comm {
       } catch (java.io.IOException e) {
         /* CLOSE_SOCKET */
       }
-      mudlog(CMP, LVL_GOD, true, "Connection attempt denied from [%s]", newd.host);
+      mudlog(CMP, LVL_GOD, true, "Connection attempt denied from [%s]", newd.getHost());
       return 0;
     }
 
     /* initialize descriptor data */
-    newd.descriptor = desc.hashCode();
-    newd.idleTics = 0;
-    newd.output = new StringBuilder();
-    newd.bufspace = SMALL_BUFSIZE - 1;
-    newd.loginTime = time(0);
-    newd.bufptr = 0;
-    newd.hasPrompt = true; /* prompt is part of greetings */
+    newd.setDescriptor(desc.hashCode());
+    newd.setIdleTics(0);
+    newd.setOutput(new StringBuilder());
+    newd.setBufspace(SMALL_BUFSIZE - 1);
+    newd.setLoginTime(time(0));
+    newd.setBufptr(0);
+    newd.setHasPrompt(true); /* prompt is part of greetings */
     newd.setState(ConnectionState.GET_NAME);
 
     /*
@@ -1696,12 +1698,12 @@ public final class Comm {
      * Do we embed the history in descriptor_data or keep it dynamically
      * allocated and allow a user defined history size?
      */
-    newd.history = new String[HISTORY_SIZE];
+    newd.setHistory(new String[HISTORY_SIZE]);
 
     if (++game.lastDesc == 1000) {
       game.lastDesc = 1;
     }
-    newd.descNum = game.lastDesc;
+    newd.setDescNum(game.lastDesc);
 
     /* prepend to list */
     newd.setNext(game.descriptorList);
