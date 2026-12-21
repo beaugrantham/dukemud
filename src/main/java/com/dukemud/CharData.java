@@ -945,8 +945,8 @@ public class CharData {
 
   /** C: CAN_SEE_OBJ_CARRIER: is anyone carrying this object and if so, are they visible? */
   public boolean canSeeObjCarrier(ObjData obj) {
-    return (obj.carriedBy == null || canSee(obj.carriedBy))
-        && (obj.wornBy == null || canSee(obj.wornBy));
+    return (obj.getCarriedBy() == null || canSee(obj.getCarriedBy()))
+        && (obj.getWornBy() == null || canSee(obj.getWornBy()));
   }
 
   /** C: MORT_CAN_SEE_OBJ */

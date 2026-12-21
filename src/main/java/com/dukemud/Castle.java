@@ -844,7 +844,7 @@ public final class Castle {
       return false;
     }
 
-    for (i = game.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
+    for (i = game.world[ch.getInRoom()].contents; i != null; i = i.getNextContent()) {
       if (!isTrash(i)) {
         continue;
       }

@@ -190,14 +190,14 @@ public final class House {
     boolean result;
 
     if (obj != null) {
-      houseSave(obj.contains, fp);
-      houseSave(obj.nextContent, fp);
+      houseSave(obj.getContains(), fp);
+      houseSave(obj.getNextContent(), fp);
       result = ObjSave.objToStore(obj, fp, 0);
       if (!result) {
         return false;
       }
 
-      for (tmp = obj.inObj; tmp != null; tmp = tmp.inObj) {
+      for (tmp = obj.getInObj(); tmp != null; tmp = tmp.getInObj()) {
         tmp.setWeight(tmp.getWeight() - obj.getWeight());
       }
     }
@@ -207,10 +207,10 @@ public final class House {
   /* restore weight of containers after House_save has changed them for saving */
   public static void houseRestoreWeight(ObjData obj) {
     if (obj != null) {
-      houseRestoreWeight(obj.contains);
-      houseRestoreWeight(obj.nextContent);
-      if (obj.inObj != null) {
-        obj.inObj.setWeight(obj.inObj.getWeight() + obj.getWeight());
+      houseRestoreWeight(obj.getContains());
+      houseRestoreWeight(obj.getNextContent());
+      if (obj.getInObj() != null) {
+        obj.getInObj().setWeight(obj.getInObj().getWeight() + obj.getWeight());
       }
     }
   }

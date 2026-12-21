@@ -176,7 +176,7 @@ public final class ActInformative {
     ObjData i;
     boolean found = false;
 
-    for (i = list; i != null; i = i.nextContent) {
+    for (i = list; i != null; i = i.getNextContent()) {
       if (ch.canSeeObj(i)) {
         showObjToChar(i, ch, mode);
         found = true;
@@ -257,7 +257,7 @@ public final class ActInformative {
     if (ch != i && (ch.isThief() || ch.getLevel() >= LVL_IMMORT)) {
       found = false;
       Comm.act("\r\nYou attempt to peek at $s inventory:", false, i, null, ch, Comm.TO_VICT);
-      for (tmpObj = i.carrying; tmpObj != null; tmpObj = tmpObj.nextContent) {
+      for (tmpObj = i.carrying; tmpObj != null; tmpObj = tmpObj.getNextContent()) {
         if (ch.canSeeObj(tmpObj) && (randNumber(0, 20) < ch.getLevel())) {
           showObjToChar(tmpObj, ch, SHOW_OBJ_SHORT);
           found = true;
@@ -543,7 +543,7 @@ public final class ActInformative {
               break;
           }
 
-          listObjToChar(obj[0].contains, ch, SHOW_OBJ_SHORT, true);
+          listObjToChar(obj[0].getContains(), ch, SHOW_OBJ_SHORT, true);
         }
       } else {
         /* item must be a fountain or drink container */
@@ -650,7 +650,7 @@ public final class ActInformative {
     }
 
     /* Does the argument match an extra desc in the char's inventory? */
-    for (obj = ch.carrying; obj != null && !found; obj = obj.nextContent) {
+    for (obj = ch.carrying; obj != null && !found; obj = obj.getNextContent()) {
       if (ch.canSeeObj(obj)) {
         if ((desc = findExdesc(arg, obj.getExDescription())) != null && ++i == fnum) {
           Comm.sendToChar(ch, "%s", desc);
@@ -660,7 +660,9 @@ public final class ActInformative {
     }
 
     /* Does the argument match an extra desc of an object in the room? */
-    for (obj = game.world[ch.getInRoom()].contents; obj != null && !found; obj = obj.nextContent) {
+    for (obj = game.world[ch.getInRoom()].contents;
+        obj != null && !found;
+        obj = obj.getNextContent()) {
       if (ch.canSeeObj(obj)) {
         if ((desc = findExdesc(arg, obj.getExDescription())) != null && ++i == fnum) {
           Comm.sendToChar(ch, "%s", desc);
@@ -1564,18 +1566,24 @@ public final class ActInformative {
       Comm.sendToChar(ch, "%33s", " - ");
     }
 
-    if (obj.inRoom != NOWHERE) {
+    if (obj.getInRoom() != NOWHERE) {
       Comm.sendToChar(
-          ch, "[%5d] %s\r\n", GET_ROOM_VNUM(obj.inRoom), game.world[obj.inRoom].getName());
-    } else if (obj.carriedBy != null) {
-      Comm.sendToChar(ch, "carried by %s\r\n", obj.carriedBy.pers(ch));
-    } else if (obj.wornBy != null) {
-      Comm.sendToChar(ch, "worn by %s\r\n", obj.wornBy.pers(ch));
-    } else if (obj.inObj != null) {
+          ch,
+          "[%5d] %s\r\n",
+          GET_ROOM_VNUM(obj.getInRoom()),
+          game.world[obj.getInRoom()].getName());
+    } else if (obj.getCarriedBy() != null) {
+      Comm.sendToChar(ch, "carried by %s\r\n", obj.getCarriedBy().pers(ch));
+    } else if (obj.getWornBy() != null) {
+      Comm.sendToChar(ch, "worn by %s\r\n", obj.getWornBy().pers(ch));
+    } else if (obj.getInObj() != null) {
       Comm.sendToChar(
-          ch, "inside %s%s\r\n", obj.inObj.getShortDescription(), (recur ? ", which is" : " "));
+          ch,
+          "inside %s%s\r\n",
+          obj.getInObj().getShortDescription(),
+          (recur ? ", which is" : " "));
       if (recur) {
-        printObjectLocation(0, obj.inObj, ch, recur);
+        printObjectLocation(0, obj.getInObj(), ch, recur);
       }
     } else {
       Comm.sendToChar(ch, "in an unknown location\r\n");
@@ -1627,7 +1635,7 @@ public final class ActInformative {
               game.world[i.getInRoom()].getName());
         }
       }
-      for (num = 0, k = game.objectList; k != null; k = k.next) {
+      for (num = 0, k = game.objectList; k != null; k = k.getNext()) {
         if (ch.canSeeObj(k) && isname(arg, k.getName()) != 0) {
           found = true;
           printObjectLocation(++num, k, ch, true);

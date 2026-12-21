@@ -78,7 +78,7 @@ public final class ActMovement {
     }
 
     /* non-wearable boats in inventory will do it */
-    for (obj = ch.carrying; obj != null; obj = obj.nextContent) {
+    for (obj = ch.carrying; obj != null; obj = obj.getNextContent()) {
       if (obj.getType() == ItemType.BOAT && (ActItem.findEqPos(ch, obj, null) == null)) {
         return true;
       }
@@ -298,7 +298,7 @@ public final class ActMovement {
   public static boolean hasKey(CharData ch, int key) {
     ObjData o;
 
-    for (o = ch.carrying; o != null; o = o.nextContent) {
+    for (o = ch.carrying; o != null; o = o.getNextContent()) {
       if (o.getVnum() == key) {
         return true;
       }
@@ -439,7 +439,7 @@ public final class ActMovement {
                 "%s%s.",
                 obj != null ? "" : "the ",
                 obj != null ? "$p" : ch.exit(door).keyword != null ? "$F" : "door");
-    if (obj == null || obj.inRoom != NOWHERE) {
+    if (obj == null || obj.getInRoom() != NOWHERE) {
       Comm.act(buf, false, ch, obj, obj != null ? null : ch.exit(door).keyword, Comm.TO_ROOM);
     }
 

@@ -158,7 +158,7 @@ public final class Magic {
     ObjData obj1 = null;
     ObjData obj2 = null;
 
-    for (tobj = ch.carrying; tobj != null; tobj = tobj.nextContent) {
+    for (tobj = ch.carrying; tobj != null; tobj = tobj.getNextContent()) {
       if ((item0 > 0) && (tobj.getVnum() == item0)) {
         obj0 = tobj;
         item0 = -1;
@@ -872,8 +872,8 @@ public final class Magic {
       addFollower(mob, ch);
     }
     if (handleCorpse) {
-      for (tobj = obj.contains; tobj != null; tobj = nextObj) {
-        nextObj = tobj.nextContent;
+      for (tobj = obj.getContains(); tobj != null; tobj = nextObj) {
+        nextObj = tobj.getNextContent();
         Handler.objFromObj(tobj);
         Handler.objToChar(tobj, mob);
       }

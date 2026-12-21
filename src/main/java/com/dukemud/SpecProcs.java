@@ -588,14 +588,14 @@ public final class SpecProcs {
           return false;
         }
 
-        for (i = game.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
+        for (i = game.world[ch.getInRoom()].contents; i != null; i = i.getNextContent()) {
           if (!i.isCorpse()) {
             continue;
           }
 
           act("$n savagely devours a corpse.", false, ch, null, null, TO_ROOM);
-          for (temp = i.contains; temp != null; temp = nextObj) {
-            nextObj = temp.nextContent;
+          for (temp = i.getContains(); temp != null; temp = nextObj) {
+            nextObj = temp.getNextContent();
             objFromObj(temp);
             objToRoom(temp, ch.getInRoom());
           }
@@ -614,7 +614,7 @@ public final class SpecProcs {
           return false;
         }
 
-        for (i = game.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
+        for (i = game.world[ch.getInRoom()].contents; i != null; i = i.getNextContent()) {
           if (!i.canWear(ObjWearFlag.TAKE)) {
             continue;
           }

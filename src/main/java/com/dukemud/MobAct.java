@@ -84,7 +84,7 @@ public final class MobAct {
         if (game.world[ch.getInRoom()].contents != null && randNumber(0, 10) == 0) {
           max = 1;
           bestObj = null;
-          for (obj = game.world[ch.getInRoom()].contents; obj != null; obj = obj.nextContent) {
+          for (obj = game.world[ch.getInRoom()].contents; obj != null; obj = obj.getNextContent()) {
             if (ch.canGetObj(obj) && obj.getCost() > max) {
               bestObj = obj;
               max = obj.getCost();

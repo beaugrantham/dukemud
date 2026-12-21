@@ -35,7 +35,7 @@ import com.dukemud.type.ObjWearFlag;
 /* ================== Memory Structure for Objects ================== */
 public class ObjData {
   private int itemNumber; /* Where in data-base */
-  public int inRoom; /* In what room -1 when conta/carr */
+  private int inRoom; /* In what room -1 when conta/carr */
 
   private ObjFlagData objFlags = new ObjFlagData(); /* Object information               */
   private ObjAffectedType[] affected = new ObjAffectedType[MAX_OBJ_AFFECT]; /* affects */
@@ -45,20 +45,83 @@ public class ObjData {
   private String shortDescription; /* when worn/carry/in cont.         */
   private String actionDescription; /* What to write when used          */
   private ExtraDescrData exDescription; /* extra descriptions     */
-  public CharData carriedBy; /* Carried by :NULL in room/conta   */
-  public CharData wornBy; /* Worn by?       */
+  private CharData carriedBy; /* Carried by :NULL in room/conta   */
+  private CharData wornBy; /* Worn by?       */
   private int wornOn; /* Worn where?       */
 
-  public ObjData inObj; /* In what object NULL when none    */
-  public ObjData contains; /* Contains objects                 */
+  private ObjData inObj; /* In what object NULL when none    */
+  private ObjData contains; /* Contains objects                 */
 
-  public ObjData nextContent; /* For 'contains' lists             */
-  public ObjData next; /* For the object list              */
+  private ObjData nextContent; /* For 'contains' lists             */
+  private ObjData next; /* For the object list              */
 
   public ObjData() {
     for (int i = 0; i < MAX_OBJ_AFFECT; i++) {
       affected[i] = new ObjAffectedType();
     }
+  }
+
+  /** C: obj->in_room */
+  public int getInRoom() {
+    return inRoom;
+  }
+
+  public void setInRoom(int value) {
+    inRoom = value;
+  }
+
+  /** C: obj->carried_by */
+  public CharData getCarriedBy() {
+    return carriedBy;
+  }
+
+  public void setCarriedBy(CharData value) {
+    carriedBy = value;
+  }
+
+  /** C: obj->worn_by */
+  public CharData getWornBy() {
+    return wornBy;
+  }
+
+  public void setWornBy(CharData value) {
+    wornBy = value;
+  }
+
+  /** C: obj->in_obj */
+  public ObjData getInObj() {
+    return inObj;
+  }
+
+  public void setInObj(ObjData value) {
+    inObj = value;
+  }
+
+  /** C: obj->contains (head of the contents list) */
+  public ObjData getContains() {
+    return contains;
+  }
+
+  public void setContains(ObjData value) {
+    contains = value;
+  }
+
+  /** C: obj->next_content */
+  public ObjData getNextContent() {
+    return nextContent;
+  }
+
+  public void setNextContent(ObjData value) {
+    nextContent = value;
+  }
+
+  /** C: obj->next (global object list) */
+  public ObjData getNext() {
+    return next;
+  }
+
+  public void setNext(ObjData value) {
+    next = value;
   }
 
   /** C: obj->name (keywords) */

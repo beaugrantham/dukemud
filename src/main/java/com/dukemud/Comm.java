@@ -997,8 +997,8 @@ public final class Comm {
 
     if (ch != null && ch.getInRoom() != NOWHERE) {
       to = game.world[ch.getInRoom()].people;
-    } else if (obj != null && obj.inRoom != NOWHERE) {
-      to = game.world[obj.inRoom].people;
+    } else if (obj != null && obj.getInRoom() != NOWHERE) {
+      to = game.world[obj.getInRoom()].people;
     } else {
       log("SYSERR: no valid target to act()!");
       return;

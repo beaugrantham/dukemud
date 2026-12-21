@@ -203,7 +203,7 @@ public final class SpellFns {
     name = Handler.fname(obj.getName());
     j = level / 2;
 
-    for (i = game.objectList; i != null && (j > 0); i = i.next) {
+    for (i = game.objectList; i != null && (j > 0); i = i.getNext()) {
       if (Handler.isname(name, i.getName()) == 0) {
         continue;
       }
@@ -211,14 +211,14 @@ public final class SpellFns {
       /* C prints "%c%s" with UPPER(*short_description) and the whole string. */
       sendToChar(ch, "%c%s", UPPER(i.getShortDescription().charAt(0)), i.getShortDescription());
 
-      if (i.carriedBy != null) {
-        sendToChar(ch, " is being carried by %s.\r\n", i.carriedBy.pers(ch));
-      } else if (i.inRoom != NOWHERE) {
-        sendToChar(ch, " is in %s.\r\n", game.world[i.inRoom].getName());
-      } else if (i.inObj != null) {
-        sendToChar(ch, " is in %s.\r\n", i.inObj.getShortDescription());
-      } else if (i.wornBy != null) {
-        sendToChar(ch, " is being worn by %s.\r\n", i.wornBy.pers(ch));
+      if (i.getCarriedBy() != null) {
+        sendToChar(ch, " is being carried by %s.\r\n", i.getCarriedBy().pers(ch));
+      } else if (i.getInRoom() != NOWHERE) {
+        sendToChar(ch, " is in %s.\r\n", game.world[i.getInRoom()].getName());
+      } else if (i.getInObj() != null) {
+        sendToChar(ch, " is in %s.\r\n", i.getInObj().getShortDescription());
+      } else if (i.getWornBy() != null) {
+        sendToChar(ch, " is being worn by %s.\r\n", i.getWornBy().pers(ch));
       } else {
         sendToChar(ch, "'s location is uncertain.\r\n");
       }
