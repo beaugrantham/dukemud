@@ -231,12 +231,12 @@ public final class House {
       log("SYSERR: Error saving house file: %s", CFile.strerrorLast); /* perror */
       return;
     }
-    if (!houseSave(game.world[rnum].contents, fp)) {
+    if (!houseSave(game.world[rnum].getContents(), fp)) {
       fp.fclose();
       return;
     }
     fp.fclose();
-    houseRestoreWeight(game.world[rnum].contents);
+    houseRestoreWeight(game.world[rnum].getContents());
     game.world[rnum].removeFlag(RoomFlag.HOUSE_CRASH);
   }
 

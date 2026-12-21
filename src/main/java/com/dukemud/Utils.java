@@ -308,28 +308,28 @@ public final class Utils {
     }
     buf = "[ " + msg + " ]\r\n";
 
-    for (i = game.descriptorList; i != null; i = i.next) {
-      if (i.getState() != ConnectionState.PLAYING || i.character.isNpc()) /* switch */ {
+    for (i = game.descriptorList; i != null; i = i.getNext()) {
+      if (i.getState() != ConnectionState.PLAYING || i.getCharacter().isNpc()) /* switch */ {
         continue;
       }
-      if (i.character.getLevel() < level) {
+      if (i.getCharacter().getLevel() < level) {
         continue;
       }
-      if (i.character.isPlayerFlagged(PlayerFlag.WRITING)) {
+      if (i.getCharacter().isPlayerFlagged(PlayerFlag.WRITING)) {
         continue;
       }
       if (type
-          > (i.character.isPrefFlagged(PrefFlag.LOG1) ? 1 : 0)
-              + (i.character.isPrefFlagged(PrefFlag.LOG2) ? 2 : 0)) {
+          > (i.getCharacter().isPrefFlagged(PrefFlag.LOG1) ? 1 : 0)
+              + (i.getCharacter().isPrefFlagged(PrefFlag.LOG2) ? 2 : 0)) {
         continue;
       }
 
       Comm.sendToChar(
-          i.character,
+          i.getCharacter(),
           "%s%s%s",
-          Screen.CCGRN(i.character, Screen.cNRM),
+          Screen.CCGRN(i.getCharacter(), Screen.cNRM),
           buf,
-          Screen.CCNRM(i.character, Screen.cNRM));
+          Screen.CCNRM(i.getCharacter(), Screen.cNRM));
     }
   }
 
@@ -720,7 +720,7 @@ public final class Utils {
     int i = 0;
     CharData ch;
 
-    for (ch = room.people; ch != null; ch = ch.getNextInRoom()) {
+    for (ch = room.getPeople(); ch != null; ch = ch.getNextInRoom()) {
       if (!ch.isNpc()) {
         i++;
       }

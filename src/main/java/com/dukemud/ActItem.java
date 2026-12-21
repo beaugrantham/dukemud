@@ -330,7 +330,8 @@ public final class ActItem {
     String arg = a.v;
 
     if (dotmode == FIND_INDIV) {
-      if ((obj = getObjInListVis(ch, arg, null, game.world[ch.getInRoom()].contents)) == null) {
+      if ((obj = getObjInListVis(ch, arg, null, game.world[ch.getInRoom()].getContents()))
+          == null) {
         Comm.sendToChar(ch, "You don't see %s %s here.\r\n", AN(arg), arg);
       } else {
         ObjData objNext;
@@ -345,7 +346,7 @@ public final class ActItem {
         Comm.sendToChar(ch, "Get all of what?\r\n");
         return;
       }
-      for (obj = game.world[ch.getInRoom()].contents; obj != null; obj = nextObj) {
+      for (obj = game.world[ch.getInRoom()].getContents(); obj != null; obj = nextObj) {
         nextObj = obj.getNextContent();
         if (ch.canSeeObj(obj) && (dotmode == FIND_ALL || isname(arg, obj.getName()) != 0)) {
           found = true;
@@ -426,7 +427,7 @@ public final class ActItem {
             }
           }
         }
-        for (cont = game.world[ch.getInRoom()].contents;
+        for (cont = game.world[ch.getInRoom()].getContents();
             cont != null;
             cont = cont.getNextContent()) {
           if (ch.canSeeObj(cont)
@@ -899,7 +900,8 @@ public final class ActItem {
       return;
     }
     if ((temp = getObjInListVis(ch, arg, null, ch.getCarrying())) == null) {
-      if ((temp = getObjInListVis(ch, arg, null, game.world[ch.getInRoom()].contents)) == null) {
+      if ((temp = getObjInListVis(ch, arg, null, game.world[ch.getInRoom()].getContents()))
+          == null) {
         Comm.sendToChar(ch, "You can't find it!\r\n");
         return;
       } else {
@@ -1113,7 +1115,7 @@ public final class ActItem {
         Comm.act("What do you want to fill $p from?", false, ch, toObj, null, Comm.TO_CHAR);
         return;
       }
-      if ((fromObj = getObjInListVis(ch, arg2, null, game.world[ch.getInRoom()].contents))
+      if ((fromObj = getObjInListVis(ch, arg2, null, game.world[ch.getInRoom()].getContents()))
           == null) {
         Comm.sendToChar(ch, "There doesn't seem to be %s %s here.\r\n", AN(arg2), arg2);
         return;

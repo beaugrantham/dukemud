@@ -27,8 +27,8 @@ public final class Modify {
   /* Put the player in "writing" mode: d.str points at the string being edited. */
   public static void stringWrite(
       DescriptorData d, StrRef writeto, long len, long mailto, Object data) {
-    if (d.character != null && !d.character.isNpc()) {
-      d.character.setPlayerFlag(PlayerFlag.WRITING);
+    if (d.getCharacter() != null && !d.getCharacter().isNpc()) {
+      d.getCharacter().setPlayerFlag(PlayerFlag.WRITING);
     }
 
     if (data != null) {
@@ -62,7 +62,7 @@ public final class Modify {
     if (d.str.get() == null) {
       if (str.length() + 3 > d.maxStr) {
         /* \r\n\0 */
-        Comm.sendToChar(d.character, "String too long - Truncated.\r\n");
+        Comm.sendToChar(d.getCharacter(), "String too long - Truncated.\r\n");
         str = str.substring(0, (int) d.maxStr - 3) + "\r\n";
         d.str.set(str);
         terminator = true;
@@ -72,7 +72,7 @@ public final class Modify {
     } else {
       if (str.length() + d.str.get().length() + 3 > d.maxStr) {
         /* \r\n\0 */
-        Comm.sendToChar(d.character, "String too long.  Last line skipped.\r\n");
+        Comm.sendToChar(d.getCharacter(), "String too long.  Last line skipped.\r\n");
         terminator = true;
       } else {
         d.str.set(d.str.get() + str);
@@ -81,12 +81,12 @@ public final class Modify {
 
     if (terminator) {
       if (d.getState() == ConnectionState.PLAYING
-          && (d.character.isPlayerFlagged(PlayerFlag.MAILING))) {
-        Mail.storeMail(d.mailTo, d.character.getIdnum(), d.str.get());
+          && (d.getCharacter().isPlayerFlagged(PlayerFlag.MAILING))) {
+        Mail.storeMail(d.mailTo, d.getCharacter().getIdnum(), d.str.get());
         d.mailTo = 0;
         Comm.writeToOutput(d, "Message sent!\r\n");
-        if (!d.character.isNpc()) {
-          d.character.removePlayerFlag(PlayerFlag.MAILING, PlayerFlag.WRITING);
+        if (!d.getCharacter().isNpc()) {
+          d.getCharacter().removePlayerFlag(PlayerFlag.MAILING, PlayerFlag.WRITING);
         }
       }
       d.str = null;
@@ -99,8 +99,10 @@ public final class Modify {
         Comm.writeToOutput(d, "%s", Config.MENU);
         d.setState(ConnectionState.MENU);
       }
-      if (d.getState() == ConnectionState.PLAYING && d.character != null && !d.character.isNpc()) {
-        d.character.removePlayerFlag(PlayerFlag.WRITING);
+      if (d.getState() == ConnectionState.PLAYING
+          && d.getCharacter() != null
+          && !d.getCharacter().isNpc()) {
+        d.getCharacter().removePlayerFlag(PlayerFlag.WRITING);
       }
     } else {
       d.str.set(d.str.get() + "\r\n");
@@ -380,14 +382,15 @@ public final class Modify {
       d.showstrPage = Utils.MAX(0, Math.min(Db.atoi(bufsb.toString()) - 1, d.showstrCount - 1));
     } else if (b0 != '\0') {
       Comm.sendToChar(
-          d.character, "Valid commands while paging are RETURN, Q, R, B, or a numeric value.\r\n");
+          d.getCharacter(),
+          "Valid commands while paging are RETURN, Q, R, B, or a numeric value.\r\n");
       return;
     }
     /* If we're displaying the last page, just send it to the character, and
      * then free up the space we used.
      */
     if (d.showstrPage + 1 >= d.showstrCount) {
-      Comm.sendToChar(d.character, "%s", d.showstrVector[d.showstrPage]);
+      Comm.sendToChar(d.getCharacter(), "%s", d.showstrVector[d.showstrPage]);
       d.showstrVector = null;
       d.showstrCount = 0;
       d.showstrHead = null;
@@ -422,7 +425,7 @@ public final class Modify {
       {
         buffer = buffer + "\r\n";
       }
-      Comm.sendToChar(d.character, "%s", buffer);
+      Comm.sendToChar(d.getCharacter(), "%s", buffer);
       d.showstrPage++;
     }
   }

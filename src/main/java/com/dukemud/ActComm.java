@@ -362,9 +362,9 @@ public final class ActComm {
       String buf = "\007\007*$n* " + buf2;
       if (Utils.strCmp(arg.toString(), "all") == 0) {
         if (ch.getLevel() > LVL_GOD) {
-          for (d = game.descriptorList; d != null; d = d.next) {
-            if (d.getState() == ConnectionState.PLAYING && d.character != null) {
-              Comm.act(buf, false, ch, null, d.character, Comm.TO_VICT);
+          for (d = game.descriptorList; d != null; d = d.getNext()) {
+            if (d.getState() == ConnectionState.PLAYING && d.getCharacter() != null) {
+              Comm.act(buf, false, ch, null, d.getCharacter(), Comm.TO_VICT);
             }
           }
         } else {
@@ -475,27 +475,27 @@ public final class ActComm {
     String buf1 = "$n " + comMsgs[subcmd][1] + "s, '" + argument + "'";
 
     /* now send all the strings out */
-    for (i = game.descriptorList; i != null; i = i.next) {
+    for (i = game.descriptorList; i != null; i = i.getNext()) {
       if (i.getState() == ConnectionState.PLAYING
           && i != ch.getDesc()
-          && i.character != null
-          && !(channels[subcmd] != null && i.character.isPrefFlagged(channels[subcmd]))
-          && !i.character.isPlayerFlagged(PlayerFlag.WRITING)
-          && !game.world[i.character.getInRoom()].isFlagged(RoomFlag.SOUNDPROOF)) {
+          && i.getCharacter() != null
+          && !(channels[subcmd] != null && i.getCharacter().isPrefFlagged(channels[subcmd]))
+          && !i.getCharacter().isPlayerFlagged(PlayerFlag.WRITING)
+          && !game.world[i.getCharacter().getInRoom()].isFlagged(RoomFlag.SOUNDPROOF)) {
 
         if (subcmd == Interpreter.SCMD_SHOUT
             && ((game.world[ch.getInRoom()].getZone()
-                    != game.world[i.character.getInRoom()].getZone())
-                || !i.character.isAwake())) {
+                    != game.world[i.getCharacter().getInRoom()].getZone())
+                || !i.getCharacter().isAwake())) {
           continue;
         }
 
-        if (COLOR_LEV(i.character) >= cNRM) {
-          Comm.sendToChar(i.character, "%s", colorOn);
+        if (COLOR_LEV(i.getCharacter()) >= cNRM) {
+          Comm.sendToChar(i.getCharacter(), "%s", colorOn);
         }
-        Comm.act(buf1, false, ch, null, i.character, Comm.TO_VICT | Comm.TO_SLEEP);
-        if (COLOR_LEV(i.character) >= cNRM) {
-          Comm.sendToChar(i.character, "%s", KNRM);
+        Comm.act(buf1, false, ch, null, i.getCharacter(), Comm.TO_VICT | Comm.TO_SLEEP);
+        if (COLOR_LEV(i.getCharacter()) >= cNRM) {
+          Comm.sendToChar(i.getCharacter(), "%s", KNRM);
         }
       }
     }
@@ -535,11 +535,11 @@ public final class ActComm {
         buf = argument;
       }
 
-      for (i = game.descriptorList; i != null; i = i.next) {
+      for (i = game.descriptorList; i != null; i = i.getNext()) {
         if (i.getState() == ConnectionState.PLAYING
             && i != ch.getDesc()
-            && i.character.isPrefFlagged(PrefFlag.QUEST)) {
-          Comm.act(buf, false, ch, null, i.character, Comm.TO_VICT | Comm.TO_SLEEP);
+            && i.getCharacter().isPrefFlagged(PrefFlag.QUEST)) {
+          Comm.act(buf, false, ch, null, i.getCharacter(), Comm.TO_VICT | Comm.TO_SLEEP);
         }
       }
     }

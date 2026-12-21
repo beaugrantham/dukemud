@@ -139,8 +139,26 @@ public class RoomData {
   private int light; /* Number of lightsources in room     */
   private Special func;
 
-  public ObjData contents; /* List of items in room              */
-  public CharData people; /* List of NPC / PC in room           */
+  private ObjData contents; /* List of items in room              */
+  private CharData people; /* List of NPC / PC in room           */
+
+  /** C: room->contents (items in the room) */
+  public ObjData getContents() {
+    return contents;
+  }
+
+  public void setContents(ObjData value) {
+    contents = value;
+  }
+
+  /** C: room->people (characters in the room) */
+  public CharData getPeople() {
+    return people;
+  }
+
+  public void setPeople(CharData value) {
+    people = value;
+  }
 
   public Flags<RoomFlag> flags() {
     return Flags.fromBits(roomFlags);

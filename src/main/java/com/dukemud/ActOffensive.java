@@ -66,7 +66,7 @@ public final class ActOffensive {
       if (helpee.getFighting() != null) {
         opponent = helpee.getFighting();
       } else {
-        for (opponent = game.world[ch.getInRoom()].people;
+        for (opponent = game.world[ch.getInRoom()].getPeople();
             opponent != null && (opponent.getFighting() != helpee);
             opponent = opponent.getNextInRoom()) {}
       }
@@ -390,7 +390,7 @@ public final class ActOffensive {
       Comm.sendToChar(ch, "How can you rescue someone you are trying to kill?\r\n");
       return;
     }
-    for (tmpCh = game.world[ch.getInRoom()].people;
+    for (tmpCh = game.world[ch.getInRoom()].getPeople();
         tmpCh != null && (tmpCh.getFighting() != vict);
         tmpCh = tmpCh.getNextInRoom()) {}
 

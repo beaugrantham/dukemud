@@ -227,7 +227,7 @@ public final class Castle {
   public static CharData findNpcByName(CharData chAtChar, String pszName, int iLen) {
     CharData ch;
 
-    for (ch = game.world[chAtChar.getInRoom()].people; ch != null; ch = ch.getNextInRoom()) {
+    for (ch = game.world[chAtChar.getInRoom()].getPeople(); ch != null; ch = ch.getNextInRoom()) {
       if (ch.isNpc() && strncmp0(pszName, ch.player.getShortDescr(), iLen)) {
         return (ch);
       }
@@ -245,7 +245,7 @@ public final class Castle {
   public static CharData findGuard(CharData chAtChar) {
     CharData ch;
 
-    for (ch = game.world[chAtChar.getInRoom()].people; ch != null; ch = ch.getNextInRoom()) {
+    for (ch = game.world[chAtChar.getInRoom()].getPeople(); ch != null; ch = ch.getNextInRoom()) {
       if (ch.getFighting() == null && memberOfRoyalGuard(ch)) {
         return (ch);
       }
@@ -266,7 +266,7 @@ public final class Castle {
     int iNum_bad_guys = 0;
     int iVictim;
 
-    for (ch = game.world[chAtChar.getInRoom()].people; ch != null; ch = ch.getNextInRoom()) {
+    for (ch = game.world[chAtChar.getInRoom()].getPeople(); ch != null; ch = ch.getNextInRoom()) {
       if (ch.getFighting() != null && memberOfStaff(ch.getFighting())) {
         iNum_bad_guys++;
       }
@@ -283,7 +283,7 @@ public final class Castle {
 
     iNum_bad_guys = 0;
 
-    for (ch = game.world[chAtChar.getInRoom()].people; ch != null; ch = ch.getNextInRoom()) {
+    for (ch = game.world[chAtChar.getInRoom()].getPeople(); ch != null; ch = ch.getNextInRoom()) {
       if (ch.getFighting() == null) {
         continue;
       }
@@ -335,7 +335,7 @@ public final class Castle {
   public static boolean doNpcRescue(CharData chHero, CharData chVictim) {
     CharData chBadGuy;
 
-    for (chBadGuy = game.world[chHero.getInRoom()].people;
+    for (chBadGuy = game.world[chHero.getInRoom()].getPeople();
         chBadGuy != null && (chBadGuy.getFighting() != chVictim);
         chBadGuy = chBadGuy.getNextInRoom()) {}
 
@@ -844,7 +844,7 @@ public final class Castle {
       return false;
     }
 
-    for (i = game.world[ch.getInRoom()].contents; i != null; i = i.getNextContent()) {
+    for (i = game.world[ch.getInRoom()].getContents(); i != null; i = i.getNextContent()) {
       if (!isTrash(i)) {
         continue;
       }

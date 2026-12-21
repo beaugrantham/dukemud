@@ -1061,7 +1061,7 @@ public final class SpellParser {
     buf1 = Printf.format(format, skillName(spellnum));
     buf2 = Printf.format(format, buf.toString());
 
-    for (i = game.world[ch.getInRoom()].people; i != null; i = i.getNextInRoom()) {
+    for (i = game.world[ch.getInRoom()].getPeople(); i != null; i = i.getNextInRoom()) {
       if (i == ch || i == tch || i.getDesc() == null || !i.isAwake()) {
         continue;
       }
@@ -1274,7 +1274,7 @@ public final class SpellParser {
            * Solution: We special case the area/mass spells here.
            */
           if (HAS_SPELL_ROUTINE(obj.getVal(3), MAG_MASSES | MAG_AREAS)) {
-            for (i = 0, tch[0] = game.world[ch.getInRoom()].people;
+            for (i = 0, tch[0] = game.world[ch.getInRoom()].getPeople();
                 tch[0] != null;
                 tch[0] = tch[0].getNextInRoom()) {
               i++;
@@ -1283,7 +1283,9 @@ public final class SpellParser {
               callMagic(ch, null, null, obj.getVal(3), k, CAST_STAFF);
             }
           } else {
-            for (tch[0] = game.world[ch.getInRoom()].people; tch[0] != null; tch[0] = nextTch) {
+            for (tch[0] = game.world[ch.getInRoom()].getPeople();
+                tch[0] != null;
+                tch[0] = nextTch) {
               nextTch = tch[0].getNextInRoom();
               if (ch != tch[0]) {
                 callMagic(ch, tch[0], null, obj.getVal(3), k, CAST_STAFF);
@@ -1553,7 +1555,7 @@ public final class SpellParser {
         }
       }
       if (!target && IS_SET(SINFO.targets, TAR_OBJ_ROOM)) {
-        if ((tobj = Handler.getObjInListVis(ch, t, null, game.world[ch.getInRoom()].contents))
+        if ((tobj = Handler.getObjInListVis(ch, t, null, game.world[ch.getInRoom()].getContents()))
             != null) {
           target = true;
         }

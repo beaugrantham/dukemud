@@ -666,7 +666,7 @@ public final class Magic {
     CharData tch;
     CharData tchNext;
 
-    for (tch = game.world[ch.getInRoom()].people; tch != null; tch = tchNext) {
+    for (tch = game.world[ch.getInRoom()].getPeople(); tch != null; tch = tchNext) {
       tchNext = tch.getNextInRoom();
       if (tch == ch) {
         continue;
@@ -717,7 +717,7 @@ public final class Magic {
       act(toRoom, false, ch, null, null, TO_ROOM);
     }
 
-    for (tch = game.world[ch.getInRoom()].people; tch != null; tch = nextTch) {
+    for (tch = game.world[ch.getInRoom()].getPeople(); tch != null; tch = nextTch) {
       nextTch = tch.getNextInRoom();
 
       /*

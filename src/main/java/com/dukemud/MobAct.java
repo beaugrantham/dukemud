@@ -81,10 +81,12 @@ public final class MobAct {
 
       /* Scavenger (picking up objects) */
       if (ch.isMobFlagged(MobFlag.SCAVENGER)) {
-        if (game.world[ch.getInRoom()].contents != null && randNumber(0, 10) == 0) {
+        if (game.world[ch.getInRoom()].getContents() != null && randNumber(0, 10) == 0) {
           max = 1;
           bestObj = null;
-          for (obj = game.world[ch.getInRoom()].contents; obj != null; obj = obj.getNextContent()) {
+          for (obj = game.world[ch.getInRoom()].getContents();
+              obj != null;
+              obj = obj.getNextContent()) {
             if (ch.canGetObj(obj) && obj.getCost() > max) {
               bestObj = obj;
               max = obj.getCost();
@@ -113,7 +115,7 @@ public final class MobAct {
       /* Aggressive Mobs */
       if (ch.isMobFlagged(MobFlag.AGGRESSIVE) || ch.isMobFlagged(MOB_AGGR_TO_ALIGN)) {
         found = false;
-        for (vict = game.world[ch.getInRoom()].people;
+        for (vict = game.world[ch.getInRoom()].getPeople();
             vict != null && !found;
             vict = vict.getNextInRoom()) {
           if (vict.isNpc() || !ch.canSee(vict) || vict.isPrefFlagged(PrefFlag.NOHASSLE)) {
@@ -143,7 +145,7 @@ public final class MobAct {
       /* Mob Memory */
       if (ch.isMobFlagged(MobFlag.MEMORY) && ch.getMemory() != null) {
         found = false;
-        for (vict = game.world[ch.getInRoom()].people;
+        for (vict = game.world[ch.getInRoom()].getPeople();
             vict != null && !found;
             vict = vict.getNextInRoom()) {
           if (vict.isNpc() || !ch.canSee(vict) || vict.isPrefFlagged(PrefFlag.NOHASSLE)) {
@@ -197,7 +199,7 @@ public final class MobAct {
       if (ch.isMobFlagged(MobFlag.HELPER)
           && !ch.isAffectFlagged(AffectFlag.BLIND, AffectFlag.CHARM)) {
         found = false;
-        for (vict = game.world[ch.getInRoom()].people;
+        for (vict = game.world[ch.getInRoom()].getPeople();
             vict != null && !found;
             vict = vict.getNextInRoom()) {
           if (ch == vict || !vict.isNpc() || vict.getFighting() == null) {
