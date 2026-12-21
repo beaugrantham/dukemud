@@ -651,12 +651,12 @@ public final class Interpreter {
     Comm.writeToQ(trunc(buf), tempQueue, 1);
 
     /* push our temp_queue on to the _front_ of the input queue */
-    if (inputQ.head == null) {
-      inputQ.head = tempQueue.head;
-      inputQ.tail = tempQueue.tail;
+    if (inputQ.getHead() == null) {
+      inputQ.setHead(tempQueue.getHead());
+      inputQ.setTail(tempQueue.getTail());
     } else {
-      tempQueue.tail.next = inputQ.head;
-      inputQ.head = tempQueue.head;
+      tempQueue.getTail().setNext(inputQ.getHead());
+      inputQ.setHead(tempQueue.getHead());
     }
   }
 

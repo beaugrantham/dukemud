@@ -438,14 +438,14 @@ public final class Utils {
 
     secs = t2 - t1;
 
-    now.hours = (int) ((secs / SECS_PER_REAL_HOUR) % 24); /* 0..23 hours */
-    secs -= SECS_PER_REAL_HOUR * now.hours;
+    now.setHours((int) ((secs / SECS_PER_REAL_HOUR) % 24)); /* 0..23 hours */
+    secs -= SECS_PER_REAL_HOUR * now.getHours();
 
-    now.day = (int) (secs / SECS_PER_REAL_DAY); /* 0..34 days  */
+    now.setDay((int) (secs / SECS_PER_REAL_DAY)); /* 0..34 days  */
     /* secs -= SECS_PER_REAL_DAY * now.day; - Not used. */
 
-    now.month = -1;
-    now.year = -1;
+    now.setMonth(-1);
+    now.setYear(-1);
 
     return now;
   }
@@ -457,16 +457,16 @@ public final class Utils {
 
     secs = t2 - t1;
 
-    now.hours = (int) ((secs / SECS_PER_MUD_HOUR) % 24); /* 0..23 hours */
-    secs -= SECS_PER_MUD_HOUR * now.hours;
+    now.setHours((int) ((secs / SECS_PER_MUD_HOUR) % 24)); /* 0..23 hours */
+    secs -= SECS_PER_MUD_HOUR * now.getHours();
 
-    now.day = (int) ((secs / SECS_PER_MUD_DAY) % 35); /* 0..34 days  */
-    secs -= SECS_PER_MUD_DAY * now.day;
+    now.setDay((int) ((secs / SECS_PER_MUD_DAY) % 35)); /* 0..34 days  */
+    secs -= SECS_PER_MUD_DAY * now.getDay();
 
-    now.month = (int) ((secs / SECS_PER_MUD_MONTH) % 17); /* 0..16 months */
-    secs -= SECS_PER_MUD_MONTH * now.month;
+    now.setMonth((int) ((secs / SECS_PER_MUD_MONTH) % 17)); /* 0..16 months */
+    secs -= SECS_PER_MUD_MONTH * now.getMonth();
 
-    now.year = (int) (secs / SECS_PER_MUD_YEAR); /* 0..XX? years */
+    now.setYear((int) (secs / SECS_PER_MUD_YEAR)); /* 0..XX? years */
 
     return now;
   }
@@ -474,18 +474,18 @@ public final class Utils {
   public static long mudTimeToSecs(TimeInfoData now) {
     long when = 0;
 
-    when += (long) now.year * SECS_PER_MUD_YEAR;
-    when += (long) now.month * SECS_PER_MUD_MONTH;
-    when += (long) now.day * SECS_PER_MUD_DAY;
-    when += (long) now.hours * SECS_PER_MUD_HOUR;
+    when += (long) now.getYear() * SECS_PER_MUD_YEAR;
+    when += (long) now.getMonth() * SECS_PER_MUD_MONTH;
+    when += (long) now.getDay() * SECS_PER_MUD_DAY;
+    when += (long) now.getHours() * SECS_PER_MUD_HOUR;
 
     return time(0) - when;
   }
 
   public static TimeInfoData age(CharData ch) {
-    TimeInfoData playerAge = mudTimePassed(time(0), ch.player.getTime().birth);
+    TimeInfoData playerAge = mudTimePassed(time(0), ch.player.getTime().getBirth());
 
-    playerAge.year += 17; /* All players start at 17 */
+    playerAge.setYear(playerAge.getYear() + 17); /* All players start at 17 */
 
     return playerAge;
   }
@@ -528,17 +528,17 @@ public final class Utils {
       Comm.act("$n stops following you.", true, ch, null, ch.getMaster(), Comm.TO_VICT);
     }
 
-    if (ch.getMaster().getFollowers().follower == ch) {
+    if (ch.getMaster().getFollowers().getFollower() == ch) {
       /* Head of follower-list? */
       k = ch.getMaster().getFollowers();
-      ch.getMaster().setFollowers(k.next);
+      ch.getMaster().setFollowers(k.getNext());
       /* free(k); */
     } else {
       /* locate follower who is not head of list */
-      for (k = ch.getMaster().getFollowers(); k.next.follower != ch; k = k.next) {}
+      for (k = ch.getMaster().getFollowers(); k.getNext().getFollower() != ch; k = k.getNext()) {}
 
-      j = k.next;
-      k.next = j.next;
+      j = k.getNext();
+      k.setNext(j.getNext());
       /* free(j); */
     }
 
@@ -550,8 +550,9 @@ public final class Utils {
     FollowType lackey;
     int total = 0;
 
-    for (lackey = ch.getFollowers(); lackey != null; lackey = lackey.next) {
-      if (lackey.follower.isAffectFlagged(AffectFlag.CHARM) && lackey.follower.getMaster() == ch) {
+    for (lackey = ch.getFollowers(); lackey != null; lackey = lackey.getNext()) {
+      if (lackey.getFollower().isAffectFlagged(AffectFlag.CHARM)
+          && lackey.getFollower().getMaster() == ch) {
         total++;
       }
     }
@@ -569,8 +570,8 @@ public final class Utils {
     }
 
     for (k = ch.getFollowers(); k != null; k = j) {
-      j = k.next;
-      stopFollower(k.follower);
+      j = k.getNext();
+      stopFollower(k.getFollower());
     }
   }
 
@@ -588,8 +589,8 @@ public final class Utils {
 
     k = new FollowType();
 
-    k.follower = ch;
-    k.next = leader.getFollowers();
+    k.setFollower(ch);
+    k.setNext(leader.getFollowers());
     leader.setFollowers(k);
 
     Comm.act("You now follow $N.", false, ch, null, leader, Comm.TO_CHAR);
@@ -928,7 +929,8 @@ public final class Utils {
       return false;
     }
 
-    if (game.weatherInfo.sunlight == Sunlight.SET || game.weatherInfo.sunlight == Sunlight.DARK) {
+    if (game.weatherInfo.getSunlight() == Sunlight.SET
+        || game.weatherInfo.getSunlight() == Sunlight.DARK) {
       return true;
     }
 

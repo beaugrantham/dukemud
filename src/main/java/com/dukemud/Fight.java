@@ -404,7 +404,7 @@ public final class Fight {
     for (Direction door : Direction.values()) {
       if (ch.canGo(door)) {
         Comm.sendToRoom(
-            game.world[ch.getInRoom()].exit(door).toRoom,
+            game.world[ch.getInRoom()].exit(door).getToRoom(),
             "Your blood freezes as you hear someone's death cry.\r\n");
       }
     }
@@ -465,9 +465,9 @@ public final class Fight {
       totMembers = 0;
     }
 
-    for (f = k.getFollowers(); f != null; f = f.next) {
-      if (f.follower.isAffectFlagged(AffectFlag.GROUP)
-          && f.follower.getInRoom() == ch.getInRoom()) {
+    for (f = k.getFollowers(); f != null; f = f.getNext()) {
+      if (f.getFollower().isAffectFlagged(AffectFlag.GROUP)
+          && f.getFollower().getInRoom() == ch.getInRoom()) {
         totMembers++;
       }
     }
@@ -490,10 +490,10 @@ public final class Fight {
       performGroupGain(k, base, victim);
     }
 
-    for (f = k.getFollowers(); f != null; f = f.next) {
-      if (f.follower.isAffectFlagged(AffectFlag.GROUP)
-          && f.follower.getInRoom() == ch.getInRoom()) {
-        performGroupGain(f.follower, base, victim);
+    for (f = k.getFollowers(); f != null; f = f.getNext()) {
+      if (f.getFollower().isAffectFlagged(AffectFlag.GROUP)
+          && f.getFollower().getInRoom() == ch.getInRoom()) {
+        performGroupGain(f.getFollower(), base, victim);
       }
     }
   }

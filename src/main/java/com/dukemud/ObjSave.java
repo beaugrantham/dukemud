@@ -117,8 +117,8 @@ public final class ObjSave {
     obj.affectFlags(Flags.fromBits(object.bitvector));
 
     for (j = 0; j < MAX_OBJ_AFFECT; j++) {
-      obj.getAffected(j).location = object.affected[j].location;
-      obj.getAffected(j).modifier = object.affected[j].modifier;
+      obj.getAffected(j).setLocation(object.affected[j].getLocation());
+      obj.getAffected(j).setModifier(object.affected[j].getModifier());
     }
 
     return (obj);
@@ -138,8 +138,8 @@ public final class ObjSave {
     object.timer = obj.getTimer();
     object.bitvector = obj.affectFlags().bits();
     for (j = 0; j < MAX_OBJ_AFFECT; j++) {
-      object.affected[j].location = obj.getAffected(j).location;
-      object.affected[j].modifier = obj.getAffected(j).modifier;
+      object.affected[j].setLocation(obj.getAffected(j).getLocation());
+      object.affected[j].setModifier(obj.getAffected(j).getModifier());
     }
 
     byte[] b = new byte[ObjFileElem.SIZE];

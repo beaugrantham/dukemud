@@ -94,9 +94,9 @@ public final class ActComm {
       if (k.isAffectFlagged(AffectFlag.GROUP) && (k != ch)) {
         Comm.act(buf, false, ch, null, k, Comm.TO_VICT | Comm.TO_SLEEP);
       }
-      for (f = k.getFollowers(); f != null; f = f.next) {
-        if (f.follower.isAffectFlagged(AffectFlag.GROUP) && (f.follower != ch)) {
-          Comm.act(buf, false, ch, null, f.follower, Comm.TO_VICT | Comm.TO_SLEEP);
+      for (f = k.getFollowers(); f != null; f = f.getNext()) {
+        if (f.getFollower().isAffectFlagged(AffectFlag.GROUP) && (f.getFollower() != ch)) {
+          Comm.act(buf, false, ch, null, f.getFollower(), Comm.TO_VICT | Comm.TO_SLEEP);
         }
       }
 

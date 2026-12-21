@@ -79,9 +79,11 @@ public class UtilsCheck {
     };
     for (long[] t : ts) {
       Structs.TimeInfoData r = realTimePassed(t[0], t[1]);
-      p("real %ld %ld %d %d %d %d", t[0], t[1], r.hours, r.day, r.month, r.year);
+      p(
+          "real %ld %ld %d %d %d %d",
+          t[0], t[1], r.getHours(), r.getDay(), r.getMonth(), r.getYear());
       r = mudTimePassed(t[0], t[1]);
-      p("mud %ld %ld %d %d %d %d", t[0], t[1], r.hours, r.day, r.month, r.year);
+      p("mud %ld %ld %d %d %d %d", t[0], t[1], r.getHours(), r.getDay(), r.getMonth(), r.getYear());
     }
     String[] names = {
       "Duskmoor",

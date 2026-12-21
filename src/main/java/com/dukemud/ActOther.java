@@ -159,10 +159,10 @@ public final class ActOther {
       return;
     }
 
-    af.type = SKILL_SNEAK;
-    af.duration = ch.getLevel();
-    af.modifier = 0;
-    af.location = ApplyType.NONE;
+    af.setType(SKILL_SNEAK);
+    af.setDuration(ch.getLevel());
+    af.setModifier(0);
+    af.setLocation(ApplyType.NONE);
     af.flags(Flags.of(AffectFlag.SNEAK));
     affectToChar(ch, af);
   }
@@ -409,20 +409,20 @@ public final class ActOther {
         Comm.act(buf, false, ch, null, k, Comm.TO_CHAR);
       }
 
-      for (f = k.getFollowers(); f != null; f = f.next) {
-        if (!f.follower.isAffectFlagged(AffectFlag.GROUP)) {
+      for (f = k.getFollowers(); f != null; f = f.getNext()) {
+        if (!f.getFollower().isAffectFlagged(AffectFlag.GROUP)) {
           continue;
         }
 
         buf =
             Printf.format(
                 "     [%3dH %3dM %3dV] [%2d %s] $N",
-                f.follower.getHit(),
-                f.follower.getMana(),
-                f.follower.getMove(),
-                f.follower.getLevel(),
-                f.follower.classAbbr());
-        Comm.act(buf, false, ch, null, f.follower, Comm.TO_CHAR);
+                f.getFollower().getHit(),
+                f.getFollower().getMana(),
+                f.getFollower().getMove(),
+                f.getFollower().getLevel(),
+                f.getFollower().classAbbr());
+        Comm.act(buf, false, ch, null, f.getFollower(), Comm.TO_CHAR);
       }
     }
   }
@@ -453,8 +453,8 @@ public final class ActOther {
 
     if (strCmp(buf.toString(), "all") == 0) {
       performGroup(ch, ch);
-      for (found = 0, f = ch.getFollowers(); f != null; f = f.next) {
-        found += performGroup(ch, f.follower);
+      for (found = 0, f = ch.getFollowers(); f != null; f = f.getNext()) {
+        found += performGroup(ch, f.getFollower());
       }
       if (found == 0) {
         Comm.sendToChar(ch, "Everyone following you is already in your group.\r\n");
@@ -495,12 +495,12 @@ public final class ActOther {
       }
 
       for (f = ch.getFollowers(); f != null; f = nextFol) {
-        nextFol = f.next;
-        if (f.follower.isAffectFlagged(AffectFlag.GROUP)) {
-          f.follower.removeAffectFlag(AffectFlag.GROUP);
-          Comm.act("$N has disbanded the group.", true, f.follower, null, ch, Comm.TO_CHAR);
-          if (!f.follower.isAffectFlagged(AffectFlag.CHARM)) {
-            stopFollower(f.follower);
+        nextFol = f.getNext();
+        if (f.getFollower().isAffectFlagged(AffectFlag.GROUP)) {
+          f.getFollower().removeAffectFlag(AffectFlag.GROUP);
+          Comm.act("$N has disbanded the group.", true, f.getFollower(), null, ch, Comm.TO_CHAR);
+          if (!f.getFollower().isAffectFlagged(AffectFlag.CHARM)) {
+            stopFollower(f.getFollower());
           }
         }
       }
@@ -556,9 +556,9 @@ public final class ActOther {
 
     k = (ch.getMaster() != null ? ch.getMaster() : ch);
 
-    for (f = k.getFollowers(); f != null; f = f.next) {
-      if (f.follower.isAffectFlagged(AffectFlag.GROUP) && f.follower != ch) {
-        Comm.act(buf, true, ch, null, f.follower, Comm.TO_VICT);
+    for (f = k.getFollowers(); f != null; f = f.getNext()) {
+      if (f.getFollower().isAffectFlagged(AffectFlag.GROUP) && f.getFollower() != ch) {
+        Comm.act(buf, true, ch, null, f.getFollower(), Comm.TO_VICT);
       }
     }
 
@@ -603,10 +603,10 @@ public final class ActOther {
         num = 0;
       }
 
-      for (f = k.getFollowers(); f != null; f = f.next) {
-        if (f.follower.isAffectFlagged(AffectFlag.GROUP)
-            && (!f.follower.isNpc())
-            && (f.follower.getInRoom() == ch.getInRoom())) {
+      for (f = k.getFollowers(); f != null; f = f.getNext()) {
+        if (f.getFollower().isAffectFlagged(AffectFlag.GROUP)
+            && (!f.getFollower().isNpc())
+            && (f.getFollower().getInRoom() == ch.getInRoom())) {
           num++;
         }
       }
@@ -636,14 +636,14 @@ public final class ActOther {
         Comm.sendToChar(k, "%s", buf);
       }
 
-      for (f = k.getFollowers(); f != null; f = f.next) {
-        if (f.follower.isAffectFlagged(AffectFlag.GROUP)
-            && (!f.follower.isNpc())
-            && (f.follower.getInRoom() == ch.getInRoom())
-            && f.follower != ch) {
+      for (f = k.getFollowers(); f != null; f = f.getNext()) {
+        if (f.getFollower().isAffectFlagged(AffectFlag.GROUP)
+            && (!f.getFollower().isNpc())
+            && (f.getFollower().getInRoom() == ch.getInRoom())
+            && f.getFollower() != ch) {
 
-          f.follower.setGold(f.follower.getGold() + share);
-          Comm.sendToChar(f.follower, "%s", buf);
+          f.getFollower().setGold(f.getFollower().getGold() + share);
+          Comm.sendToChar(f.getFollower(), "%s", buf);
         }
       }
       Comm.sendToChar(

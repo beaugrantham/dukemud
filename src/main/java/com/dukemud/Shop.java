@@ -383,12 +383,12 @@ public final class Shop {
   public static boolean isOpen(CharData keeper, int shopNr, boolean msg) {
     String buf = "";
 
-    if (SHOP_OPEN1(shopNr) > game.timeInfo.hours) {
+    if (SHOP_OPEN1(shopNr) > game.timeInfo.getHours()) {
       buf = MSG_NOT_OPEN_YET;
-    } else if (SHOP_CLOSE1(shopNr) < game.timeInfo.hours) {
-      if (SHOP_OPEN2(shopNr) > game.timeInfo.hours) {
+    } else if (SHOP_CLOSE1(shopNr) < game.timeInfo.getHours()) {
+      if (SHOP_OPEN2(shopNr) > game.timeInfo.getHours()) {
         buf = MSG_NOT_REOPEN_YET;
-      } else if (SHOP_CLOSE2(shopNr) < game.timeInfo.hours) {
+      } else if (SHOP_CLOSE2(shopNr) < game.timeInfo.getHours()) {
         buf = MSG_CLOSED_FOR_DAY;
       }
     }
@@ -569,8 +569,8 @@ public final class Shop {
     }
 
     for (aindex = 0; aindex < MAX_OBJ_AFFECT; aindex++) {
-      if ((obj1.getAffected(aindex).location != obj2.getAffected(aindex).location)
-          || (obj1.getAffected(aindex).modifier != obj2.getAffected(aindex).modifier)) {
+      if ((obj1.getAffected(aindex).getLocation() != obj2.getAffected(aindex).getLocation())
+          || (obj1.getAffected(aindex).getModifier() != obj2.getAffected(aindex).getModifier())) {
         return false;
       }
     }

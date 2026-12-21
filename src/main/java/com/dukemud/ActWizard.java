@@ -482,8 +482,8 @@ public final class ActWizard {
 
     if (rm.getExDescription() != null) {
       sendToChar(ch, "Extra descs:%s", CCCYN(ch, cNRM));
-      for (desc = rm.getExDescription(); desc != null; desc = desc.next) {
-        sendToChar(ch, " %s", desc.keyword);
+      for (desc = rm.getExDescription(); desc != null; desc = desc.getNext()) {
+        sendToChar(ch, " %s", desc.getKeyword());
       }
       sendToChar(ch, "%s\r\n", CCNRM(ch, cNRM));
     }
@@ -537,13 +537,13 @@ public final class ActWizard {
         continue;
       }
 
-      if (exit.toRoom == NOWHERE) {
+      if (exit.getToRoom() == NOWHERE) {
         buf1 = strlcpyCopy(Printf.format(" %sNONE%s", CCCYN(ch, cNRM), CCNRM(ch, cNRM)), 128);
       } else {
         buf1 =
             strlcpyCopy(
                 Printf.format(
-                    "%s%5d%s", CCCYN(ch, cNRM), GET_ROOM_VNUM(exit.toRoom), CCNRM(ch, cNRM)),
+                    "%s%5d%s", CCCYN(ch, cNRM), GET_ROOM_VNUM(exit.getToRoom()), CCNRM(ch, cNRM)),
                 128);
       }
 
@@ -556,10 +556,12 @@ public final class ActWizard {
           dir.displayName(),
           CCNRM(ch, cNRM),
           buf1,
-          exit.key,
-          exit.keyword != null ? exit.keyword : "None",
+          exit.getKey(),
+          exit.getKeyword() != null ? exit.getKeyword() : "None",
           buf2,
-          exit.generalDescription != null ? exit.generalDescription : "  No exit description.\r\n");
+          exit.getGeneralDescription() != null
+              ? exit.getGeneralDescription()
+              : "  No exit description.\r\n");
     }
   }
 
@@ -593,8 +595,8 @@ public final class ActWizard {
 
     if (j.getExDescription() != null) {
       sendToChar(ch, "Extra descs:%s", CCCYN(ch, cNRM));
-      for (desc = j.getExDescription(); desc != null; desc = desc.next) {
-        sendToChar(ch, " %s", desc.keyword);
+      for (desc = j.getExDescription(); desc != null; desc = desc.getNext()) {
+        sendToChar(ch, " %s", desc.getKeyword());
       }
       sendToChar(ch, "%s\r\n", CCNRM(ch, cNRM));
     }
@@ -738,9 +740,10 @@ public final class ActWizard {
     found = 0;
     sendToChar(ch, "Affections:");
     for (i = 0; i < MAX_OBJ_AFFECT; i++) {
-      if (j.getAffected(i).modifier != 0) {
-        sprinttype(j.getAffected(i).location.value(), ApplyType.NAMES, buf, MAX_STRING_LENGTH);
-        sendToChar(ch, "%s %+d to %s", found++ != 0 ? "," : "", j.getAffected(i).modifier, buf);
+      if (j.getAffected(i).getModifier() != 0) {
+        sprinttype(j.getAffected(i).getLocation().value(), ApplyType.NAMES, buf, MAX_STRING_LENGTH);
+        sendToChar(
+            ch, "%s %+d to %s", found++ != 0 ? "," : "", j.getAffected(i).getModifier(), buf);
       }
     }
     if (found == 0) {
@@ -806,8 +809,8 @@ public final class ActWizard {
       String buf1;
       String buf2;
 
-      buf1 = strlcpyCopy(asctime(k.player.getTime().birth), 64);
-      buf2 = strlcpyCopy(asctime(k.player.getTime().logon), 64);
+      buf1 = strlcpyCopy(asctime(k.player.getTime().getBirth()), 64);
+      buf2 = strlcpyCopy(asctime(k.player.getTime().getLogon()), 64);
       buf1 = buf1.substring(0, 10);
       buf2 = buf2.substring(0, 10);
 
@@ -816,9 +819,9 @@ public final class ActWizard {
           "Created: [%s], Last Logon: [%s], Played [%dh %dm], Age [%d]\r\n",
           buf1,
           buf2,
-          k.player.getTime().played / 3600,
-          ((k.player.getTime().played % 3600) / 60),
-          age(k).year);
+          k.player.getTime().getPlayed() / 3600,
+          ((k.player.getTime().getPlayed() % 3600) / 60),
+          age(k).getYear());
 
       sendToChar(
           ch,
@@ -967,10 +970,10 @@ public final class ActWizard {
     if (k.getFollowers() == null) {
       sendToChar(ch, " <none>\r\n");
     } else {
-      for (fol = k.getFollowers(); fol != null; fol = fol.next) {
-        column += sendToChar(ch, "%s %s", found++ != 0 ? "," : "", fol.follower.pers(ch));
+      for (fol = k.getFollowers(); fol != null; fol = fol.getNext()) {
+        column += sendToChar(ch, "%s %s", found++ != 0 ? "," : "", fol.getFollower().pers(ch));
         if (column >= 62) {
-          sendToChar(ch, "%s\r\n", fol.next != null ? "," : "");
+          sendToChar(ch, "%s\r\n", fol.getNext() != null ? "," : "");
           found = 0;
           column = 0;
         }
@@ -986,21 +989,22 @@ public final class ActWizard {
 
     /* Routine to show what spells a char is affected by */
     if (k.getAffected() != null) {
-      for (aff = k.getAffected(); aff != null; aff = aff.next) {
+      for (aff = k.getAffected(); aff != null; aff = aff.getNext()) {
         sendToChar(
             ch,
             "SPL: (%3dhr) %s%-21s%s ",
-            aff.duration + 1,
+            aff.getDuration() + 1,
             CCCYN(ch, cNRM),
-            SpellParser.skillName(aff.type),
+            SpellParser.skillName(aff.getType()),
             CCNRM(ch, cNRM));
 
-        if (aff.modifier != 0) {
-          sendToChar(ch, "%+d to %s", aff.modifier, ApplyType.NAMES[aff.location.value()]);
+        if (aff.getModifier() != 0) {
+          sendToChar(
+              ch, "%+d to %s", aff.getModifier(), ApplyType.NAMES[aff.getLocation().value()]);
         }
 
         if (!aff.flags().isEmpty()) {
-          if (aff.modifier != 0) {
+          if (aff.getModifier() != 0) {
             sendToChar(ch, ", ");
           }
 
@@ -1056,7 +1060,7 @@ public final class ActWizard {
         clearChar(victim);
         if (loadChar(buf2.toString(), tmpStore) >= 0) {
           storeToChar(tmpStore, victim);
-          victim.player.getTime().logon = tmpStore.lastLogon;
+          victim.player.getTime().setLogon(tmpStore.lastLogon);
           charToRoom(victim, 0);
           if (victim.getLevel() > ch.getLevel()) {
             sendToChar(ch, "Sorry, you can't do that.\r\n");
@@ -2510,7 +2514,7 @@ public final class ActWizard {
         len = buf.length();
         for (i = 0, k = 0; i <= game.topOfWorld; i++) {
           for (Direction dir : Direction.values()) {
-            if (game.world[i].exit(dir) != null && game.world[i].exit(dir).toRoom == 0) {
+            if (game.world[i].exit(dir) != null && game.world[i].exit(dir).getToRoom() == 0) {
               nlen =
                   snprintfAt(
                       buf,
@@ -3100,7 +3104,7 @@ public final class ActWizard {
          * division used elsewhere in the code.  Seems to only happen for
          * some values below the starting age (17) anyway. -gg 5/27/98
          */
-        vict.player.getTime().birth = time(0) - ((long) (value - 17) * SECS_PER_MUD_YEAR);
+        vict.player.getTime().setBirth(time(0) - ((long) (value - 17) * SECS_PER_MUD_YEAR));
         break;
 
       case 49: /* Blame/Thank Rick Glover. :) */

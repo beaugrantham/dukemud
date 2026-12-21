@@ -523,39 +523,42 @@ public final class Db {
 
     game.timeInfo = mudTimePassed(time(0), beginningOfTime);
 
-    if (game.timeInfo.hours <= 4) {
-      game.weatherInfo.sunlight = Sunlight.DARK;
-    } else if (game.timeInfo.hours == 5) {
-      game.weatherInfo.sunlight = Sunlight.RISE;
-    } else if (game.timeInfo.hours <= 20) {
-      game.weatherInfo.sunlight = Sunlight.LIGHT;
-    } else if (game.timeInfo.hours == 21) {
-      game.weatherInfo.sunlight = Sunlight.SET;
+    if (game.timeInfo.getHours() <= 4) {
+      game.weatherInfo.setSunlight(Sunlight.DARK);
+    } else if (game.timeInfo.getHours() == 5) {
+      game.weatherInfo.setSunlight(Sunlight.RISE);
+    } else if (game.timeInfo.getHours() <= 20) {
+      game.weatherInfo.setSunlight(Sunlight.LIGHT);
+    } else if (game.timeInfo.getHours() == 21) {
+      game.weatherInfo.setSunlight(Sunlight.SET);
     } else {
-      game.weatherInfo.sunlight = Sunlight.DARK;
+      game.weatherInfo.setSunlight(Sunlight.DARK);
     }
 
     log(
         "   Current Gametime: %dH %dD %dM %dY.",
-        game.timeInfo.hours, game.timeInfo.day, game.timeInfo.month, game.timeInfo.year);
+        game.timeInfo.getHours(),
+        game.timeInfo.getDay(),
+        game.timeInfo.getMonth(),
+        game.timeInfo.getYear());
 
-    game.weatherInfo.pressure = 960;
-    if ((game.timeInfo.month >= 7) && (game.timeInfo.month <= 12)) {
-      game.weatherInfo.pressure += dice(1, 50);
+    game.weatherInfo.setPressure(960);
+    if ((game.timeInfo.getMonth() >= 7) && (game.timeInfo.getMonth() <= 12)) {
+      game.weatherInfo.setPressure(game.weatherInfo.getPressure() + dice(1, 50));
     } else {
-      game.weatherInfo.pressure += dice(1, 80);
+      game.weatherInfo.setPressure(game.weatherInfo.getPressure() + dice(1, 80));
     }
 
-    game.weatherInfo.change = 0;
+    game.weatherInfo.setChange(0);
 
-    if (game.weatherInfo.pressure <= 980) {
-      game.weatherInfo.sky = Sky.LIGHTNING;
-    } else if (game.weatherInfo.pressure <= 1000) {
-      game.weatherInfo.sky = Sky.RAINING;
-    } else if (game.weatherInfo.pressure <= 1020) {
-      game.weatherInfo.sky = Sky.CLOUDY;
+    if (game.weatherInfo.getPressure() <= 980) {
+      game.weatherInfo.setSky(Sky.LIGHTNING);
+    } else if (game.weatherInfo.getPressure() <= 1000) {
+      game.weatherInfo.setSky(Sky.RAINING);
+    } else if (game.weatherInfo.getPressure() <= 1020) {
+      game.weatherInfo.setSky(Sky.CLOUDY);
     } else {
-      game.weatherInfo.sky = Sky.CLOUDLESS;
+      game.weatherInfo.setSky(Sky.CLOUDLESS);
     }
   }
 
@@ -1042,9 +1045,9 @@ public final class Db {
           break;
         case 'E':
           newDescr = new ExtraDescrData();
-          newDescr.keyword = freadString(fl, buf2);
-          newDescr.description = freadString(fl, buf2);
-          newDescr.next = room.getExDescription();
+          newDescr.setKeyword(freadString(fl, buf2));
+          newDescr.setDescription(freadString(fl, buf2));
+          newDescr.setNext(room.getExDescription());
           room.setExDescription(newDescr);
           break;
         case 'S': /* end of room */
@@ -1066,8 +1069,8 @@ public final class Db {
     buf2 = Printf.format("room #%d, direction D%d", GET_ROOM_VNUM(room), dir);
 
     game.world[room].setDirOption(dir, new RoomDirectionData());
-    game.world[room].getDirOption(dir).generalDescription = freadString(fl, buf2);
-    game.world[room].getDirOption(dir).keyword = freadString(fl, buf2);
+    game.world[room].getDirOption(dir).setGeneralDescription(freadString(fl, buf2));
+    game.world[room].getDirOption(dir).setKeyword(freadString(fl, buf2));
 
     if (getLine(fl, line) == 0) {
       log("SYSERR: Format error, %s", buf2);
@@ -1089,8 +1092,8 @@ public final class Db {
       game.world[room].getDirOption(dir).flags(Flags.none());
     }
 
-    game.world[room].getDirOption(dir).key = t[1];
-    game.world[room].getDirOption(dir).toRoom = t[2];
+    game.world[room].getDirOption(dir).setKey(t[1]);
+    game.world[room].getDirOption(dir).setToRoom(t[2]);
   }
 
   /* make sure the start rooms exist & resolve their vnums to rnums */
@@ -1121,9 +1124,10 @@ public final class Db {
     for (room = 0; room <= game.topOfWorld; room++) {
       for (door = 0; door < NUM_OF_DIRS; door++) {
         if (game.world[room].getDirOption(door) != null) {
-          if (game.world[room].getDirOption(door).toRoom != NOWHERE) {
-            game.world[room].getDirOption(door).toRoom =
-                realRoom(game.world[room].getDirOption(door).toRoom);
+          if (game.world[room].getDirOption(door).getToRoom() != NOWHERE) {
+            game.world[room]
+                .getDirOption(door)
+                .setToRoom(realRoom(game.world[room].getDirOption(door).getToRoom()));
           }
         }
       }
@@ -1647,8 +1651,8 @@ public final class Db {
     /* *** extra descriptions and affect fields *** */
 
     for (j = 0; j < MAX_OBJ_AFFECT; j++) {
-      op.getAffected(j).location = ApplyType.NONE;
-      op.getAffected(j).modifier = 0;
+      op.getAffected(j).setLocation(ApplyType.NONE);
+      op.getAffected(j).setModifier(0);
     }
 
     buf2 =
@@ -1663,9 +1667,9 @@ public final class Db {
       switch (at(line.toString(), 0)) {
         case 'E':
           newDescr = new ExtraDescrData();
-          newDescr.keyword = freadString(objF, buf2);
-          newDescr.description = freadString(objF, buf2);
-          newDescr.next = op.getExDescription();
+          newDescr.setKeyword(freadString(objF, buf2));
+          newDescr.setDescription(freadString(objF, buf2));
+          newDescr.setNext(op.getExDescription());
           op.setExDescription(newDescr);
           break;
         case 'A':
@@ -1690,8 +1694,8 @@ public final class Db {
                 buf2, retval, line);
             exit(1);
           }
-          op.getAffected(j).location = ApplyType.fromValue(r.i(0));
-          op.getAffected(j).modifier = r.i(1);
+          op.getAffected(j).setLocation(ApplyType.fromValue(r.i(0)));
+          op.getAffected(j).setModifier(r.i(1));
           j++;
           break;
         case '$':
@@ -2513,9 +2517,9 @@ public final class Db {
     mob.setMana(mob.getMaxMana());
     mob.setMove(mob.getMaxMove());
 
-    mob.player.getTime().birth = time(0);
-    mob.player.getTime().played = 0;
-    mob.player.getTime().logon = time(0);
+    mob.player.getTime().setBirth(time(0));
+    mob.player.getTime().setPlayed(0);
+    mob.player.getTime().setLogon(time(0));
 
     game.mobIndex[i].number++;
 
@@ -2572,12 +2576,12 @@ public final class Db {
     structAssign(obj, game.objProto[i]);
     obj.setObjFlags(new ObjFlagData());
     structAssign(obj.getObjFlags(), game.objProto[i].getObjFlags());
-    obj.getObjFlags().value = game.objProto[i].getObjFlags().value.clone();
+    obj.getObjFlags().setValue(game.objProto[i].getObjFlags().getValue().clone());
     obj.setAffected(new ObjAffectedType[MAX_OBJ_AFFECT]);
     for (int k = 0; k < MAX_OBJ_AFFECT; k++) {
       obj.setAffected(k, new ObjAffectedType());
-      obj.getAffected(k).location = game.objProto[i].getAffected(k).location;
-      obj.getAffected(k).modifier = game.objProto[i].getAffected(k).modifier;
+      obj.getAffected(k).setLocation(game.objProto[i].getAffected(k).getLocation());
+      obj.getAffected(k).setModifier(game.objProto[i].getAffected(k).getModifier());
     }
     obj.setNext(game.objectList);
     game.objectList = obj;
@@ -2987,9 +2991,9 @@ public final class Db {
     ch.player.setDescription(st.description);
 
     ch.setHome(st.hometown);
-    ch.player.getTime().birth = st.birth;
-    ch.player.getTime().played = st.played;
-    ch.player.getTime().logon = time(0);
+    ch.player.getTime().setBirth(st.birth);
+    ch.player.getTime().setPlayed(st.played);
+    ch.player.getTime().setLogon(time(0));
 
     ch.setWeight(st.weight);
     ch.setHeight(st.height);
@@ -3018,7 +3022,7 @@ public final class Db {
 
     /* Add all spell effects */
     for (i = 0; i < MAX_AFFECT; i++) {
-      if (st.affected[i].type != 0) {
+      if (st.affected[i].getType() != 0) {
         Handler.affectToChar(ch, st.affected[i]);
       }
     }
@@ -3059,8 +3063,8 @@ public final class Db {
     for (af = ch.getAffected(), i = 0; i < MAX_AFFECT; i++) {
       if (af != null) {
         st.affected[i] = structCopy(af);
-        st.affected[i].next = null;
-        af = af.next;
+        st.affected[i].setNext(null);
+        af = af.getNext();
       } else {
         st.affected[i] = new AffectedType(); /* Zero signifies not used */
       }
@@ -3075,19 +3079,19 @@ public final class Db {
       Handler.affectRemove(ch, ch.getAffected());
     }
 
-    if ((i >= MAX_AFFECT) && af != null && af.next != null) {
+    if ((i >= MAX_AFFECT) && af != null && af.getNext() != null) {
       log("SYSERR: WARNING: OUT OF STORE ROOM FOR AFFECTED TYPES!!!");
     }
 
     ch.affAbils = structCopy(ch.realAbils);
 
-    st.birth = ch.player.getTime().birth;
-    st.played = ch.player.getTime().played;
-    st.played += (int) (time(0) - ch.player.getTime().logon);
+    st.birth = ch.player.getTime().getBirth();
+    st.played = ch.player.getTime().getPlayed();
+    st.played += (int) (time(0) - ch.player.getTime().getLogon());
     st.lastLogon = time(0);
 
-    ch.player.getTime().played = st.played;
-    ch.player.getTime().logon = time(0);
+    ch.player.getTime().setPlayed(st.played);
+    ch.player.getTime().setLogon(time(0));
 
     st.hometown = ch.getHome();
     st.weight = ch.getWeight();
@@ -3128,7 +3132,7 @@ public final class Db {
 
     /* add spell and eq affections back in now */
     for (i = 0; i < MAX_AFFECT; i++) {
-      if (st.affected[i].type != 0) {
+      if (st.affected[i].getType() != 0) {
         Handler.affectToChar(ch, st.affected[i]);
       }
     }
@@ -3205,9 +3209,9 @@ public final class Db {
     ch.player.setLongDescr(null);
     ch.player.setDescription(null);
 
-    ch.player.getTime().birth = time(0);
-    ch.player.getTime().logon = time(0);
-    ch.player.getTime().played = 0;
+    ch.player.getTime().setBirth(time(0));
+    ch.player.getTime().setLogon(time(0));
+    ch.player.getTime().setPlayed(0);
 
     ch.setHome(1);
     ch.setAc(100);

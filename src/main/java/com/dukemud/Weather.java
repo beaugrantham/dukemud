@@ -39,42 +39,42 @@ public final class Weather {
   public static void anotherHour(boolean mode) {
     TimeInfoData timeInfo = game.timeInfo;
 
-    timeInfo.hours++;
+    timeInfo.setHours(timeInfo.getHours() + 1);
 
     if (mode) {
-      switch (timeInfo.hours) {
+      switch (timeInfo.getHours()) {
         case 5:
-          game.weatherInfo.sunlight = Sunlight.RISE;
+          game.weatherInfo.setSunlight(Sunlight.RISE);
           Comm.sendToOutdoor("The sun rises in the east.\r\n");
           break;
         case 6:
-          game.weatherInfo.sunlight = Sunlight.LIGHT;
+          game.weatherInfo.setSunlight(Sunlight.LIGHT);
           Comm.sendToOutdoor("The day has begun.\r\n");
           break;
         case 21:
-          game.weatherInfo.sunlight = Sunlight.SET;
+          game.weatherInfo.setSunlight(Sunlight.SET);
           Comm.sendToOutdoor("The sun slowly disappears in the west.\r\n");
           break;
         case 22:
-          game.weatherInfo.sunlight = Sunlight.DARK;
+          game.weatherInfo.setSunlight(Sunlight.DARK);
           Comm.sendToOutdoor("The night has begun.\r\n");
           break;
         default:
           break;
       }
     }
-    if (timeInfo.hours > 23) {
+    if (timeInfo.getHours() > 23) {
       /* Changed by HHS due to bug ??? */
-      timeInfo.hours -= 24;
-      timeInfo.day++;
+      timeInfo.setHours(timeInfo.getHours() - 24);
+      timeInfo.setDay(timeInfo.getDay() + 1);
 
-      if (timeInfo.day > 34) {
-        timeInfo.day = 0;
-        timeInfo.month++;
+      if (timeInfo.getDay() > 34) {
+        timeInfo.setDay(0);
+        timeInfo.setMonth(timeInfo.getMonth() + 1);
 
-        if (timeInfo.month > 16) {
-          timeInfo.month = 0;
-          timeInfo.year++;
+        if (timeInfo.getMonth() > 16) {
+          timeInfo.setMonth(0);
+          timeInfo.setYear(timeInfo.getYear() + 1);
         }
       }
     }
@@ -85,44 +85,45 @@ public final class Weather {
     int change;
     TimeInfoData timeInfo = game.timeInfo;
 
-    if ((timeInfo.month >= 9) && (timeInfo.month <= 16)) {
-      diff = (game.weatherInfo.pressure > 985 ? -2 : 2);
+    if ((timeInfo.getMonth() >= 9) && (timeInfo.getMonth() <= 16)) {
+      diff = (game.weatherInfo.getPressure() > 985 ? -2 : 2);
     } else {
-      diff = (game.weatherInfo.pressure > 1015 ? -2 : 2);
+      diff = (game.weatherInfo.getPressure() > 1015 ? -2 : 2);
     }
 
-    game.weatherInfo.change += (dice(1, 4) * diff + dice(2, 6) - dice(2, 6));
+    game.weatherInfo.setChange(
+        game.weatherInfo.getChange() + (dice(1, 4) * diff + dice(2, 6) - dice(2, 6)));
 
-    game.weatherInfo.change = Math.min(game.weatherInfo.change, 12);
-    game.weatherInfo.change = Math.max(game.weatherInfo.change, -12);
+    game.weatherInfo.setChange(Math.min(game.weatherInfo.getChange(), 12));
+    game.weatherInfo.setChange(Math.max(game.weatherInfo.getChange(), -12));
 
-    game.weatherInfo.pressure += game.weatherInfo.change;
+    game.weatherInfo.setPressure(game.weatherInfo.getPressure() + game.weatherInfo.getChange());
 
-    game.weatherInfo.pressure = Math.min(game.weatherInfo.pressure, 1040);
-    game.weatherInfo.pressure = Math.max(game.weatherInfo.pressure, 960);
+    game.weatherInfo.setPressure(Math.min(game.weatherInfo.getPressure(), 1040));
+    game.weatherInfo.setPressure(Math.max(game.weatherInfo.getPressure(), 960));
 
     change = 0;
 
-    switch (game.weatherInfo.sky) {
+    switch (game.weatherInfo.getSky()) {
       case CLOUDLESS:
-        if (game.weatherInfo.pressure < 990) {
+        if (game.weatherInfo.getPressure() < 990) {
           change = 1;
-        } else if (game.weatherInfo.pressure < 1010) {
+        } else if (game.weatherInfo.getPressure() < 1010) {
           if (dice(1, 4) == 1) {
             change = 1;
           }
         }
         break;
       case CLOUDY:
-        if (game.weatherInfo.pressure < 970) {
+        if (game.weatherInfo.getPressure() < 970) {
           change = 2;
-        } else if (game.weatherInfo.pressure < 990) {
+        } else if (game.weatherInfo.getPressure() < 990) {
           if (dice(1, 4) == 1) {
             change = 2;
           } else {
             change = 0;
           }
-        } else if (game.weatherInfo.pressure > 1030) {
+        } else if (game.weatherInfo.getPressure() > 1030) {
           if (dice(1, 4) == 1) {
             change = 3;
           }
@@ -130,15 +131,15 @@ public final class Weather {
 
         break;
       case RAINING:
-        if (game.weatherInfo.pressure < 970) {
+        if (game.weatherInfo.getPressure() < 970) {
           if (dice(1, 4) == 1) {
             change = 4;
           } else {
             change = 0;
           }
-        } else if (game.weatherInfo.pressure > 1030) {
+        } else if (game.weatherInfo.getPressure() > 1030) {
           change = 5;
-        } else if (game.weatherInfo.pressure > 1010) {
+        } else if (game.weatherInfo.getPressure() > 1010) {
           if (dice(1, 4) == 1) {
             change = 5;
           }
@@ -146,9 +147,9 @@ public final class Weather {
 
         break;
       case LIGHTNING:
-        if (game.weatherInfo.pressure > 1010) {
+        if (game.weatherInfo.getPressure() > 1010) {
           change = 6;
-        } else if (game.weatherInfo.pressure > 990) {
+        } else if (game.weatherInfo.getPressure() > 990) {
           if (dice(1, 4) == 1) {
             change = 6;
           }
@@ -157,7 +158,7 @@ public final class Weather {
         break;
       default:
         change = 0;
-        game.weatherInfo.sky = Sky.CLOUDLESS;
+        game.weatherInfo.setSky(Sky.CLOUDLESS);
         break;
     }
 
@@ -166,27 +167,27 @@ public final class Weather {
         break;
       case 1:
         Comm.sendToOutdoor("The sky starts to get cloudy.\r\n");
-        game.weatherInfo.sky = Sky.CLOUDY;
+        game.weatherInfo.setSky(Sky.CLOUDY);
         break;
       case 2:
         Comm.sendToOutdoor("It starts to rain.\r\n");
-        game.weatherInfo.sky = Sky.RAINING;
+        game.weatherInfo.setSky(Sky.RAINING);
         break;
       case 3:
         Comm.sendToOutdoor("The clouds disappear.\r\n");
-        game.weatherInfo.sky = Sky.CLOUDLESS;
+        game.weatherInfo.setSky(Sky.CLOUDLESS);
         break;
       case 4:
         Comm.sendToOutdoor("Lightning starts to show in the sky.\r\n");
-        game.weatherInfo.sky = Sky.LIGHTNING;
+        game.weatherInfo.setSky(Sky.LIGHTNING);
         break;
       case 5:
         Comm.sendToOutdoor("The rain stops.\r\n");
-        game.weatherInfo.sky = Sky.CLOUDY;
+        game.weatherInfo.setSky(Sky.CLOUDY);
         break;
       case 6:
         Comm.sendToOutdoor("The lightning stops.\r\n");
-        game.weatherInfo.sky = Sky.RAINING;
+        game.weatherInfo.setSky(Sky.RAINING);
         break;
       default:
         break;

@@ -192,7 +192,9 @@ public final class Handler {
         break;
 
       case AGE:
-        ch.player.getTime().birth -= ((long) mod * SECS_PER_MUD_YEAR);
+        ch.player
+            .getTime()
+            .setBirth(ch.player.getTime().getBirth() - ((long) mod * SECS_PER_MUD_YEAR));
         break;
 
       case CHAR_WEIGHT:
@@ -271,16 +273,16 @@ public final class Handler {
         for (j = 0; j < MAX_OBJ_AFFECT; j++) {
           affectModify(
               ch,
-              ch.getEq(i).getAffected(j).location,
-              ch.getEq(i).getAffected(j).modifier,
+              ch.getEq(i).getAffected(j).getLocation(),
+              ch.getEq(i).getAffected(j).getModifier(),
               ch.getEq(i).affectFlags(),
               false);
         }
       }
     }
 
-    for (af = ch.getAffected(); af != null; af = af.next) {
-      affectModify(ch, af.location, af.modifier, af.flags(), false);
+    for (af = ch.getAffected(); af != null; af = af.getNext()) {
+      affectModify(ch, af.getLocation(), af.getModifier(), af.flags(), false);
     }
 
     ch.affAbils = Db.copyAbils(ch.realAbils);
@@ -290,16 +292,16 @@ public final class Handler {
         for (j = 0; j < MAX_OBJ_AFFECT; j++) {
           affectModify(
               ch,
-              ch.getEq(i).getAffected(j).location,
-              ch.getEq(i).getAffected(j).modifier,
+              ch.getEq(i).getAffected(j).getLocation(),
+              ch.getEq(i).getAffected(j).getModifier(),
               ch.getEq(i).affectFlags(),
               true);
         }
       }
     }
 
-    for (af = ch.getAffected(); af != null; af = af.next) {
-      affectModify(ch, af.location, af.modifier, af.flags(), true);
+    for (af = ch.getAffected(); af != null; af = af.getNext()) {
+      affectModify(ch, af.getLocation(), af.getModifier(), af.flags(), true);
     }
 
     /* Make certain values are between 0..25, not < 0 and not > 25! */
@@ -329,15 +331,15 @@ public final class Handler {
   public static void affectToChar(CharData ch, AffectedType af) {
     AffectedType affectedAlloc = new AffectedType();
 
-    affectedAlloc.type = af.type;
-    affectedAlloc.duration = af.duration;
-    affectedAlloc.modifier = af.modifier;
-    affectedAlloc.location = af.location;
-    affectedAlloc.bitvector = af.bitvector;
-    affectedAlloc.next = ch.getAffected();
+    affectedAlloc.setType(af.getType());
+    affectedAlloc.setDuration(af.getDuration());
+    affectedAlloc.setModifier(af.getModifier());
+    affectedAlloc.setLocation(af.getLocation());
+    affectedAlloc.setBitvector(af.getBitvector());
+    affectedAlloc.setNext(ch.getAffected());
     ch.setAffected(affectedAlloc);
 
-    affectModify(ch, af.location, af.modifier, af.flags(), true);
+    affectModify(ch, af.getLocation(), af.getModifier(), af.flags(), true);
     affectTotal(ch);
   }
 
@@ -354,17 +356,17 @@ public final class Handler {
       return;
     }
 
-    affectModify(ch, af.location, af.modifier, af.flags(), false);
+    affectModify(ch, af.getLocation(), af.getModifier(), af.flags(), false);
     /* REMOVE_FROM_LIST(af, ch->affected, next); */
     if (af == ch.getAffected()) {
-      ch.setAffected(af.next);
+      ch.setAffected(af.getNext());
     } else {
       temp = ch.getAffected();
-      while (temp != null && temp.next != af) {
-        temp = temp.next;
+      while (temp != null && temp.getNext() != af) {
+        temp = temp.getNext();
       }
       if (temp != null) {
-        temp.next = af.next;
+        temp.setNext(af.getNext());
       }
     }
     affectTotal(ch);
@@ -376,8 +378,8 @@ public final class Handler {
     AffectedType next;
 
     for (hjp = ch.getAffected(); hjp != null; hjp = next) {
-      next = hjp.next;
-      if (hjp.type == type) {
+      next = hjp.getNext();
+      if (hjp.getType() == type) {
         affectRemove(ch, hjp);
       }
     }
@@ -390,8 +392,8 @@ public final class Handler {
   public static boolean affectedBySpell(CharData ch, int type) {
     AffectedType hjp;
 
-    for (hjp = ch.getAffected(); hjp != null; hjp = hjp.next) {
-      if (hjp.type == type) {
+    for (hjp = ch.getAffected(); hjp != null; hjp = hjp.getNext()) {
+      if (hjp.getType() == type) {
         return true;
       }
     }
@@ -411,21 +413,21 @@ public final class Handler {
     boolean found = false;
 
     for (hjp = ch.getAffected(); !found && hjp != null; hjp = next) {
-      next = hjp.next;
+      next = hjp.getNext();
 
-      if ((hjp.type == af.type) && (hjp.location == af.location)) {
+      if ((hjp.getType() == af.getType()) && (hjp.getLocation() == af.getLocation())) {
         if (addDur) {
-          af.duration += hjp.duration;
+          af.setDuration(af.getDuration() + hjp.getDuration());
         }
         if (avgDur) {
-          af.duration /= 2;
+          af.setDuration(af.getDuration() / 2);
         }
 
         if (addMod) {
-          af.modifier += hjp.modifier;
+          af.setModifier(af.getModifier() + hjp.getModifier());
         }
         if (avgMod) {
-          af.modifier /= 2;
+          af.setModifier(af.getModifier() / 2);
         }
 
         affectRemove(ch, hjp);
@@ -651,7 +653,11 @@ public final class Handler {
 
     for (j = 0; j < MAX_OBJ_AFFECT; j++) {
       affectModify(
-          ch, obj.getAffected(j).location, obj.getAffected(j).modifier, obj.affectFlags(), true);
+          ch,
+          obj.getAffected(j).getLocation(),
+          obj.getAffected(j).getModifier(),
+          obj.affectFlags(),
+          true);
     }
 
     affectTotal(ch);
@@ -688,7 +694,11 @@ public final class Handler {
 
     for (j = 0; j < MAX_OBJ_AFFECT; j++) {
       affectModify(
-          ch, obj.getAffected(j).location, obj.getAffected(j).modifier, obj.affectFlags(), false);
+          ch,
+          obj.getAffected(j).getLocation(),
+          obj.getAffected(j).getModifier(),
+          obj.affectFlags(),
+          false);
     }
 
     affectTotal(ch);
@@ -1474,15 +1484,15 @@ public final class Handler {
       obj.setName("coin gold");
       obj.setShortDescription("a gold coin");
       obj.setDescription("One miserable gold coin is lying here.");
-      newDescr.keyword = "coin gold";
-      newDescr.description = "It's just one miserable little gold coin.";
+      newDescr.setKeyword("coin gold");
+      newDescr.setDescription("It's just one miserable little gold coin.");
     } else {
       obj.setName("coins gold");
       obj.setShortDescription(moneyDesc(amount));
       buf = Printf.format("%s is lying here.", moneyDesc(amount));
       obj.setDescription(CAP(buf));
 
-      newDescr.keyword = "coins gold";
+      newDescr.setKeyword("coins gold");
       if (amount < 10) {
         buf = Printf.format("There are %d coins.", amount);
       } else if (amount < 100) {
@@ -1497,10 +1507,10 @@ public final class Handler {
       } else {
         buf = "There are a LOT of coins.";
       }
-      newDescr.description = buf;
+      newDescr.setDescription(buf);
     }
 
-    newDescr.next = null;
+    newDescr.setNext(null);
     obj.setExDescription(newDescr);
 
     obj.setType(ItemType.MONEY);
