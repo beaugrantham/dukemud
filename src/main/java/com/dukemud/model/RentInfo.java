@@ -24,20 +24,132 @@ import java.nio.ByteBuffer;
 public class RentInfo {
   public static final int SIZE = 56;
 
-  public int time;
-  public int rentcode; /* the number as stored in the file; see code() */
-  public int netCostPerDiem;
-  public int gold;
-  public int account;
-  public int nitems;
-  public int spare0;
-  public int spare1;
-  public int spare2;
-  public int spare3;
-  public int spare4;
-  public int spare5;
-  public int spare6;
-  public int spare7;
+  private int time;
+  private int rentcode; /* the number as stored in the file; see code() */
+  private int netCostPerDiem;
+  private int gold;
+  private int account;
+  private int nitems;
+  private int spare0;
+  private int spare1;
+  private int spare2;
+  private int spare3;
+  private int spare4;
+  private int spare5;
+  private int spare6;
+  private int spare7;
+
+  public int getTime() {
+    return time;
+  }
+
+  public void setTime(int value) {
+    this.time = value;
+  }
+
+  public int getRentcode() {
+    return rentcode;
+  }
+
+  public void setRentcode(int value) {
+    this.rentcode = value;
+  }
+
+  public int getNetCostPerDiem() {
+    return netCostPerDiem;
+  }
+
+  public void setNetCostPerDiem(int value) {
+    this.netCostPerDiem = value;
+  }
+
+  public int getGold() {
+    return gold;
+  }
+
+  public void setGold(int value) {
+    this.gold = value;
+  }
+
+  public int getAccount() {
+    return account;
+  }
+
+  public void setAccount(int value) {
+    this.account = value;
+  }
+
+  public int getNitems() {
+    return nitems;
+  }
+
+  public void setNitems(int value) {
+    this.nitems = value;
+  }
+
+  public int getSpare0() {
+    return spare0;
+  }
+
+  public void setSpare0(int value) {
+    this.spare0 = value;
+  }
+
+  public int getSpare1() {
+    return spare1;
+  }
+
+  public void setSpare1(int value) {
+    this.spare1 = value;
+  }
+
+  public int getSpare2() {
+    return spare2;
+  }
+
+  public void setSpare2(int value) {
+    this.spare2 = value;
+  }
+
+  public int getSpare3() {
+    return spare3;
+  }
+
+  public void setSpare3(int value) {
+    this.spare3 = value;
+  }
+
+  public int getSpare4() {
+    return spare4;
+  }
+
+  public void setSpare4(int value) {
+    this.spare4 = value;
+  }
+
+  public int getSpare5() {
+    return spare5;
+  }
+
+  public void setSpare5(int value) {
+    this.spare5 = value;
+  }
+
+  public int getSpare6() {
+    return spare6;
+  }
+
+  public void setSpare6(int value) {
+    this.spare6 = value;
+  }
+
+  public int getSpare7() {
+    return spare7;
+  }
+
+  public void setSpare7(int value) {
+    this.spare7 = value;
+  }
 
   /** The rent code; a number in the file that is not a rent code reads as UNDEF (C: rentcode). */
   public RentCode code() {

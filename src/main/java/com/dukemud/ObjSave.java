@@ -105,23 +105,23 @@ public final class ObjSave {
     int j;
 
     location.value = 0;
-    if ((itemnum = Db.realObject(object.itemNumber)) == NOTHING) {
+    if ((itemnum = Db.realObject(object.getItemNumber())) == NOTHING) {
       return (null);
     }
 
     obj = Db.readObject(itemnum, Db.REAL);
-    obj.setVal(0, object.value[0]);
-    obj.setVal(1, object.value[1]);
-    obj.setVal(2, object.value[2]);
-    obj.setVal(3, object.value[3]);
-    obj.extraFlags(Flags.fromBits(object.extraFlags));
-    obj.setWeight(object.weight);
-    obj.setTimer(object.timer);
-    obj.affectFlags(Flags.fromBits(object.bitvector));
+    obj.setVal(0, object.getValue(0));
+    obj.setVal(1, object.getValue(1));
+    obj.setVal(2, object.getValue(2));
+    obj.setVal(3, object.getValue(3));
+    obj.extraFlags(Flags.fromBits(object.getExtraFlags()));
+    obj.setWeight(object.getWeight());
+    obj.setTimer(object.getTimer());
+    obj.affectFlags(Flags.fromBits(object.getBitvector()));
 
     for (j = 0; j < MAX_OBJ_AFFECT; j++) {
-      obj.getAffected(j).setLocation(object.affected[j].getLocation());
-      obj.getAffected(j).setModifier(object.affected[j].getModifier());
+      obj.getAffected(j).setLocation(object.getAffected(j).getLocation());
+      obj.getAffected(j).setModifier(object.getAffected(j).getModifier());
     }
 
     return (obj);
@@ -131,18 +131,18 @@ public final class ObjSave {
     int j;
     ObjFileElem object = new ObjFileElem();
 
-    object.itemNumber = obj.getVnum();
-    object.value[0] = obj.getVal(0);
-    object.value[1] = obj.getVal(1);
-    object.value[2] = obj.getVal(2);
-    object.value[3] = obj.getVal(3);
-    object.extraFlags = (int) obj.extraFlags().bits();
-    object.weight = obj.getWeight();
-    object.timer = obj.getTimer();
-    object.bitvector = obj.affectFlags().bits();
+    object.setItemNumber(obj.getVnum());
+    object.setValue(0, obj.getVal(0));
+    object.setValue(1, obj.getVal(1));
+    object.setValue(2, obj.getVal(2));
+    object.setValue(3, obj.getVal(3));
+    object.setExtraFlags((int) obj.extraFlags().bits());
+    object.setWeight(obj.getWeight());
+    object.setTimer(obj.getTimer());
+    object.setBitvector(obj.affectFlags().bits());
     for (j = 0; j < MAX_OBJ_AFFECT; j++) {
-      object.affected[j].setLocation(obj.getAffected(j).getLocation());
-      object.affected[j].setModifier(obj.getAffected(j).getModifier());
+      object.getAffected(j).setLocation(obj.getAffected(j).getLocation());
+      object.getAffected(j).setModifier(obj.getAffected(j).getModifier());
     }
 
     byte[] b = new byte[ObjFileElem.SIZE];
@@ -361,7 +361,7 @@ public final class ObjSave {
     if ((rent.code() == RentCode.CRASH)
         || (rent.code() == RentCode.FORCED)
         || (rent.code() == RentCode.TIMEDOUT)) {
-      if (rent.time < time(0) - ((long) Config.crashFileTimeout * SECS_PER_REAL_DAY)) {
+      if (rent.getTime() < time(0) - ((long) Config.crashFileTimeout * SECS_PER_REAL_DAY)) {
         String filetype;
 
         crashDeleteFile(name);
@@ -384,7 +384,7 @@ public final class ObjSave {
       }
       /* Must retrieve rented items w/in 30 days */
     } else if (rent.code() == RentCode.RENTED) {
-      if (rent.time < time(0) - ((long) Config.rentFileTimeout * SECS_PER_REAL_DAY)) {
+      if (rent.getTime() < time(0) - ((long) Config.rentFileTimeout * SECS_PER_REAL_DAY)) {
         crashDeleteFile(name);
         log("    Deleting %s's rent file.", name);
         return true;
@@ -448,12 +448,12 @@ public final class ObjSave {
     while (!fl.feof()) {
       object = freadObject(fl);
       if (!fl.feof() && object != null) {
-        if (Db.realObject(object.itemNumber) != NOTHING) {
-          obj = Db.readObject(object.itemNumber, Db.VIRTUAL);
+        if (Db.realObject(object.getItemNumber()) != NOTHING) {
+          obj = Db.readObject(object.getItemNumber(), Db.VIRTUAL);
           Comm.sendToChar(
               ch,
               " [%5d] (%5dau) %-20s\r\n",
-              object.itemNumber,
+              object.getItemNumber(),
               obj.getRent(),
               obj.getShortDescription());
           extractObj(obj);
@@ -536,8 +536,8 @@ public final class ObjSave {
     }
 
     if (rent.code() == RentCode.RENTED || rent.code() == RentCode.TIMEDOUT) {
-      numOfDays = (float) (time(0) - rent.time) / SECS_PER_REAL_DAY;
-      cost = (int) (rent.netCostPerDiem * numOfDays);
+      numOfDays = (float) (time(0) - rent.getTime()) / SECS_PER_REAL_DAY;
+      cost = (int) (rent.getNetCostPerDiem() * numOfDays);
       if (cost > ch.getGold() + ch.getBankGold()) {
         fl.fclose();
         mudlog(
@@ -595,7 +595,7 @@ public final class ObjSave {
             true,
             "SYSERR: %s entering game with undefined rent code %d.",
             ch.getName(),
-            rent.rentcode);
+            rent.getRentcode());
         break;
     }
 
@@ -731,7 +731,7 @@ public final class ObjSave {
 
     /* turn this into a crash file by re-writing the control block */
     rent.setCode(RentCode.CRASH);
-    rent.time = (int) time(0);
+    rent.setTime((int) time(0));
     fl.rewind();
     crashWriteRentcode(ch, fl, rent);
 
@@ -866,7 +866,7 @@ public final class ObjSave {
     }
 
     rent.setCode(RentCode.CRASH);
-    rent.time = (int) time(0);
+    rent.setTime((int) time(0));
     if (!crashWriteRentcode(ch, fp, rent)) {
       fp.fclose();
       return;
@@ -949,12 +949,12 @@ public final class ObjSave {
         return;
       }
     }
-    rent.netCostPerDiem = cost.value;
+    rent.setNetCostPerDiem(cost.value);
 
     rent.setCode(RentCode.TIMEDOUT);
-    rent.time = (int) time(0);
-    rent.gold = ch.getGold();
-    rent.account = ch.getBankGold();
+    rent.setTime((int) time(0));
+    rent.setGold(ch.getGold());
+    rent.setAccount(ch.getBankGold());
     if (!crashWriteRentcode(ch, fp, rent)) {
       fp.fclose();
       return;
@@ -998,11 +998,11 @@ public final class ObjSave {
     crashExtractNorentEq(ch);
     crashExtractNorents(ch.getCarrying());
 
-    rent.netCostPerDiem = cost;
+    rent.setNetCostPerDiem(cost);
     rent.setCode(RentCode.RENTED);
-    rent.time = (int) time(0);
-    rent.gold = ch.getGold();
-    rent.account = ch.getBankGold();
+    rent.setTime((int) time(0));
+    rent.setGold(ch.getGold());
+    rent.setAccount(ch.getBankGold());
     if (!crashWriteRentcode(ch, fp, rent)) {
       fp.fclose();
       return;
@@ -1049,10 +1049,10 @@ public final class ObjSave {
     ch.setGold(MAX(0, ch.getGold() - cost));
 
     rent.setCode(RentCode.CRYO);
-    rent.time = (int) time(0);
-    rent.gold = ch.getGold();
-    rent.account = ch.getBankGold();
-    rent.netCostPerDiem = 0;
+    rent.setTime((int) time(0));
+    rent.setGold(ch.getGold());
+    rent.setAccount(ch.getBankGold());
+    rent.setNetCostPerDiem(0);
     if (!crashWriteRentcode(ch, fp, rent)) {
       fp.fclose();
       return;
