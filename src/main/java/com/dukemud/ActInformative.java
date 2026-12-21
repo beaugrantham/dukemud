@@ -483,9 +483,9 @@ public final class ActInformative {
 
     /* now list characters & objects */
     Comm.sendToChar(ch, "%s", CCGRN(ch, cNRM));
-    listObjToChar(game.world[ch.getInRoom()].contents, ch, SHOW_OBJ_LONG, false);
+    listObjToChar(game.world[ch.getInRoom()].getContents(), ch, SHOW_OBJ_LONG, false);
     Comm.sendToChar(ch, "%s", CCYEL(ch, cNRM));
-    listCharToChar(game.world[ch.getInRoom()].people, ch);
+    listCharToChar(game.world[ch.getInRoom()].getPeople(), ch);
     Comm.sendToChar(ch, "%s", CCNRM(ch, cNRM));
   }
 
@@ -660,7 +660,7 @@ public final class ActInformative {
     }
 
     /* Does the argument match an extra desc of an object in the room? */
-    for (obj = game.world[ch.getInRoom()].contents;
+    for (obj = game.world[ch.getInRoom()].getContents();
         obj != null && !found;
         obj = obj.getNextContent()) {
       if (ch.canSeeObj(obj)) {
@@ -697,7 +697,7 @@ public final class ActInformative {
       Comm.sendToChar(ch, "You can't see a damned thing, you're blind!\r\n");
     } else if (IS_DARK(ch.getInRoom()) && !ch.canSeeInDark()) {
       Comm.sendToChar(ch, "It is pitch black...\r\n");
-      listCharToChar(game.world[ch.getInRoom()].people, ch); /* glowing red eyes */
+      listCharToChar(game.world[ch.getInRoom()].getPeople(), ch); /* glowing red eyes */
     } else {
       StringBuilder arg = new StringBuilder();
       StringBuilder arg2 = new StringBuilder();
@@ -1173,14 +1173,14 @@ public final class ActInformative {
 
     Comm.sendToChar(ch, "Players\r\n-------\r\n");
 
-    for (d = game.descriptorList; d != null; d = d.next) {
+    for (d = game.descriptorList; d != null; d = d.getNext()) {
       if (d.getState() != ConnectionState.PLAYING) {
         continue;
       }
 
-      if (d.original != null) {
-        tch = d.original;
-      } else if ((tch = d.character) == null) {
+      if (d.getOriginal() != null) {
+        tch = d.getOriginal();
+      } else if ((tch = d.getCharacter()) == null) {
         continue;
       }
 
@@ -1373,7 +1373,7 @@ public final class ActInformative {
         "Num Class   Name         State          Idl Login@   Site\r\n"
             + "--- ------- ------------ -------------- --- -------- ------------------------\r\n");
 
-    for (d = game.descriptorList; d != null; d = d.next) {
+    for (d = game.descriptorList; d != null; d = d.getNext()) {
       if (d.getState() != ConnectionState.PLAYING && playing) {
         continue;
       }
@@ -1381,9 +1381,9 @@ public final class ActInformative {
         continue;
       }
       if (d.getState() == ConnectionState.PLAYING) {
-        if (d.original != null) {
-          tch = d.original;
-        } else if ((tch = d.character) == null) {
+        if (d.getOriginal() != null) {
+          tch = d.getOriginal();
+        } else if ((tch = d.getCharacter()) == null) {
           continue;
         }
 
@@ -1408,10 +1408,12 @@ public final class ActInformative {
           continue;
         }
 
-        if (d.original != null) {
-          classname = Printf.format("[%2d %s]", d.original.getLevel(), d.original.classAbbr());
+        if (d.getOriginal() != null) {
+          classname =
+              Printf.format("[%2d %s]", d.getOriginal().getLevel(), d.getOriginal().classAbbr());
         } else {
-          classname = Printf.format("[%2d %s]", d.character.getLevel(), d.character.classAbbr());
+          classname =
+              Printf.format("[%2d %s]", d.getCharacter().getLevel(), d.getCharacter().classAbbr());
         }
       } else {
         classname = "   -   ";
@@ -1423,18 +1425,19 @@ public final class ActInformative {
                   java.time.Instant.ofEpochSecond(d.loginTime), java.time.ZoneId.systemDefault())
               .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
 
-      if (d.getState() == ConnectionState.PLAYING && d.original != null) {
+      if (d.getState() == ConnectionState.PLAYING && d.getOriginal() != null) {
         state = "Switched";
       } else {
         state = ConnectionState.NAMES[d.getState().value()];
       }
 
-      if (d.character != null
+      if (d.getCharacter() != null
           && d.getState() == ConnectionState.PLAYING
-          && d.character.getLevel() < LVL_GOD) {
+          && d.getCharacter().getLevel() < LVL_GOD) {
         idletime =
             Printf.format(
-                "%3d", d.character.charSpecials.getTimer() * SECS_PER_MUD_HOUR / SECS_PER_REAL_MIN);
+                "%3d",
+                d.getCharacter().charSpecials.getTimer() * SECS_PER_MUD_HOUR / SECS_PER_REAL_MIN);
       } else {
         idletime = "";
       }
@@ -1444,10 +1447,10 @@ public final class ActInformative {
               "%3d %-7s %-12s %-14s %-3s %-8s ",
               d.descNum,
               classname,
-              d.original != null && d.original.getPcName() != null
-                  ? d.original.getPcName()
-                  : d.character != null && d.character.getPcName() != null
-                      ? d.character.getPcName()
+              d.getOriginal() != null && d.getOriginal().getPcName() != null
+                  ? d.getOriginal().getPcName()
+                  : d.getCharacter() != null && d.getCharacter().getPcName() != null
+                      ? d.getCharacter().getPcName()
                       : "UNDEFINED",
               state,
               idletime,
@@ -1464,7 +1467,7 @@ public final class ActInformative {
         line = line2;
       }
       if (d.getState() != ConnectionState.PLAYING
-          || (d.getState() == ConnectionState.PLAYING && ch.canSee(d.character))) {
+          || (d.getState() == ConnectionState.PLAYING && ch.canSee(d.getCharacter()))) {
         Comm.sendToChar(ch, "%s", line);
         numCanSee++;
       }
@@ -1524,11 +1527,11 @@ public final class ActInformative {
 
     if (arg.isEmpty()) {
       Comm.sendToChar(ch, "Players in your Zone\r\n--------------------\r\n");
-      for (d = game.descriptorList; d != null; d = d.next) {
-        if (d.getState() != ConnectionState.PLAYING || d.character == ch) {
+      for (d = game.descriptorList; d != null; d = d.getNext()) {
+        if (d.getState() != ConnectionState.PLAYING || d.getCharacter() == ch) {
           continue;
         }
-        if ((i = (d.original != null ? d.original : d.character)) == null) {
+        if ((i = (d.getOriginal() != null ? d.getOriginal() : d.getCharacter())) == null) {
           continue;
         }
         if (i.getInRoom() == NOWHERE || !ch.canSee(i)) {
@@ -1599,18 +1602,18 @@ public final class ActInformative {
 
     if (arg.isEmpty()) {
       Comm.sendToChar(ch, "Players\r\n-------\r\n");
-      for (d = game.descriptorList; d != null; d = d.next) {
+      for (d = game.descriptorList; d != null; d = d.getNext()) {
         if (d.getState() == ConnectionState.PLAYING) {
-          i = (d.original != null ? d.original : d.character);
+          i = (d.getOriginal() != null ? d.getOriginal() : d.getCharacter());
           if (i != null && ch.canSee(i) && (i.getInRoom() != NOWHERE)) {
-            if (d.original != null) {
+            if (d.getOriginal() != null) {
               Comm.sendToChar(
                   ch,
                   "%-20s - [%5d] %s (in %s)\r\n",
                   i.getName(),
-                  GET_ROOM_VNUM(d.character.getInRoom()),
-                  game.world[d.character.getInRoom()].getName(),
-                  d.character.getName());
+                  GET_ROOM_VNUM(d.getCharacter().getInRoom()),
+                  game.world[d.getCharacter().getInRoom()].getName(),
+                  d.getCharacter().getName());
             } else {
               Comm.sendToChar(
                   ch,

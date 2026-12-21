@@ -379,7 +379,7 @@ public final class Limits {
            * For the 'if (d->character)' test in close_socket().
            * -gg 3/1/98 (Happy anniversary.)
            */
-          ch.getDesc().character = null;
+          ch.getDesc().setCharacter(null);
           ch.setDesc(null);
         }
         if (Config.freeRent) {
@@ -454,18 +454,19 @@ public final class Limits {
 
           if (j.getCarriedBy() != null) {
             Comm.act("$p decays in your hands.", false, j.getCarriedBy(), j, null, Comm.TO_CHAR);
-          } else if ((j.getInRoom() != NOWHERE) && (game.world[j.getInRoom()].people != null)) {
+          } else if ((j.getInRoom() != NOWHERE)
+              && (game.world[j.getInRoom()].getPeople() != null)) {
             Comm.act(
                 "A quivering horde of maggots consumes $p.",
                 true,
-                game.world[j.getInRoom()].people,
+                game.world[j.getInRoom()].getPeople(),
                 j,
                 null,
                 Comm.TO_ROOM);
             Comm.act(
                 "A quivering horde of maggots consumes $p.",
                 true,
-                game.world[j.getInRoom()].people,
+                game.world[j.getInRoom()].getPeople(),
                 j,
                 null,
                 Comm.TO_CHAR);

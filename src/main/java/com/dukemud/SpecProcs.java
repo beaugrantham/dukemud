@@ -233,9 +233,9 @@ public final class SpecProcs {
         ObjData k;
         int value = 0;
 
-        for (k = game.world[ch.getInRoom()].contents;
+        for (k = game.world[ch.getInRoom()].getContents();
             k != null;
-            k = game.world[ch.getInRoom()].contents) {
+            k = game.world[ch.getInRoom()].getContents()) {
           act("$p vanishes in a puff of smoke!", false, null, k, null, TO_ROOM);
           extractObj(k);
         }
@@ -246,9 +246,9 @@ public final class SpecProcs {
 
         ActItem.doDrop(ch, argument, cmd, SCMD_DROP);
 
-        for (k = game.world[ch.getInRoom()].contents;
+        for (k = game.world[ch.getInRoom()].getContents();
             k != null;
-            k = game.world[ch.getInRoom()].contents) {
+            k = game.world[ch.getInRoom()].getContents()) {
           act("$p vanishes in a puff of smoke!", false, null, k, null, TO_ROOM);
           value += MAX(1, MIN(50, k.getCost() / 10));
           extractObj(k);
@@ -426,7 +426,9 @@ public final class SpecProcs {
           return false;
         }
 
-        for (cons = game.world[ch.getInRoom()].people; cons != null; cons = cons.getNextInRoom()) {
+        for (cons = game.world[ch.getInRoom()].getPeople();
+            cons != null;
+            cons = cons.getNextInRoom()) {
           if (!cons.isNpc() && cons.getLevel() < LVL_IMMORT && randNumber(0, 4) == 0) {
             npcSteal(ch, cons);
             return true;
@@ -445,7 +447,9 @@ public final class SpecProcs {
         }
 
         /* pseudo-randomly choose someone in the room who is fighting me */
-        for (vict = game.world[ch.getInRoom()].people; vict != null; vict = vict.getNextInRoom()) {
+        for (vict = game.world[ch.getInRoom()].getPeople();
+            vict != null;
+            vict = vict.getNextInRoom()) {
           if (vict.getFighting() == ch && randNumber(0, 4) == 0) {
             break;
           }
@@ -588,7 +592,7 @@ public final class SpecProcs {
           return false;
         }
 
-        for (i = game.world[ch.getInRoom()].contents; i != null; i = i.getNextContent()) {
+        for (i = game.world[ch.getInRoom()].getContents(); i != null; i = i.getNextContent()) {
           if (!i.isCorpse()) {
             continue;
           }
@@ -614,7 +618,7 @@ public final class SpecProcs {
           return false;
         }
 
-        for (i = game.world[ch.getInRoom()].contents; i != null; i = i.getNextContent()) {
+        for (i = game.world[ch.getInRoom()].getContents(); i != null; i = i.getNextContent()) {
           if (!i.canWear(ObjWearFlag.TAKE)) {
             continue;
           }
@@ -646,7 +650,7 @@ public final class SpecProcs {
         minCha = 6;
         spittle = evil = null;
 
-        for (tch = game.world[ch.getInRoom()].people; tch != null; tch = tch.getNextInRoom()) {
+        for (tch = game.world[ch.getInRoom()].getPeople(); tch != null; tch = tch.getNextInRoom()) {
           if (!ch.canSee(tch)) {
             continue;
           }
@@ -733,7 +737,7 @@ public final class SpecProcs {
 
         if (Command.is(cmd, "list")) {
           sendToChar(ch, "Available pets are:\r\n");
-          for (pet = game.world[petRoom].people; pet != null; pet = pet.getNextInRoom()) {
+          for (pet = game.world[petRoom].getPeople(); pet != null; pet = pet.getNextInRoom()) {
             /* No, you can't have the Implementor as a pet if he's in there. */
             if (!pet.isNpc()) {
               continue;

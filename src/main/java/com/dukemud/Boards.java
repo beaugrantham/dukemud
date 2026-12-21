@@ -228,7 +228,7 @@ public final class Boards {
     ObjData obj;
     int i;
 
-    for (obj = game.world[ch.getInRoom()].contents; obj != null; obj = obj.getNextContent()) {
+    for (obj = game.world[ch.getInRoom()].getContents(); obj != null; obj = obj.getNextContent()) {
       for (i = 0; i < NUM_OF_BOARDS; i++) {
         if (BOARD_RNUM(i) == obj.getRnum()) {
           return (i);
@@ -566,7 +566,7 @@ public final class Boards {
       log("SYSERR: The board is seriously screwed up. (Room #%d)", GET_ROOM_VNUM(ch.getInRoom()));
       return true;
     }
-    for (d = game.descriptorList; d != null; d = d.next) {
+    for (d = game.descriptorList; d != null; d = d.getNext()) {
       if (d.getState() == ConnectionState.PLAYING && d.str == msgStorage[slotNum]) {
         sendToChar(ch, "At least wait until the author is finished before removing it!\r\n");
         return true;

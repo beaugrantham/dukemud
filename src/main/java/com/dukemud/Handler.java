@@ -461,10 +461,10 @@ public final class Handler {
 
     /* REMOVE_FROM_LIST(ch, world[IN_ROOM(ch)].people, next_in_room); */
     RoomData rm = game.world[ch.getInRoom()];
-    if (ch == rm.people) {
-      rm.people = ch.getNextInRoom();
+    if (ch == rm.getPeople()) {
+      rm.setPeople(ch.getNextInRoom());
     } else {
-      temp = rm.people;
+      temp = rm.getPeople();
       while (temp != null && temp.getNextInRoom() != ch) {
         temp = temp.getNextInRoom();
       }
@@ -483,8 +483,8 @@ public final class Handler {
           "SYSERR: Illegal value(s) passed to char_to_room. (Room: %d/%d Ch: %p",
           room, game.topOfWorld, ch);
     } else {
-      ch.setNextInRoom(game.world[room].people);
-      game.world[room].people = ch;
+      ch.setNextInRoom(game.world[room].getPeople());
+      game.world[room].setPeople(ch);
       ch.setInRoom(room);
 
       if (ch.getEq(WearPosition.LIGHT) != null) {
@@ -764,7 +764,7 @@ public final class Handler {
       return null;
     }
 
-    for (i = game.world[room].people; i != null && number.value != 0; i = i.getNextInRoom()) {
+    for (i = game.world[room].getPeople(); i != null && number.value != 0; i = i.getNextInRoom()) {
       if (isname(name, i.getPcName()) != 0) {
         if (--number.value == 0) {
           return i;
@@ -795,8 +795,8 @@ public final class Handler {
           "SYSERR: Illegal value(s) passed to obj_to_room. (Room #%d/%d, obj %p)",
           room, game.topOfWorld, object);
     } else {
-      object.setNextContent(game.world[room].contents);
-      game.world[room].contents = object;
+      object.setNextContent(game.world[room].getContents());
+      game.world[room].setContents(object);
       object.setInRoom(room);
       object.setCarriedBy(null);
       if (game.world[room].isFlagged(RoomFlag.HOUSE)) {
@@ -818,10 +818,10 @@ public final class Handler {
 
     /* REMOVE_FROM_LIST(object, world[IN_ROOM(object)].contents, next_content); */
     RoomData rm = game.world[object.getInRoom()];
-    if (object == rm.contents) {
-      rm.contents = object.getNextContent();
+    if (object == rm.getContents()) {
+      rm.setContents(object.getNextContent());
     } else {
-      temp = rm.contents;
+      temp = rm.getContents();
       while (temp != null && temp.getNextContent() != object) {
         temp = temp.getNextContent();
       }
@@ -1017,9 +1017,9 @@ public final class Handler {
      * we're checking below this loop to the proper value.
      */
     if (!ch.isNpc() && ch.getDesc() == null) {
-      for (d = game.descriptorList; d != null; d = d.next) {
-        if (d.original == ch) {
-          ActWizard.doReturn(d.character, null, null, 0);
+      for (d = game.descriptorList; d != null; d = d.getNext()) {
+        if (d.getOriginal() == ch) {
+          ActWizard.doReturn(d.getCharacter(), null, null, 0);
           break;
         }
       }
@@ -1034,7 +1034,7 @@ public final class Handler {
        * If this body is not possessed, the owner won't have a
        * body after the removal so dump them to the main menu.
        */
-      if (ch.getDesc().original != null) {
+      if (ch.getDesc().getOriginal() != null) {
         ActWizard.doReturn(ch, null, null, 0);
       } else {
         /*
@@ -1044,11 +1044,11 @@ public final class Handler {
          * for being link-dead, so we want ConnectionState.CLOSE to clean everything up.
          * If we're here, we know it's a player so no IS_NPC check required.
          */
-        for (d = game.descriptorList; d != null; d = d.next) {
+        for (d = game.descriptorList; d != null; d = d.getNext()) {
           if (d == ch.getDesc()) {
             continue;
           }
-          if (d.character != null && ch.getIdnum() == d.character.getIdnum()) {
+          if (d.getCharacter() != null && ch.getIdnum() == d.getCharacter().getIdnum()) {
             d.setState(ConnectionState.CLOSE);
           }
         }
@@ -1241,7 +1241,7 @@ public final class Handler {
       return getPlayerVis(ch, name, null, FIND_CHAR_ROOM);
     }
 
-    for (i = game.world[ch.getInRoom()].people;
+    for (i = game.world[ch.getInRoom()].getPeople();
         i != null && number.value != 0;
         i = i.getNextInRoom()) {
       if (isname(name, i.getPcName()) != 0) {
@@ -1348,7 +1348,7 @@ public final class Handler {
     }
 
     /* scan room */
-    if ((i = getObjInListVis(ch, name, number, game.world[ch.getInRoom()].contents)) != null) {
+    if ((i = getObjInListVis(ch, name, number, game.world[ch.getInRoom()].getContents())) != null) {
       return i;
     }
 
@@ -1586,7 +1586,7 @@ public final class Handler {
     }
 
     if (IS_SET(bitvector, FIND_OBJ_ROOM)) {
-      if ((tarObj[0] = getObjInListVis(ch, name, number, game.world[ch.getInRoom()].contents))
+      if ((tarObj[0] = getObjInListVis(ch, name, number, game.world[ch.getInRoom()].getContents()))
           != null) {
         return FIND_OBJ_ROOM;
       }

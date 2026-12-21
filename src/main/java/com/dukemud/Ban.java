@@ -301,10 +301,10 @@ public final class Ban {
      * will not have a character name yet and other people sitting at the
      * prompt won't have characters yet.
      */
-    for (dt = game.descriptorList; dt != null; dt = dt.next) {
-      if (dt.character != null
-          && dt.character.getName() != null
-          && strCmp(dt.character.getName(), newname) == 0) {
+    for (dt = game.descriptorList; dt != null; dt = dt.getNext()) {
+      if (dt.getCharacter() != null
+          && dt.getCharacter().getName() != null
+          && strCmp(dt.getCharacter().getName(), newname) == 0) {
         return dt.getState() == ConnectionState.PLAYING;
       }
     }

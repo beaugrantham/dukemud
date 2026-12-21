@@ -867,7 +867,9 @@ public class CharData {
 
   /** C: GET_REAL_LEVEL (the original's level while switched) */
   public int getRealLevel() {
-    return (desc != null && desc.original != null) ? desc.original.getLevel() : getLevel();
+    return (desc != null && desc.getOriginal() != null)
+        ? desc.getOriginal().getLevel()
+        : getLevel();
   }
 
   /** C: GET_SAVE */

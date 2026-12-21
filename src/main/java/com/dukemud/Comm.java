@@ -139,28 +139,30 @@ public final class Comm {
           Printf.format(
               "\r\n[ Return to continue, (q)uit, (r)efresh, (b)ack, or page number (%d/%d) ]",
               d.showstrPage, d.showstrCount));
-    } else if (d.getState() == ConnectionState.PLAYING && !d.character.isNpc()) {
-      if (d.character.getInvisLevel() != 0 && prompt.length() < MAX_PROMPT_LENGTH) {
-        prompt.append(Printf.format("i%d ", d.character.getInvisLevel()));
+    } else if (d.getState() == ConnectionState.PLAYING && !d.getCharacter().isNpc()) {
+      if (d.getCharacter().getInvisLevel() != 0 && prompt.length() < MAX_PROMPT_LENGTH) {
+        prompt.append(Printf.format("i%d ", d.getCharacter().getInvisLevel()));
       }
 
-      if (d.character.isPrefFlagged(PrefFlag.DISPHP) && prompt.length() < MAX_PROMPT_LENGTH) {
-        prompt.append(Printf.format("%dH ", d.character.getHit()));
+      if (d.getCharacter().isPrefFlagged(PrefFlag.DISPHP) && prompt.length() < MAX_PROMPT_LENGTH) {
+        prompt.append(Printf.format("%dH ", d.getCharacter().getHit()));
       }
 
-      if (d.character.isPrefFlagged(PrefFlag.DISPMANA) && prompt.length() < MAX_PROMPT_LENGTH) {
-        prompt.append(Printf.format("%dM ", d.character.getMana()));
+      if (d.getCharacter().isPrefFlagged(PrefFlag.DISPMANA)
+          && prompt.length() < MAX_PROMPT_LENGTH) {
+        prompt.append(Printf.format("%dM ", d.getCharacter().getMana()));
       }
 
-      if (d.character.isPrefFlagged(PrefFlag.DISPMOVE) && prompt.length() < MAX_PROMPT_LENGTH) {
-        prompt.append(Printf.format("%dV ", d.character.getMove()));
+      if (d.getCharacter().isPrefFlagged(PrefFlag.DISPMOVE)
+          && prompt.length() < MAX_PROMPT_LENGTH) {
+        prompt.append(Printf.format("%dV ", d.getCharacter().getMove()));
       }
 
       if (prompt.length() < MAX_PROMPT_LENGTH) {
         prompt.append("> ");
       }
-    } else if (d.getState() == ConnectionState.PLAYING && d.character.isNpc()) {
-      prompt.append(Printf.format("%s> ", d.character.getName()));
+    } else if (d.getState() == ConnectionState.PLAYING && d.getCharacter().isNpc()) {
+      prompt.append(Printf.format("%s> ", d.getCharacter().getName()));
     }
 
     /* snprintf into char prompt[MAX_PROMPT_LENGTH] truncates to MAX_PROMPT_LENGTH-1 */
@@ -303,9 +305,9 @@ public final class Comm {
 
     /* add the extra CRLF if the person isn't in compact mode */
     if (t.getState() == ConnectionState.PLAYING
-        && t.character != null
-        && !t.character.isNpc()
-        && !t.character.isPrefFlagged(PrefFlag.COMPACT)) {
+        && t.getCharacter() != null
+        && !t.getCharacter().isNpc()
+        && !t.getCharacter().isPrefFlagged(PrefFlag.COMPACT)) {
       osbb.append("\r\n");
     }
 
@@ -337,13 +339,13 @@ public final class Comm {
     }
 
     /* Handle snooping: prepend "% " and send to snooper. */
-    if (t.snoopBy != null) {
+    if (t.getSnoopBy() != null) {
       StringBuilder padded = new StringBuilder();
       for (int k = t.output.length(); k < result; k++) {
         padded.append(' ');
       }
       padded.append(t.output);
-      writeToOutput(t.snoopBy, "%% %s%%%%", padded.toString());
+      writeToOutput(t.getSnoopBy(), "%% %s%%%%", padded.toString());
     }
 
     /* The common case: all saved output was handed off to the kernel buffer. */
@@ -568,8 +570,8 @@ public final class Comm {
           return -1;
         }
       }
-      if (t.snoopBy != null) {
-        writeToOutput(t.snoopBy, "%% %s\r\n", tmp.toString());
+      if (t.getSnoopBy() != null) {
+        writeToOutput(t.getSnoopBy(), "%% %s\r\n", tmp.toString());
       }
       failedSubst = 0;
 
@@ -692,14 +694,14 @@ public final class Comm {
 
     /* REMOVE_FROM_LIST(d, descriptor_list, next); */
     if (d == game.descriptorList) {
-      game.descriptorList = d.next;
+      game.descriptorList = d.getNext();
     } else {
       temp = game.descriptorList;
-      while (temp != null && temp.next != d) {
-        temp = temp.next;
+      while (temp != null && temp.getNext() != d) {
+        temp = temp.getNext();
       }
       if (temp != null) {
-        temp.next = d.next;
+        temp.setNext(d.getNext());
       }
     }
     try {
@@ -712,21 +714,21 @@ public final class Comm {
     flushQueues(d);
 
     /* Forget snooping */
-    if (d.snooping != null) {
-      d.snooping.snoopBy = null;
+    if (d.getSnooping() != null) {
+      d.getSnooping().setSnoopBy(null);
     }
 
-    if (d.snoopBy != null) {
-      writeToOutput(d.snoopBy, "Your victim is no longer among us.\r\n");
-      d.snoopBy.snooping = null;
+    if (d.getSnoopBy() != null) {
+      writeToOutput(d.getSnoopBy(), "Your victim is no longer among us.\r\n");
+      d.getSnoopBy().setSnooping(null);
     }
 
-    if (d.character != null) {
+    if (d.getCharacter() != null) {
       /* If we're switched, this resets the mobile taken. */
-      d.character.setDesc(null);
+      d.getCharacter().setDesc(null);
 
       if (d.getState() == ConnectionState.PLAYING || d.getState() == ConnectionState.DISCONNECT) {
-        CharData linkChallenged = d.original != null ? d.original : d.character;
+        CharData linkChallenged = d.getOriginal() != null ? d.getOriginal() : d.getCharacter();
 
         /* We are guaranteed to have a person. */
         act("$n has lost $s link.", true, linkChallenged, null, null, TO_ROOM);
@@ -743,16 +745,16 @@ public final class Comm {
             LVL_IMMORT,
             true,
             "Losing player: %s.",
-            d.character.getName() != null ? d.character.getName() : "<null>");
-        freeChar(d.character);
+            d.getCharacter().getName() != null ? d.getCharacter().getName() : "<null>");
+        freeChar(d.getCharacter());
       }
     } else {
       mudlog(CMP, LVL_IMMORT, true, "Losing descriptor without char.");
     }
 
     /* JE 2/22/95 -- part of my unending quest to make switch stable */
-    if (d.original != null && d.original.getDesc() != null) {
-      d.original.setDesc(null);
+    if (d.getOriginal() != null && d.getOriginal().getDesc() != null) {
+      d.getOriginal().setDesc(null);
     }
   }
 
@@ -761,7 +763,7 @@ public final class Comm {
     DescriptorData nextD;
 
     for (d = game.descriptorList; d != null; d = nextD) {
-      nextD = d.next;
+      nextD = d.getNext();
       if (d.getState() != ConnectionState.PASSWORD && d.getState() != ConnectionState.GET_NAME) {
         continue;
       }
@@ -790,7 +792,7 @@ public final class Comm {
       return;
     }
 
-    for (i = game.descriptorList; i != null; i = i.next) {
+    for (i = game.descriptorList; i != null; i = i.getNext()) {
       if (i.getState() != ConnectionState.PLAYING) {
         continue;
       }
@@ -806,11 +808,11 @@ public final class Comm {
       return;
     }
 
-    for (i = game.descriptorList; i != null; i = i.next) {
-      if (i.getState() != ConnectionState.PLAYING || i.character == null) {
+    for (i = game.descriptorList; i != null; i = i.getNext()) {
+      if (i.getState() != ConnectionState.PLAYING || i.getCharacter() == null) {
         continue;
       }
-      if (!i.character.isAwake() || !i.character.outside()) {
+      if (!i.getCharacter().isAwake() || !i.getCharacter().outside()) {
         continue;
       }
 
@@ -825,7 +827,7 @@ public final class Comm {
       return;
     }
 
-    for (i = game.world[room].people; i != null; i = i.getNextInRoom()) {
+    for (i = game.world[room].getPeople(); i != null; i = i.getNextInRoom()) {
       if (i.getDesc() == null) {
         continue;
       }
@@ -996,9 +998,9 @@ public final class Comm {
     /* ASSUMPTION: at this point we know type must be TO_NOTVICT or TO_ROOM */
 
     if (ch != null && ch.getInRoom() != NOWHERE) {
-      to = game.world[ch.getInRoom()].people;
+      to = game.world[ch.getInRoom()].getPeople();
     } else if (obj != null && obj.getInRoom() != NOWHERE) {
-      to = game.world[obj.getInRoom()].people;
+      to = game.world[obj.getInRoom()].getPeople();
     } else {
       log("SYSERR: no valid target to act()!");
       return;
@@ -1160,7 +1162,7 @@ public final class Comm {
     int socketsPlaying = 0;
     DescriptorData d;
 
-    for (d = game.descriptorList; d != null; d = d.next) {
+    for (d = game.descriptorList; d != null; d = d.getNext()) {
       socketsConnected++;
       if (d.getState() == ConnectionState.PLAYING) {
         socketsPlaying++;
@@ -1422,7 +1424,7 @@ public final class Comm {
 
       /* Process descriptors with input pending */
       for (d = game.descriptorList; d != null; d = nextD) {
-        nextD = d.next;
+        nextD = d.getNext();
         if (processInput(d) < 0) {
           closeSocket(d);
         }
@@ -1430,7 +1432,7 @@ public final class Comm {
 
       /* Process commands we just read from process_input */
       for (d = game.descriptorList; d != null; d = nextD) {
-        nextD = d.next;
+        nextD = d.getNext();
 
         /*
          * Not combined to retain --(d->wait) behavior. -gg 2/20/98
@@ -1438,11 +1440,12 @@ public final class Comm {
          * state then 1 is subtracted. Therefore we don't go less
          * than 0 ever and don't require an 'if' bracket. -gg 2/27/99
          */
-        if (d.character != null) {
-          d.character.setWaitState(
-              d.character.getWaitState() - (d.character.getWaitState() > 0 ? 1 : 0));
+        if (d.getCharacter() != null) {
+          d.getCharacter()
+              .setWaitState(
+                  d.getCharacter().getWaitState() - (d.getCharacter().getWaitState() > 0 ? 1 : 0));
 
-          if (d.character.getWaitState() != 0) {
+          if (d.getCharacter().getWaitState() != 0) {
             continue;
           }
         }
@@ -1451,18 +1454,18 @@ public final class Comm {
           continue;
         }
 
-        if (d.character != null) {
+        if (d.getCharacter() != null) {
           /* Reset the idle timer & pull char back from void if necessary */
-          d.character.charSpecials.setTimer(0);
-          if (d.getState() == ConnectionState.PLAYING && d.character.getWasIn() != NOWHERE) {
-            if (d.character.getInRoom() != NOWHERE) {
-              Handler.charFromRoom(d.character);
+          d.getCharacter().charSpecials.setTimer(0);
+          if (d.getState() == ConnectionState.PLAYING && d.getCharacter().getWasIn() != NOWHERE) {
+            if (d.getCharacter().getInRoom() != NOWHERE) {
+              Handler.charFromRoom(d.getCharacter());
             }
-            Handler.charToRoom(d.character, d.character.getWasIn());
-            d.character.setWasIn(NOWHERE);
-            act("$n has returned.", true, d.character, null, null, TO_ROOM);
+            Handler.charToRoom(d.getCharacter(), d.getCharacter().getWasIn());
+            d.getCharacter().setWasIn(NOWHERE);
+            act("$n has returned.", true, d.getCharacter(), null, null, TO_ROOM);
           }
-          d.character.setWaitState(1);
+          d.getCharacter().setWaitState(1);
         }
         d.hasPrompt = false;
 
@@ -1480,13 +1483,14 @@ public final class Comm {
               d, comm)) /* Run it through aliasing system */ {
             getFromQ(d.input, comm, aliased);
           }
-          Interpreter.commandInterpreter(d.character, comm.toString()); /* Send it to interpreter */
+          Interpreter.commandInterpreter(
+              d.getCharacter(), comm.toString()); /* Send it to interpreter */
         }
       }
 
       /* Send queued output out to the operating system (ultimately to user). */
       for (d = game.descriptorList; d != null; d = nextD) {
-        nextD = d.next;
+        nextD = d.getNext();
         if (d.output.length() != 0) {
           /* Output for this player is ready. */
 
@@ -1498,7 +1502,7 @@ public final class Comm {
       }
 
       /* Print prompts for other descriptors who had no other output */
-      for (d = game.descriptorList; d != null; d = d.next) {
+      for (d = game.descriptorList; d != null; d = d.getNext()) {
         if (!d.hasPrompt && d.bufptr == 0) {
           writeToDescriptor(d, makePrompt(d));
           d.hasPrompt = true;
@@ -1507,7 +1511,7 @@ public final class Comm {
 
       /* Kick out folks in the ConnectionState.CLOSE or ConnectionState.DISCONNECT state */
       for (d = game.descriptorList; d != null; d = nextD) {
-        nextD = d.next;
+        nextD = d.getNext();
         if (d.getState() == ConnectionState.CLOSE || d.getState() == ConnectionState.DISCONNECT) {
           closeSocket(d);
         }
@@ -1639,7 +1643,7 @@ public final class Comm {
     }
 
     /* make sure we have room for it */
-    for (newd = game.descriptorList; newd != null; newd = newd.next) {
+    for (newd = game.descriptorList; newd != null; newd = newd.getNext()) {
       socketsConnected++;
     }
 
@@ -1700,7 +1704,7 @@ public final class Comm {
     newd.descNum = game.lastDesc;
 
     /* prepend to list */
-    newd.next = game.descriptorList;
+    newd.setNext(game.descriptorList);
     game.descriptorList = newd;
 
     writeToOutput(newd, "%s", game.GREETINGS);

@@ -1019,8 +1019,8 @@ public final class Db {
     room.setSectorType(SectorType.fromValue(t[2]));
 
     room.setFunc(null);
-    room.contents = null;
-    room.people = null;
+    room.setContents(null);
+    room.setPeople(null);
     room.setLight(0); /* Zero light sources */
 
     for (i = 0; i < NUM_OF_DIRS; i++) {
@@ -2350,7 +2350,7 @@ public final class Db {
     StringBuilder temp = new StringBuilder();
     DescriptorData inUse;
 
-    for (inUse = game.descriptorList; inUse != null; inUse = inUse.next) {
+    for (inUse = game.descriptorList; inUse != null; inUse = inUse.getNext()) {
       if (inUse.showstrVector != null && inUse.showstrVector[0] == buf.get()) {
         return -1;
       }
@@ -2361,7 +2361,7 @@ public final class Db {
       return -1;
     }
 
-    for (inUse = game.descriptorList; inUse != null; inUse = inUse.next) {
+    for (inUse = game.descriptorList; inUse != null; inUse = inUse.getNext()) {
       if (inUse.showstrCount == 0 || inUse.showstrVector[0] != buf.get()) {
         continue;
       }
@@ -2763,7 +2763,8 @@ public final class Db {
           break;
 
         case 'R': /* rem obj from room */
-          if ((obj = Handler.getObjInListNum(ZCMD.arg2, game.world[ZCMD.arg1].contents)) != null) {
+          if ((obj = Handler.getObjInListNum(ZCMD.arg2, game.world[ZCMD.arg1].getContents()))
+              != null) {
             Handler.extractObj(obj);
           }
           lastCmd = true;
@@ -2813,17 +2814,17 @@ public final class Db {
   public static boolean isEmpty(int zoneNr) {
     DescriptorData i;
 
-    for (i = game.descriptorList; i != null; i = i.next) {
+    for (i = game.descriptorList; i != null; i = i.getNext()) {
       if (i.getState() != ConnectionState.PLAYING) {
         continue;
       }
-      if (i.character.getInRoom() == NOWHERE) {
+      if (i.getCharacter().getInRoom() == NOWHERE) {
         continue;
       }
-      if (i.character.getLevel() >= LVL_IMMORT) {
+      if (i.getCharacter().getLevel() >= LVL_IMMORT) {
         continue;
       }
-      if (game.world[i.character.getInRoom()].getZone() != zoneNr) {
+      if (game.world[i.getCharacter().getInRoom()].getZone() != zoneNr) {
         continue;
       }
 
@@ -2841,7 +2842,7 @@ public final class Db {
     }
 
     if (ch.getDesc() != null) {
-      ch.getDesc().character = null;
+      ch.getDesc().setCharacter(null);
     }
   }
 

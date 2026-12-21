@@ -1343,12 +1343,12 @@ public final class ObjSave {
 
   public static void crashSaveAll() {
     DescriptorData d;
-    for (d = game.descriptorList; d != null; d = d.next) {
-      if ((d.getState() == ConnectionState.PLAYING) && !d.character.isNpc()) {
-        if (d.character.isPlayerFlagged(PlayerFlag.CRASH)) {
-          crashCrashsave(d.character);
-          Db.saveChar(d.character);
-          d.character.removePlayerFlag(PlayerFlag.CRASH);
+    for (d = game.descriptorList; d != null; d = d.getNext()) {
+      if ((d.getState() == ConnectionState.PLAYING) && !d.getCharacter().isNpc()) {
+        if (d.getCharacter().isPlayerFlagged(PlayerFlag.CRASH)) {
+          crashCrashsave(d.getCharacter());
+          Db.saveChar(d.getCharacter());
+          d.getCharacter().removePlayerFlag(PlayerFlag.CRASH);
         }
       }
     }

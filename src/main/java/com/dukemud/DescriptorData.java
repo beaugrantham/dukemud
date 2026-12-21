@@ -48,11 +48,56 @@ public class DescriptorData {
   public int bufspace; /* space left in the output buffer */
   public TxtBlock largeOutbuf; /* ptr to large buffer, if we need it */
   public TxtQ input = new TxtQ(); /* q of unprocessed input */
-  public CharData character; /* linked to char */
-  public CharData original; /* original char if switched */
-  public DescriptorData snooping; /* Who is this char snooping */
-  public DescriptorData snoopBy; /* And who is snooping this char */
-  public DescriptorData next; /* link to next descriptor */
+  private CharData character; /* linked to char */
+  private CharData original; /* original char if switched */
+  private DescriptorData snooping; /* Who is this char snooping */
+  private DescriptorData snoopBy; /* And who is snooping this char */
+  private DescriptorData next; /* link to next descriptor */
+
+  /** C: d->character (the character linked to this connection) */
+  public CharData getCharacter() {
+    return character;
+  }
+
+  public void setCharacter(CharData value) {
+    character = value;
+  }
+
+  /** C: d->original (the original character when switched) */
+  public CharData getOriginal() {
+    return original;
+  }
+
+  public void setOriginal(CharData value) {
+    original = value;
+  }
+
+  /** C: d->snooping */
+  public DescriptorData getSnooping() {
+    return snooping;
+  }
+
+  public void setSnooping(DescriptorData value) {
+    snooping = value;
+  }
+
+  /** C: d->snoop_by */
+  public DescriptorData getSnoopBy() {
+    return snoopBy;
+  }
+
+  public void setSnoopBy(DescriptorData value) {
+    snoopBy = value;
+  }
+
+  /** C: d->next (global descriptor list) */
+  public DescriptorData getNext() {
+    return next;
+  }
+
+  public void setNext(DescriptorData value) {
+    next = value;
+  }
 
   /** C: STATE */
   public ConnectionState getState() {
