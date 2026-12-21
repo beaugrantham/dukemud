@@ -20,9 +20,6 @@ import static com.dukemud.Game.game;
 import static com.dukemud.Structs.MAX_OBJ_AFFECT;
 import static com.dukemud.Structs.NOTHING;
 
-import com.dukemud.Structs.ExtraDescrData;
-import com.dukemud.Structs.ObjAffectedType;
-import com.dukemud.Structs.ObjFlagData;
 import com.dukemud.Structs.Special;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ContainerFlag;

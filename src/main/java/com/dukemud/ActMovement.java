@@ -49,7 +49,6 @@ import static com.dukemud.Utils.stopFollower;
 import static com.dukemud.Utils.strCmp;
 
 import com.dukemud.Structs.FollowType;
-import com.dukemud.Structs.RoomDirectionData;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ContainerFlag;
 import com.dukemud.type.Direction;

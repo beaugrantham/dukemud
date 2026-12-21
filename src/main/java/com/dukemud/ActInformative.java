@@ -71,7 +71,6 @@ import static com.dukemud.Utils.strCmp;
 import static com.dukemud.Utils.strnCmp;
 import static com.dukemud.Utils.time;
 
-import com.dukemud.Structs.ExtraDescrData;
 import com.dukemud.Structs.StrRef;
 import com.dukemud.Structs.TimeInfoData;
 import com.dukemud.type.AffectFlag;

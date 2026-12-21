@@ -60,7 +60,6 @@ import static com.dukemud.Utils.strCmp;
 import static com.dukemud.Utils.strlcpyCopy;
 
 import com.dukemud.Structs.AffectedType;
-import com.dukemud.Structs.ExtraDescrData;
 import com.dukemud.Structs.IntRef;
 import com.dukemud.Structs.StrRef;
 import com.dukemud.type.AffectFlag;

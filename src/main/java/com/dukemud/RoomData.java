@@ -18,8 +18,6 @@ package com.dukemud;
 
 import static com.dukemud.Structs.NUM_OF_DIRS;
 
-import com.dukemud.Structs.ExtraDescrData;
-import com.dukemud.Structs.RoomDirectionData;
 import com.dukemud.Structs.Special;
 import com.dukemud.type.Direction;
 import com.dukemud.type.Flags;

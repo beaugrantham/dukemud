@@ -46,8 +46,6 @@ import static com.dukemud.Utils.randNumber;
 import static com.dukemud.Utils.time;
 
 import com.dukemud.Structs.IntRef;
-import com.dukemud.Structs.ObjFileElem;
-import com.dukemud.Structs.RentInfo;
 import com.dukemud.Structs.Special;
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.Flags;

@@ -25,7 +25,6 @@ import static com.dukemud.Structs.NUM_WEARS;
 import com.dukemud.Structs.AffectedType;
 import com.dukemud.Structs.FollowType;
 import com.dukemud.Structs.MemoryRec;
-import com.dukemud.Structs.RoomDirectionData;
 import com.dukemud.Structs.Special;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.CharClass;
