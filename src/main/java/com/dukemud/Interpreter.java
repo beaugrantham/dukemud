@@ -916,7 +916,7 @@ public final class Interpreter {
     d.setCharacter(target);
     d.getCharacter().setDesc(d);
     d.setOriginal(null);
-    d.getCharacter().charSpecials.setTimer(0);
+    d.getCharacter().getCharSpecials().setTimer(0);
     d.getCharacter().removePlayerFlag(PlayerFlag.MAILING, PlayerFlag.WRITING);
     d.getCharacter().removeAffectFlag(AffectFlag.GROUP);
     d.setState(ConnectionState.PLAYING);
@@ -978,7 +978,7 @@ public final class Interpreter {
         if (d.getCharacter() == null) {
           d.setCharacter(new CharData());
           Db.clearChar(d.getCharacter());
-          d.getCharacter().playerSpecials = new PlayerSpecialData();
+          d.getCharacter().setPlayerSpecials(new PlayerSpecialData());
           d.getCharacter().setDesc(d);
         }
         if (arg.isEmpty()) {
@@ -1013,7 +1013,7 @@ public final class Interpreter {
               }
               d.setCharacter(new CharData());
               Db.clearChar(d.getCharacter());
-              d.getCharacter().playerSpecials = new PlayerSpecialData();
+              d.getCharacter().setPlayerSpecials(new PlayerSpecialData());
               d.getCharacter().setDesc(d);
               tn = CAP(tn); /* CAP() capitalizes tmp_name in place in C */
               d.getCharacter().setPcName(tn);
@@ -1375,10 +1375,10 @@ public final class Interpreter {
               break;
 
             case '2':
-              if (d.getCharacter().player.getDescription() != null) {
+              if (d.getCharacter().getPlayer().getDescription() != null) {
                 Comm.writeToOutput(
-                    d, "Old description:\r\n%s", d.getCharacter().player.getDescription());
-                d.getCharacter().player.setDescription(null);
+                    d, "Old description:\r\n%s", d.getCharacter().getPlayer().getDescription());
+                d.getCharacter().getPlayer().setDescription(null);
               }
               Comm.writeToOutput(
                   d,
@@ -1387,7 +1387,8 @@ public final class Interpreter {
               final CharData fch = d.getCharacter();
               d.setStr(
                   Structs.StrRef.of(
-                      () -> fch.player.getDescription(), v -> fch.player.setDescription(v)));
+                      () -> fch.getPlayer().getDescription(),
+                      v -> fch.getPlayer().setDescription(v)));
               d.setMaxStr(Structs.EXDSCR_LENGTH);
               d.setState(ConnectionState.EXDESC);
               break;

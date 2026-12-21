@@ -245,7 +245,8 @@ public final class Olc {
             break;
           case OLC_MOB:
             olcString(
-                StrRef.of(() -> fm.player.getShortDescr(), v -> fm.player.setShortDescr(v)),
+                StrRef.of(
+                    () -> fm.getPlayer().getShortDescr(), v -> fm.getPlayer().setShortDescr(v)),
                 MAX_MOB_NAME,
                 arg);
             break;
@@ -270,7 +271,7 @@ public final class Olc {
             break;
           case OLC_MOB:
             olcString(
-                StrRef.of(() -> fm.player.getLongDescr(), v -> fm.player.setLongDescr(v)),
+                StrRef.of(() -> fm.getPlayer().getLongDescr(), v -> fm.getPlayer().setLongDescr(v)),
                 MAX_MOB_DESC,
                 arg);
             break;

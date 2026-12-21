@@ -1548,7 +1548,7 @@ public final class ActItem {
         }
       }
     } else {
-      if ((i = getObjPosInEquipVis(ch, arg, null, ch.equipment)) < 0) {
+      if ((i = getObjPosInEquipVis(ch, arg, null, ch.getEquipment())) < 0) {
         Comm.sendToChar(ch, "You don't seem to be using %s %s.\r\n", AN(arg), arg);
       } else {
         performRemove(ch, WearPosition.fromValue(i));

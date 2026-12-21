@@ -970,8 +970,8 @@ public final class Fight {
     if (wielded != null && wielded.getType() == ItemType.WEAPON) {
       wType = wielded.getVal(3) + TYPE_HIT;
     } else {
-      if (ch.isNpc() && ch.mobSpecials.getAttackType() != 0) {
-        wType = ch.mobSpecials.getAttackType() + TYPE_HIT;
+      if (ch.isNpc() && ch.getMobSpecials().getAttackType() != 0) {
+        wType = ch.getMobSpecials().getAttackType() + TYPE_HIT;
       } else {
         wType = TYPE_HIT;
       }
@@ -1021,7 +1021,7 @@ public final class Fight {
       } else {
         /* If no weapon, add bare hand damage instead */
         if (ch.isNpc()) {
-          dam += dice(ch.mobSpecials.getDamnodice(), ch.mobSpecials.getDamsizedice());
+          dam += dice(ch.getMobSpecials().getDamnodice(), ch.getMobSpecials().getDamsizedice());
         } else {
           dam += randNumber(0, 2);
         } /* Max 2 bare hand damage for players */
