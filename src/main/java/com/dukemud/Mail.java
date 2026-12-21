@@ -50,9 +50,11 @@ import static com.dukemud.Utils.strlcpyCopy;
 import static com.dukemud.Utils.time;
 import static com.dukemud.Utils.touch;
 
-import com.dukemud.Structs.CharFileU;
 import com.dukemud.Structs.Special;
 import com.dukemud.Structs.StrRef;
+import com.dukemud.model.CharData;
+import com.dukemud.model.CharFileU;
+import com.dukemud.model.ObjData;
 import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.ObjWearFlag;

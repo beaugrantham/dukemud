@@ -46,6 +46,9 @@ import static com.dukemud.Utils.mudlog;
 import static com.dukemud.Utils.strlcpyCopy;
 
 import com.dukemud.Structs.IntRef;
+import com.dukemud.model.CharData;
+import com.dukemud.model.ObjData;
+import com.dukemud.model.ObjFileElem;
 import com.dukemud.type.Direction;
 import com.dukemud.type.RoomFlag;
 import java.nio.ByteBuffer;

@@ -14,7 +14,7 @@
 // ************************************************************************ */
 //
 
-package com.dukemud;
+package com.dukemud.model;
 
 import static com.dukemud.Structs.NUM_OF_DIRS;
 

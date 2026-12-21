@@ -38,8 +38,11 @@ import static com.dukemud.Structs.NOBODY;
 import static com.dukemud.Utils.AN;
 import static com.dukemud.Utils.UPPER;
 
-import com.dukemud.Structs.FollowType;
 import com.dukemud.Structs.StrRef;
+import com.dukemud.model.CharData;
+import com.dukemud.model.DescriptorData;
+import com.dukemud.model.FollowType;
+import com.dukemud.model.ObjData;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.ItemType;

@@ -22,6 +22,8 @@ import static com.dukemud.Utils.ALIAS_FILE;
 import static com.dukemud.Utils.getFilename;
 import static com.dukemud.Utils.log;
 
+import com.dukemud.model.CharData;
+
 /** Port of CircleMUD 3.1 alias.c: writing/reading player's aliases. */
 public final class Alias {
   private Alias() {}

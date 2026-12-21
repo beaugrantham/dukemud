@@ -17,6 +17,8 @@
 package com.dukemud;
 
 import com.dukemud.Structs.StrRef;
+import com.dukemud.model.CharData;
+import com.dukemud.model.DescriptorData;
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.PlayerFlag;
 

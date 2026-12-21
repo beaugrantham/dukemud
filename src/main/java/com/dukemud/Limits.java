@@ -33,6 +33,8 @@ import static com.dukemud.Utils.age;
 import static com.dukemud.Utils.coreDump;
 import static com.dukemud.Utils.mudlog;
 
+import com.dukemud.model.CharData;
+import com.dukemud.model.ObjData;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.PlayerFlag;

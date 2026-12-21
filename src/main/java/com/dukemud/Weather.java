@@ -19,7 +19,7 @@ package com.dukemud;
 import static com.dukemud.Game.game;
 import static com.dukemud.Utils.dice;
 
-import com.dukemud.Structs.TimeInfoData;
+import com.dukemud.model.TimeInfoData;
 import com.dukemud.type.Sky;
 import com.dukemud.type.Sunlight;
 

@@ -42,6 +42,12 @@ import static com.dukemud.Utils.log;
 import static com.dukemud.Utils.mudlog;
 import static com.dukemud.Utils.strCmp;
 
+import com.dukemud.model.CharData;
+import com.dukemud.model.CharFileU;
+import com.dukemud.model.DescriptorData;
+import com.dukemud.model.ObjData;
+import com.dukemud.model.PlayerSpecialData;
+import com.dukemud.model.TxtQ;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.ConnectionState;
@@ -602,8 +608,8 @@ public final class Interpreter {
    */
   public static final int NUM_TOKENS = 9;
 
-  public static void performComplexAlias(Structs.TxtQ inputQ, String orig, AliasData a) {
-    Structs.TxtQ tempQueue = new Structs.TxtQ();
+  public static void performComplexAlias(TxtQ inputQ, String orig, AliasData a) {
+    TxtQ tempQueue = new TxtQ();
     String[] tokens = new String[NUM_TOKENS];
     StringBuilder buf = new StringBuilder();
     int numOfTokens = 0;
@@ -980,7 +986,7 @@ public final class Interpreter {
         } else {
           StringBuilder tmpName = new StringBuilder();
           String buf;
-          Structs.CharFileU tmpStore = new Structs.CharFileU();
+          CharFileU tmpStore = new CharFileU();
           int playerI;
 
           if (_parse_name(arg, tmpName)

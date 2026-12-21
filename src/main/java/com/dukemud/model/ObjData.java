@@ -14,12 +14,13 @@
 // ************************************************************************ */
 //
 
-package com.dukemud;
+package com.dukemud.model;
 
 import static com.dukemud.Game.game;
 import static com.dukemud.Structs.MAX_OBJ_AFFECT;
 import static com.dukemud.Structs.NOTHING;
 
+import com.dukemud.Handler;
 import com.dukemud.Structs.Special;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ContainerFlag;

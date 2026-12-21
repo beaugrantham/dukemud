@@ -72,6 +72,8 @@ import static com.dukemud.Utils.strnCmp;
 
 import com.dukemud.Structs.Special;
 import com.dukemud.Structs.StrRef;
+import com.dukemud.model.CharData;
+import com.dukemud.model.ObjData;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ItemType;
 import com.dukemud.type.ObjExtraFlag;

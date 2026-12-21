@@ -14,7 +14,9 @@
 // ************************************************************************ */
 //
 
-package com.dukemud;
+package com.dukemud.model;
+
+import com.dukemud.Interpreter;
 
 /*
  * Specials needed only by PCs, not NPCs.  Space for this structure is

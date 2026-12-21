@@ -14,35 +14,16 @@
 // ************************************************************************ */
 //
 
-package com.dukemud;
+package com.dukemud.model;
 
-/* Extra description: used in objects, mobiles, and rooms */
-public class ExtraDescrData {
-  private String keyword; /* Keyword in look/examine          */
-  private String description; /* What to see                      */
-  private ExtraDescrData next; /* Next in list                     */
+public class ConAppType {
+  public int hitp;
+  public int shock;
 
-  public String getKeyword() {
-    return keyword;
-  }
+  public ConAppType() {}
 
-  public void setKeyword(String value) {
-    keyword = value;
-  }
-
-  public String getDescription() {
-    return description;
-  }
-
-  public void setDescription(String value) {
-    description = value;
-  }
-
-  public ExtraDescrData getNext() {
-    return next;
-  }
-
-  public void setNext(ExtraDescrData value) {
-    next = value;
+  public ConAppType(int hitp, int shock) {
+    this.hitp = hitp;
+    this.shock = shock;
   }
 }

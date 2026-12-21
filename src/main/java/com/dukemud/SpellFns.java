@@ -40,8 +40,10 @@ import static com.dukemud.Utils.sprintbit;
 import static com.dukemud.Utils.sprinttype;
 import static com.dukemud.Utils.stopFollower;
 
-import com.dukemud.Structs.AffectedType;
-import com.dukemud.Structs.TimeInfoData;
+import com.dukemud.model.AffectedType;
+import com.dukemud.model.CharData;
+import com.dukemud.model.ObjData;
+import com.dukemud.model.TimeInfoData;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.Flags;

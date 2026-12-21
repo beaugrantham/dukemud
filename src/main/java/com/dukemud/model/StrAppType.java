@@ -14,28 +14,20 @@
 // ************************************************************************ */
 //
 
-package com.dukemud;
+package com.dukemud.model;
 
-import com.dukemud.type.ApplyType;
+public class StrAppType {
+  public int tohit; /* To Hit (THAC0) Bonus/Penalty        */
+  public int todam; /* Damage Bonus/Penalty                */
+  public int carryW; /* Maximum weight that can be carrried */
+  public int wieldW; /* Maximum weight that can be wielded  */
 
-/* Used in obj_file_elem *DO*NOT*CHANGE* */
-public class ObjAffectedType {
-  private ApplyType location = ApplyType.NONE; /* Which ability to change (APPLY_XXX) */
-  private int modifier; /* How much it changes by              */
+  public StrAppType() {}
 
-  public ApplyType getLocation() {
-    return location;
-  }
-
-  public void setLocation(ApplyType value) {
-    location = value;
-  }
-
-  public int getModifier() {
-    return modifier;
-  }
-
-  public void setModifier(int value) {
-    modifier = value;
+  public StrAppType(int tohit, int todam, int carryW, int wieldW) {
+    this.tohit = tohit;
+    this.todam = todam;
+    this.carryW = carryW;
+    this.wieldW = wieldW;
   }
 }

@@ -16,6 +16,9 @@
 
 package com.dukemud;
 
+import com.dukemud.model.CharData;
+import com.dukemud.model.ObjData;
+
 /**
  * Port of CircleMUD 3.1 spells.h (constants, spell_info_type, prototypes). The spell routines
  * themselves arrive with magic.c / spells.c / spell_parser.c.

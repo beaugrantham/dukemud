@@ -72,7 +72,11 @@ import static com.dukemud.Utils.strnCmp;
 import static com.dukemud.Utils.time;
 
 import com.dukemud.Structs.StrRef;
-import com.dukemud.Structs.TimeInfoData;
+import com.dukemud.model.CharData;
+import com.dukemud.model.DescriptorData;
+import com.dukemud.model.ExtraDescrData;
+import com.dukemud.model.ObjData;
+import com.dukemud.model.TimeInfoData;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.ContainerFlag;
