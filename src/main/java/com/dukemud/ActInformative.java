@@ -1387,7 +1387,7 @@ public final class ActInformative {
           continue;
         }
 
-        if (hostSearch.length() > 0 && d.host.indexOf(hostSearch.toString()) < 0) {
+        if (hostSearch.length() > 0 && d.getHost().indexOf(hostSearch.toString()) < 0) {
           continue;
         }
         if (nameSearch.length() > 0 && strCmp(tch.getName(), nameSearch.toString()) != 0) {
@@ -1422,7 +1422,8 @@ public final class ActInformative {
       /* asctime(localtime(&d->login_time)) + 11, first 8 chars */
       timeptr =
           java.time.ZonedDateTime.ofInstant(
-                  java.time.Instant.ofEpochSecond(d.loginTime), java.time.ZoneId.systemDefault())
+                  java.time.Instant.ofEpochSecond(d.getLoginTime()),
+                  java.time.ZoneId.systemDefault())
               .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
 
       if (d.getState() == ConnectionState.PLAYING && d.getOriginal() != null) {
@@ -1445,7 +1446,7 @@ public final class ActInformative {
       line =
           Printf.format(
               "%3d %-7s %-12s %-14s %-3s %-8s ",
-              d.descNum,
+              d.getDescNum(),
               classname,
               d.getOriginal() != null && d.getOriginal().getPcName() != null
                   ? d.getOriginal().getPcName()
@@ -1456,8 +1457,8 @@ public final class ActInformative {
               idletime,
               timeptr);
 
-      if (d.host != null && !d.host.isEmpty()) {
-        line += Printf.format("[%s]\r\n", d.host);
+      if (d.getHost() != null && !d.getHost().isEmpty()) {
+        line += Printf.format("[%s]\r\n", d.getHost());
       } else {
         line += "[Hostname unknown]\r\n";
       }

@@ -1739,7 +1739,7 @@ public final class ActWizard {
       sendToChar(ch, "Usage: DC <user number> (type USERS for a list)\r\n");
       return;
     }
-    for (d = game.descriptorList; d != null && d.descNum != numToDc; d = d.getNext()) {}
+    for (d = game.descriptorList; d != null && d.getDescNum() != numToDc; d = d.getNext()) {}
 
     if (d == null) {
       sendToChar(ch, "No such connection.\r\n");

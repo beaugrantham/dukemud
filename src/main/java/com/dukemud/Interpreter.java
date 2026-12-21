@@ -713,7 +713,7 @@ public final class Interpreter {
               : r);
       return false;
     } else {
-      performComplexAlias(d.input, ptr, a);
+      performComplexAlias(d.getInput(), ptr, a);
       return true;
     }
   }
@@ -925,7 +925,7 @@ public final class Interpreter {
             true,
             "%s [%s] has reconnected.",
             d.getCharacter().getName(),
-            d.host);
+            d.getHost());
         break;
       case USURP:
         Comm.writeToOutput(d, "You take over your own body, already in use!\r\n");
@@ -952,7 +952,7 @@ public final class Interpreter {
             true,
             "%s [%s] has reconnected.",
             d.getCharacter().getName(),
-            d.host);
+            d.getHost());
         break;
       default:
         break;
@@ -1021,7 +1021,7 @@ public final class Interpreter {
               d.getCharacter().removeAffectFlag(AffectFlag.GROUP);
               Comm.writeToOutput(d, "Password: ");
               Comm.echoOff(d);
-              d.idleTics = 0;
+              d.setIdleTics(0);
               d.setState(ConnectionState.PASSWORD);
             }
           } else {
@@ -1050,7 +1050,7 @@ public final class Interpreter {
                 true,
                 "Request for new char %s denied from [%s] (siteban)",
                 d.getCharacter().getPcName(),
-                d.host);
+                d.getHost());
             Comm.writeToOutput(d, "Sorry, new characters are not allowed from your site!\r\n");
             d.setState(ConnectionState.CLOSE);
             return;
@@ -1063,7 +1063,7 @@ public final class Interpreter {
                 true,
                 "Request for new char %s denied from [%s] (wizlock)",
                 d.getCharacter().getPcName(),
-                d.host);
+                d.getHost());
             d.setState(ConnectionState.CLOSE);
             return;
           }
@@ -1105,10 +1105,16 @@ public final class Interpreter {
                   Structs.MAX_PWD_LENGTH)
               != 0) {
             mudlog(
-                BRF, Structs.LVL_GOD, true, "Bad PW: %s [%s]", d.getCharacter().getName(), d.host);
+                BRF,
+                Structs.LVL_GOD,
+                true,
+                "Bad PW: %s [%s]",
+                d.getCharacter().getName(),
+                d.getHost());
             d.getCharacter().setBadPws(d.getCharacter().getBadPws() + 1);
             Db.saveChar(d.getCharacter());
-            if (++d.badPws >= Config.maxBadPws) {
+            d.setBadPws(d.getBadPws() + 1);
+            if (d.getBadPws() >= Config.maxBadPws) {
               /* 3 strikes and you're out. */
               Comm.writeToOutput(d, "Wrong password... disconnecting.\r\n");
               d.setState(ConnectionState.CLOSE);
@@ -1122,7 +1128,7 @@ public final class Interpreter {
           /* Password was correct. */
           loadResult = d.getCharacter().getBadPws();
           d.getCharacter().setBadPws(0);
-          d.badPws = 0;
+          d.setBadPws(0);
 
           if (Ban.isbanned(d) == Db.BAN_SELECT
               && !d.getCharacter().isPlayerFlagged(PlayerFlag.SITEOK)) {
@@ -1135,7 +1141,7 @@ public final class Interpreter {
                 true,
                 "Connection attempt for %s denied from %s",
                 d.getCharacter().getName(),
-                d.host);
+                d.getHost());
             return;
           }
           if (d.getCharacter().getLevel() < game.circleRestrict) {
@@ -1147,7 +1153,7 @@ public final class Interpreter {
                 true,
                 "Request for login denied for %s [%s] (wizlock)",
                 d.getCharacter().getName(),
-                d.host);
+                d.getHost());
             return;
           }
           /* check and make sure no other copies of this player are logged in */
@@ -1167,7 +1173,7 @@ public final class Interpreter {
               true,
               "%s [%s] has connected.",
               d.getCharacter().getName(),
-              d.host);
+              d.getHost());
 
           if (loadResult != 0) {
             Comm.writeToOutput(
@@ -1280,7 +1286,7 @@ public final class Interpreter {
             true,
             "%s [%s] new player.",
             d.getCharacter().getName(),
-            d.host);
+            d.getHost());
         break;
 
       case RMOTD: /* read CR after printing motd   */
@@ -1359,7 +1365,7 @@ public final class Interpreter {
                     "\r\n\007You could not afford your rent!\r\n"
                         + "Your possesions have been donated to the Salvation Army!\r\n");
               }
-              d.hasPrompt = false;
+              d.setHasPrompt(false);
               break;
 
             case '2':
@@ -1373,10 +1379,10 @@ public final class Interpreter {
                   "Enter the new text you'd like others to see when they look at you.\r\n"
                       + "Terminate with a '@' on a new line.\r\n");
               final CharData fch = d.getCharacter();
-              d.str =
+              d.setStr(
                   Structs.StrRef.of(
-                      () -> fch.player.getDescription(), v -> fch.player.setDescription(v));
-              d.maxStr = Structs.EXDSCR_LENGTH;
+                      () -> fch.player.getDescription(), v -> fch.player.setDescription(v)));
+              d.setMaxStr(Structs.EXDSCR_LENGTH);
               d.setState(ConnectionState.EXDESC);
               break;
 

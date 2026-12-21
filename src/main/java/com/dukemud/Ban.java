@@ -118,13 +118,13 @@ public final class Ban {
 
   /** isbanned(d->host): also leaves d.host lowercased, as the C does. */
   public static int isbanned(DescriptorData d) {
-    int r = isbanned(d.host);
-    if (d.host != null && !d.host.isEmpty()) {
+    int r = isbanned(d.getHost());
+    if (d.getHost() != null && !d.getHost().isEmpty()) {
       StringBuilder lower = new StringBuilder();
-      for (int k = 0; k < d.host.length(); k++) {
-        lower.append(LOWER(d.host.charAt(k)));
+      for (int k = 0; k < d.getHost().length(); k++) {
+        lower.append(LOWER(d.getHost().charAt(k)));
       }
-      d.host = lower.toString();
+      d.setHost(lower.toString());
     }
     return r;
   }

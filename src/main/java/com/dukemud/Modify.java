@@ -39,9 +39,9 @@ public final class Modify {
           "SYSERR: string_write: I don't understand special data.");
     }
 
-    d.str = writeto;
-    d.maxStr = len;
-    d.mailTo = mailto;
+    d.setStr(writeto);
+    d.setMaxStr(len);
+    d.setMailTo(mailto);
   }
 
   /* Add user input to the 'current' string (as defined by d->str) */
@@ -59,41 +59,41 @@ public final class Modify {
 
     str = smashTilde(str);
 
-    if (d.str.get() == null) {
-      if (str.length() + 3 > d.maxStr) {
+    if (d.getStr().get() == null) {
+      if (str.length() + 3 > d.getMaxStr()) {
         /* \r\n\0 */
         Comm.sendToChar(d.getCharacter(), "String too long - Truncated.\r\n");
-        str = str.substring(0, (int) d.maxStr - 3) + "\r\n";
-        d.str.set(str);
+        str = str.substring(0, (int) d.getMaxStr() - 3) + "\r\n";
+        d.getStr().set(str);
         terminator = true;
       } else {
-        d.str.set(str);
+        d.getStr().set(str);
       }
     } else {
-      if (str.length() + d.str.get().length() + 3 > d.maxStr) {
+      if (str.length() + d.getStr().get().length() + 3 > d.getMaxStr()) {
         /* \r\n\0 */
         Comm.sendToChar(d.getCharacter(), "String too long.  Last line skipped.\r\n");
         terminator = true;
       } else {
-        d.str.set(d.str.get() + str);
+        d.getStr().set(d.getStr().get() + str);
       }
     }
 
     if (terminator) {
       if (d.getState() == ConnectionState.PLAYING
           && (d.getCharacter().isPlayerFlagged(PlayerFlag.MAILING))) {
-        Mail.storeMail(d.mailTo, d.getCharacter().getIdnum(), d.str.get());
-        d.mailTo = 0;
+        Mail.storeMail(d.getMailTo(), d.getCharacter().getIdnum(), d.getStr().get());
+        d.setMailTo(0);
         Comm.writeToOutput(d, "Message sent!\r\n");
         if (!d.getCharacter().isNpc()) {
           d.getCharacter().removePlayerFlag(PlayerFlag.MAILING, PlayerFlag.WRITING);
         }
       }
-      d.str = null;
+      d.setStr(null);
 
-      if (d.mailTo >= Boards.BOARD_MAGIC) {
-        Boards.boardSaveBoard((int) (d.mailTo - Boards.BOARD_MAGIC));
-        d.mailTo = 0;
+      if (d.getMailTo() >= Boards.BOARD_MAGIC) {
+        Boards.boardSaveBoard((int) (d.getMailTo() - Boards.BOARD_MAGIC));
+        d.setMailTo(0);
       }
       if (d.getState() == ConnectionState.EXDESC) {
         Comm.writeToOutput(d, "%s", Config.MENU);
@@ -105,7 +105,7 @@ public final class Modify {
         d.getCharacter().removePlayerFlag(PlayerFlag.WRITING);
       }
     } else {
-      d.str.set(d.str.get() + "\r\n");
+      d.getStr().set(d.getStr().get() + "\r\n");
     }
   }
 
@@ -309,15 +309,15 @@ public final class Modify {
   public static void paginateString(String str, DescriptorData d) {
     int i;
 
-    if (d.showstrCount != 0) {
-      d.showstrVector[0] = str;
+    if (d.getShowstrCount() != 0) {
+      d.getShowstrVector()[0] = str;
     }
 
-    for (i = 1; i < d.showstrCount && str != null; i++) {
-      str = d.showstrVector[i] = nextPage(str);
+    for (i = 1; i < d.getShowstrCount() && str != null; i++) {
+      str = d.getShowstrVector()[i] = nextPage(str);
     }
 
-    d.showstrPage = 0;
+    d.setShowstrPage(0);
   }
 
   /* The call that gets the paging ball rolling... */
@@ -332,12 +332,12 @@ public final class Modify {
       return;
     }
 
-    d.showstrCount = countPages(str);
-    d.showstrVector = new String[d.showstrCount];
+    d.setShowstrCount(countPages(str));
+    d.setShowstrVector(new String[d.getShowstrCount()]);
 
     if (keepInternal) {
-      d.showstrHead = str; /* strdup(): Java strings are immutable */
-      paginateString(d.showstrHead, d);
+      d.setShowstrHead(str); /* strdup(): Java strings are immutable */
+      paginateString(d.getShowstrHead(), d);
     } else {
       paginateString(str, d);
     }
@@ -356,30 +356,31 @@ public final class Modify {
 
     /* Q is for quit. :) */
     if (Utils.LOWER(b0) == 'q') {
-      d.showstrVector = null;
-      d.showstrCount = 0;
-      d.showstrHead = null;
+      d.setShowstrVector(null);
+      d.setShowstrCount(0);
+      d.setShowstrHead(null);
       return;
     }
     /* R is for refresh, so back up one page internally so we can display
      * it again.
      */
     else if (Utils.LOWER(b0) == 'r') {
-      d.showstrPage = Utils.MAX(0, d.showstrPage - 1);
+      d.setShowstrPage(Utils.MAX(0, d.getShowstrPage() - 1));
     }
 
     /* B is for back, so back up two pages internally so we can display the
      * correct page here.
      */
     else if (Utils.LOWER(b0) == 'b') {
-      d.showstrPage = Utils.MAX(0, d.showstrPage - 2);
+      d.setShowstrPage(Utils.MAX(0, d.getShowstrPage() - 2));
     }
 
     /* Feature to 'goto' a page.  Just type the number of the page and you
      * are there!
      */
     else if (Utils.isdigit(b0)) {
-      d.showstrPage = Utils.MAX(0, Math.min(Db.atoi(bufsb.toString()) - 1, d.showstrCount - 1));
+      d.setShowstrPage(
+          Utils.MAX(0, Math.min(Db.atoi(bufsb.toString()) - 1, d.getShowstrCount() - 1)));
     } else if (b0 != '\0') {
       Comm.sendToChar(
           d.getCharacter(),
@@ -389,16 +390,16 @@ public final class Modify {
     /* If we're displaying the last page, just send it to the character, and
      * then free up the space we used.
      */
-    if (d.showstrPage + 1 >= d.showstrCount) {
-      Comm.sendToChar(d.getCharacter(), "%s", d.showstrVector[d.showstrPage]);
-      d.showstrVector = null;
-      d.showstrCount = 0;
-      d.showstrHead = null;
+    if (d.getShowstrPage() + 1 >= d.getShowstrCount()) {
+      Comm.sendToChar(d.getCharacter(), "%s", d.getShowstrVector()[d.getShowstrPage()]);
+      d.setShowstrVector(null);
+      d.setShowstrCount(0);
+      d.setShowstrHead(null);
     }
     /* Or if we have more to show.... */
     else {
-      String cur = d.showstrVector[d.showstrPage];
-      diff = cur.length() - d.showstrVector[d.showstrPage + 1].length();
+      String cur = d.getShowstrVector()[d.getShowstrPage()];
+      diff = cur.length() - d.getShowstrVector()[d.getShowstrPage() + 1].length();
       if (diff > Structs.MAX_STRING_LENGTH - 3) /* 3=\r\n\0 */ {
         diff = Structs.MAX_STRING_LENGTH - 3;
       }
@@ -426,7 +427,7 @@ public final class Modify {
         buffer = buffer + "\r\n";
       }
       Comm.sendToChar(d.getCharacter(), "%s", buffer);
-      d.showstrPage++;
+      d.setShowstrPage(d.getShowstrPage() + 1);
     }
   }
 }
