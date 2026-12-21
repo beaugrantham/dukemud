@@ -86,11 +86,7 @@ import static com.dukemud.Utils.touch;
 
 import com.dukemud.Structs.AffectedType;
 import com.dukemud.Structs.CharFileU;
-import com.dukemud.Structs.ExtraDescrData;
 import com.dukemud.Structs.IndexData;
-import com.dukemud.Structs.ObjAffectedType;
-import com.dukemud.Structs.ObjFlagData;
-import com.dukemud.Structs.RoomDirectionData;
 import com.dukemud.Structs.StrRef;
 import com.dukemud.Structs.TimeData;
 import com.dukemud.Structs.TimeInfoData;

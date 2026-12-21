@@ -131,10 +131,8 @@ import static com.dukemud.Utils.touch;
 
 import com.dukemud.Structs.AffectedType;
 import com.dukemud.Structs.CharFileU;
-import com.dukemud.Structs.ExtraDescrData;
 import com.dukemud.Structs.FollowType;
 import com.dukemud.Structs.IntRef;
-import com.dukemud.Structs.RoomDirectionData;
 import com.dukemud.Structs.StrRef;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ApplyType;
