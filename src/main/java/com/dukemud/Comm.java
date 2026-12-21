@@ -78,8 +78,11 @@ import static com.dukemud.Utils.time;
 import static com.dukemud.Utils.touch;
 
 import com.dukemud.Structs.IntRef;
-import com.dukemud.Structs.TxtBlock;
-import com.dukemud.Structs.TxtQ;
+import com.dukemud.model.CharData;
+import com.dukemud.model.DescriptorData;
+import com.dukemud.model.ObjData;
+import com.dukemud.model.TxtBlock;
+import com.dukemud.model.TxtQ;
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.PlayerFlag;
 import com.dukemud.type.PrefFlag;

@@ -57,6 +57,9 @@ import static com.dukemud.Utils.time;
 
 import com.dukemud.Structs.Special;
 import com.dukemud.Structs.StrRef;
+import com.dukemud.model.CharData;
+import com.dukemud.model.DescriptorData;
+import com.dukemud.model.ObjData;
 import com.dukemud.type.ConnectionState;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;

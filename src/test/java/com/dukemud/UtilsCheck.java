@@ -17,6 +17,7 @@ import static com.dukemud.Utils.sprinttype;
 import static com.dukemud.Utils.strCmp;
 import static com.dukemud.Utils.strnCmp;
 
+import com.dukemud.model.TimeInfoData;
 import com.dukemud.type.Direction;
 import com.dukemud.type.MobFlag;
 import com.dukemud.type.RoomFlag;
@@ -78,7 +79,7 @@ public class UtilsCheck {
       {3000, 4000}
     };
     for (long[] t : ts) {
-      Structs.TimeInfoData r = realTimePassed(t[0], t[1]);
+      TimeInfoData r = realTimePassed(t[0], t[1]);
       p(
           "real %ld %ld %d %d %d %d",
           t[0], t[1], r.getHours(), r.getDay(), r.getMonth(), r.getYear());

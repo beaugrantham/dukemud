@@ -14,7 +14,7 @@
 // ************************************************************************ */
 //
 
-package com.dukemud;
+package com.dukemud.model;
 
 import static com.dukemud.Structs.MAX_SKILLS;
 import static com.dukemud.Structs.MAX_TONGUE;

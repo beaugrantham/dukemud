@@ -16,6 +16,7 @@
 
 package com.dukemud;
 
+import com.dukemud.model.CharData;
 import com.dukemud.type.PrefFlag;
 
 /** Port of CircleMUD 3.1 screen.h (ANSI colour macros). */

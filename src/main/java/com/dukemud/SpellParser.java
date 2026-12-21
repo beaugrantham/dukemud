@@ -126,6 +126,8 @@ import static com.dukemud.Utils.log;
 import static com.dukemud.Utils.randNumber;
 import static com.dukemud.Utils.strlcpyCopy;
 
+import com.dukemud.model.CharData;
+import com.dukemud.model.ObjData;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.Position;

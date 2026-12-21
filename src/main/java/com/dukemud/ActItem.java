@@ -56,8 +56,10 @@ import static com.dukemud.Utils.randNumber;
 import static com.dukemud.Utils.strCmp;
 import static com.dukemud.Utils.strnCmp;
 
-import com.dukemud.Structs.AffectedType;
 import com.dukemud.Structs.StrRef;
+import com.dukemud.model.AffectedType;
+import com.dukemud.model.CharData;
+import com.dukemud.model.ObjData;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.ContainerFlag;

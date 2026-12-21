@@ -59,9 +59,14 @@ import static com.dukemud.Utils.randNumber;
 import static com.dukemud.Utils.strCmp;
 import static com.dukemud.Utils.strlcpyCopy;
 
-import com.dukemud.Structs.AffectedType;
 import com.dukemud.Structs.IntRef;
 import com.dukemud.Structs.StrRef;
+import com.dukemud.model.AffectedType;
+import com.dukemud.model.CharData;
+import com.dukemud.model.DescriptorData;
+import com.dukemud.model.ExtraDescrData;
+import com.dukemud.model.ObjData;
+import com.dukemud.model.RoomData;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ApplyType;
 import com.dukemud.type.ConnectionState;

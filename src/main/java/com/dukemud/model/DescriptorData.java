@@ -14,11 +14,9 @@
 // ************************************************************************ */
 //
 
-package com.dukemud;
+package com.dukemud.model;
 
 import com.dukemud.Structs.StrRef;
-import com.dukemud.Structs.TxtBlock;
-import com.dukemud.Structs.TxtQ;
 import com.dukemud.type.ConnectionState;
 
 public class DescriptorData {

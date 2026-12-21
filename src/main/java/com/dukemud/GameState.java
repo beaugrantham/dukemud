@@ -35,10 +35,15 @@ import com.dukemud.Db.PlayerIndexElement;
 import com.dukemud.Db.ResetQType;
 import com.dukemud.Db.ZoneData;
 import com.dukemud.House.HouseControlRec;
-import com.dukemud.Structs.IndexData;
-import com.dukemud.Structs.MessageList;
-import com.dukemud.Structs.TimeInfoData;
-import com.dukemud.Structs.WeatherData;
+import com.dukemud.model.CharData;
+import com.dukemud.model.DescriptorData;
+import com.dukemud.model.IndexData;
+import com.dukemud.model.MessageList;
+import com.dukemud.model.ObjData;
+import com.dukemud.model.PlayerSpecialData;
+import com.dukemud.model.RoomData;
+import com.dukemud.model.TimeInfoData;
+import com.dukemud.model.WeatherData;
 
 /**
  * All the mutable state of one running game: the global variables of db.c/db.h (the world, the

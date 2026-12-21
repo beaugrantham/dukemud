@@ -32,6 +32,8 @@ import static com.dukemud.Utils.mudlog;
 import static com.dukemud.Utils.strCmp;
 import static com.dukemud.Utils.strlcpyCopy;
 
+import com.dukemud.model.CharData;
+import com.dukemud.model.DescriptorData;
 import com.dukemud.type.ConnectionState;
 
 /** Port of CircleMUD 3.1 ban.c. */

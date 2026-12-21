@@ -14,9 +14,8 @@
 // ************************************************************************ */
 //
 
-package com.dukemud;
+package com.dukemud.model;
 
-import com.dukemud.Structs.TimeData;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.Sex;
 

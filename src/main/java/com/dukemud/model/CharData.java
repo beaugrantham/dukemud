@@ -14,7 +14,7 @@
 // ************************************************************************ */
 //
 
-package com.dukemud;
+package com.dukemud.model;
 
 import static com.dukemud.Game.game;
 import static com.dukemud.Structs.MAX_SKILLS;
@@ -22,10 +22,11 @@ import static com.dukemud.Structs.NOBODY;
 import static com.dukemud.Structs.NOWHERE;
 import static com.dukemud.Structs.NUM_WEARS;
 
-import com.dukemud.Structs.AffectedType;
-import com.dukemud.Structs.FollowType;
-import com.dukemud.Structs.MemoryRec;
+import com.dukemud.Constants;
+import com.dukemud.Interpreter;
+import com.dukemud.PlayerClass;
 import com.dukemud.Structs.Special;
+import com.dukemud.Utils;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.Direction;

@@ -16,12 +16,12 @@
 
 package com.dukemud;
 
-import com.dukemud.Structs.ConAppType;
-import com.dukemud.Structs.DexAppType;
-import com.dukemud.Structs.DexSkillType;
-import com.dukemud.Structs.IntAppType;
-import com.dukemud.Structs.StrAppType;
-import com.dukemud.Structs.WisAppType;
+import com.dukemud.model.ConAppType;
+import com.dukemud.model.DexAppType;
+import com.dukemud.model.DexSkillType;
+import com.dukemud.model.IntAppType;
+import com.dukemud.model.StrAppType;
+import com.dukemud.model.WisAppType;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.MobFlag;
 import com.dukemud.type.ObjExtraFlag;

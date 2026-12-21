@@ -81,7 +81,9 @@ import static com.dukemud.Structs.LVL_GRGOD;
 import static com.dukemud.Structs.LVL_IMMORT;
 import static com.dukemud.Structs.LVL_IMPL;
 
-import com.dukemud.Structs.GuildInfoType;
+import com.dukemud.model.CharData;
+import com.dukemud.model.GuildInfoType;
+import com.dukemud.model.ObjData;
 import com.dukemud.type.CharClass;
 import com.dukemud.type.ObjExtraFlag;
 import com.dukemud.type.PlayerFlag;

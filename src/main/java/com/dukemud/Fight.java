@@ -60,10 +60,12 @@ import static com.dukemud.Utils.randNumber;
 import static com.dukemud.Utils.stopFollower;
 
 import com.dukemud.Spells.AttackHitType;
-import com.dukemud.Structs.FollowType;
-import com.dukemud.Structs.MessageList;
-import com.dukemud.Structs.MessageType;
-import com.dukemud.Structs.MsgType;
+import com.dukemud.model.CharData;
+import com.dukemud.model.FollowType;
+import com.dukemud.model.MessageList;
+import com.dukemud.model.MessageType;
+import com.dukemud.model.MsgType;
+import com.dukemud.model.ObjData;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.Direction;
 import com.dukemud.type.Flags;

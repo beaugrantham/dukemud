@@ -26,6 +26,7 @@ import static com.dukemud.Utils.BFS_ERROR;
 import static com.dukemud.Utils.BFS_NO_PATH;
 import static com.dukemud.Utils.randNumber;
 
+import com.dukemud.model.CharData;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.Direction;
 import com.dukemud.type.ExitFlag;

@@ -32,6 +32,9 @@ import static com.dukemud.Utils.isdigit;
 import static com.dukemud.Utils.sprintbit;
 
 import com.dukemud.Structs.StrRef;
+import com.dukemud.model.CharData;
+import com.dukemud.model.ObjData;
+import com.dukemud.model.RoomData;
 
 /**
  * Port of olc.c: online creation.

@@ -14,9 +14,8 @@
 // ************************************************************************ */
 //
 
-package com.dukemud;
+package com.dukemud.model;
 
-import com.dukemud.Structs.MemoryRec;
 import com.dukemud.type.Position;
 
 /* Specials used by NPCs, not PCs */

@@ -47,6 +47,11 @@ import static com.dukemud.Utils.time;
 
 import com.dukemud.Structs.IntRef;
 import com.dukemud.Structs.Special;
+import com.dukemud.model.CharData;
+import com.dukemud.model.DescriptorData;
+import com.dukemud.model.ObjData;
+import com.dukemud.model.ObjFileElem;
+import com.dukemud.model.RentInfo;
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.Flags;
 import com.dukemud.type.ItemType;

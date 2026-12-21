@@ -48,7 +48,10 @@ import static com.dukemud.Utils.randNumber;
 import static com.dukemud.Utils.stopFollower;
 import static com.dukemud.Utils.strCmp;
 
-import com.dukemud.Structs.FollowType;
+import com.dukemud.model.CharData;
+import com.dukemud.model.FollowType;
+import com.dukemud.model.ObjData;
+import com.dukemud.model.RoomDirectionData;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ContainerFlag;
 import com.dukemud.type.Direction;

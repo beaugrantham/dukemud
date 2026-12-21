@@ -31,9 +31,13 @@ import static com.dukemud.Structs.LVL_IMMORT;
 import static com.dukemud.Structs.MAX_STRING_LENGTH;
 import static com.dukemud.Structs.NOWHERE;
 
-import com.dukemud.Structs.FollowType;
 import com.dukemud.Structs.Special;
-import com.dukemud.Structs.TimeInfoData;
+import com.dukemud.model.CharData;
+import com.dukemud.model.DescriptorData;
+import com.dukemud.model.FollowType;
+import com.dukemud.model.PlayerSpecialData;
+import com.dukemud.model.RoomData;
+import com.dukemud.model.TimeInfoData;
 import com.dukemud.type.AffectFlag;
 import com.dukemud.type.ConnectionState;
 import com.dukemud.type.PlayerFlag;
@@ -867,7 +871,7 @@ public final class Utils {
    * CharData accessors call it; callerDepth is the index of the call site in the stack trace taken
    * inside this method (0 = this method).
    */
-  static PlayerSpecialData checkPlayerSpecial(CharData ch, String var, int callerDepth) {
+  public static PlayerSpecialData checkPlayerSpecial(CharData ch, String var, int callerDepth) {
     if (ch.playerSpecials == game.dummyMob) {
       StackTraceElement e = new Throwable().getStackTrace()[callerDepth];
       log("SYSERR: Mob using '" + var + "' at " + e.getFileName() + ":" + e.getLineNumber() + ".");
