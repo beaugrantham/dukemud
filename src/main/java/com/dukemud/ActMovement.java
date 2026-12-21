@@ -67,33 +67,33 @@ public final class ActMovement {
   private ActMovement() {}
 
   /* simple function to determine if char can walk on water */
-  public static int hasBoat(CharData ch) {
+  public static boolean hasBoat(CharData ch) {
     ObjData obj;
     int i;
 
     if (ch.getLevel() > LVL_IMMORT) {
-      return 1;
+      return true;
     }
 
     if (ch.isAffectFlagged(AffectFlag.WATERWALK)) {
-      return 1;
+      return true;
     }
 
     /* non-wearable boats in inventory will do it */
     for (obj = ch.carrying; obj != null; obj = obj.nextContent) {
       if (obj.getType() == ItemType.BOAT && (ActItem.findEqPos(ch, obj, null) == null)) {
-        return 1;
+        return true;
       }
     }
 
     /* and any boat you're wearing will do it too */
     for (i = 0; i < NUM_WEARS; i++) {
       if (ch.getEq(i) != null && (ch.getEq(i)).getType() == ItemType.BOAT) {
-        return 1;
+        return true;
       }
     }
 
-    return 0;
+    return false;
   }
 
   /* do_simple_move assumes
@@ -104,7 +104,7 @@ public final class ActMovement {
    *   1 : If succes.
    *   0 : If fail
    */
-  public static int doSimpleMove(CharData ch, Direction dir, int needSpecialsCheck) {
+  public static boolean doSimpleMove(CharData ch, Direction dir, int needSpecialsCheck) {
     int wasIn;
     int needMovement;
 
@@ -113,8 +113,8 @@ public final class ActMovement {
      * -- only check if following; this avoids 'double spec-proc' bug
      */
     if (needSpecialsCheck != 0
-        && Interpreter.special(ch, CommandRegistry.get(dir.value() + 1), "") != 0) {
-      return 0;
+        && Interpreter.special(ch, CommandRegistry.get(dir.value() + 1), "")) {
+      return false;
     }
 
     /* charmed? */
@@ -123,15 +123,15 @@ public final class ActMovement {
         && ch.getInRoom() == ch.master.getInRoom()) {
       Comm.sendToChar(ch, "The thought of leaving your master makes you weep.\r\n");
       Comm.act("$n bursts into tears.", FALSE, ch, null, null, Comm.TO_ROOM);
-      return 0;
+      return false;
     }
 
     /* if this room or the one we're going to needs a boat, check for one */
     if ((SECT(ch.getInRoom()) == SectorType.WATER_NOSWIM)
         || (SECT(ch.exit(dir).toRoom) == SectorType.WATER_NOSWIM)) {
-      if (hasBoat(ch) == 0) {
+      if (!hasBoat(ch)) {
         Comm.sendToChar(ch, "You need a boat to go there.\r\n");
-        return 0;
+        return false;
       }
     }
 
@@ -148,12 +148,12 @@ public final class ActMovement {
         Comm.sendToChar(ch, "You are too exhausted.\r\n");
       }
 
-      return 0;
+      return false;
     }
     if (game.world[ch.getInRoom()].isFlagged(RoomFlag.ATRIUM)) {
-      if (House.houseCanEnter(ch, GET_ROOM_VNUM(ch.exit(dir).toRoom)) == 0) {
+      if (!House.houseCanEnter(ch, GET_ROOM_VNUM(ch.exit(dir).toRoom))) {
         Comm.sendToChar(ch, "That's private property -- no trespassing!\r\n");
-        return 0;
+        return false;
       }
     }
     if (game.world[ch.exit(dir).toRoom].isFlagged(RoomFlag.TUNNEL)
@@ -163,12 +163,12 @@ public final class ActMovement {
       } else {
         Comm.sendToChar(ch, "There isn't enough room there for more than one person!\r\n");
       }
-      return 0;
+      return false;
     }
     /* Mortals and low level gods cannot enter greater god rooms. */
     if (game.world[ch.exit(dir).toRoom].isFlagged(RoomFlag.GODROOM) && ch.getLevel() < LVL_GRGOD) {
       Comm.sendToChar(ch, "You aren't godly enough to use that room!\r\n");
-      return 0;
+      return false;
     }
 
     /* Now we know we're allow to go into the room. */
@@ -196,18 +196,18 @@ public final class ActMovement {
       logDeathTrap(ch);
       Fight.deathCry(ch);
       extractChar(ch);
-      return 0;
+      return false;
     }
-    return 1;
+    return true;
   }
 
-  public static int performMove(CharData ch, Direction dir, int needSpecialsCheck) {
+  public static boolean performMove(CharData ch, Direction dir, int needSpecialsCheck) {
     int wasIn;
     FollowType k;
     FollowType next;
 
     if (ch == null || dir == null || ch.getFighting() != null) {
-      return 0;
+      return false;
     } else if (ch.exit(dir) == null || ch.exit(dir).toRoom == NOWHERE) {
       Comm.sendToChar(ch, "Alas, you cannot go that way...\r\n");
     } else if (ch.exit(dir).isFlagged(ExitFlag.CLOSED)) {
@@ -222,8 +222,8 @@ public final class ActMovement {
       }
 
       wasIn = ch.getInRoom();
-      if (doSimpleMove(ch, dir, needSpecialsCheck) == 0) {
-        return 0;
+      if (!doSimpleMove(ch, dir, needSpecialsCheck)) {
+        return false;
       }
 
       for (k = ch.followers; k != null; k = next) {
@@ -234,9 +234,9 @@ public final class ActMovement {
           performMove(k.follower, dir, 1);
         }
       }
-      return 1;
+      return true;
     }
-    return 0;
+    return false;
   }
 
   public static final Interpreter.Acmd ACMD_DO_MOVE = ActMovement::doMove;
@@ -298,22 +298,22 @@ public final class ActMovement {
     }
   }
 
-  public static int hasKey(CharData ch, int key) {
+  public static boolean hasKey(CharData ch, int key) {
     ObjData o;
 
     for (o = ch.carrying; o != null; o = o.nextContent) {
       if (o.getVnum() == key) {
-        return 1;
+        return true;
       }
     }
 
     if (ch.getEq(WearPosition.HOLD) != null) {
       if ((ch.getEq(WearPosition.HOLD)).getVnum() == key) {
-        return 1;
+        return true;
       }
     }
 
-    return 0;
+    return false;
   }
 
   public static final int NEED_OPEN = (1 << 0);
@@ -457,12 +457,12 @@ public final class ActMovement {
     }
   }
 
-  public static int okPick(CharData ch, int keynum, int pickproof, int scmd) {
+  public static boolean okPick(CharData ch, int keynum, int pickproof, int scmd) {
     int percent;
     int skillLvl;
 
     if (scmd != Interpreter.SCMD_PICK) {
-      return 1;
+      return true;
     }
 
     percent = randNumber(1, 101);
@@ -475,10 +475,10 @@ public final class ActMovement {
     } else if (percent > skillLvl) {
       Comm.sendToChar(ch, "You failed to pick the lock.\r\n");
     } else {
-      return 1;
+      return true;
     }
 
-    return 0;
+    return false;
   }
 
   private static boolean DOOR_IS_OPENABLE(CharData ch, ObjData obj, Direction door) {
@@ -549,11 +549,11 @@ public final class ActMovement {
         Comm.sendToChar(ch, "Oh.. it wasn't locked, after all..\r\n");
       } else if (!(DOOR_IS_UNLOCKED(ch, o, door)) && IS_SET(flagsDoor[subcmd], NEED_UNLOCKED)) {
         Comm.sendToChar(ch, "It seems to be locked.\r\n");
-      } else if (hasKey(ch, keynum) == 0
+      } else if (!hasKey(ch, keynum)
           && (ch.getLevel() < LVL_GOD)
           && ((subcmd == Interpreter.SCMD_LOCK) || (subcmd == Interpreter.SCMD_UNLOCK))) {
         Comm.sendToChar(ch, "You don't seem to have the proper key.\r\n");
-      } else if (okPick(ch, keynum, DOOR_IS_PICKPROOF(ch, o, door) ? 1 : 0, subcmd) != 0) {
+      } else if (okPick(ch, keynum, DOOR_IS_PICKPROOF(ch, o, door) ? 1 : 0, subcmd)) {
         doDoorcmd(ch, o, door, subcmd);
       }
     }

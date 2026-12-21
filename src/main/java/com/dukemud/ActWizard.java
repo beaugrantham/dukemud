@@ -272,7 +272,7 @@ public final class ActWizard {
         && game.world[location].people.nextInRoom != null) {
       sendToChar(ch, "There's a private conversation going on in that room.\r\n");
     } else if (game.world[location].isFlagged(RoomFlag.HOUSE)
-        && House.houseCanEnter(ch, GET_ROOM_VNUM(location)) == 0) {
+        && !House.houseCanEnter(ch, GET_ROOM_VNUM(location))) {
       sendToChar(ch, "That's private property -- no trespassing!\r\n");
     } else {
       return (location);
@@ -432,17 +432,17 @@ public final class ActWizard {
 
     if (buf.length() == 0
         || buf2.length() == 0
-        || (isAbbrev(buf.toString(), "mob") == 0 && isAbbrev(buf.toString(), "obj") == 0)) {
+        || (!isAbbrev(buf.toString(), "mob") && !isAbbrev(buf.toString(), "obj"))) {
       sendToChar(ch, "Usage: vnum { obj | mob } <name>\r\n");
       return;
     }
-    if (isAbbrev(buf.toString(), "mob") != 0) {
+    if (isAbbrev(buf.toString(), "mob")) {
       if (vnumMobile(buf2.toString(), ch) == 0) {
         sendToChar(ch, "No mobiles by that name.\r\n");
       }
     }
 
-    if (isAbbrev(buf.toString(), "obj") != 0) {
+    if (isAbbrev(buf.toString(), "obj")) {
       if (vnumObject(buf2.toString(), ch) == 0) {
         sendToChar(ch, "No objects by that name.\r\n");
       }
@@ -1019,9 +1019,9 @@ public final class ActWizard {
     if (buf1.length() == 0) {
       sendToChar(ch, "Stats on who or what?\r\n");
       return;
-    } else if (isAbbrev(buf1.toString(), "room") != 0) {
+    } else if (isAbbrev(buf1.toString(), "room")) {
       doStatRoom(ch);
-    } else if (isAbbrev(buf1.toString(), "mob") != 0) {
+    } else if (isAbbrev(buf1.toString(), "mob")) {
       if (buf2.length() == 0) {
         sendToChar(ch, "Stats on which mobile?\r\n");
       } else {
@@ -1031,7 +1031,7 @@ public final class ActWizard {
           sendToChar(ch, "No such mobile around.\r\n");
         }
       }
-    } else if (isAbbrev(buf1.toString(), "player") != 0) {
+    } else if (isAbbrev(buf1.toString(), "player")) {
       if (buf2.length() == 0) {
         sendToChar(ch, "Stats on which player?\r\n");
       } else {
@@ -1041,7 +1041,7 @@ public final class ActWizard {
           sendToChar(ch, "No such player around.\r\n");
         }
       }
-    } else if (isAbbrev(buf1.toString(), "file") != 0) {
+    } else if (isAbbrev(buf1.toString(), "file")) {
       if (buf2.length() == 0) {
         sendToChar(ch, "Stats on which player?\r\n");
       } else if ((victim = getPlayerVis(ch, buf2.toString(), null, FIND_CHAR_WORLD)) != null) {
@@ -1063,7 +1063,7 @@ public final class ActWizard {
           sendToChar(ch, "There is no such player.\r\n");
         }
       }
-    } else if (isAbbrev(buf1.toString(), "object") != 0) {
+    } else if (isAbbrev(buf1.toString(), "object")) {
       if (buf2.length() == 0) {
         sendToChar(ch, "Stats on which object?\r\n");
       } else {
@@ -1209,7 +1209,7 @@ public final class ActWizard {
       sendToChar(ch, "You are not godly enough to use that room!\r\n");
     } else if (ch.getLevel() < LVL_GRGOD
         && game.world[victim.getInRoom()].isFlagged(RoomFlag.HOUSE)
-        && House.houseCanEnter(ch, GET_ROOM_VNUM(victim.getInRoom())) == 0) {
+        && !House.houseCanEnter(ch, GET_ROOM_VNUM(victim.getInRoom()))) {
       sendToChar(ch, "That's private property -- no trespassing!\r\n");
     } else {
       sendToChar(ch, "%s", OK);
@@ -1260,12 +1260,12 @@ public final class ActWizard {
       sendToChar(ch, "Usage: load { obj | mob } <number>\r\n");
       return;
     }
-    if (isNumber(buf2.toString()) == 0) {
+    if (!isNumber(buf2.toString())) {
       sendToChar(ch, "That is not a number.\r\n");
       return;
     }
 
-    if (isAbbrev(buf.toString(), "mob") != 0) {
+    if (isAbbrev(buf.toString(), "mob")) {
       CharData mob;
       int rNum;
 
@@ -1279,7 +1279,7 @@ public final class ActWizard {
       act("$n makes a quaint, magical gesture with one hand.", TRUE, ch, null, null, TO_ROOM);
       act("$n has created $N!", FALSE, ch, null, mob, TO_ROOM);
       act("You create $N.", FALSE, ch, null, mob, TO_CHAR);
-    } else if (isAbbrev(buf.toString(), "obj") != 0) {
+    } else if (isAbbrev(buf.toString(), "obj")) {
       ObjData obj;
       int rNum;
 
@@ -1311,12 +1311,12 @@ public final class ActWizard {
       sendToChar(ch, "Usage: vstat { obj | mob } <number>\r\n");
       return;
     }
-    if (isNumber(buf2.toString()) == 0) {
+    if (!isNumber(buf2.toString())) {
       sendToChar(ch, "That's not a valid number.\r\n");
       return;
     }
 
-    if (isAbbrev(buf.toString(), "mob") != 0) {
+    if (isAbbrev(buf.toString(), "mob")) {
       CharData mob;
       int rNum;
 
@@ -1328,7 +1328,7 @@ public final class ActWizard {
       charToRoom(mob, 0);
       doStatCharacter(ch, mob);
       extractChar(mob);
-    } else if (isAbbrev(buf.toString(), "obj") != 0) {
+    } else if (isAbbrev(buf.toString(), "obj")) {
       ObjData obj;
       int rNum;
 
@@ -1972,7 +1972,7 @@ public final class ActWizard {
         }
         StringBuilder b1 = new StringBuilder();
         oneArgument(argument.substring(1), b1);
-        if (isNumber(b1.toString()) != 0) {
+        if (isNumber(b1.toString())) {
           StringBuilder rest = new StringBuilder();
           halfChop(argument.substring(1), b1, rest);
           argument = rest.toString();
@@ -2384,7 +2384,7 @@ public final class ActWizard {
         /* tightened up by JE 4/6/93 */
         if (self) {
           buf.append(printZoneToBuf(game.world[ch.getInRoom()].getZone()));
-        } else if (!value.isEmpty() && isNumber(value) != 0) {
+        } else if (!value.isEmpty() && isNumber(value)) {
           for (zvn = atoi(value), zrn = 0;
               zrn <= game.topOfZoneTable && game.zoneTable[zrn].number != zvn;
               zrn++) /* C tests zone_table[top+1] first: same result */ {}
@@ -2692,7 +2692,7 @@ public final class ActWizard {
     return MAX(low, MIN(high, value));
   }
 
-  public static int performSet(CharData ch, CharData vict, int mode, String valArg) {
+  public static boolean performSet(CharData ch, CharData vict, int mode, String valArg) {
     int i;
     int value = 0;
     boolean on = false;
@@ -2704,21 +2704,21 @@ public final class ActWizard {
     if (ch.getLevel() != LVL_IMPL) {
       if (!vict.isNpc() && ch.getLevel() <= vict.getLevel() && vict != ch) {
         sendToChar(ch, "Maybe that's not such a great idea...\r\n");
-        return (0);
+        return false;
       }
     }
     if (ch.getLevel() < setFields[mode].level) {
       sendToChar(ch, "You are not godly enough for that!\r\n");
-      return (0);
+      return false;
     }
 
     /* Make sure the PC/NPC is correct */
     if (vict.isNpc() && (setFields[mode].pcnpc & NPC) == 0) {
       sendToChar(ch, "You can't do that to a beast!\r\n");
-      return (0);
+      return false;
     } else if (!vict.isNpc() && (setFields[mode].pcnpc & PC) == 0) {
       sendToChar(ch, "That can only be done to a beast!\r\n");
-      return (0);
+      return false;
     }
 
     /* Find the value of the argument */
@@ -2730,7 +2730,7 @@ public final class ActWizard {
       }
       if (!(on || off)) {
         sendToChar(ch, "Value must be 'on' or 'off'.\r\n");
-        return (0);
+        return false;
       }
       sendToChar(ch, "%s %s for %s.\r\n", setFields[mode].cmd, ONOFF(on), vict.getName());
     } else if (setFields[mode].type == NUMBER) {
@@ -2895,7 +2895,7 @@ public final class ActWizard {
       case 24:
         if (ch.getLevel() < LVL_IMPL && ch != vict) {
           sendToChar(ch, "You aren't godly enough for that!\r\n");
-          return (0);
+          return false;
         }
         value = RANGE(0, vict.getLevel(), value);
         vict.setInvisLevel(value);
@@ -2903,7 +2903,7 @@ public final class ActWizard {
       case 25:
         if (ch.getLevel() < LVL_IMPL && ch != vict) {
           sendToChar(ch, "You aren't godly enough for that!\r\n");
-          return (0);
+          return false;
         }
         if (on) {
           vict.setPrefFlag(PrefFlag.NOHASSLE);
@@ -2914,7 +2914,7 @@ public final class ActWizard {
       case 26:
         if (ch == vict && on) {
           sendToChar(ch, "Better not -- could be a long winter!\r\n");
-          return (0);
+          return false;
         }
         if (on) {
           vict.setPlayerFlag(PlayerFlag.FROZEN);
@@ -2933,14 +2933,14 @@ public final class ActWizard {
         if (strCmp(valArg, "off") == 0) {
           vict.setCond((mode - 29), -1); /* warning: magic number here */
           sendToChar(ch, "%s's %s now off.\r\n", vict.getName(), setFields[mode].cmd);
-        } else if (isNumber(valArg) != 0) {
+        } else if (isNumber(valArg)) {
           value = atoi(valArg);
           value = RANGE(0, 24, value);
           vict.setCond((mode - 29), value); /* and here too */
           sendToChar(ch, "%s's %s set to %d.\r\n", vict.getName(), setFields[mode].cmd, value);
         } else {
           sendToChar(ch, "Must be 'off' or a value from 0 to 24.\r\n");
-          return (0);
+          return false;
         }
         break;
       case 32:
@@ -2960,7 +2960,7 @@ public final class ActWizard {
       case 34:
         if (value > ch.getLevel() || value > LVL_IMPL) {
           sendToChar(ch, "You can't do that.\r\n");
-          return (0);
+          return false;
         }
         value = RANGE(0, LVL_IMPL, value);
         vict.setLevel(value);
@@ -2968,7 +2968,7 @@ public final class ActWizard {
       case 35:
         if ((rnum = realRoom(value)) == NOWHERE) {
           sendToChar(ch, "No room exists with that number.\r\n");
-          return (0);
+          return false;
         }
         if (vict.getInRoom() != NOWHERE) /* Another Eric Green special. */ {
           charFromRoom(vict);
@@ -3001,7 +3001,7 @@ public final class ActWizard {
         i = newClass.value();
         if (newClass == CharClass.UNDEFINED) {
           sendToChar(ch, "That is not a class.\r\n");
-          return (0);
+          return false;
         }
         vict.setCharClass(newClass);
         break;
@@ -3022,7 +3022,7 @@ public final class ActWizard {
       case 42:
         if (strCmp(valArg, "off") == 0) {
           vict.removePlayerFlag(PlayerFlag.LOADROOM);
-        } else if (isNumber(valArg) != 0) {
+        } else if (isNumber(valArg)) {
           rvnum = atoi(valArg);
           if (realRoom(rvnum) != NOWHERE) {
             vict.setPlayerFlag(PlayerFlag.LOADROOM);
@@ -3030,11 +3030,11 @@ public final class ActWizard {
             sendToChar(ch, "%s will enter at room #%d.", vict.getName(), vict.getLoadRoom());
           } else {
             sendToChar(ch, "That room does not exist!\r\n");
-            return (0);
+            return false;
           }
         } else {
           sendToChar(ch, "Must be 'off' or a room's virtual number.\r\n");
-          return (0);
+          return false;
         }
         break;
       case 43:
@@ -3046,18 +3046,18 @@ public final class ActWizard {
         break;
       case 44:
         if (ch.getIdnum() != 1 || !vict.isNpc()) {
-          return (0);
+          return false;
         }
         vict.setIdnum(value);
         break;
       case 45:
         if (ch.getIdnum() > 1) {
           sendToChar(ch, "Please don't use this command, yet.\r\n");
-          return (0);
+          return false;
         }
         if (vict.getLevel() >= LVL_GRGOD) {
           sendToChar(ch, "You cannot change that.\r\n");
-          return (0);
+          return false;
         }
         vict.setPasswd(
             strlcpyCopy(
@@ -3075,7 +3075,7 @@ public final class ActWizard {
       case 47:
         if ((i = searchBlock(valArg, Sex.NAMES, FALSE)) < 0) {
           sendToChar(ch, "Must be 'male', 'female', or 'neutral'.\r\n");
-          return (0);
+          return false;
         }
         vict.setSex(Sex.fromValue(i));
         break;
@@ -3083,7 +3083,7 @@ public final class ActWizard {
         if (value < 2 || value > 200) {
           /* Arbitrary limits. */
           sendToChar(ch, "Ages 2 to 200 accepted.\r\n");
-          return (0);
+          return false;
         }
         /*
          * NOTE: May not display the exact age specified due to the integer
@@ -3105,10 +3105,10 @@ public final class ActWizard {
 
       default:
         sendToChar(ch, "Can't set that!\r\n");
-        return (0);
+        return false;
     }
 
-    return (1);
+    return true;
   }
 
   public static void doSet(CharData ch, String argument, Command cmd, int subcmd) {
@@ -3120,7 +3120,7 @@ public final class ActWizard {
     StringBuilder buf = new StringBuilder();
     int mode;
     int playerI = 0;
-    int retval;
+    boolean retval;
     boolean isFile = false;
     boolean isPlayer = false;
 
@@ -3199,7 +3199,7 @@ public final class ActWizard {
     retval = performSet(ch, vict, mode, buf.toString());
 
     /* save the character if a change was made */
-    if (retval != 0) {
+    if (retval) {
       if (!isFile && !vict.isNpc()) {
         saveChar(vict);
       }

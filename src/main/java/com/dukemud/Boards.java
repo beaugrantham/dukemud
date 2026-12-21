@@ -470,7 +470,7 @@ public final class Boards {
     if (isname(number.toString(), board.getName()) != 0) /* so "read board" works */ {
       return (boardShowBoard(boardType, ch, arg, board));
     }
-    if (isNumber(number.toString()) == 0) /* read 2.mail, look 2.sword */ {
+    if (!isNumber(number.toString())) /* read 2.mail, look 2.sword */ {
       return (0);
     }
     if ((msg = atoi(number.toString())) == 0) {
@@ -529,7 +529,7 @@ public final class Boards {
 
     oneArgument(arg, number);
 
-    if (number.length() == 0 || isNumber(number.toString()) == 0) {
+    if (number.length() == 0 || !isNumber(number.toString())) {
       return (0);
     }
     if ((msg = atoi(number.toString())) == 0) {

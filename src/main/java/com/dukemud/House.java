@@ -146,18 +146,18 @@ public final class House {
   /* First, the basics: finding the filename; loading/saving objects */
 
   /* Return a filename given a house vnum */
-  public static int houseGetFilename(int vnum, StringBuilder filename, int maxlen) {
+  public static boolean houseGetFilename(int vnum, StringBuilder filename, int maxlen) {
     if (vnum == NOWHERE) {
-      return (0);
+      return false;
     }
 
     filename.setLength(0);
     filename.append(strlcpyCopy(Printf.format(LIB_HOUSE + "%d.house", vnum), maxlen));
-    return (1);
+    return true;
   }
 
   /* Load all objects for a house */
-  public static int houseLoad(int vnum) {
+  public static boolean houseLoad(int vnum) {
     CFile fl;
     StringBuilder filename = new StringBuilder();
     ObjFileElem object;
@@ -165,13 +165,13 @@ public final class House {
     IntRef i = new IntRef();
 
     if ((rnum = realRoom(vnum)) == NOWHERE) {
-      return (0);
+      return false;
     }
-    if (houseGetFilename(vnum, filename, MAX_STRING_LENGTH) == 0) {
-      return (0);
+    if (!houseGetFilename(vnum, filename, MAX_STRING_LENGTH)) {
+      return false;
     }
     if ((fl = CFile.fopen(filename.toString(), "r+b")) == null) /* no file found */ {
-      return (0);
+      return false;
     }
     while (!fl.feof()) {
       object = ObjSave.freadObject(fl);
@@ -182,28 +182,28 @@ public final class House {
 
     fl.fclose();
 
-    return (1);
+    return true;
   }
 
   /* Save all objects for a house (recursive; initial call must be followed
   by a call to House_restore_weight)  Assumes file is open already. */
-  public static int houseSave(ObjData obj, CFile fp) {
+  public static boolean houseSave(ObjData obj, CFile fp) {
     ObjData tmp;
-    int result;
+    boolean result;
 
     if (obj != null) {
       houseSave(obj.contains, fp);
       houseSave(obj.nextContent, fp);
       result = ObjSave.objToStore(obj, fp, 0);
-      if (result == 0) {
-        return (0);
+      if (!result) {
+        return false;
       }
 
       for (tmp = obj.inObj; tmp != null; tmp = tmp.inObj) {
         tmp.setWeight(tmp.getWeight() - obj.getWeight());
       }
     }
-    return (1);
+    return true;
   }
 
   /* restore weight of containers after House_save has changed them for saving */
@@ -226,14 +226,14 @@ public final class House {
     if ((rnum = realRoom(vnum)) == NOWHERE) {
       return;
     }
-    if (houseGetFilename(vnum, buf, MAX_STRING_LENGTH) == 0) {
+    if (!houseGetFilename(vnum, buf, MAX_STRING_LENGTH)) {
       return;
     }
     if ((fp = CFile.fopen(buf.toString(), "wb")) == null) {
       log("SYSERR: Error saving house file: %s", CFile.strerrorLast); /* perror */
       return;
     }
-    if (houseSave(game.world[rnum].contents, fp) == 0) {
+    if (!houseSave(game.world[rnum].contents, fp)) {
       fp.fclose();
       return;
     }
@@ -247,7 +247,7 @@ public final class House {
     StringBuilder filename = new StringBuilder();
     CFile fl;
 
-    if (houseGetFilename(vnum, filename, MAX_INPUT_LENGTH) == 0) {
+    if (!houseGetFilename(vnum, filename, MAX_INPUT_LENGTH)) {
       return;
     }
     if ((fl = CFile.fopen(filename.toString(), "rb")) == null) {
@@ -270,7 +270,7 @@ public final class House {
     ObjData obj;
     IntRef i = new IntRef();
 
-    if (houseGetFilename(vnum, filename, MAX_STRING_LENGTH) == 0) {
+    if (!houseGetFilename(vnum, filename, MAX_STRING_LENGTH)) {
       return;
     }
     if ((fl = CFile.fopen(filename.toString(), "rb")) == null) {
@@ -608,13 +608,13 @@ public final class House {
 
     halfChop(argument, arg1, arg2);
 
-    if (isAbbrev(arg1.toString(), "build") != 0) {
+    if (isAbbrev(arg1.toString(), "build")) {
       hcontrolBuildHouse(ch, arg2.toString());
-    } else if (isAbbrev(arg1.toString(), "destroy") != 0) {
+    } else if (isAbbrev(arg1.toString(), "destroy")) {
       hcontrolDestroyHouse(ch, arg2.toString());
-    } else if (isAbbrev(arg1.toString(), "pay") != 0) {
+    } else if (isAbbrev(arg1.toString(), "pay")) {
       hcontrolPayHouse(ch, arg2.toString());
-    } else if (isAbbrev(arg1.toString(), "show") != 0) {
+    } else if (isAbbrev(arg1.toString(), "show")) {
       hcontrolListHouses(ch);
     } else {
       sendToChar(ch, "%s", HCONTROL_FORMAT);
@@ -687,29 +687,29 @@ public final class House {
   }
 
   /* note: arg passed must be house vnum, so there. */
-  public static int houseCanEnter(CharData ch, int house) {
+  public static boolean houseCanEnter(CharData ch, int house) {
     int i;
     int j;
 
     if (ch.getLevel() >= LVL_GRGOD || (i = findHouse(house)) == NOWHERE) {
-      return (1);
+      return true;
     }
 
     switch (game.houseControl[i].mode) {
       case HOUSE_PRIVATE:
         if (ch.getIdnum() == game.houseControl[i].owner) {
-          return (1);
+          return true;
         }
         for (j = 0; j < game.houseControl[i].numOfGuests; j++) {
           if (ch.getIdnum() == game.houseControl[i].guests[j]) {
-            return (1);
+            return true;
           }
         }
       default:
         break;
     }
 
-    return (0);
+    return false;
   }
 
   public static void houseListGuests(CharData ch, int i, int quiet) {

@@ -291,7 +291,7 @@ public final class Ban {
 
   public static final int MAX_INVALID_NAMES = 200;
 
-  public static int validName(String newname) {
+  public static boolean validName(String newname) {
     int i;
     DescriptorData dt;
     StringBuilder tempname;
@@ -306,13 +306,13 @@ public final class Ban {
       if (dt.character != null
           && dt.character.getName() != null
           && strCmp(dt.character.getName(), newname) == 0) {
-        return (dt.getState() == ConnectionState.PLAYING) ? 1 : 0;
+        return dt.getState() == ConnectionState.PLAYING;
       }
     }
 
     /* return valid if list doesn't exist */
     if (game.invalidList == null || game.numInvalid < 1) {
-      return (1);
+      return true;
     }
 
     /* change to lowercase */
@@ -324,11 +324,11 @@ public final class Ban {
     /* Does the desired name contain a string in the invalid list? */
     for (i = 0; i < game.numInvalid; i++) {
       if (tempname.indexOf(game.invalidList[i]) >= 0) {
-        return (0);
+        return false;
       }
     }
 
-    return (1);
+    return true;
   }
 
   /* What's with the wacky capitalization in here? */

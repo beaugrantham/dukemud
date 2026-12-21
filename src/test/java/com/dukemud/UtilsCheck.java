@@ -103,7 +103,7 @@ public class UtilsCheck {
     int[] modes = {CRASH_FILE, ALIAS_FILE, ETEXT_FILE, 99};
     for (String nm : names) {
       for (int m : modes) {
-        int ok = getFilename(buf, 256, m, nm);
+        int ok = getFilename(buf, 256, m, nm) ? 1 : 0;
         p("fn %s %d %d [%s]", nm, m, ok, ok != 0 ? buf.toString() : "");
       }
       getFilename(buf, 12, CRASH_FILE, nm);

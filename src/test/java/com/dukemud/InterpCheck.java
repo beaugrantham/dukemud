@@ -52,7 +52,7 @@ public class InterpCheck {
       show("two_arguments", b1, b2, r);
       halfChop(a, b1, b2);
       show("half_chop", b1, b2, "");
-      p("fill %d reserved %d number %d", fillWord(a), reservedWord(a), isNumber(a));
+      p("fill %d reserved %d number %d", fillWord(a), reservedWord(a), isNumber(a) ? 1 : 0);
     }
     String[][] ab = {
       {"n", "north"},
@@ -64,7 +64,7 @@ public class InterpCheck {
       {"nx", "north"}
     };
     for (String[] t : ab) {
-      p("is_abbrev %s %s %d", t[0], t[1], isAbbrev(t[0], t[1]));
+      p("is_abbrev %s %s %d", t[0], t[1], isAbbrev(t[0], t[1]) ? 1 : 0);
     }
     String[] list = {"north", "east", "south", "west", "up", "down", "\n"};
     String[] t = {"north", "NORTH", "no", "n", "e", "", "!north", "dow", "downx", "w", "zzz"};

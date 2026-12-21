@@ -587,7 +587,7 @@ public final class ActOther {
 
     Interpreter.oneArgument(argument, bufsb);
 
-    if (Interpreter.isNumber(bufsb.toString()) != 0) {
+    if (Interpreter.isNumber(bufsb.toString())) {
       amount = Db.atoi(bufsb.toString());
       if (amount <= 0) {
         Comm.sendToChar(ch, "Sorry, you can't do that.\r\n");

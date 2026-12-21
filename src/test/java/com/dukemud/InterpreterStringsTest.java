@@ -1,6 +1,8 @@
 package com.dukemud;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -21,16 +23,16 @@ class InterpreterStringsTest {
 
   @Test
   void isAbbrevNeedsANonEmptyPrefix() {
-    assertEquals(1, Interpreter.isAbbrev("n", "north"));
-    assertEquals(1, Interpreter.isAbbrev("NOR", "north"));
-    assertEquals(0, Interpreter.isAbbrev("", "north"));
-    assertEquals(0, Interpreter.isAbbrev("nx", "north"));
+    assertTrue(Interpreter.isAbbrev("n", "north"));
+    assertTrue(Interpreter.isAbbrev("NOR", "north"));
+    assertFalse(Interpreter.isAbbrev("", "north"));
+    assertFalse(Interpreter.isAbbrev("nx", "north"));
   }
 
   @Test
   void isNumberAcceptsDigitsOnly() {
-    assertEquals(1, Interpreter.isNumber("123"));
-    assertEquals(0, Interpreter.isNumber("12a"));
-    assertEquals(1, Interpreter.isNumber("")); /* as in C: no character is a non-digit */
+    assertTrue(Interpreter.isNumber("123"));
+    assertFalse(Interpreter.isNumber("12a"));
+    assertTrue(Interpreter.isNumber("")); /* as in C: no character is a non-digit */
   }
 }

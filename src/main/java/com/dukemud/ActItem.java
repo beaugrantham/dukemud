@@ -141,7 +141,7 @@ public final class ActItem {
 
     threeArguments(argument, arg1, arg2, arg3);
 
-    if (arg3.length() != 0 && Interpreter.isNumber(arg1.toString()) != 0) {
+    if (arg3.length() != 0 && Interpreter.isNumber(arg1.toString())) {
       howmany = Db.atoi(arg1.toString());
       theobj = new Arg(arg2.toString());
       thecont = new Arg(arg3.toString());
@@ -207,18 +207,18 @@ public final class ActItem {
     }
   }
 
-  public static int canTakeObj(CharData ch, ObjData obj) {
+  public static boolean canTakeObj(CharData ch, ObjData obj) {
     if (ch.getCarryItems() >= ch.canCarryN()) {
       Comm.act("$p: you can't carry that many items.", FALSE, ch, obj, null, Comm.TO_CHAR);
-      return (0);
+      return false;
     } else if ((ch.getCarryWeight() + obj.getWeight()) > ch.canCarryW()) {
       Comm.act("$p: you can't carry that much weight.", FALSE, ch, obj, null, Comm.TO_CHAR);
-      return (0);
+      return false;
     } else if (!(obj.canWear(ObjWearFlag.TAKE))) {
       Comm.act("$p: you can't take that!", FALSE, ch, obj, null, Comm.TO_CHAR);
-      return (0);
+      return false;
     }
-    return (1);
+    return true;
   }
 
   public static void getCheckMoney(CharData ch, ObjData obj) {
@@ -240,7 +240,7 @@ public final class ActItem {
   }
 
   public static void performGetFromContainer(CharData ch, ObjData obj, ObjData cont, int mode) {
-    if (mode == FIND_OBJ_INV || canTakeObj(ch, obj) != 0) {
+    if (mode == FIND_OBJ_INV || canTakeObj(ch, obj)) {
       if (ch.getCarryItems() >= ch.canCarryN()) {
         Comm.act("$p: you can't hold any more items.", FALSE, ch, obj, null, Comm.TO_CHAR);
       } else {
@@ -309,16 +309,16 @@ public final class ActItem {
     }
   }
 
-  public static int performGetFromRoom(CharData ch, ObjData obj) {
-    if (canTakeObj(ch, obj) != 0) {
+  public static boolean performGetFromRoom(CharData ch, ObjData obj) {
+    if (canTakeObj(ch, obj)) {
       objFromRoom(obj);
       objToChar(obj, ch);
       Comm.act("You get $p.", FALSE, ch, obj, null, Comm.TO_CHAR);
       Comm.act("$n gets $p.", TRUE, ch, obj, null, Comm.TO_ROOM);
       getCheckMoney(ch, obj);
-      return (1);
+      return true;
     }
-    return (0);
+    return false;
   }
 
   public static void getFromRoom(CharData ch, String argp, int howmany) {
@@ -388,11 +388,11 @@ public final class ActItem {
       Comm.sendToChar(ch, "Get what?\r\n");
     } else if (arg2.isEmpty()) {
       getFromRoom(ch, arg1, 1);
-    } else if (Interpreter.isNumber(arg1) != 0 && arg3.isEmpty()) {
+    } else if (Interpreter.isNumber(arg1) && arg3.isEmpty()) {
       getFromRoom(ch, arg2, Db.atoi(arg1));
     } else {
       int amount = 1;
-      if (Interpreter.isNumber(arg1) != 0) {
+      if (Interpreter.isNumber(arg1)) {
         amount = Db.atoi(arg1);
         arg1 = arg2;
         arg2 = arg3;
@@ -587,7 +587,7 @@ public final class ActItem {
     if (arg.isEmpty()) {
       Comm.sendToChar(ch, "What do you want to %s?\r\n", sname);
       return;
-    } else if (Interpreter.isNumber(arg) != 0) {
+    } else if (Interpreter.isNumber(arg)) {
       multi = Db.atoi(arg);
       argsb.setLength(0);
       Interpreter.oneArgument(argument, argsb);
@@ -738,7 +738,7 @@ public final class ActItem {
 
     if (arg.isEmpty()) {
       Comm.sendToChar(ch, "Give what to who?\r\n");
-    } else if (Interpreter.isNumber(arg) != 0) {
+    } else if (Interpreter.isNumber(arg)) {
       amount = Db.atoi(arg);
       argsb.setLength(0);
       argument = Interpreter.oneArgument(argument, argsb);

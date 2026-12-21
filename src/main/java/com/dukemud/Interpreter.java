@@ -175,13 +175,13 @@ public final class Interpreter {
     return 0;
   }
 
-  public static int isNumber(String str) {
+  public static boolean isNumber(String str) {
     for (int i = 0; i < str.length(); i++) {
       if (!isdigit(str.charAt(i))) {
-        return 0;
+        return false;
       }
     }
-    return 1;
+    return true;
   }
 
   /* Function to skip over the leading spaces of a string. */
@@ -304,19 +304,19 @@ public final class Interpreter {
    * determine if a given string is an abbreviation of another
    * returns 1 if arg1 is an abbreviation of arg2
    */
-  public static int isAbbrev(String arg1, String arg2) {
+  public static boolean isAbbrev(String arg1, String arg2) {
     if (arg1.isEmpty()) {
-      return 0;
+      return false;
     }
 
     int i = 0;
     for (; i < arg1.length() && i < arg2.length(); i++) {
       if (LOWER(arg1.charAt(i)) != LOWER(arg2.charAt(i))) {
-        return 0;
+        return false;
       }
     }
 
-    return i >= arg1.length() ? 1 : 0;
+    return i >= arg1.length();
   }
 
   /*
@@ -496,7 +496,7 @@ public final class Interpreter {
         default:
           break;
       }
-    } else if (game.noSpecials || special(ch, cmd, line) == 0) {
+    } else if (game.noSpecials || !special(ch, cmd, line)) {
       cmd.handler().call(ch, line, cmd, cmd.subcmd());
     }
   }
@@ -719,7 +719,7 @@ public final class Interpreter {
     }
   }
 
-  public static int special(CharData ch, Command cmd, String arg) {
+  public static boolean special(CharData ch, Command cmd, String arg) {
     ObjData i;
     CharData k;
     int j;
@@ -727,7 +727,7 @@ public final class Interpreter {
     /* special in room? */
     if (GET_ROOM_SPEC(ch.getInRoom()) != null) {
       if (GET_ROOM_SPEC(ch.getInRoom()).call(ch, game.world[ch.getInRoom()], cmd, arg) != 0) {
-        return (1);
+        return true;
       }
     }
 
@@ -735,7 +735,7 @@ public final class Interpreter {
     for (j = 0; j < Structs.NUM_WEARS; j++) {
       if (ch.getEq(j) != null && (ch.getEq(j)).getSpec() != null) {
         if ((ch.getEq(j)).getSpec().call(ch, ch.getEq(j), cmd, arg) != 0) {
-          return (1);
+          return true;
         }
       }
     }
@@ -744,7 +744,7 @@ public final class Interpreter {
     for (i = ch.carrying; i != null; i = i.nextContent) {
       if (i.getSpec() != null) {
         if (i.getSpec().call(ch, i, cmd, arg) != 0) {
-          return (1);
+          return true;
         }
       }
     }
@@ -753,7 +753,7 @@ public final class Interpreter {
     for (k = game.world[ch.getInRoom()].people; k != null; k = k.nextInRoom) {
       if (!k.isMobFlagged(MobFlag.NOTDEADYET)) {
         if (k.getMobSpec() != null && k.getMobSpec().call(ch, k, cmd, arg) != 0) {
-          return (1);
+          return true;
         }
       }
     }
@@ -762,12 +762,12 @@ public final class Interpreter {
     for (i = game.world[ch.getInRoom()].contents; i != null; i = i.nextContent) {
       if (i.getSpec() != null) {
         if (i.getSpec().call(ch, i, cmd, arg) != 0) {
-          return (1);
+          return true;
         }
       }
     }
 
-    return (0);
+    return false;
   }
 
   /* *************************************************************************
@@ -775,23 +775,23 @@ public final class Interpreter {
    ************************************************************************* */
 
   /* This function needs to die. */
-  public static int _parse_name(String arg, StringBuilder name) {
+  public static boolean _parse_name(String arg, StringBuilder name) {
     int i;
 
     arg = skipSpaces(arg);
     name.setLength(0);
     for (i = 0; i < arg.length(); i++) {
       if (!isalpha(arg.charAt(i))) {
-        return (1);
+        return true;
       }
       name.append(arg.charAt(i));
     }
 
     if (i == 0) {
-      return (1);
+      return true;
     }
 
-    return (0);
+    return false;
   }
 
   public static final int RECON = 1;
@@ -799,7 +799,7 @@ public final class Interpreter {
   public static final int UNSWITCH = 3;
 
   /* This function seems a bit over-extended. */
-  public static int performDupeCheck(DescriptorData d) {
+  public static boolean performDupeCheck(DescriptorData d) {
     DescriptorData k;
     DescriptorData nextK;
     CharData target = null;
@@ -901,7 +901,7 @@ public final class Interpreter {
 
     /* no target for switching into was found - allow login to continue */
     if (target == null) {
-      return (0);
+      return false;
     }
 
     /* Okay, we've found a target.  Connect d to target. */
@@ -957,7 +957,7 @@ public final class Interpreter {
         break;
     }
 
-    return (1);
+    return true;
   }
 
   /* deal with newcomers and other non-playing sockets */
@@ -982,10 +982,10 @@ public final class Interpreter {
           Structs.CharFileU tmpStore = new Structs.CharFileU();
           int playerI;
 
-          if ((_parse_name(arg, tmpName)) != 0
+          if (_parse_name(arg, tmpName)
               || tmpName.length() < 2
               || tmpName.length() > Structs.MAX_NAME_LENGTH
-              || Ban.validName(tmpName.toString()) == 0
+              || !Ban.validName(tmpName.toString())
               || fillWord(buf = tmpName.toString()) != 0
               || reservedWord(buf) != 0) {
             Comm.writeToOutput(d, "Invalid name, please try another.\r\nName: ");
@@ -1000,7 +1000,7 @@ public final class Interpreter {
               /* We get a false positive from the original deleted character. */
               Db.freeChar(d.character);
               /* Check for multiple creations... */
-              if (Ban.validName(tn) == 0) {
+              if (!Ban.validName(tn)) {
                 Comm.writeToOutput(d, "Invalid name, please try another.\r\nName: ");
                 return;
               }
@@ -1026,7 +1026,7 @@ public final class Interpreter {
             /* player unknown -- make new character */
 
             /* Check for multiple creations of a character. */
-            if (Ban.validName(tn) == 0) {
+            if (!Ban.validName(tn)) {
               Comm.writeToOutput(d, "Invalid name, please try another.\r\nName: ");
               return;
             }
@@ -1147,7 +1147,7 @@ public final class Interpreter {
             return;
           }
           /* check and make sure no other copies of this player are logged in */
-          if (performDupeCheck(d) != 0) {
+          if (performDupeCheck(d)) {
             return;
           }
 

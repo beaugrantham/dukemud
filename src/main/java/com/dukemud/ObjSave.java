@@ -126,7 +126,7 @@ public final class ObjSave {
     return (obj);
   }
 
-  public static int objToStore(ObjData obj, CFile fl, int location) {
+  public static boolean objToStore(ObjData obj, CFile fl, int location) {
     int j;
     ObjFileElem object = new ObjFileElem();
 
@@ -148,9 +148,9 @@ public final class ObjSave {
     object.write(newWrap(b), 0);
     if (fl.fwrite(b, 0, b.length) < b.length) {
       log("SYSERR: error writing object in Obj_to_store");
-      return (0);
+      return false;
     }
-    return (1);
+    return true;
   }
 
   /*
@@ -281,18 +281,18 @@ public final class ObjSave {
     }
   }
 
-  public static int crashDeleteFile(String name) {
+  public static boolean crashDeleteFile(String name) {
     StringBuilder filename = new StringBuilder();
     CFile fl;
 
-    if (getFilename(filename, 50, CRASH_FILE, name) == 0) {
-      return (0);
+    if (!getFilename(filename, 50, CRASH_FILE, name)) {
+      return false;
     }
     if ((fl = CFile.fopen(filename.toString(), "rb")) == null) {
       if (CFile.exists(filename.toString())) /* if it fails but NOT because of no file */ {
         log("SYSERR: deleting crash file %s (1)", filename);
       }
-      return (0);
+      return false;
     }
     fl.fclose();
 
@@ -301,44 +301,44 @@ public final class ObjSave {
       log("SYSERR: deleting crash file %s (2)", filename);
     }
 
-    return (1);
+    return true;
   }
 
-  public static int crashDeleteCrashfile(CharData ch) {
+  public static boolean crashDeleteCrashfile(CharData ch) {
     StringBuilder filename = new StringBuilder();
     RentInfo rent;
     CFile fl;
 
-    if (getFilename(filename, MAX_INPUT_LENGTH, CRASH_FILE, ch.getName()) == 0) {
-      return (0);
+    if (!getFilename(filename, MAX_INPUT_LENGTH, CRASH_FILE, ch.getName())) {
+      return false;
     }
     if ((fl = CFile.fopen(filename.toString(), "rb")) == null) {
       if (CFile.exists(filename.toString())) /* if it fails, NOT because of no file */ {
         log("SYSERR: checking for crash file %s (3)", filename);
       }
-      return (0);
+      return false;
     }
     rent = freadRent(fl);
     fl.fclose();
 
     if (rent == null) {
-      return (0);
+      return false;
     }
 
     if (rent.code() == RentCode.CRASH) {
       crashDeleteFile(ch.getName());
     }
 
-    return (1);
+    return true;
   }
 
-  public static int crashCleanFile(String name) {
+  public static boolean crashCleanFile(String name) {
     StringBuilder filename = new StringBuilder();
     RentInfo rent;
     CFile fl;
 
-    if (getFilename(filename, MAX_STRING_LENGTH, CRASH_FILE, name) == 0) {
-      return (0);
+    if (!getFilename(filename, MAX_STRING_LENGTH, CRASH_FILE, name)) {
+      return false;
     }
     /*
      * open for write so that permission problems will be flagged now, at boot
@@ -348,13 +348,13 @@ public final class ObjSave {
       if (CFile.exists(filename.toString())) /* if it fails, NOT because of no file */ {
         log("SYSERR: OPENING OBJECT FILE %s (4)", filename);
       }
-      return (0);
+      return false;
     }
     rent = freadRent(fl);
     fl.fclose();
 
     if (rent == null) {
-      return (0);
+      return false;
     }
 
     if ((rent.code() == RentCode.CRASH)
@@ -379,17 +379,17 @@ public final class ObjSave {
             break;
         }
         log("    Deleting %s's %s file.", name, filetype);
-        return (1);
+        return true;
       }
       /* Must retrieve rented items w/in 30 days */
     } else if (rent.code() == RentCode.RENTED) {
       if (rent.time < time(0) - ((long) Config.rentFileTimeout * SECS_PER_REAL_DAY)) {
         crashDeleteFile(name);
         log("    Deleting %s's rent file.", name);
-        return (1);
+        return true;
       }
     }
-    return (0);
+    return false;
   }
 
   public static void updateObjFile() {
@@ -409,7 +409,7 @@ public final class ObjSave {
     ObjData obj;
     RentInfo rent;
 
-    if (getFilename(filename, MAX_INPUT_LENGTH, CRASH_FILE, name) == 0) {
+    if (!getFilename(filename, MAX_INPUT_LENGTH, CRASH_FILE, name)) {
       return;
     }
     if ((fl = CFile.fopen(filename.toString(), "rb")) == null) {
@@ -462,14 +462,14 @@ public final class ObjSave {
     fl.fclose();
   }
 
-  public static int crashWriteRentcode(CharData ch, CFile fl, RentInfo rent) {
+  public static boolean crashWriteRentcode(CharData ch, CFile fl, RentInfo rent) {
     byte[] b = new byte[RentInfo.SIZE];
     rent.write(newWrap(b), 0);
     if (fl.fwrite(b, 0, b.length) < b.length) {
       log("SYSERR: writing rent code");
-      return (0);
+      return false;
     }
-    return (1);
+    return true;
   }
 
   /*
@@ -500,7 +500,7 @@ public final class ObjSave {
       contRow[j] = null;
     }
 
-    if (getFilename(filename, MAX_STRING_LENGTH, CRASH_FILE, ch.getName()) == 0) {
+    if (!getFilename(filename, MAX_STRING_LENGTH, CRASH_FILE, ch.getName())) {
       return (1);
     }
     if ((fl = CFile.fopen(filename.toString(), "r+b")) == null) {
@@ -745,7 +745,7 @@ public final class ObjSave {
 
   public static int crashSave(ObjData obj, CFile fp, int location) {
     ObjData tmp;
-    int result;
+    boolean result;
 
     if (obj != null) {
       crashSave(obj.nextContent, fp, location);
@@ -756,7 +756,7 @@ public final class ObjSave {
         tmp.setWeight(tmp.getWeight() - obj.getWeight());
       }
 
-      if (result == 0) {
+      if (!result) {
         return (0);
       }
     }
@@ -785,7 +785,7 @@ public final class ObjSave {
         continue;
       }
 
-      if (crashIsUnrentable(ch.getEq(j)) != 0) {
+      if (crashIsUnrentable(ch.getEq(j))) {
         objToChar(unequipChar(ch, WearPosition.fromValue(j)), ch);
       } else {
         crashExtractNorents(ch.getEq(j));
@@ -801,26 +801,26 @@ public final class ObjSave {
     }
   }
 
-  public static int crashIsUnrentable(ObjData obj) {
+  public static boolean crashIsUnrentable(ObjData obj) {
     if (obj == null) {
-      return (0);
+      return false;
     }
 
     if (obj.isExtraFlagged(ObjExtraFlag.NORENT)
         || obj.getRent() < 0
         || obj.getRnum() == NOTHING
         || obj.getType() == ItemType.KEY) {
-      return (1);
+      return true;
     }
 
-    return (0);
+    return false;
   }
 
   public static void crashExtractNorents(ObjData obj) {
     if (obj != null) {
       crashExtractNorents(obj.contains);
       crashExtractNorents(obj.nextContent);
-      if (crashIsUnrentable(obj) != 0) {
+      if (crashIsUnrentable(obj)) {
         extractObj(obj);
       }
     }
@@ -857,7 +857,7 @@ public final class ObjSave {
       return;
     }
 
-    if (getFilename(buf, MAX_INPUT_LENGTH, CRASH_FILE, ch.getName()) == 0) {
+    if (!getFilename(buf, MAX_INPUT_LENGTH, CRASH_FILE, ch.getName())) {
       return;
     }
     if ((fp = CFile.fopen(buf.toString(), "wb")) == null) {
@@ -866,7 +866,7 @@ public final class ObjSave {
 
     rent.setCode(RentCode.CRASH);
     rent.time = (int) time(0);
-    if (crashWriteRentcode(ch, fp, rent) == 0) {
+    if (!crashWriteRentcode(ch, fp, rent)) {
       fp.fclose();
       return;
     }
@@ -903,7 +903,7 @@ public final class ObjSave {
       return;
     }
 
-    if (getFilename(buf, MAX_INPUT_LENGTH, CRASH_FILE, ch.getName()) == 0) {
+    if (!getFilename(buf, MAX_INPUT_LENGTH, CRASH_FILE, ch.getName())) {
       return;
     }
     if ((fp = CFile.fopen(buf.toString(), "wb")) == null) {
@@ -954,7 +954,7 @@ public final class ObjSave {
     rent.time = (int) time(0);
     rent.gold = ch.getGold();
     rent.account = ch.getBankGold();
-    if (crashWriteRentcode(ch, fp, rent) == 0) {
+    if (!crashWriteRentcode(ch, fp, rent)) {
       fp.fclose();
       return;
     }
@@ -987,7 +987,7 @@ public final class ObjSave {
       return;
     }
 
-    if (getFilename(buf, MAX_INPUT_LENGTH, CRASH_FILE, ch.getName()) == 0) {
+    if (!getFilename(buf, MAX_INPUT_LENGTH, CRASH_FILE, ch.getName())) {
       return;
     }
     if ((fp = CFile.fopen(buf.toString(), "wb")) == null) {
@@ -1002,7 +1002,7 @@ public final class ObjSave {
     rent.time = (int) time(0);
     rent.gold = ch.getGold();
     rent.account = ch.getBankGold();
-    if (crashWriteRentcode(ch, fp, rent) == 0) {
+    if (!crashWriteRentcode(ch, fp, rent)) {
       fp.fclose();
       return;
     }
@@ -1035,7 +1035,7 @@ public final class ObjSave {
       return;
     }
 
-    if (getFilename(buf, MAX_INPUT_LENGTH, CRASH_FILE, ch.getName()) == 0) {
+    if (!getFilename(buf, MAX_INPUT_LENGTH, CRASH_FILE, ch.getName())) {
       return;
     }
     if ((fp = CFile.fopen(buf.toString(), "wb")) == null) {
@@ -1052,7 +1052,7 @@ public final class ObjSave {
     rent.gold = ch.getGold();
     rent.account = ch.getBankGold();
     rent.netCostPerDiem = 0;
-    if (crashWriteRentcode(ch, fp, rent) == 0) {
+    if (!crashWriteRentcode(ch, fp, rent)) {
       fp.fclose();
       return;
     }
@@ -1101,7 +1101,7 @@ public final class ObjSave {
     int hasNorents = 0;
 
     if (obj != null) {
-      if (crashIsUnrentable(obj) != 0) {
+      if (crashIsUnrentable(obj)) {
         String buf;
 
         hasNorents = 1;
@@ -1124,7 +1124,7 @@ public final class ObjSave {
       int display,
       int factor) {
     if (obj != null) {
-      if (crashIsUnrentable(obj) == 0) {
+      if (!crashIsUnrentable(obj)) {
         nitems[0]++;
         cost[0] += MAX(0, (obj.getRent() * factor));
         if (display != 0) {

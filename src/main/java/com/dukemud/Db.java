@@ -468,7 +468,7 @@ public final class Db {
     ActInformative.sortCommands();
     SpecProcs.sortSpells();
     log("Booting mail system.");
-    if (Mail.scanFile() == 0) {
+    if (!Mail.scanFile()) {
       log("    Mail boot failed -- Mail system disabled");
       game.noMail = 1;
     }
@@ -2176,13 +2176,10 @@ public final class Db {
     }
 
     objname = Printf.format("Object #%d (%s)", obj.getVnum(), obj.getShortDescription());
+    error |= checkBitvectorNames(obj.wearFlags().bits(), wearBitsCount, objname, "object wear");
+    error |= checkBitvectorNames(obj.extraFlags().bits(), extraBitsCount, objname, "object extra");
     error |=
-        checkBitvectorNames(obj.wearFlags().bits(), wearBitsCount, objname, "object wear") != 0;
-    error |=
-        checkBitvectorNames(obj.extraFlags().bits(), extraBitsCount, objname, "object extra") != 0;
-    error |=
-        checkBitvectorNames(obj.affectFlags().bits(), affectedBitsCount, objname, "object affect")
-            != 0;
+        checkBitvectorNames(obj.affectFlags().bits(), affectedBitsCount, objname, "object affect");
 
     switch (obj.getType()) {
       case DRINKCON:
@@ -2210,14 +2207,14 @@ public final class Db {
       case SCROLL:
       case POTION:
         error |= checkObjectLevel(obj, 0) != 0;
-        error |= checkObjectSpellNumber(obj, 1) != 0;
-        error |= checkObjectSpellNumber(obj, 2) != 0;
-        error |= checkObjectSpellNumber(obj, 3) != 0;
+        error |= checkObjectSpellNumber(obj, 1);
+        error |= checkObjectSpellNumber(obj, 2);
+        error |= checkObjectSpellNumber(obj, 3);
         break;
       case WAND:
       case STAFF:
         error |= checkObjectLevel(obj, 0) != 0;
-        error |= checkObjectSpellNumber(obj, 3) != 0;
+        error |= checkObjectSpellNumber(obj, 3);
         if (obj.getVal(2) > obj.getVal(1) && (error = true)) {
           log(
               "SYSERR: Object #%d (%s) has more charges (%d) than maximum (%d).",
@@ -2231,12 +2228,12 @@ public final class Db {
     return error ? 1 : 0;
   }
 
-  public static int checkObjectSpellNumber(ObjData obj, int val) {
+  public static boolean checkObjectSpellNumber(ObjData obj, int val) {
     boolean error = false;
     String spellname;
 
     if (obj.getVal(val) == -1) /* i.e.: no spell */ {
-      return 0;
+      return false;
     }
 
     /*
@@ -2259,7 +2256,7 @@ public final class Db {
     }
 
     if (game.scheck) /* Spell names don't exist in syntax check mode. */ {
-      return error ? 1 : 0;
+      return error;
     }
 
     /* Now check for unnamed spells. */
@@ -2272,7 +2269,7 @@ public final class Db {
           obj.getVnum(), obj.getShortDescription(), spellname, obj.getVal(val));
     }
 
-    return error ? 1 : 0;
+    return error;
   }
 
   public static int checkObjectLevel(ObjData obj, int val) {
@@ -2287,13 +2284,14 @@ public final class Db {
     return error ? 1 : 0;
   }
 
-  public static int checkBitvectorNames(long bits, int namecount, String whatami, String whatbits) {
+  public static boolean checkBitvectorNames(
+      long bits, int namecount, String whatami, String whatbits) {
     int flagnum;
     boolean error = false;
 
     /* See if any bits are set above the ones we know about. */
     if (Long.compareUnsigned(bits, (~0L >>> (64 - namecount))) <= 0) {
-      return 0;
+      return false;
     }
 
     for (flagnum = namecount; flagnum < 64; flagnum++) {
@@ -2306,7 +2304,7 @@ public final class Db {
       }
     }
 
-    return error ? 1 : 0;
+    return error;
   }
 
   /*
@@ -2640,7 +2638,7 @@ public final class Db {
     /* dequeue zones (if possible) and reset */
     /* this code is executed every 10 seconds (i.e. PULSE_ZONE) */
     for (updateU = game.resetQ.head; updateU != null; updateU = updateU.next) {
-      if (game.zoneTable[updateU.zoneToReset].resetMode == 2 || isEmpty(updateU.zoneToReset) != 0) {
+      if (game.zoneTable[updateU.zoneToReset].resetMode == 2 || isEmpty(updateU.zoneToReset)) {
         resetZone(updateU.zoneToReset);
         mudlog(
             CMP, LVL_GOD, FALSE, "Auto zone reset: %s", game.zoneTable[updateU.zoneToReset].name);
@@ -2814,7 +2812,7 @@ public final class Db {
   }
 
   /* for use in reset_zone; return TRUE if zone 'nr' is free of PC's  */
-  public static int isEmpty(int zoneNr) {
+  public static boolean isEmpty(int zoneNr) {
     DescriptorData i;
 
     for (i = game.descriptorList; i != null; i = i.next) {
@@ -2831,10 +2829,10 @@ public final class Db {
         continue;
       }
 
-      return 0;
+      return false;
     }
 
-    return 1;
+    return true;
   }
 
   /* release memory allocated for a char struct (Java: only the side effects remain) */

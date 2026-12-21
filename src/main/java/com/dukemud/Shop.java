@@ -606,7 +606,7 @@ public final class Shop {
      * Code from Andrey Fidrya <andrey@ALEX-UA.COM>
      */
     buywhat = oneArgument(arg.get(), buf);
-    if (!buywhat.isEmpty() && buf.length() > 0 && isNumber(buf.toString()) != 0) {
+    if (!buywhat.isEmpty() && buf.length() > 0 && isNumber(buf.toString())) {
       arg.set(arg.get().substring(buf.length() + 1)); /* strcpy(arg, arg + strlen(buf) + 1) */
       return (atoi(buf.toString()));
     }
@@ -670,9 +670,9 @@ public final class Shop {
     ObjData lastObj = null;
     int qindex;
 
-    if (isNumber(name) != 0) {
+    if (isNumber(name)) {
       qindex = atoi(name);
-    } else if (isNumber(name.substring(1)) != 0) {
+    } else if (isNumber(name.substring(1))) {
       qindex = atoi(name.substring(1));
     } else {
       return (null);
@@ -700,7 +700,7 @@ public final class Shop {
     oneArgument(arg, nameb);
     name = nameb.toString();
     do {
-      if (at(name, 0) == '#' || isNumber(name) != 0) {
+      if (at(name, 0) == '#' || isNumber(name)) {
         obj = getHashObjVis(ch, name, keeper.carrying);
       } else {
         obj = getSlideObjVis(ch, name, keeper.carrying);
@@ -1948,7 +1948,7 @@ public final class Shop {
           sendToChar(ch, "This isn't a shop!\r\n");
           return;
         }
-      } else if (isNumber(arg) != 0) {
+      } else if (isNumber(arg)) {
         shopNr = atoi(arg) - 1;
       } else {
         shopNr = -1;
