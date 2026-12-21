@@ -643,12 +643,12 @@ public final class Db {
       nr++;
       game.playerTable[nr] = new PlayerIndexElement();
       StringBuilder lc = new StringBuilder();
-      for (int i = 0; i < dummy.name.length(); i++) {
-        lc.append(LOWER(dummy.name.charAt(i)));
+      for (int i = 0; i < dummy.getName().length(); i++) {
+        lc.append(LOWER(dummy.getName().charAt(i)));
       }
       game.playerTable[nr].name = lc.toString();
-      game.playerTable[nr].id = dummy.charSpecialsSaved.getIdnum();
-      game.topIdnum = MAX((int) game.topIdnum, (int) dummy.charSpecialsSaved.getIdnum());
+      game.playerTable[nr].id = dummy.getCharSpecialsSaved().getIdnum();
+      game.topIdnum = MAX((int) game.topIdnum, (int) dummy.getCharSpecialsSaved().getIdnum());
     }
 
     game.topOfPTable = nr;
@@ -2943,9 +2943,10 @@ public final class Db {
 
     charToStore(ch, st);
 
-    st.host =
+    st.setHost(
         strlcpyCopy(
-            ch.getDesc().getHost(), HOST_LENGTH + 1); /* strncpy(st.host, ..., HOST_LENGTH) + NUL */
+            ch.getDesc().getHost(),
+            HOST_LENGTH + 1)); /* strncpy(st.host, ..., HOST_LENGTH) + NUL */
 
     byte[] raw = new byte[CharFileU.SIZE];
     st.write(java.nio.ByteBuffer.wrap(raw).order(java.nio.ByteOrder.LITTLE_ENDIAN), 0);
@@ -2992,28 +2993,28 @@ public final class Db {
       ch.setPlayerSpecials(new PlayerSpecialData());
     }
 
-    ch.setSex(Sex.fromValue(st.sex));
-    ch.setCharClass(CharClass.fromValue(st.chclass));
-    ch.setLevel(st.level);
+    ch.setSex(Sex.fromValue(st.getSex()));
+    ch.setCharClass(CharClass.fromValue(st.getChclass()));
+    ch.setLevel(st.getLevel());
 
     ch.getPlayer().setShortDescr(null);
     ch.getPlayer().setLongDescr(null);
-    ch.setTitle(st.title);
-    ch.getPlayer().setDescription(st.description);
+    ch.setTitle(st.getTitle());
+    ch.getPlayer().setDescription(st.getDescription());
 
-    ch.setHome(st.hometown);
-    ch.getPlayer().getTime().setBirth(st.birth);
-    ch.getPlayer().getTime().setPlayed(st.played);
+    ch.setHome(st.getHometown());
+    ch.getPlayer().getTime().setBirth(st.getBirth());
+    ch.getPlayer().getTime().setPlayed(st.getPlayed());
     ch.getPlayer().getTime().setLogon(time(0));
 
-    ch.setWeight(st.weight);
-    ch.setHeight(st.height);
+    ch.setWeight(st.getWeight());
+    ch.setHeight(st.getHeight());
 
-    ch.setRealAbils(structCopy(st.abilities));
-    ch.setAffAbils(structCopy(st.abilities));
-    ch.setPoints(structCopy(st.points));
-    ch.getCharSpecials().setSaved(structCopy(st.charSpecialsSaved));
-    ch.getPlayerSpecials().setSaved(structCopy(st.playerSpecialsSaved));
+    ch.setRealAbils(structCopy(st.getAbilities()));
+    ch.setAffAbils(structCopy(st.getAbilities()));
+    ch.setPoints(structCopy(st.getPoints()));
+    ch.getCharSpecials().setSaved(structCopy(st.getCharSpecialsSaved()));
+    ch.getPlayerSpecials().setSaved(structCopy(st.getPlayerSpecialsSaved()));
     ch.setPoofin(null);
     ch.setPoofout(null);
     ch.setLastTell(NOBODY);
@@ -3028,13 +3029,13 @@ public final class Db {
     ch.setHitroll(0);
     ch.setDamroll(0);
 
-    ch.setPcName(st.name);
-    ch.setPasswd(strlcpyCopy(st.pwd, chPasswdSize()));
+    ch.setPcName(st.getName());
+    ch.setPasswd(strlcpyCopy(st.getPwd(), chPasswdSize()));
 
     /* Add all spell effects */
     for (i = 0; i < MAX_AFFECT; i++) {
-      if (st.affected[i].getType() != 0) {
-        Handler.affectToChar(ch, st.affected[i]);
+      if (st.getAffected(i).getType() != 0) {
+        Handler.affectToChar(ch, st.getAffected(i));
       }
     }
 
@@ -3043,7 +3044,8 @@ public final class Db {
      * real time, we'll set your HMV back to full
      */
 
-    if (!ch.isAffectFlagged(AffectFlag.POISON) && time(0) - st.lastLogon >= SECS_PER_REAL_HOUR) {
+    if (!ch.isAffectFlagged(AffectFlag.POISON)
+        && time(0) - st.getLastLogon() >= SECS_PER_REAL_HOUR) {
       ch.setHit(ch.getMaxHit());
       ch.setMove(ch.getMaxMove());
       ch.setMana(ch.getMaxMana());
@@ -3073,11 +3075,11 @@ public final class Db {
 
     for (af = ch.getAffected(), i = 0; i < MAX_AFFECT; i++) {
       if (af != null) {
-        st.affected[i] = structCopy(af);
-        st.affected[i].setNext(null);
+        st.setAffected(i, structCopy(af));
+        st.getAffected(i).setNext(null);
         af = af.getNext();
       } else {
-        st.affected[i] = new AffectedType(); /* Zero signifies not used */
+        st.setAffected(i, new AffectedType()); /* Zero signifies not used */
       }
     }
 
@@ -3096,33 +3098,33 @@ public final class Db {
 
     ch.setAffAbils(structCopy(ch.getRealAbils()));
 
-    st.birth = ch.getPlayer().getTime().getBirth();
-    st.played = ch.getPlayer().getTime().getPlayed();
-    st.played += (int) (time(0) - ch.getPlayer().getTime().getLogon());
-    st.lastLogon = time(0);
+    st.setBirth(ch.getPlayer().getTime().getBirth());
+    st.setPlayed(ch.getPlayer().getTime().getPlayed());
+    st.setPlayed(st.getPlayed() + ((int) (time(0) - ch.getPlayer().getTime().getLogon())));
+    st.setLastLogon(time(0));
 
-    ch.getPlayer().getTime().setPlayed(st.played);
+    ch.getPlayer().getTime().setPlayed(st.getPlayed());
     ch.getPlayer().getTime().setLogon(time(0));
 
-    st.hometown = ch.getHome();
-    st.weight = ch.getWeight();
-    st.height = ch.getHeight();
-    st.sex = ch.getSex().value();
-    st.chclass = ch.getCharClass().value();
-    st.level = ch.getLevel();
-    st.abilities = structCopy(ch.getRealAbils());
-    st.points = structCopy(ch.getPoints());
-    st.charSpecialsSaved = structCopy(ch.getCharSpecials().getSaved());
-    st.playerSpecialsSaved = structCopy(ch.getPlayerSpecials().getSaved());
+    st.setHometown(ch.getHome());
+    st.setWeight(ch.getWeight());
+    st.setHeight(ch.getHeight());
+    st.setSex(ch.getSex().value());
+    st.setChclass(ch.getCharClass().value());
+    st.setLevel(ch.getLevel());
+    st.setAbilities(structCopy(ch.getRealAbils()));
+    st.setPoints(structCopy(ch.getPoints()));
+    st.setCharSpecialsSaved(structCopy(ch.getCharSpecials().getSaved()));
+    st.setPlayerSpecialsSaved(structCopy(ch.getPlayerSpecials().getSaved()));
 
-    st.points.setArmor(100);
-    st.points.setHitroll(0);
-    st.points.setDamroll(0);
+    st.getPoints().setArmor(100);
+    st.getPoints().setHitroll(0);
+    st.getPoints().setDamroll(0);
 
     if (ch.getTitle() != null) {
-      st.title = strlcpyCopy(ch.getTitle(), MAX_TITLE_LENGTH);
+      st.setTitle(strlcpyCopy(ch.getTitle(), MAX_TITLE_LENGTH));
     } else {
-      st.title = "";
+      st.setTitle("");
     }
 
     if (ch.getPlayer().getDescription() != null) {
@@ -3134,18 +3136,18 @@ public final class Db {
             .setDescription(
                 ch.getPlayer().getDescription().substring(0, EXDSCR_LENGTH - 3) + "\r\n");
       }
-      st.description = ch.getPlayer().getDescription();
+      st.setDescription(ch.getPlayer().getDescription());
     } else {
-      st.description = "";
+      st.setDescription("");
     }
 
-    st.name = ch.getName();
-    st.pwd = ch.getPasswd();
+    st.setName(ch.getName());
+    st.setPwd(ch.getPasswd());
 
     /* add spell and eq affections back in now */
     for (i = 0; i < MAX_AFFECT; i++) {
-      if (st.affected[i].getType() != 0) {
-        Handler.affectToChar(ch, st.affected[i]);
+      if (st.getAffected(i).getType() != 0) {
+        Handler.affectToChar(ch, st.getAffected(i));
       }
     }
 

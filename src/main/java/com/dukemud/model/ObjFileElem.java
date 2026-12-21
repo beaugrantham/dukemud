@@ -27,13 +27,85 @@ import java.nio.ByteBuffer;
 public class ObjFileElem {
   public static final int SIZE = 56;
 
-  public int itemNumber; /* obj_vnum, short @0 */
-  public int[] value = new int[4]; /* int[4]    @4  */
-  public int extraFlags; /* int       @20 */
-  public int weight; /* int       @24 */
-  public int timer; /* int       @28 */
-  public long bitvector; /* long      @32 */
-  public ObjAffectedType[] affected = new ObjAffectedType[MAX_OBJ_AFFECT]; /* @40 */
+  private int itemNumber; /* obj_vnum, short @0 */
+  private int[] value = new int[4]; /* int[4]    @4  */
+  private int extraFlags; /* int       @20 */
+  private int weight; /* int       @24 */
+  private int timer; /* int       @28 */
+  private long bitvector; /* long      @32 */
+  private ObjAffectedType[] affected = new ObjAffectedType[MAX_OBJ_AFFECT]; /* @40 */
+
+  public int getItemNumber() {
+    return itemNumber;
+  }
+
+  public void setItemNumber(int value) {
+    this.itemNumber = value;
+  }
+
+  public int[] getValue() {
+    return value;
+  }
+
+  public void setValue(int[] value) {
+    this.value = value;
+  }
+
+  public int getValue(int i) {
+    return value[i];
+  }
+
+  public void setValue(int i, int v) {
+    value[i] = v;
+  }
+
+  public int getExtraFlags() {
+    return extraFlags;
+  }
+
+  public void setExtraFlags(int value) {
+    this.extraFlags = value;
+  }
+
+  public int getWeight() {
+    return weight;
+  }
+
+  public void setWeight(int value) {
+    this.weight = value;
+  }
+
+  public int getTimer() {
+    return timer;
+  }
+
+  public void setTimer(int value) {
+    this.timer = value;
+  }
+
+  public long getBitvector() {
+    return bitvector;
+  }
+
+  public void setBitvector(long value) {
+    this.bitvector = value;
+  }
+
+  public ObjAffectedType[] getAffected() {
+    return affected;
+  }
+
+  public void setAffected(ObjAffectedType[] value) {
+    this.affected = value;
+  }
+
+  public ObjAffectedType getAffected(int i) {
+    return affected[i];
+  }
+
+  public void setAffected(int i, ObjAffectedType v) {
+    affected[i] = v;
+  }
 
   public ObjFileElem() {
     for (int i = 0; i < MAX_OBJ_AFFECT; i++) {

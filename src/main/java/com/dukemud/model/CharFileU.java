@@ -34,28 +34,188 @@ public class CharFileU {
   public static final int SIZE = 1608;
 
   /* char_player_data */
-  public String name; /* char[MAX_NAME_LENGTH+1]  @0   */
-  public String description; /* char[EXDSCR_LENGTH]      @21  */
-  public String title; /* char[MAX_TITLE_LENGTH+1] @261 */
-  public int sex; /* @342 */
-  public int chclass; /* @343 */
-  public int level; /* @344 */
-  public int hometown; /* sh_int @346 */
-  public long birth; /* Time of birth of character     @352 */
-  public int played; /* Number of secs played in total @360 */
-  public int weight; /* ubyte @364 */
-  public int height; /* ubyte @365 */
+  private String name; /* char[MAX_NAME_LENGTH+1]  @0   */
+  private String description; /* char[EXDSCR_LENGTH]      @21  */
+  private String title; /* char[MAX_TITLE_LENGTH+1] @261 */
+  private int sex; /* @342 */
+  private int chclass; /* @343 */
+  private int level; /* @344 */
+  private int hometown; /* sh_int @346 */
+  private long birth; /* Time of birth of character     @352 */
+  private int played; /* Number of secs played in total @360 */
+  private int weight; /* ubyte @364 */
+  private int height; /* ubyte @365 */
 
-  public String pwd; /* character's password char[MAX_PWD_LENGTH+1] @366 */
+  private String pwd; /* character's password char[MAX_PWD_LENGTH+1] @366 */
 
-  public CharSpecialDataSaved charSpecialsSaved = new CharSpecialDataSaved(); /* @384 */
-  public PlayerSpecialDataSaved playerSpecialsSaved = new PlayerSpecialDataSaved(); /* @432 */
-  public CharAbilityData abilities = new CharAbilityData(); /* @760 */
-  public CharPointData points = new CharPointData(); /* @768 */
-  public AffectedType[] affected = new AffectedType[MAX_AFFECT]; /* @800 */
+  private CharSpecialDataSaved charSpecialsSaved = new CharSpecialDataSaved(); /* @384 */
+  private PlayerSpecialDataSaved playerSpecialsSaved = new PlayerSpecialDataSaved(); /* @432 */
+  private CharAbilityData abilities = new CharAbilityData(); /* @760 */
+  private CharPointData points = new CharPointData(); /* @768 */
+  private AffectedType[] affected = new AffectedType[MAX_AFFECT]; /* @800 */
 
-  public long lastLogon; /* Time (in secs) of last logon @1568 */
-  public String host; /* host of last logon char[HOST_LENGTH+1] @1576 */
+  private long lastLogon; /* Time (in secs) of last logon @1568 */
+  private String host; /* host of last logon char[HOST_LENGTH+1] @1576 */
+
+  public String getName() {
+    return name;
+  }
+
+  public void setName(String value) {
+    this.name = value;
+  }
+
+  public String getDescription() {
+    return description;
+  }
+
+  public void setDescription(String value) {
+    this.description = value;
+  }
+
+  public String getTitle() {
+    return title;
+  }
+
+  public void setTitle(String value) {
+    this.title = value;
+  }
+
+  public int getSex() {
+    return sex;
+  }
+
+  public void setSex(int value) {
+    this.sex = value;
+  }
+
+  public int getChclass() {
+    return chclass;
+  }
+
+  public void setChclass(int value) {
+    this.chclass = value;
+  }
+
+  public int getLevel() {
+    return level;
+  }
+
+  public void setLevel(int value) {
+    this.level = value;
+  }
+
+  public int getHometown() {
+    return hometown;
+  }
+
+  public void setHometown(int value) {
+    this.hometown = value;
+  }
+
+  public long getBirth() {
+    return birth;
+  }
+
+  public void setBirth(long value) {
+    this.birth = value;
+  }
+
+  public int getPlayed() {
+    return played;
+  }
+
+  public void setPlayed(int value) {
+    this.played = value;
+  }
+
+  public int getWeight() {
+    return weight;
+  }
+
+  public void setWeight(int value) {
+    this.weight = value;
+  }
+
+  public int getHeight() {
+    return height;
+  }
+
+  public void setHeight(int value) {
+    this.height = value;
+  }
+
+  public String getPwd() {
+    return pwd;
+  }
+
+  public void setPwd(String value) {
+    this.pwd = value;
+  }
+
+  public CharSpecialDataSaved getCharSpecialsSaved() {
+    return charSpecialsSaved;
+  }
+
+  public void setCharSpecialsSaved(CharSpecialDataSaved value) {
+    this.charSpecialsSaved = value;
+  }
+
+  public PlayerSpecialDataSaved getPlayerSpecialsSaved() {
+    return playerSpecialsSaved;
+  }
+
+  public void setPlayerSpecialsSaved(PlayerSpecialDataSaved value) {
+    this.playerSpecialsSaved = value;
+  }
+
+  public CharAbilityData getAbilities() {
+    return abilities;
+  }
+
+  public void setAbilities(CharAbilityData value) {
+    this.abilities = value;
+  }
+
+  public CharPointData getPoints() {
+    return points;
+  }
+
+  public void setPoints(CharPointData value) {
+    this.points = value;
+  }
+
+  public AffectedType[] getAffected() {
+    return affected;
+  }
+
+  public void setAffected(AffectedType[] value) {
+    this.affected = value;
+  }
+
+  public AffectedType getAffected(int i) {
+    return affected[i];
+  }
+
+  public void setAffected(int i, AffectedType v) {
+    affected[i] = v;
+  }
+
+  public long getLastLogon() {
+    return lastLogon;
+  }
+
+  public void setLastLogon(long value) {
+    this.lastLogon = value;
+  }
+
+  public String getHost() {
+    return host;
+  }
+
+  public void setHost(String value) {
+    this.host = value;
+  }
 
   public CharFileU() {
     for (int i = 0; i < MAX_AFFECT; i++) {

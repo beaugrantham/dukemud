@@ -1068,7 +1068,7 @@ public final class ActWizard {
         clearChar(victim);
         if (loadChar(buf2.toString(), tmpStore) >= 0) {
           storeToChar(tmpStore, victim);
-          victim.getPlayer().getTime().setLogon(tmpStore.lastLogon);
+          victim.getPlayer().getTime().setLogon(tmpStore.getLastLogon());
           charToRoom(victim, 0);
           if (victim.getLevel() > ch.getLevel()) {
             sendToChar(ch, "Sorry, you can't do that.\r\n");
@@ -1873,19 +1873,19 @@ public final class ActWizard {
       sendToChar(ch, "There is no such player.\r\n");
       return;
     }
-    if ((chdata.level > ch.getLevel()) && (ch.getLevel() < LVL_IMPL)) {
+    if ((chdata.getLevel() > ch.getLevel()) && (ch.getLevel() < LVL_IMPL)) {
       sendToChar(ch, "You are not sufficiently godly for that!\r\n");
       return;
     }
     sendToChar(
         ch,
         "[%5d] [%2d %s] %-12s : %-18s : %-20s\r\n",
-        chdata.charSpecialsSaved.getIdnum(),
-        chdata.level,
-        PlayerClass.classAbbrevs[chdata.chclass],
-        chdata.name,
-        chdata.host,
-        asctime(chdata.lastLogon));
+        chdata.getCharSpecialsSaved().getIdnum(),
+        chdata.getLevel(),
+        PlayerClass.classAbbrevs[chdata.getChclass()],
+        chdata.getName(),
+        chdata.getHost(),
+        asctime(chdata.getLastLogon()));
   }
 
   public static void doForce(CharData ch, String argument, Command cmd, int subcmd) {
@@ -2442,26 +2442,26 @@ public final class ActWizard {
         sendToChar(
             ch,
             "Player: %-12s (%s) [%2d %s]\r\n",
-            vbuf.name,
-            Sex.NAMES[vbuf.sex],
-            vbuf.level,
-            PlayerClass.classAbbrevs[vbuf.chclass]);
+            vbuf.getName(),
+            Sex.NAMES[vbuf.getSex()],
+            vbuf.getLevel(),
+            PlayerClass.classAbbrevs[vbuf.getChclass()]);
         sendToChar(
             ch,
             "Au: %-8d  Bal: %-8d  Exp: %-8d  Align: %-5d  Lessons: %-3d\r\n",
-            vbuf.points.getGold(),
-            vbuf.points.getBankGold(),
-            vbuf.points.getExp(),
-            vbuf.charSpecialsSaved.getAlignment(),
-            vbuf.playerSpecialsSaved.getSpellsToLearn());
+            vbuf.getPoints().getGold(),
+            vbuf.getPoints().getBankGold(),
+            vbuf.getPoints().getExp(),
+            vbuf.getCharSpecialsSaved().getAlignment(),
+            vbuf.getPlayerSpecialsSaved().getSpellsToLearn());
         /* ctime() uses static buffer: do not combine. */
-        sendToChar(ch, "Started: %-20.16s  ", asctime(vbuf.birth));
+        sendToChar(ch, "Started: %-20.16s  ", asctime(vbuf.getBirth()));
         sendToChar(
             ch,
             "Last: %-20.16s  Played: %3dh %2dm\r\n",
-            asctime(vbuf.lastLogon),
-            vbuf.played / 3600,
-            vbuf.played / 60 % 60);
+            asctime(vbuf.getLastLogon()),
+            vbuf.getPlayed() / 3600,
+            vbuf.getPlayed() / 60 % 60);
         break;
 
       /* show rent */
